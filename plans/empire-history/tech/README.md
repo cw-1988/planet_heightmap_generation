@@ -1,0 +1,261 @@
+# The tech tree
+
+Part of the [empire history design](../README.md). Goes into `techs.tsv`. The techs themselves, era by era:
+
+> **Core.** Modules add stats and effects to it (the treasury's `unlock_fiscal`; features' too, like conviction's `rule_bound`); a stat
+> whose module is off is ignored. Each module can also bring its own branch of techs, which hangs off the core and
+> goes when the module is off. See [modules](../modules.md#each-module-brings-its-own-techs).
+
+- [Neolithic](neolithic.md) (10,000–3,300 BCE)
+- [Bronze Age](bronze-age.md) (3,300–1,200 BCE)
+- [Iron Age and classical](iron-age.md) (1,200 BCE–500 CE)
+- [Castle era](castle-era.md) (500–1,450 CE)
+
+Earth dates are only a guide for the pack; on a generated world a tech appears when some realm earns it.
+
+[Coverage](coverage.md) checks the tree the other way round: each mechanic's hook, era by era, with the gaps.
+
+## Fields
+
+| Field | Covers |
+|---|---|
+| Food | Crops, farming methods, irrigation, mills |
+| Animals | Taming, herding, riding, breeding |
+| Craft | Stone, pottery, cloth, metals, glass, paper, printing |
+| War | Weapons, armour, ways of fighting, sieges |
+| Building | Houses, walls, monuments, castles, roads, canals |
+| Transport | Boats, ships, wheels, pack animals, navigation |
+| Trade | How goods change hands: weights, seals, coins, markets, credit |
+| Rule | How a realm is run and held together: chiefs, kings, writing, law, governors, inheritance |
+| Scholarship | The written, scholarly tradition: counting, calendars, mathematics, astronomy, medicine, schools |
+
+Belief is not a field: faiths are their own layer across realms (see [religion](../religion/README.md)). Writing, the
+alphabet, paper and printing lower a faith's drift.
+
+## Columns (`techs.tsv`)
+
+| Column | Meaning | Example |
+|---|---|---|
+| `id` | Unique key | `tin_bronze` |
+| `name` | Shown name | Tin bronze |
+| `field` | One of the fields above | Craft |
+| `era` | Earliest era it can appear | bronze |
+| `needs` | Prerequisite techs (all needed) | `copper_smelting` |
+| `needs_any` | Alternatives (one needed) | `pack_animals \| plank_ships` |
+| `discover` | Conditions for inventing it locally | `owns copper; owns tin` |
+| `use` | Conditions for its effects to work (if different) | `owns tin` |
+| `effects` | From the effect vocabulary below | `unlock_recipe bronze; grant_edge bronze_arms` |
+| `invent` | How hard it is to invent rather than copy: `common` / `rare` / `once` | rare |
+| `spread` | How easily it spreads by contact: `fast` / `normal` / `slow` / `guarded` | normal |
+| `fragile` | Can be lost when a realm collapses (y/n) | n |
+| `module` | The module whose branch it belongs to; empty for core | `treasury` |
+| `target_year` | Marker techs only: the Earth year the pace is tuned to (first appearance anywhere) | -3200 |
+
+**Discover vs use is what makes the land matter.** A farming realm can learn horse archery from steppe neighbours but
+can't field it well without grass and horses, so Byzantium and China hired steppe peoples. Tin bronze can be known
+everywhere but works only with tin, which is why the tin routes mattered so much.
+
+**Roles, not species** (decided 2026-11-26): `needs`, `discover` and `use` ask for an animal's or a crop's role
+(`owns mount; grass`), never its species, so a world with [rolled life](../life/README.md) keeps the same tree. See
+[livestock](../economy/livestock.md#roles-not-species-decided-2026-11-26) for the roles.
+
+**Invent:** `common` was invented many times on Earth (pottery, fermenting); `rare` a handful of times (farming,
+writing, bronze); `once` barely ever, so it almost always spreads from one place (the stirrup, paper, silk, the
+compass). On a generated world `once` means very low odds of inventing it (the roll below), not a fixed place.
+
+## Effect vocabulary
+
+| Effect | What it does | Example |
+|---|---|---|
+| `unlock_good` | A good can now exist | Silk-making → silk |
+| `unlock_recipe` | A recipe can now run | Tin bronze → bronze |
+| `unlock_way_of_life` | A way of life becomes possible | Cultivation → farming; mounted warfare → steppe nomads |
+| `unlock_structure` | A realm structure becomes possible | Provinces and governors → appointed, bureaucratic |
+| `unlock_title_tier` | A tier becomes possible | Kingship → tier 2 |
+| `unlock_chip <chip> [grade]` | Switches on a Food tab technique for the realm; for a chip with a reach (canals, flood farming), the grade sets how far and how high it waters, and the highest grade known wins (see [food](../realms/food.md#the-potential-the-food-tab-already-has-it)) | Irrigation ditches → `unlock_chip canals 1`; Canal irrigation → `unlock_chip canals 2` |
+| `grant_edge` | Adds a military edge | Stirrups → heavy cavalry |
+| `counter_edge` | Weakens an enemy edge | Pike square halves cavalry |
+| `unlock_holding` | A way of holding a source becomes possible: who keeps its surplus (see [population](../realms/population.md#who-keeps-the-riches-holding-sets-the-wage-share-decided-2026-11-26)) | Mining freedom → `unlock_holding free` |
+| `unlock_fiscal` | A way to raise or handle money becomes possible (see [treasury](../realms/treasury.md#how-the-tech-tree-weaves-in)) | Coinage → `coin`, `debase`; banking → `debt` |
+| `modify <stat> <amount> [where]` | Changes a stat, optionally only on some ground | Heavy plough → `modify yield grain +30% clay` |
+
+Amounts are steps (`+`, `++`, `−`) or percentages, except on a **ladder**: `=N` means "at least N", and the highest
+known wins. `sea_reach` and `sail_km_per_day` are ladders, set by hulls (see [the sea](../world/sea.md#the-sea-ladder-hulls-and-aids)).
+
+A new effect type is a code change; new techs never are.
+
+## Stats a tech can modify
+
+| Stat | Meaning |
+|---|---|
+| `yield <good or way of life> [ground]` | How much land produces |
+| `pop_cap` | How many people a barony can feed |
+| `expand_cost [ground]` | How hard it is to take in new land (forest, marsh, mountain, desert, sea) |
+| `admin_reach` | How far from the capital (km) the realm holds well before cohesion drops |
+| `cohesion` | How well the realm holds together |
+| `trade_reach` | How far its trade goes (km); without the trade module, how far its contact links carry |
+| `trade_volume` | How much it trades; without the trade module, how thick its contact links are |
+| `trade_border` | How much border friction its merchants meet abroad (trade module) |
+| `scholarship` | Raises the odds of **Scholarship** techs only (writing, libraries, schools, printing); every other field learns by doing |
+| `spread` | How easily techs reach it from others |
+| `army_size` | Soldiers per head of population |
+| `siege` | Taking walled places |
+| `defence` | Holding walled places |
+| `sea_reach` | The longest open-water leg its ships can make (km); the sea's `open_leg`. A ladder: hulls set it (`=N`), navigation aids multiply it (`+`) ([the sea](../world/sea.md#the-sea-ladder-hulls-and-aids)) |
+| `sail_km_per_day` | How fast its ships go, before season and wind along the lane. A ladder, set by hulls (`=N`) |
+| `collapse_resist` | How well it survives a bad tick (famine, a lost war, succession) |
+| `gather` | How much of the tax owed reaches the treasury ([treasury](../realms/treasury.md)) |
+| `corruption_growth` | How fast corruption grows with age and officials (negative is good; `treasury.corruption`) |
+| `elite_growth` | How fast lords' families grow against the land to give them; primogeniture slows it by keeping land whole (`stability.elite_numbers`) |
+| `elite_posts` | Posts per lord the realm can hand out, besides land (`stability.elite_numbers`) |
+| `mine_depth` | How deep a realm's mines reach into a deposit's bands; drainage opens the band under the water table ([population](../realms/population.md#deposits-the-best-ore-goes-first-decided-2026-11-26)) |
+| `storage` | How long the reserve keeps (grain rots, coin doesn't) and how much it holds |
+| `credit` | How much a realm can borrow; zero means no borrowing |
+| `culture_drift` | How fast the culture versions a realm rules wander apart; a lower drift also pulls them towards the court's version ([cultures](../cultures/README.md#what-slows-and-pulls); culture module) |
+| `language_barrier` | How much language distance cuts contact when techs spread (culture module) |
+| `debt_bond` | How freely hard years turn debtors unfree ([slavery](../slavery/README.md#ways-in-each-a-hook-on-its-event-decided-2026-11-26); slavery module) |
+| `ship_upkeep` | What ships cost to keep, and how fast they rot ([the sea](../world/sea.md#fleet-strength-one-number-per-realm-core)) |
+| `sea_surprise` | How little warning its coasts get of raiders by sea ([raids](../war/raids.md#how-a-raid-runs-core)) |
+| `outbreak_odds <host> [route]` | How likely an affliction of that host (people, herds, crops) takes hold, optionally only for one route it travels by (contact, vector, water, wind, swarm), from the [afflictions table](../disease/README.md#fighting-back-techs-per-host-learned-from-losses) |
+| `outbreak_spread <host> [route]` | How fast it spreads once it has taken hold |
+| `lethality <host> [route]` | How many of the sick die (or how much of the herd or crop is lost) |
+| `rule_bound` | How far officials serve the rules rather than the ruler's will: clean and fair, a brake on arbitrary fiscal moves, fewer zealous excesses (see [stability](../realms/stability/factors.md#whose-cause-zeal-has-a-direction)) |
+
+## How techs are earned
+
+**Decided 2026-11-26: a monthly roll per tech, no research pool.** Nobody chooses what to research. Every tech a realm
+could get rolls each month, the same way the [hearth roll](neolithic.md#where-farming-begins-the-hearth-roll) tames
+crops, so a tech turns up where the people who would invent it are, and copying is the same roll made likelier by
+contact.
+
+```
+monthly, per realm R, per tech T not known in R whose needs are all known in R (needs_any: one):
+    if T's discover conditions fail in R (owns copper, ...):  skip
+    odds = RATE[T.invent]
+         × practitioners(R, T.field)           // people who do the work, below
+         × experience(R, T.field, T.needs)     // learning by doing: rises with practice of the field and of T's needs
+         × (1 + min(CONTACT_MAX, contact_share(R, T) × SPREAD[T.spread]))
+         × scholarship(R) if T.field is Scholarship, else 1   // writing, libraries, schools, printing
+    if keyed roll(seed, R, T, month) < odds:  R learns T
+    it counts as an invention if no realm within CONTACT_DAYS knew T; otherwise it was copied
+```
+
+- [ ] **Practitioners, not population.** The odds grow with the people who actually do the field's work, counted in
+  people (scale invariant): farmers for Food, herders and riders for Animals, workers at the field's recipes for Craft,
+  soldiers who fought this decade for War, builders for Building, sailors and carters for Transport, merchants at hubs
+  for Trade, officials and baronies governed for Rule, scribes, scholars and the literate clergy for Scholarship. A big realm of peasants
+  invents farming techs, not sails. This is Kremer's argument (1993: more people, more inventors) narrowed to the
+  people who could have the idea.
+- [ ] **Scholarship speeds only its own field (decided 2026-11-26).** Writing, libraries, schools, paper and
+  printing raise the odds of Scholarship techs (mathematics leads to geometry, astronomy, maps), never of the trades.
+  Craft, Food, Animals, War, Building, Transport, Trade and Rule advance only through their practitioners, their
+  experience and contact. Outside Scholarship, writing acts through `spread` (a written tech travels farther) and by
+  keeping fragile Scholarship techs through a collapse (below), and Scholarship techs reach the trades only as `needs`
+  (geometry before arches, siege engines and mills) and their own effects (a sky calendar's sowing, astronomy's sea
+  reach). The theory: before ~1700 practical progress came from craftsmen tinkering and training apprentices, not from
+  books (Joel Mokyr, *The Gifts of Athena*, 2002: scholarly "useful knowledge" fed the trades only from the late 1600s;
+  S. R. Epstein, 1998: apprenticeship carried and grew craft skill). How much science drove the later Industrial
+  Revolution is debated; that it barely drove craft before it is the mainstream view. The rare exception, a monk's
+  manual of glass and metalwork (Theophilus Presbyter, ~1100–1120), changes nothing here. Not chosen: a research stat
+  multiplying every roll (a library would make a realm breed better horses).
+- [ ] **Connected beats big.** `contact_share` counts the share of R's trade, border and migration links that already
+  know T, so a small realm on a busy route copies faster than a big one at the edge. It also lets ideas meet: the
+  practitioners term counts practitioners in R's trade partners at `CONTACT_WEIGHT`. This is Henrich's collective brain
+  (2004): the size of the *connected* population sets what a people can keep and invent; Tasmania, cut off by the sea
+  ~10,000 years ago, lost bone tools and fishing.
+- [ ] **Trade techs widen contact, module or not (decided 2026-11-26).** With the trade module off there are no goods
+  flows, so `contact_share` falls back to links by distance; `trade_reach` stretches how far those links carry (in
+  travel days) and `trade_volume` thickens them. So the exchange and transport techs (Seals, Merchant colonies,
+  Caravanserais, Fairs, Cog, Sea insurance) do something in the core and stay core; with the module on, the goods
+  arrivals carry the contact instead. Ideas travel along trade routes: the Silk Road's transmissions (paper, the
+  stirrup), Diamond's argument (1997) that a continent's axis sets how far crops and crafts spread; how much trade
+  weighs against migration and war is debated.
+- [ ] **Catch-up comes free.** Copying (contact) raises the odds up to `1 + CONTACT_MAX` times; inventing has only the
+  base rate. The backward close the gap faster than the leader widens it (Gerschenkron's advantage of backwardness).
+- [ ] **Invent class sets the base.** `RATE[common]` > `RATE[rare]` > `RATE[once]`; `once` is so low it almost always
+  spreads from wherever it first appears.
+- [ ] **The knob is a pace, set by target dates.** `TECH_PACE` scales every `RATE`. At the start the sim works it out so
+  that, on an Earth-like world, the pack's marker techs (writing, iron, the stirrup, paper) first appear somewhere near
+  their Earth dates (`target_year` per marker in `techs.tsv`), as `HEARTH_TARGET` does for hearths. The check is a run,
+  not a promise: markers may land centuries off on another world.
+- [ ] Only rows whose `needs` are met roll, so the work per month is the realm's frontier of a few dozen techs: cheap at
+  a few hundred realms.
+- [ ] Before a realm exists, baronies keep their own list (below) and only tamings roll.
+
+The other ways techs move and fade stay as they were:
+
+1. **Counters.** Edges are measured against the enemy (see [edges](../war/edges.md)): heavy cavalry wins until pikes,
+   longbows or castles. An edge fades even when no one copies it.
+2. **Espionage.** A rare event that steals one tech, mostly `guarded` ones (a later module). Earth's models: monks
+   smuggling silkworm eggs to Byzantium (c. 552 CE); Chinese papermakers captured at Talas (751 CE), which is espionage
+   by conquest.
+3. **Loss in collapse.** A collapsing realm can lose `fragile` techs whose inputs or institutions are gone (Rome's
+   concrete and roads, Mycenaean writing): dark ages, and history that doesn't only go up. Skill going to zero is the
+   trigger (below). Books outlast workshops: a realm with Libraries, or a clergy's monastic lands inside it
+   ([religion](../religion/README.md#what-a-faith-does-for-scholarship-decided-2026-11-26)), keeps its fragile
+   **Scholarship** techs; craft techs still go with their skill.
+
+### Before a realm: techs per barony
+
+**Decided 2026-11-26.** A barony that hasn't switched on has no realm to earn research, so it keeps a short list of
+the techs its people know:
+
+- [ ] Every barony starts with the common start (fire, chipped stone, hunting, gathering, dogs, gift exchange).
+- [ ] It gains a taming by the [hearth roll](neolithic.md#where-farming-begins-the-hearth-roll), by settlers who
+  bring it (their source barony's list, weighted by how many came), or by foragers taking up what their farming
+  neighbours know (the adoption roll in [population](../realms/population.md#people-by-way-of-life-foragers-farmers-herders)).
+- [ ] When the barony switches on, its new polity starts with that list; from then on it learns as a realm, as above.
+  A barony that joins a realm brings its list, and contact spreads it inside the realm.
+- [ ] A short bitset per barony: cheap at 30–60k baronies.
+
+## Learning by doing
+
+There is no research pool. **A realm learns most in the fields it practises**, so its direction comes from
+its land and its history, not from a knob: a steppe people at war learns war and animals, a delta kingdom learns food
+and building, a coast of merchants learns transport and trade.
+
+**Experience per field.** Each tick every field earns experience from what the realm actually did:
+
+| Field | Earns experience from |
+|---|---|
+| Food | Grain and root yield (people fed); blights and locusts suffered |
+| Animals | Herds and horses kept, ridden and bred; animal plagues suffered |
+| Craft | Recipes run (goods made), weighted by skill |
+| War | Battles and sieges fought, **more when lost** (a beaten realm learns fastest) |
+| Building | Walls, monuments, castles, roads and canals built |
+| Transport | Distance traded, length of coast and river used |
+| Trade | Trade volume, markets and hubs held, tolls collected |
+| Rule | Baronies held, distance from the capital governed, peoples ruled; faster under fiscal stress (Tilly: war made the state) |
+| Scholarship | Towns, writing, libraries and schools; the clergy's houses and schools ([religion](../religion/README.md#what-a-faith-does-for-scholarship-decided-2026-11-26)); epidemics suffered (for medicine and the disease branch) |
+
+Experience raises the odds of every tech in that field (the `experience` term in the roll), and raises them most for
+techs whose prerequisites have been **in use** longest. Bronze cast for three centuries makes lost-wax casting cheap; bronze known but never cast doesn't. All
+experience is counted in people and goods, never in baronies or cells, so it is scale invariant.
+
+**The learning curve.** The odds rise by a fixed share each time experience doubles (Wright's law: about 20% per
+doubling for aircraft in 1936, the same shape seen since in ships, chips and solar panels; Arrow's "learning by doing",
+1962). So the first centuries of practice matter most, and an old lead flattens out, which helps catch-up.
+
+**Skill: learning by doing at the workshop.** Every recipe running in a barony carries a **skill** that rises with use
+and fades when unused:
+
+- Skill raises the **quality** of what it makes (the quality roll of a source is the land; skill is the people).
+  Damascus blades, Flemish cloth and Song porcelain are long-practised skill on good material.
+- Some edges need skill as well as a tech: longbows (decades of training), horse archery (a childhood in the saddle),
+  wayfinding. Knowing the tech without the skill gives only a weak edge, which is why a farming realm hires horse
+  archers instead of fielding its own.
+- **Skill moves with people.** Conquest, migration and captured craftsmen carry it (Talas, 751 CE; Timur moving the
+  craftsmen of conquered cities to Samarkand). Copying a tech by contact gives the tech but not the skill; skill has to
+  be earned again or brought in.
+- **Skill is lost before the tech is.** A collapse empties the workshops first; once skill hits zero, a `fragile` tech
+  can be forgotten. This makes dark ages come from the ground up rather than from a die roll.
+
+**Knobs:** none per realm. A culture flavour can carry a small lean (a warrior culture earns war experience a little
+faster), and `TECH_PACE` scales everything.
+
+## Data
+
+| File | Columns |
+|---|---|
+| `techs.tsv` | The columns above, with `target_year` on the marker techs |
+| `pack.tsv` | `RATE` per invent class (derived from `TECH_PACE`), `TECH_PACE`, `SPREAD` per spread class, `CONTACT_MAX` (~4: copying up to five times likelier than inventing), `CONTACT_WEIGHT`, `CONTACT_DAYS` |

@@ -1,0 +1,230 @@
+# Diplomacy: deciders, vassals and titles
+
+Part of [diplomacy](README.md). **Status: proposed, 2026-11-25.** Numbers are placeholders for the data pack.
+
+## Scope
+
+**In:** who makes war and diplomacy decisions; what yielding to a demand does; how counties, duchies and kingdoms are
+created and remembered; when a vassal or tributary leaves.
+**Out:** the demand itself ([causes](../war/causes.md#demand-yield-or-fight-outline)), how vassals' men turn out
+([scope](../war/scope.md)), whether a revolt wins and its outcomes ([order](../realms/stability/order.md)).
+
+## Rules
+
+A box is ticked when the rule is built and tested. Each group is a feature
+([features](../modules.md#features-inside-modules)).
+
+### Only independent rulers decide (core)
+
+- [ ] A **realm** is an independent ruler and everything under him. Only realms run the war and diplomacy steps.
+- [ ] A **vassal** doesn't choose wars or allies. His overlord does; he is called up ([scope](../war/scope.md)).
+- [ ] So the number of deciders falls as vassals are gathered: thousands of independent baronies at the start, a few
+  dozen to a few hundred realms later.
+
+### Yielding makes a vassal or a tributary (core)
+
+```
+on demand(R → T) answered with yield:
+    if R.rank > T.rank:  T becomes R's vassal      // T's realm joins R's tree under its own holder
+    else:                T pays tribute to R        // TRIBUTE_SHARE of T's yearly revenue, for TRIBUTE_YEARS
+```
+
+- [ ] Both are **treaties** ([treaties](treaties.md)) of kind `vassalage` (no end year) or `tribute` (`TRIBUTE_YEARS`).
+  Leaving one is a treaty break, with the same distrust and grievance.
+- [ ] A vassal keeps its holder and its own land; its realm is now part of R's.
+- [ ] Tribute goes into R's treasury each year (or into its stores, without the treasury module).
+- [ ] Tribute is taken from production, not only from the surplus: a loser can be made to pay more than it can spare,
+  which cuts into its own food and treasury.
+- [ ] A conquered seat (war, not yield) goes to the realm that started the war, as held land.
+
+### Titles grow out of the tree (core)
+
+Nothing above the barony is drawn in advance. A **title is what a ruler actually holds**: a baron who gathers the
+baronies around him as vassals becomes a count, and his county is those baronies; a count who gathers counts becomes a
+duke, and so on. A culture's [title ladder](../cultures/titles.md) only names the rank.
+
+```
+yearly, per holder H:
+    top = the highest rank among H's direct vassals
+    if H has >= MIN_VASSALS direct vassals of rank top:   H.rank = top + 1     // creates the new title, named for H's seat
+    else:                                                 H.rank = max(H.rank − 1 if lapsing, top)
+```
+
+- [ ] **Rank counts vassals, not land.** A baron is rank 1; a holder over barons is rank 2 (count), over counts rank 3
+  (duke), and so on. Rank decides what he may claim ([scope](../war/scope.md)) and how his host is called (through each
+  tier of vassals).
+- [ ] Creating a title gives the people's and lords' meters a one-off bonus (`TITLE_MOOD`) that fades over a few years.
+- [ ] A holder whose vassals fall below `MIN_VASSALS` of his tier for `LAPSE_YEARS` drops a rank; the title goes
+  **dormant** (below), not away.
+- [ ] Before states the same rule runs: band, tribe and chiefdom are only the culture's names for the lower ranks.
+
+### Two titles, one holder (core)
+
+- [ ] **Personal union:** one holder record can hold several titles of the same rank (by conquest, restoring a dormant
+  title, or a vassal title whose own holder died out). Each title keeps its own footprint, law and seat.
+- [ ] Each extra title of his own rank counts toward his `MIN_VASSALS` for the rank above, so a holder of two kingdoms
+  is an emperor.
+- [ ] The union breaks at succession when the titles' laws differ: each title goes by its own law, and the shares can
+  end up with different holders.
+
+### A split succession splits along the tree (core)
+
+The core's split law ([succession](../realms/stability/succession.md)) divides a title at a holder's death. No children
+are simulated: the number of shares is the law's roll (more with *Many heirs*). The split follows the tree:
+
+```
+on a split succession of title T into N shares:
+    blocks = T's direct vassal titles, plus T's demesne as one block
+    deal the blocks into N shares, biggest block first, each to the share with the fewest people so far
+    the share holding T's seat keeps T; every other share becomes a new title of T's rank,
+        footprint = its blocks, seat = the best-scored seat among them, a fresh holder of the same dynasty
+```
+
+- [ ] Splits follow borders the realm already has, so nothing is cut through a county (the Treaty of Verdun, 843,
+  divided along existing counts' lands).
+- [ ] Shares can be unequal when the blocks are; that's real, and a grievance for the next war.
+- [ ] The shares are separate realms at once; brothers fighting to rejoin them is the ordinary war rule, with the old
+  title's footprint as the claim.
+- [ ] A title with fewer blocks than shares gives some shares nothing: the roll is capped at the blocks.
+
+### Rank before states: a soft limit and a hard cap (core)
+
+Nothing in the rank rule itself stops a Neolithic chiefdom stacking vassals up to an empire. Two things do:
+
+- [ ] **The soft limit:** without writing and roads, `admin_reach` is short, so the demesne limit and the span (below)
+  hand land down early and the lords' meter falls with distance. Big chiefdoms can form, but they break at the next
+  bad succession (Cahokia, the paramount chiefdoms of Hawaii and Polynesia).
+- [ ] **The hard cap:** without the state tier (writing, or an equivalent record such as the quipu;
+  [structures](../cultures/structures.md)), a holder's rank stops at `STATELESS_MAX_RANK` (placeholder 4). It's a safety
+  net against bad tuning while the numbers are placeholders; if the soft limit works, the cap is rarely reached.
+- [ ] The culture's ladder names the stateless ranks (village, tribe, chiefdom, paramount chiefdom).
+
+### A new village and its mother (core)
+
+**Decided 2026-11-26.** When a barony [switches on](../realms/population.md#how-baronies-are-cut-sized-by-people), it
+becomes a polity. Whether it belongs to the polity its settlers came from depends on that polity's reach, so one rule
+fits every era: Neolithic colonists were independent villages (the LBK had no state to hold them), Greek colonies were
+independent but tied to their mother city, Roman *coloniae* stayed in the state.
+
+```
+on switch-on of barony B:
+    mother M = the realm holding the barony most of B's settlers came from (none for foragers settling down)
+    if M and travel(M's seat → B) <= ADMIN_DAYS × admin_reach(M):
+        B joins M as a vassal barony, under the grants rule below
+    else:
+        B is independent, with a kin tie to M: a treaty of kind `kin` for KIN_YEARS
+            no war between them (declaring one breaks the treaty, with its distrust and grievance)
+            M's demands on B are likelier to be met with yield (KIN_YIELD on the yield odds)
+```
+
+- [ ] In the Neolithic `admin_reach` is tiny, so villages come out independent, linked by kin ties that the
+  [yielding rule](#yielding-makes-a-vassal-or-a-tributary-core) can later turn into chiefdoms. In state eras colonies
+  within reach stay attached.
+- [ ] Foragers settling down (rich foragers, or foragers taking up farming) have no mother: always independent.
+- [ ] Faith, culture and techs come with the people: the barony's own shares and [tech list](../tech/README.md#before-a-realm-techs-per-barony).
+
+### Grants: how the tree gets deep (core)
+
+There are no people to grant land to, only titles: a barony acts as one unit with an abstract holder
+([succession](../realms/stability/succession.md): age, dynasty, a trait or two). So a "grant" is a barony **becoming
+a vassal unit** instead of land run by the crown, and a new middle tier is a **title raised over a cluster**.
+
+```
+yearly, per realm R:
+    demesne(R) = people in the baronies R runs itself
+    while demesne(R) > DEMESNE_PEOPLE × admin_reach(R):
+        the run barony furthest from R's seat (in travel time) becomes a vassal barony
+            on the link's default tenure (structure: inherited, appointed, life grant)
+            with a fresh abstract holder
+    per holder H with more than SPAN direct vassals of one rank:
+        pick the vassal V with the most people in its own tree; take the vassals nearest V's seat
+            (travel time) until the cluster holds MIN_VASSALS..SPAN of them
+        raise V one rank over the cluster: a new title, footprint = the cluster, seat = V's seat
+```
+
+- [ ] **The demesne limit** keeps conquests from staying flat: what the crown can't run, it hands down. The limit is
+  counted in people, so it is scale invariant, and grows with admin techs (writing, roads, a bureaucracy).
+- [ ] **The span** makes counties and duchies out of big realms: kings did create earls and dukes, and empires carved
+  provinces (Roman, Chinese, Inca). Under appointed tenure the raised title is a province; under inherited tenure, a
+  county.
+- [ ] Both run only on the realm's own tree; nobody's choice is simulated. A realm's structure and techs set
+  `DEMESNE_PEOPLE` and `SPAN` (a bureaucratic realm can run more itself and keep a wider span).
+
+### A title remembers its lands (core)
+
+Every title keeps a **footprint**: the baronies it held when it was created. The footprint outlives the realm that made
+it, so the Kingdom of Varnek can survive its dynasty, be claimed, fall apart and be restored.
+
+```
+yearly, per title T:
+    barony held under T for DRIFT_YEARS and not in T's footprint  → joins it (and leaves any other footprint of T's rank)
+    barony in T's footprint, held by someone else for DRIFT_YEARS → leaves it
+```
+
+- [ ] A barony sits in **at most one footprint per rank**, so footprints of one rank never overlap.
+- [ ] A **dormant** title (nobody holds it at its rank) keeps its name and footprint. Anyone holding `RESTORE_SHARE` of
+  its footprint, directly or through vassals, may restore it. A title dormant for `FORGET_YEARS` is forgotten.
+- [ ] Footprints are what claims, war aims and revolt banners point at: a war "for the Duchy of Arn" targets the seats
+  in its footprint, and a breakaway rallies to an old title.
+- [ ] **Strategy:** in target scoring, a target inside a footprint the realm holds or could restore is worth more:
+
+  ```
+  prize(R, T) += TITLE_BONUS   if T lies in a footprint of a title R holds or could restore
+  ```
+
+- [ ] The map can show either: **realms** (who holds what now) or **titles** (the footprints, the "de jure" map), which
+  is drawn by history rather than by terrain.
+
+### Leaving: lords' revolts and breakaways (core)
+
+A vassal or tributary leaves by breaking its treaty. For a vassal this is the [lords'
+revolt](../realms/stability/order.md) that stability already has; this rule only says when it starts and how it is
+fought.
+
+```
+yearly, per vassal V of overlord O (and per tributary, against the realm it pays):
+    angry  = V's lords' meter in the revolt band                 // stability's trigger
+    greedy = V.war_pressure > LEAVE_PRESSURE and host(V) > own_levy(O) × LEAVE_RATIO
+    if angry or greedy:  V breaks its treaty
+on break:
+    every other vassal of O whose lords' meter is in unrest or worse, and who shares V's banner, may join V
+    the rebels fight O as a war on the normal rules (war/), at their own scale
+    won:   V and those who joined become independent, or the banner's claimant takes O's title
+    lost:  stability's crushed or bought off; V stays, its title may be taken away
+```
+
+- [ ] A tributary that stops paying is the same break with no meter check: it stops when it feels strong enough, and
+  the realm it paid gets a grievance, which usually means war.
+- [ ] Many barons against one count, or a duchy falling apart, is the same rule: each joining vassal rolls on its own
+  meter and banner.
+
+### Names: places keep their first names (decided 2026-11-26)
+
+- [ ] **Each culture speaks its own sounds.** When a culture forms it rolls a sound set (onsets, vowels, endings) in
+  its flavour's style, and every name it gives comes from that set. A culture that
+  [splits](../cultures/README.md#ethnogenesis) hands its set to both halves with a few sounds drifted, so the two
+  peoples' names still sound related, as Spanish and Italian names do. This is the Language axis made audible.
+- [ ] **A place is named by its first settlers** and keeps that name under later owners. Earth: the Thames and the
+  Avon are older than the English; the Guadalquivir is *al-wādī al-kabīr*; Massachusetts and the Mississippi kept
+  their first peoples' names. A conqueror renames only by a small chance, `RENAME`, which is higher for a town it
+  founds or a seat it moves to.
+- [ ] **A title takes its seat's name** with its ladder's rank word, from `titles.tsv` ("the Duchy of Varnek"), and
+  keeps it for its life even if its seat moves (Wessex kept its name long after Winchester).
+- [ ] **King tier and up take a region's name** when the title's core holds most of a named region (the states layer
+  names them): Bohemia and Normandy, against the Kingdom of Jerusalem, named for its seat.
+- [ ] **The realm carries its top title's name;** a dynasty is named for its founder's seat, in the founder's sounds
+  (Habsburg, the Capetians' Paris).
+- [ ] Not chosen: renaming everything on conquest (it would wipe out the layers of names that make a map read as old).
+- [ ] **Off:** names follow the present owner's sounds.
+
+## Needs clarifying
+
+- ~~**Headcount links**~~ (decided 2026-11-26: [rank by riders led](../nomads/README.md#rank-by-riders-led-decided-2026-11-26), in the nomads module).
+  Until then nomads hold land and rank by vassals like everyone else.
+- ~~**Naming** a title~~ (decided 2026-11-26: [names](#names-places-keep-their-first-names-decided-2026-11-26)).
+
+## Data
+
+| File | Columns |
+|---|---|
+| `pack.tsv` | `TRIBUTE_SHARE`, `TRIBUTE_YEARS`, `ADMIN_DAYS`, `KIN_YEARS`, `KIN_YIELD`, `MIN_VASSALS` (placeholder 2), `STATELESS_MAX_RANK` (4), `SPAN` (~8), `DEMESNE_PEOPLE`, `LAPSE_YEARS`, `DRIFT_YEARS` (~100), `RESTORE_SHARE` (0.5), `FORGET_YEARS`, `TITLE_MOOD`, `TITLE_BONUS`, `LEAVE_PRESSURE`, `LEAVE_RATIO`, `RENAME` |

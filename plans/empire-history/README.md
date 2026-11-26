@@ -1,0 +1,127 @@
+# Empire history — design (fork addition)
+
+Status: **design, nothing built yet.** Collected from a design conversation on 2026-11-25. This file is the overview;
+the tables live beside it, one topic per file:
+
+| Folder | File | Goes into | What it holds |
+|---|---|---|---|
+| `cultures/` | [README.md](cultures/README.md) | `pack.tsv` | Cultures: peoples on the faith drift engine, language and inheritance axes, assimilation, ethnogenesis; the flavour rides on them |
+| | [titles.md](cultures/titles.md) | `titles.tsv` | Title ladders per culture flavour |
+| | [structures.md](cultures/structures.md) | `cultures.tsv` | Pre-state tiers and how realms are held together |
+| | [ways-of-life.md](cultures/ways-of-life.md) | `cultures.tsv` | Ways of life, which biome forces which |
+| `economy/` | [goods.md](economy/goods.md) | `goods.tsv` | The ~30 goods, their properties, what the repo already has |
+| | [livestock.md](economy/livestock.md), [crops.md](economy/crops.md) | `sources.tsv` | Tamed animals and plants, wild ranges |
+| | [sources-to-add.md](economy/sources-to-add.md) | `sources.tsv` | Sources the world layers don't place yet |
+| | [recipes.md](economy/recipes.md) | `recipes.tsv` | Refined goods |
+| | [production.md](economy/production.md) | `goods.tsv`, `recipes.tsv` | Needs, workshops, location by weight, quality tiers and chains, skill clusters, strategic premium, luxuries |
+| | [trade.md](economy/trade.md) | (techs) | Hubs and catchments, hub-to-hub flow, routes that open with use, roads that grow with traffic, one currency, the eras |
+| `war/` | [README.md](war/README.md) (index), [causes.md](war/causes.md), [army.md](war/army.md), [battle.md](war/battle.md), [edges.md](war/edges.md) | `edges.tsv` | Why wars start (war pressure), how they are fought; military edges and their counters |
+| `diplomacy/` | [README.md](diplomacy/README.md) (index), [vassals.md](diplomacy/vassals.md), [alliances.md](diplomacy/alliances.md), [treaties.md](diplomacy/treaties.md) | (pack weights) | Who decides; yielding makes vassals or tributaries; titles form from the land; alliances, calls to arms, deterrence; peace, truces, market access |
+| `realms/` | [stability/](realms/stability/README.md): [meters](realms/stability/meters.md), [order](realms/stability/order.md), [factors](realms/stability/factors.md), [succession](realms/stability/succession.md) | `traits.tsv`, pack weights | Two mood meters (people and lords) with expectations, bands, blame and banners: why realms hold or break; holders with traits and succession |
+| | [population.md](realms/population.md) | (pack weights) | Places inside baronies, growth towards land and jobs caps, attraction, layered migration, the urban graveyard |
+| | [fortifications.md](realms/fortifications.md) | `pack.tsv` | Walls and forts on places and fort sites: levels, when built, what they do |
+| | [food.md](realms/food.md) | (pack weights) | The harvest from the Food tab's potential, skill per staple, bad years, stores, getting food to people, the seed trap |
+| | [treasury.md](realms/treasury.md) | (pack weights) | Reserve, taxes by structure, debt and debasement, the death spiral and its responses; how fiscal techs plug in |
+| `religion/` | [README.md](religion/README.md) | `doctrines.tsv` | Faiths: a layer across realms, drift on doctrine axes, clergies on three fronts (other faiths, drift, hollowness) |
+| `disease/` | [README.md](disease/README.md) | (pack weights) | Disease: a layer across realms, crowd diseases, spread along trade, immunity and virgin soil |
+| `nomads/` | [README.md](nomads/README.md) | — | **Designed:** steppe and desert peoples as a module: rank by riders, pastures, the Pasture demand, the unifier |
+| `life/` | [README.md](life/README.md) | — | **In design:** rolled plants and animals, filling the roles Earth's species fill by default |
+| `slavery/` | [README.md](slavery/README.md) | — | **Designed:** the unfree as a share of a barony's people, made where land is cheap and labour scarce; captives, debt and birth; sold along trade's routes; fades by its causes (trimmed 2026-11-26) |
+| `world/` | [shocks.md](world/shocks.md) | (pack rates) | Climate shocks: volcanic winters from the world's own volcanoes, slow warm and cold centuries |
+| `world/` | [sea.md](world/sea.md) | (pack rates) | The sea: one travel graph for land and water, lanes gated by tech, seasonal winds, fleet strength |
+| (top) | [modules.md](modules.md) | `pack.tsv` | Every mechanic past a small core is a module: what each needs, what it's like when off, presets |
+| (top) | [build.md](build.md) | — | The build plan: a walking skeleton first (Lean preset), then phases that deepen one system each |
+| `tech/` | [README.md](tech/README.md) | `techs.tsv` | Tech columns, effects, stats, how techs are earned, learning by doing |
+| | [neolithic.md](tech/neolithic.md), [bronze-age.md](tech/bronze-age.md), [iron-age.md](tech/iron-age.md), [castle-era.md](tech/castle-era.md) | `techs.tsv` | The techs, era by era |
+
+## Why
+
+Today's States step (`v2/js/evolution/states-*.js`, run on Generate's finished world) places empires in one go, and the
+results don't convince. **States is version 1, a placeholder this history replaces** (decided 2026-11-26): nothing in
+this design keeps in step with it. Which of its code is lifted while building (the regions' grow for barony borders,
+haul costs, the deposit tables, the drawing: the tan overlay, road smoothing, names, cards; the worker plumbing) is
+decided piece by piece then, not here.
+The aim is a **proper history of peoples**, played like Evolution's tectonic history: realms
+grow from a few starting places, rise, meet, fight, borrow from each other and fall, and the timeline can be scrubbed.
+The fun to protect: watching empires collapse in fast-forward because a neighbour got bronze weapons, stirrups or
+castles.
+
+It targets **Generate's present-day world** (the fork's people layers; Evolution can be ignored for now). Everything
+stays adjustable and rerollable by knobs.
+
+## Decisions so far
+
+| Decision | Choice |
+|---|---|
+| Start | **First farming (Neolithic, ~10,000 BCE on Earth's clock).** Hunter-gatherers (foragers) are everywhere at the start. Each barony counts its people per way of life (foragers, farmers, herders), so frontiers are mixed, foragers push back, and rich coastal foragers form chiefdoms without farming (decided 2026-11-26, [population](realms/population.md#people-by-way-of-life-foragers-farmers-herders)). |
+| End | **Castle era, before gunpowder (~1,450 CE).** Later eras come as packs that extend this one. |
+| Smallest unit | A **barony**, sized by **people, not area** (decided 2026-11-26): each holds about the same land that can feed people (the Food tab's People at castle-era potential), so ~15 km across in rich farmland and huge in desert or steppe, within a minimum and a maximum size in travel days. Land that feeds nobody is wilderness. Shapes are cut once, up front; a barony **switches on** when settled. Borders follow the land with the States regions' grow (tolls on crests and big rivers), at barony size. See [population](realms/population.md#how-baronies-are-cut-sized-by-people). |
+| Hierarchy | Built bottom up: barony → county → duchy → kingdom → empire. Nothing above the barony is drawn in advance: a holder with enough vassals of one rank becomes the rank above, and each title remembers the baronies it held (its footprint) so it can be claimed and restored (decided 2026-11-26, [vassals](diplomacy/vassals.md#titles-grow-out-of-the-tree-core)). A culture's title ladder only names the ranks. Before states: band → tribe → chiefdom. |
+| Cultures | **Real cultures as flavour only.** Names are generated in a culture's style; no real culture's name appears on the map. The cultures themselves are generated peoples, a layer across realms that drifts like faiths ([cultures](cultures/README.md)). |
+| Culture choice | The **biome sets each barony's mix of ways of life** (nearly pure at the extremes, mixed in the temperate middle); a culture's dominant way of life narrows its flavours; the seed picks one. |
+| Goods | **About 30 tradeable goods**, each with properties; the ~90 detailed names (Burgundy wine, Ferghana horses, bog iron) are **flavour** on the map. |
+| Quality | Each source site rolls a **size and a quality**; quality gives the flavour name and can raise the good's value by a step. |
+| Data | **Everything specific lives in TSV data packs**, so alien planets and later eras need no code change. |
+| Tech | A **tech tree** per realm, with spread by contact, catch-up, counters, espionage and loss in collapse. |
+| Research | **A monthly roll per tech**, likelier with the people who practise its field, experience and contact; copying beats inventing. Scholarship (writing, libraries, schools) speeds only its own field; the trades learn at the bench. **Learning by doing:** workshop skill moves with people. One pace knob, tuned to marker dates; none per realm. |
+| Faiths | **Their own layer across realms**, not a tech field. Real faiths are flavour only; organised clergies can act as powers across realms. |
+
+## Eras and time
+
+How time runs (a month per tick, cadences, the speed slider, keyframes): [engine/time.md](engine/time.md).
+
+| Era | Earth years | What happens | Tiers available |
+|---|---|---|---|
+| Neolithic | 10,000–3,300 BCE | Farming spreads from hearths; villages, tribes, chiefdoms; obsidian, flint and shells passed hand to hand | Band → tribe → chiefdom |
+| Bronze Age | 3,300–1,200 BCE | Cities, writing, kings, first empires; chariots; tin and copper shipped far, palaces gather and hand out goods | Up to king, first emperors |
+| Iron Age and classical | 1,200 BCE–500 CE | Iron is common, armies grow; riding gives steppe nomads; great empires; coins, markets, the first long routes | All |
+| Castle era | 500–1,450 CE | Feudal realms, castles; the long routes at their height | All |
+
+Eras and tier unlocks live in `pack.tsv` / `techs.tsv`.
+
+## Trade runs in every era
+
+Trade runs from the first tick (obsidian travelled hundreds of km in the Neolithic). What changes from era to era is how
+far goods go, which goods exist and how they change hands (Polanyi's gifts → palace redistribution → markets), and all
+three come from data: transport techs set trade reach, exchange techs trade volume, and goods name the tech that makes
+them exist. Details and Earth examples: [economy/trade.md](economy/trade.md).
+
+## The engine
+
+| File | What it holds |
+|---|---|
+| [engine/packs.md](engine/packs.md) | Data packs: the files, conditions and effects |
+| [engine/time.md](engine/time.md) | A month per tick, module cadences, the speed slider, keyframes, workers |
+| [engine/tick.md](engine/tick.md) | What happens each step, in order |
+| [engine/playback.md](engine/playback.md) | Watching it: running ahead, following realms, notifications and auto-slow, frames and keyframes |
+| [engine/scorecard.md](engine/scorecard.md) | Judging a history: health checks, recurring patterns, continents as experiments, Earth as one draw; the tuner and its guards |
+| [modules.md](modules.md) | Core and modules, phases, decide-then-join |
+
+## How it starts: hearths
+
+1. **Wild ancestors.** Sources carry a `wild_range`: big-seeded wild grasses in seasonal climates, wild rice in the
+   monsoon, wild cattle and horses on grassland, and so on. A good exists only once it is tamed, then spreads with
+   people.
+2. **Hearths.** Farming starts only where wild ancestors worth taming live. Earth had roughly 7–10 independent centres
+   (Fertile Crescent, China, New Guinea, Mesoamerica, Andes, Sahel, Ethiopia, eastern North America). Hearths aren't
+   placed up front: they **emerge during the run** from a monthly roll per forager barony, likelier where the wild
+   ancestors are rich, the foragers settled and crowded, or a cold century presses (decided 2026-11-26,
+   [the hearth roll](tech/neolithic.md#where-farming-begins-the-hearth-roll)). The knob is a target count; dates
+   stagger by themselves. These are the "random locations" empires grow from, but with a cause.
+3. **Spread as a wave of advance.** Farmers grow and their surplus moves outward, at ~1 km a year on easy land
+   (the knob, in km a year). Foragers, another climate and the sea bend it: farming moves easily along a climate belt
+   and slowly across belts, so east–west spread emerges with no special code (decided 2026-11-26,
+   [the farming front](realms/population.md#the-farming-front-a-wave-of-advance)).
+4. **No wild horses, no horse peoples.** A continent without wild horses or oxen has none until contact (maize
+   civilisations without draught animals). A steppe with no wild horses gives no steppe nomads.
+
+## Still open
+
+- The numbers left in each file's Still open list: [religion](religion/README.md),
+  [stability](realms/stability/README.md), [population](realms/population.md), [cultures](cultures/README.md),
+  [disease](disease/README.md) and the rest. Their design questions are decided (2026-11-26).
+- The later modules: ~~[nomads](nomads/README.md)~~ (designed 2026-11-26), ~~[slavery](slavery/README.md)~~ (designed and trimmed 2026-11-26); ~~fleets and piracy~~ (folded into the core 2026-11-26: [piracy](realms/stability/order.md#piracy-lawlessness-at-sea-core), [raids by sea](war/raids.md#how-a-raid-runs-core)); [rolled life](life/README.md) in design
+  ([modules](modules.md)).
+- **A pass on the tech tree** once the stability factors are honed: the treasury's mappings in the era tables are a
+  first cut.
+- ~~The pack checker's name~~ (decided 2026-11-26: one [`check-pack.mjs`](engine/packs.md) for the whole pack). Packs live in `v2/data/packs/` (decided 2026-11-26).
