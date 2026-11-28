@@ -18,6 +18,7 @@ import { PROJECTION_GLSL, projectionUniforms } from '../view/projection-glsl.js'
 import { CLOUDS, CLOUD_GLSL, MAX_STORMS, scaleOf, driftRadPerS, cloudNoiseTexture, prepareCloudNoise, cloudEdges, cloudQuantileList, cloudStormsAt } from '../view/clouds.js';
 import { REGION_GLSL, regionUniforms, regionTexture } from './region-glsl.js';
 import { PIECE_GLSL, pieceUniforms } from './piece-glsl.js';
+import { HISTORY_GLSL, historyUniforms } from './history-glsl.js';
 import { drawnPointAt } from './globe-hit.js';
 
 const GLINT = new THREE.Color(0x4488bb).multiplyScalar(0.5 * 0.55);    // (the sea's specular: V1's water sphere's)
@@ -109,7 +110,7 @@ export class GlobeView {
         this.scene.add(this.globe);
         // (a patch: tiles of the planet painted sharper, laid over the texture where they are — putPatchTile)
         this.patch = { uPatchSlot: { value: 1 } };
-        Object.assign(this.patch, regionUniforms(THREE), pieceUniforms(THREE));
+        Object.assign(this.patch, regionUniforms(THREE), pieceUniforms(THREE), historyUniforms(THREE));
         for (const k of [0, 1]) Object.assign(this.patch, { [`uPatchAtl${k}`]: { value: null }, [`uPatchTab${k}`]: { value: null }, [`uPatchRange${k}`]: { value: new THREE.Vector4() }, [`uPatchGrid${k}`]: { value: new THREE.Vector4() } });
         this.patchLayers = [0, 1].map(() => ({ atl: null, tab: null, cols: 0, rows: 0, range: null }));
         // (the texture read where each pixel looks — its place on the sphere, not the sphere mesh's UVs, which smear across
@@ -127,7 +128,7 @@ export class GlobeView {
                 .replace('#include <common>', '#include <common>\nvarying vec3 vSphere;')
                 .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSphere = position;');
             shader.fragmentShader = shader.fragmentShader
-                .replace('#include <common>', `#include <common>\nvarying vec3 vSphere;\n${ANGLE_GLSL}\n${PATCH_GLSL}\n${REGION_GLSL}\n${PIECE_GLSL}`)
+                .replace('#include <common>', `#include <common>\nvarying vec3 vSphere;\n${ANGLE_GLSL}\n${PATCH_GLSL}\n${REGION_GLSL}\n${PIECE_GLSL}\n${HISTORY_GLSL}`)
                 .replace('#include <map_fragment>', `vec3 sd = normalize(vSphere);
     vec2 tcS = vec2(fract(angleAt(sd.z, -sd.x) / 6.283185307179586), 1.0 - angleAt(length(sd.xz), sd.y) / 3.141592653589793);
     vec2 gxS = dFdx(tcS), gyS = dFdy(tcS);
@@ -138,7 +139,7 @@ export class GlobeView {
 #ifdef USE_MAP
     vec4 sampledDiffuseColor = withPatch(textureGrad(map, tcS, gxS, gyS), tcS);
     diffuseColor *= sampledDiffuseColor;
-    diffuseColor.rgb = withRegion(withPieces(diffuseColor.rgb, tcS), tcS, gxR, gyR);
+    diffuseColor.rgb = withRegion(withPieces(withHistory(diffuseColor.rgb, tcS), tcS), tcS, gxR, gyR);
 #endif`)
                 .replace('#include <specularmap_fragment>', `float specularStrength;
 #ifdef USE_SPECULARMAP
@@ -601,6 +602,34 @@ void main() {
     /** The piece under the pointer (−1: none). */
     setPieceHover(id) { this.patch.uPieceHover.value = id < 0 ? -2 : id; this._dirty = true; }
 
+    // ── (fork addition) Generate's History overlay, drawn by the shader over the picture (HISTORY_GLSL; v2/js/history/history-layer.js) ──
+    /** The barony + 1 under each texel of a W × H grid (RGBA bytes, RGB the number, the first row the south), or null. */
+    setHistoryGrid(data, W, H) {
+        const U = this.patch;
+        U.uHistId.value?.dispose();
+        U.uHistId.value = regionTexture(THREE, data, W, H);
+        if (data) U.uHistSize.value.setX(W).setY(H);
+        else U.uHistOn.value = 0;
+        this._dirty = true;
+    }
+    /** Each barony's realm colour (RGB sRGB, A 255: held) and holder + 1 (RGB), W-wide grids of `rows` rows. */
+    setHistoryState(fill, hold, W, rows) {
+        const U = this.patch;
+        for (const [k, bytes] of [['uHistFill', fill], ['uHistHold', hold]]) {
+            const t = U[k].value;
+            if (t && t.image.width === W && t.image.height === rows) { t.image.data.set(bytes); t.needsUpdate = true; }
+            else { t?.dispose(); U[k].value = regionTexture(THREE, bytes, W, rows); }
+        }
+        U.uHistSize.value.setZ(W).setW(rows);
+        this._dirty = true;
+    }
+    /** The overlay shown (once a grid and a state are sent) or not; `ink`: its lines' colour (sRGB 0…1). */
+    setHistoryShown(on, ink) {
+        const U = this.patch, v = on && U.uHistId.value && U.uHistFill.value ? 1 : 0;
+        if (ink) U.uHistInk.value.set(ink[0], ink[1], ink[2]);
+        if (U.uHistOn.value !== v) { U.uHistOn.value = v; this._dirty = true; }
+    }
+
     /** Crisp texels (sim cells, the default) or smoothly filtered ones (shaded terrain) — a canvas's texture. */
     setSmooth(on) {
         const filter = on ? THREE.LinearFilter : THREE.NearestFilter;
@@ -640,6 +669,7 @@ void main() {
 ${PATCH_GLSL}
 ${REGION_GLSL}
 ${PIECE_GLSL}
+${HISTORY_GLSL}
 ${PROJECTION_GLSL}
 ${CLOUD_GLSL}
 uniform vec4 uCloudOp; uniform vec2 uCloudGrey; uniform float uCloudOn, uCloudLight, uCloudLit, uCloudShadow, uCloudShadowOn, uCloudShadowStep;
@@ -680,7 +710,7 @@ void main() {
     if (!on) discard;
 #if __VERSION__ >= 300
     gl_FragColor = withPatch(textureGrad(map, tc, gx, gy), tc);
-    gl_FragColor.rgb = withRegion(withPieces(gl_FragColor.rgb, tc), tc, gx, gy);
+    gl_FragColor.rgb = withRegion(withPieces(withHistory(gl_FragColor.rgb, tc), tc), tc, gx, gy);
 #else
     gl_FragColor = withPatch(texture2D(map, tc), tc);
 #endif

@@ -56,6 +56,44 @@ sea lane edge (port P → port Q):
 - [ ] Boats are cheaper per tonne-km than any land haul, so heavy goods and big armies prefer water once it's open
   ([location by weight](../economy/production.md#location-by-weight)).
 
+### What a step costs: City size's haul, opened by tech (core; decided 2026-11-28)
+
+The graph isn't built from scratch. City size already finds what a place can reach by cart, river, lake and sea on
+Generate's world ([city-haul.js](../../../v2/js/evolution/city-haul.js),
+[city-view.js](../../../v2/js/evolution/city-view.js); [City size](../../../docs/evolution.md)), and the history reuses
+that machinery, so both agree on what's near.
+
+```
+reused from City size:
+    the water cells        sea, lakes, and rivers from HAUL.navQ (50 m³/s): the rivers' NAVIGABLE_FLOW
+    the cart leg           km by land to the nearest water (a chamfer distance, round the world east–west)
+    the waterways          a shortest-path search over a water grid kept about square at every latitude
+    the land               plain km at CART_KM (25 km a day); no slope or forest, as City size
+each step carries two numbers:
+    cost   in cart-days    land 1 a cart-km; river, lake and sea at HAUL's rates        // trade's mode_rate
+    days   of travel       land km ÷ CART_KM; water km ÷ sail_km_per_day (the hull table below)
+a water step is open to a realm only by what it knows:
+    sea                    where its open-water leg <= the realm's open_leg, and not under sea ice
+    rivers and lakes       with the Dugout canoe (tech/neolithic.md); rafts and skin boats don't open them
+```
+
+- [ ] **At the start, mostly walking.** Every people knows only rafts and skin boats: land at 25 km a day, plus sea
+  hops of 60 km or less at 30 km a day. Wider seas and every river and lake are closed until boats are researched, so
+  the [seeding](../realms/population.md#how-peoples-appear-one-seeding-at-the-start-core) and the first farming front
+  run by land, and an island beyond a raft's leg starts with its own people or none.
+- [ ] **City size's cheap water arrives with the hulls.** `HAUL`'s rates (sea a twentieth of a cart-km, river a fifth)
+  are what medieval ships and barges cost; the history applies them only once a realm has the boats. Before that, a
+  water step it can't take doesn't exist for it.
+- [ ] **Cost and time are separate.** Cost (cart-days) is what trade's flow and a city's food haul pay; days are what
+  migration, the seeding gap, `admin_reach`, `army_reach` and contact read. 500 km of sea is one cart-day of cost but
+  about a week of sailing on plank ships.
+- [ ] **Per realm, by what it knows,** so two neighbours can see different graphs: a seafaring people reaches the island
+  its inland neighbour can't.
+- [ ] **Scale invariant:** km and days only, never cells, as City size already is.
+- [ ] Not chosen: a land speed by terrain (slope, forest, marsh, snow): City size has none, and the two would then
+  disagree on the same map. Using City size's rates from month 0: they'd let a people with no boats travel along every
+  river and coast.
+
 ### Rivers: their own mode on the travel graph (core; decided 2026-11-26)
 
 A river is neither a sea lane (its gates are legs, storms and fleets, none of which apply) nor a road tier (which
@@ -63,7 +101,7 @@ loses its one-way speed and its seasons).
 
 - [ ] **Navigable reaches only:** a river edge exists where the map's river flow passes `NAVIGABLE_FLOW`; smaller
   streams stay land.
-- [ ] **Boats, not sea legs:** a river edge needs a boat tech but never `sea_reach`. Dugouts from the Neolithic;
+- [ ] **Boats, not sea legs:** a river edge needs a boat tech but never `sea_reach`. The [Dugout canoe](../tech/neolithic.md#craft) opens rivers and lakes (rafts and skin boats don't);
   river barges later carry more.
 - [ ] **Cost:** about 5× sea freight and about a sixth of land, in `mode_rate`. Diocletian's Price Edict (301 CE) puts
   sea, river and land at about 1 : 5 : 30–55.

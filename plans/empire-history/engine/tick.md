@@ -7,8 +7,10 @@ cadences are in [modules](../modules.md) and [time](time.md).
 
 - **Climate shocks:** roll this tick's eruptions from the world's volcanoes and step the slow warm-cold swing; shift
   each barony's growing season and yields (see [shocks](../world/shocks.md)).
-- **Grow:** realms expand into neighbouring baronies by cost (rivers easy, mountains and deserts hard, crests as
-  borders).
+- **Grow:** realms gain baronies two ways only: settlers founding a village that joins its mother realm if within reach
+  ([a new village and its mother](../diplomacy/vassals.md#a-new-village-and-its-mother-core)), and war
+  ([why wars start](../war/causes.md#why-wars-start-pressure-that-builds-in-peace)). Distances are
+  [travel](../world/sea.md#what-a-step-costs-city-sizes-haul-opened-by-tech-core-decided-2026-11-28), not terrain cost.
 - **Produce and trade (every era):** goods from sources and recipes; how far a good goes is set by its value per weight
   and how long it keeps, times the realm's trade reach from transport techs.
 - **Research:** experience per field from what the realm did this tick (learning by doing); then a keyed roll per tech

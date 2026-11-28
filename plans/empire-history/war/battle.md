@@ -16,7 +16,7 @@ A war is a run of **campaigns**, one per campaign season per army:
    [army size](army.md#army-size-who-can-be-called-who-actually-comes).
 2. **March.** Each month the army moves along the **cheapest route** from where it stands to the **target seat** (the
    enemy barony seat the demand is about, or the enemy capital). Route cost is travel time on the City-size haul model
-   (by land ~25 km a day, rivers and coasts cheaper; [evolution](../../../docs/evolution.md)).
+   (by land ~25 km a day, rivers and coasts cheaper once the realm has the boats; [what a step costs](../world/sea.md#what-a-step-costs-city-sizes-haul-opened-by-tech-core-decided-2026-11-28)).
 3. **Battle, if the defender gives one.** See below.
 4. **Siege.** A barony changes hands only when its **seat** falls. Towns inside it can hold out on their own.
 5. **Ravage.** An army that isn't fighting or besieging lives off the land and burns it (see

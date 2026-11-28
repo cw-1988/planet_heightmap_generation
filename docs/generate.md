@@ -508,6 +508,36 @@ view itself only the names and roads are drawn, over the rivers and lakes. It sh
 first, and the browser remembers it. Zoomed in, the tiles are tinted at their own resolution so the borders stay sharp.
 On Satellite, the clouds lie over it as over the land.
 
+## History (fork addition, Phase 1)
+
+The **History** switch (in the view strip, beside Regions; `v2/js/history/history-layer.js`) runs the empire history (`plans/empire-history/`) on the
+planet shown, from 10,000 BCE to 1450 CE, one month per step, and plays it as it runs. This is Phase 1, the walking
+skeleton: its numbers are placeholders (`v2/data/packs/earth-castle/pack.tsv`), so the world fills within a few thousand
+years and then barely changes.
+
+- **Start**: the first time the switch is on over a finished planet. The land and its people are read off the planet on the
+  page; the baronies are cut and the history run in a worker (`v2/js/history/history-worker.js`), so the page stays
+  live. A new planet stops it. The same planet and history seed always give the same history.
+- **The map**: each free realm and all its vassals in one of the eight categorical colours, laid over whichever view is
+  shown (Terrain, Satellite, Köppen…), so the globe, every map projection and zoom show it. The globe's shader draws it
+  (`v2/js/app/history-glsl.js`), so every zoomed-in tile shows the same year, and borders run smooth at any zoom. Dark lines are where free realms meet (or a
+  realm meets unheld land or the sea); faint lines inside a colour are its vassals' borders; bare land is held by no
+  one. A realm keeps its colour from one year to the next; when two neighbours clash, the younger one changes.
+- **The card** (docked at the right, as the States infobox):
+  - **Play / Pause** and **Speed** (10, 50, 200 or 1,000 years a second).
+  - **The scrub bar**: any month already simulated (the filled part of the track); the playhead never runs past the
+    simulation.
+  - **The year and the census**: free realms, vassals, baronies held, the biggest realm, people.
+  - **Chronicle**: the latest realms that broke away or fell, newest first; click one to jump to it.
+  - **History seed** and **Run again**: the same planet with another history.
+  - **×** closes the card and turns the switch off.
+- **Not yet**: hovering over or clicking a realm on the planet; export.
+
+On a phone the card sits under the view strip, and its controls are 44 px.
+
+`tuning/history/view.html` is a stand-alone viewer of the same history on a flat map, with a hover readout (see
+`tuning/history/README.md`).
+
 ### World map detail (fork addition)
 
 The globe and the map zoom down to 9.5 m a pixel, with a region's rolling and ridged ground and fractal coasts:

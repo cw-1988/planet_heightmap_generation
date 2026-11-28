@@ -56,7 +56,7 @@ can't field it well without grass and horses, so Byzantium and China hired stepp
 everywhere but works only with tin, which is why the tin routes mattered so much.
 
 **Roles, not species** (decided 2026-11-26): `needs`, `discover` and `use` ask for an animal's or a crop's role
-(`owns mount; grass`), never its species, so a world with [rolled life](../life/README.md) keeps the same tree. See
+(`owns mount; grass`), never its species, so a world with [rolled life](../life/rolled.md) keeps the same tree. See
 [livestock](../economy/livestock.md#roles-not-species-decided-2026-11-26) for the roles.
 
 **Invent:** `common` was invented many times on Earth (pottery, fermenting); `rare` a handful of times (farming,
@@ -124,7 +124,7 @@ A new effect type is a code change; new techs never are.
 ## How techs are earned
 
 **Decided 2026-11-26: a monthly roll per tech, no research pool.** Nobody chooses what to research. Every tech a realm
-could get rolls each month, the same way the [hearth roll](neolithic.md#where-farming-begins-the-hearth-roll) tames
+could get rolls each month, the same way the [hearth roll](neolithic.md#where-farming-begins-the-hearth-roll-foragers-module) tames
 crops, so a tech turns up where the people who would invent it are, and copying is the same roll made likelier by
 contact.
 
@@ -201,9 +201,10 @@ The other ways techs move and fade stay as they were:
 the techs its people know:
 
 - [ ] Every barony starts with the common start (fire, chipped stone, hunting, gathering, dogs, gift exchange).
-- [ ] It gains a taming by the [hearth roll](neolithic.md#where-farming-begins-the-hearth-roll), by settlers who
-  bring it (their source barony's list, weighted by how many came), or by foragers taking up what their farming
-  neighbours know (the adoption roll in [population](../realms/population.md#people-by-way-of-life-foragers-farmers-herders)).
+- [ ] A seeded people starts with Cultivation, and Herding on pasture ([the core](neolithic.md#where-farming-begins-in-the-core-everywhere-at-once)).
+  It gains other tamings by research or from settlers who bring them (their source barony's list, weighted by how many came). With the foragers module, also by the
+  [hearth roll](neolithic.md#where-farming-begins-the-hearth-roll-foragers-module) or by foragers taking up what their
+  farming neighbours know (the adoption roll in [population](../realms/population.md#people-by-way-of-life-foragers-farmers-herders)).
 - [ ] When the barony switches on, its new polity starts with that list; from then on it learns as a realm, as above.
   A barony that joins a realm brings its list, and contact spreads it inside the realm.
 - [ ] A short bitset per barony: cheap at 30–60k baronies.

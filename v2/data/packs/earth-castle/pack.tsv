@@ -1,0 +1,69 @@
+# The earth-castle pack: Earth, 10,000 BCE to 1450 CE. Phase 1 (the walking skeleton): every number is a placeholder
+# with a range for the tuner (tuning/history), never hand-tuned. Columns: kind, id, value, low, high, note.
+# kind: meta (the pack itself), module (value = cadence in months, or off), feature (on or off), knob (a number).
+kind	id	value	low	high	note
+meta	name	Earth, castle era			
+meta	parent	none			no parent: the base pack
+meta	start_year	-10000			10,000 BCE
+meta	end_year	1450			1450 CE
+meta	reads	people,koppen,height,ocean,lake,rivers			the world fields the history reads
+module	population	3			core: growth to the land (phase 2)
+module	food	1			core: the harvest against need (phase 2)
+module	spreading	1			core stub: the farming front (phase 2)
+module	meters	3			core: the two mood meters (phase 4)
+module	war	1			core: pressure, demand, yield or fight (phase 5)
+module	revolt	3			core: bands, banners, breakaways (phase 5)
+module	tech	12			core: empty in Phase 1 (phase 6)
+module	treasury	12			Lean: empty in Phase 1 (phase 3)
+module	traits	off			empty hook
+module	trade	off			empty hook (cadence 3 when built)
+module	religion	off			empty hook (cadence 12 when built)
+module	clergy	off			empty hook; requires religion
+module	culture	off			empty hook (cadence 12 when built)
+module	disease	off			empty hook (cadence 1 when built)
+module	shocks	off			empty hook: climate shocks
+module	foragers	off			empty hook; requires life
+module	nomads	off			empty hook
+module	slavery	off			empty hook
+knob	BARONY_PEOPLE	60000	20000	150000	castle-era potential a barony holds (the Food tab's People with every technique; Earth ~30–60k baronies)
+knob	BARONY_MIN_DAYS	0.5	0.25	1	a barony is at least this many travel days across
+knob	BARONY_MAX_DAYS	3	1.5	6	and at most this many
+knob	WILD_DENSITY	0.5	0.1	2	people per km² at castle-era potential below which land is wilderness
+knob	CART_KM	25	20	30	km a day by land
+knob	SEA_HOP_KM	60	30	120	longest open-water hop before seafaring
+knob	SEA_KM	30	20	60	km a day by boat
+knob	PEOPLE_GAP_DAYS	40	25	60	travel days between seeded peoples
+knob	START_PEOPLE	500	150	1500	people in each seed; never below SETTLE_PEOPLE
+knob	SETTLE_PEOPLE	100	50	300	settlers who found a barony
+knob	FRONT_KM_PER_YEAR	1	0.6	1.5	speed of the farming front (Ammerman and Cavalli-Sforza)
+knob	R_FARM	0.01	0.005	0.015	farmers' growth a year at low density
+knob	R_HERD	0.006	0.003	0.01	herders' growth a year
+knob	R_FORAGE	0.003	0.001	0.005	gatherers' growth a year, on land that only gathering feeds
+knob	ADMIN_DAYS	10	5	20	a realm's reach from its seat, in travel days (stateless)
+knob	ADMIN_REACH	0.3	0.1	1	share of ADMIN_DAYS a stateless realm holds together (admin_reach before any tech)
+knob	ARMY_DAYS	15	5	30	how far a realm looks for a target, in travel days
+knob	KIN_YEARS	50	20	100	years a kin treaty lasts
+knob	KIN_YIELD	0.6	0.3	0.9	kin yield more readily: cost of yielding ×
+knob	WAR_W0	1	0.5	2	war pressure scale
+knob	WAR_K	2	1	3	war pressure shape
+knob	WAR_PEACE	0.02	0.005	0.05	pressure per year of peace
+knob	WAR_LAND	0.5	0	1.5	pressure from land hunger (people against capacity)
+knob	WAR_STAB	0.5	0	1.5	pressure from unhappy lords
+knob	LEVY_SHARE	0.2	0.1	0.3	share of the people who are free men owing service (tribes and chiefdoms)
+knob	BATTLE_GAMMA	1.5	1	2.5	how strongly strength decides a battle
+knob	LOSS_WIN	0.05	0.01	0.1	share of the winner's levy lost
+knob	LOSS_LOSE	0.15	0.05	0.3	share of the loser's levy lost
+knob	FIGHT_DAMAGE	0.1	0.02	0.3	expected damage of a fight, in shares of the target's worth
+knob	YIELD_MOOD	0.1	0	0.3	the meter hit of yielding, in shares of the target's worth
+knob	EXPECT_YEARS	27	20	35	half-life of expectations, in years
+knob	TAX_RATE	0.05	0.02	0.1	share taken by a stateless realm
+knob	TRIBUTE_SHARE	0.05	0.02	0.15	extra share a vassal pays its liege
+knob	W_TAX	300	100	800	people's meter per unit of tax above expected
+knob	W_FOOD	60	20	150	people's meter per unit of food against need above expected
+knob	W_DIST	20	5	50	meter per unit of distance beyond reach
+knob	W_SPOILS	30	10	80	lords' meter per barony won (fading)
+knob	SPOILS_YEARS	20	5	40	half-life of spoils, in years
+knob	REVOLT_P	0.3	0.05	0.8	yearly chance of a revolt at the bottom of the band
+knob	BANNER_MIN	500	100	3000	smallest following (people × depth) that can raise a banner
+knob	STATELESS_MAX_RANK	4	4	4	highest rank stateless realms reach (fixed)
+knob	KEY_SECONDS	2	1	5	compute seconds between keyframes

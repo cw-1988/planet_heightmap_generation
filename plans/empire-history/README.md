@@ -25,7 +25,7 @@ the tables live beside it, one topic per file:
 | `religion/` | [README.md](religion/README.md) | `doctrines.tsv` | Faiths: a layer across realms, drift on doctrine axes, clergies on three fronts (other faiths, drift, hollowness) |
 | `disease/` | [README.md](disease/README.md) | (pack weights) | Disease: a layer across realms, crowd diseases, spread along trade, immunity and virgin soil |
 | `nomads/` | [README.md](nomads/README.md) | — | **Designed:** steppe and desert peoples as a module: rank by riders, pastures, the Pasture demand, the unifier |
-| `life/` | [README.md](life/README.md) | — | **In design:** rolled plants and animals, filling the roles Earth's species fill by default |
+| `life/` | [README.md](life/README.md), [rolled.md](life/rolled.md) | — | **In design:** Earth life first, a fixed list of Earth plants and animals placed by climate as regional resources; rolled life parked as the later target |
 | `slavery/` | [README.md](slavery/README.md) | — | **Designed:** the unfree as a share of a barony's people, made where land is cheap and labour scarce; captives, debt and birth; sold along trade's routes; fades by its causes (trimmed 2026-11-26) |
 | `world/` | [shocks.md](world/shocks.md) | (pack rates) | Climate shocks: volcanic winters from the world's own volcanoes, slow warm and cold centuries |
 | `world/` | [sea.md](world/sea.md) | (pack rates) | The sea: one travel graph for land and water, lanes gated by tech, seasonal winds, fleet strength |
@@ -53,12 +53,12 @@ stays adjustable and rerollable by knobs.
 
 | Decision | Choice |
 |---|---|
-| Start | **First farming (Neolithic, ~10,000 BCE on Earth's clock).** Hunter-gatherers (foragers) are everywhere at the start. Each barony counts its people per way of life (foragers, farmers, herders), so frontiers are mixed, foragers push back, and rich coastal foragers form chiefdoms without farming (decided 2026-11-26, [population](realms/population.md#people-by-way-of-life-foragers-farmers-herders)). |
+| Start | **First farming (Neolithic, ~10,000 BCE on Earth's clock).** In the core, every people is seeded at once at the start, all equal, a minimum travel time from each other, and every one farms from the start; a people is a number of people with a founder's flavour, fed by the Food tab's potential (decided 2026-11-28, [seeding](realms/population.md#how-peoples-appear-one-seeding-at-the-start-core)). The foragers module adds foragers, farmers and herders counted per barony and hearths that emerge from wild ranges ([population](realms/population.md#people-by-way-of-life-foragers-farmers-herders)). |
 | End | **Castle era, before gunpowder (~1,450 CE).** Later eras come as packs that extend this one. |
 | Smallest unit | A **barony**, sized by **people, not area** (decided 2026-11-26): each holds about the same land that can feed people (the Food tab's People at castle-era potential), so ~15 km across in rich farmland and huge in desert or steppe, within a minimum and a maximum size in travel days. Land that feeds nobody is wilderness. Shapes are cut once, up front; a barony **switches on** when settled. Borders follow the land with the States regions' grow (tolls on crests and big rivers), at barony size. See [population](realms/population.md#how-baronies-are-cut-sized-by-people). |
 | Hierarchy | Built bottom up: barony → county → duchy → kingdom → empire. Nothing above the barony is drawn in advance: a holder with enough vassals of one rank becomes the rank above, and each title remembers the baronies it held (its footprint) so it can be claimed and restored (decided 2026-11-26, [vassals](diplomacy/vassals.md#titles-grow-out-of-the-tree-core)). A culture's title ladder only names the ranks. Before states: band → tribe → chiefdom. |
 | Cultures | **Real cultures as flavour only.** Names are generated in a culture's style; no real culture's name appears on the map. The cultures themselves are generated peoples, a layer across realms that drifts like faiths ([cultures](cultures/README.md)). |
-| Culture choice | The **biome sets each barony's mix of ways of life** (nearly pure at the extremes, mixed in the temperate middle); a culture's dominant way of life narrows its flavours; the seed picks one. |
+| Culture choice | A new people's **biome narrows its flavours** (steppe, desert, river, forest, coast); the seed picks one. With the foragers module, the biome sets each barony's mix of ways of life and a culture's dominant way of life narrows its flavours. |
 | Goods | **About 30 tradeable goods**, each with properties; the ~90 detailed names (Burgundy wine, Ferghana horses, bog iron) are **flavour** on the map. |
 | Quality | Each source site rolls a **size and a quality**; quality gives the flavour name and can raise the good's value by a step. |
 | Data | **Everything specific lives in TSV data packs**, so alien planets and later eras need no code change. |
@@ -97,30 +97,32 @@ them exist. Details and Earth examples: [economy/trade.md](economy/trade.md).
 | [engine/scorecard.md](engine/scorecard.md) | Judging a history: health checks, recurring patterns, continents as experiments, Earth as one draw; the tuner and its guards |
 | [modules.md](modules.md) | Core and modules, phases, decide-then-join |
 
-## How it starts: hearths
+## How it starts: one seeding, everyone equal
 
-1. **Wild ancestors.** Sources carry a `wild_range`: big-seeded wild grasses in seasonal climates, wild rice in the
-   monsoon, wild cattle and horses on grassland, and so on. A good exists only once it is tamed, then spreads with
-   people.
-2. **Hearths.** Farming starts only where wild ancestors worth taming live. Earth had roughly 7–10 independent centres
-   (Fertile Crescent, China, New Guinea, Mesoamerica, Andes, Sahel, Ethiopia, eastern North America). Hearths aren't
-   placed up front: they **emerge during the run** from a monthly roll per forager barony, likelier where the wild
-   ancestors are rich, the foragers settled and crowded, or a cold century presses (decided 2026-11-26,
-   [the hearth roll](tech/neolithic.md#where-farming-begins-the-hearth-roll)). The knob is a target count; dates
-   stagger by themselves. These are the "random locations" empires grow from, but with a cause.
-3. **Spread as a wave of advance.** Farmers grow and their surplus moves outward, at ~1 km a year on easy land
-   (the knob, in km a year). Foragers, another climate and the sea bend it: farming moves easily along a climate belt
-   and slowly across belts, so east–west spread emerges with no special code (decided 2026-11-26,
+**Decided 2026-11-28** ([seeding](realms/population.md#how-peoples-appear-one-seeding-at-the-start-core)): the core needs no
+wild plants, animals or foragers, and gives no one a head start.
+
+1. **One seeding at the start.** Peoples are scattered across the land that can feed people, each at least a set
+   travel time from the next, so seas, mountains and deserts fall between them. Each switches on one barony with the
+   same number of people, a handful of villages and a founder's flavour from its biome. These are the "random
+   locations" empires grow from.
+2. **Everyone farms from the start**, at the first farming techniques' potential (herding on pasture). There are no
+   separate hearths: what sorts the peoples is the land and their neighbours, not the dice.
+3. **Spread as a wave of advance.** Farmers grow and their surplus moves outward into the empty baronies between, at
+   ~1 km a year on easy land (the knob, in km a year). Another climate and the sea bend it: farming moves easily along
+   a climate belt and slowly across belts, so east–west spread emerges with no special code (decided 2026-11-26,
    [the farming front](realms/population.md#the-farming-front-a-wave-of-advance)).
-4. **No wild horses, no horse peoples.** A continent without wild horses or oxen has none until contact (maize
-   civilisations without draught animals). A steppe with no wild horses gives no steppe nomads.
+4. **The foragers module** (moved out of the core 2026-11-28) swaps the first two for causes: wild ancestors with a
+   `wild_range`, foragers counted per barony, and staggered hearths that [emerge from a roll](tech/neolithic.md#where-farming-begins-the-hearth-roll-foragers-module)
+   where wild food is rich and foragers settled. It needs the life module's wild ranges. Only then does "no wild
+   horses, no horse peoples" hold.
 
 ## Still open
 
 - The numbers left in each file's Still open list: [religion](religion/README.md),
   [stability](realms/stability/README.md), [population](realms/population.md), [cultures](cultures/README.md),
   [disease](disease/README.md) and the rest. Their design questions are decided (2026-11-26).
-- The later modules: ~~[nomads](nomads/README.md)~~ (designed 2026-11-26), ~~[slavery](slavery/README.md)~~ (designed and trimmed 2026-11-26); ~~fleets and piracy~~ (folded into the core 2026-11-26: [piracy](realms/stability/order.md#piracy-lawlessness-at-sea-core), [raids by sea](war/raids.md#how-a-raid-runs-core)); [rolled life](life/README.md) in design
+- The later modules: ~~[nomads](nomads/README.md)~~ (designed 2026-11-26), ~~[slavery](slavery/README.md)~~ (designed and trimmed 2026-11-26); ~~fleets and piracy~~ (folded into the core 2026-11-26: [piracy](realms/stability/order.md#piracy-lawlessness-at-sea-core), [raids by sea](war/raids.md#how-a-raid-runs-core)); [rolled life](life/rolled.md) in design
   ([modules](modules.md)).
 - **A pass on the tech tree** once the stability factors are honed: the treasury's mappings in the era tables are a
   first cut.

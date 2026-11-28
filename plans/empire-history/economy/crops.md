@@ -6,7 +6,7 @@ crops carry a `wild_range` like the [livestock](livestock.md). How much land eac
 
 **Roles, not species** (decided 2026-11-26, as for [livestock](livestock.md#roles-not-species-decided-2026-11-26)):
 rules ask for a role (a staple grain, a tuber, an oil crop, a fibre, a brew, a sweet, a stimulant, a dye, fodder), and
-the rows below are Earth's default fill. A rolled world swaps the rows ([rolled life](../life/README.md)).
+the rows below are Earth's default fill. A rolled world swaps the rows ([rolled life](../life/rolled.md)).
 
 | Good | Where (cause) | Becomes |
 |---|---|---|

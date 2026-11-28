@@ -5,7 +5,7 @@ exchange (hand-to-hand trade with neighbours). This era is about **taming plants
 end brings copper, the wheel and the first chiefs.
 
 Columns: *Invent / spread* = how hard to invent / how easily it spreads (see [README](README.md)); † = fragile, can be
-lost in a collapse. *Hearth roll* = a taming, invented by the roll below, not by research points. Every tech here is
+lost in a collapse. *Hearth roll* = a taming, invented by the roll below (foragers module), not by research points. Every tech here is
 core unless its section names a module.
 
 **Markers** (decided 2026-11-26; the pace is tuned to their first appearance anywhere, `target_year` in `techs.tsv`,
@@ -18,7 +18,18 @@ picked from the fields that held is part of Cultivation, massed raids are what t
 earth rampart is part of the palisade, and the obsidian and shell routes are what the starting gift exchange does.
 Burial away from wells is left out: the evidence for it is thin.
 
-## Where farming begins: the hearth roll
+## Where farming begins in the core: everywhere at once
+
+**Decided 2026-11-28.** The core has no separate hearths: every people is seeded at the start knowing Cultivation, and
+Herding where its land is pasture ([seeding](../realms/population.md#how-peoples-appear-one-seeding-at-the-start-core)), so no one gets a head start from the
+dice. The other tamings below are invented by research like any other tech, wherever the Food tab says the land can
+grow or graze them; their *Discover where* column reads wild ranges only with the foragers module. No wild plants or
+animals are needed.
+
+## Where farming begins: the hearth roll (foragers module)
+
+> Moved out of the core 2026-11-28. Requires the life module's wild ranges and the foragers module's counts. When
+> absent: every people farms from the start (above).
 
 **Decided 2026-11-26.** Hearths aren't placed up front. They emerge during the run, where the world makes them likely:
 farming began where foragers had already settled down on rich wild food and were pressing against it (the Natufians

@@ -1,0 +1,48 @@
+// A whole history run (build.md, Phase 1): the state from the baronies and the pack, the peoples seeded, then month
+// after month to the pack's end, recording the film and a keyframe every KEY_SECONDS of compute (taken at a January, so
+// a restore starts the year whole). Same in a worker and in node: the caller says what to do with each piece.
+
+import { makeState, snapshot, restore, stateHash } from './state.js';
+import { seedPeoples } from './seed-peoples.js';
+import { plan, tick } from './tick.js';
+import { makeFilm, record } from './film.js';
+
+/**
+ * Runs the history. opts: { seed, months (default: the pack's span), reverse, onYear(st, film, keys), now() (ms clock) }.
+ * Returns { st, film, keys }.
+ */
+export function runHistory(B, pack, opts = {}) {
+    const st = makeState(B, pack, opts.seed ?? 0);
+    const ctx = { reverse: !!opts.reverse };
+    const phases = plan(pack), film = makeFilm(), keys = [];
+    const now = opts.now || (() => performance.now()), every = 1000 * st.K.KEY_SECONDS;
+    seedPeoples(st);
+    keys.push(snapshot(st));
+    let last = now();
+    const months = Math.min(opts.months ?? st.months, st.months);
+    while (st.m < months) {
+        step(st, phases, ctx, film);
+        if (st.m % 12 === 0) {
+            if (now() - last >= every) { keys.push(snapshot(st)); last = now(); }
+            opts.onYear?.(st, film, keys);
+        }
+    }
+    return { st, film, keys };
+}
+
+/** One month, its changes onto the film (read before the next month clears them). */
+export function step(st, phases, ctx, film) {
+    tick(st, phases, ctx);
+    if (film) record(film, st);
+}
+
+/** From a keyframe on to month `m` (no film): the state there is the same as the straight run's. */
+export function replayTo(B, pack, seed, key, m, ctx = {}) {
+    const st = makeState(B, pack, seed);
+    restore(st, key);
+    const phases = plan(pack);
+    while (st.m < m) tick(st, phases, ctx);
+    return st;
+}
+
+export { stateHash };

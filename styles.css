@@ -817,6 +817,24 @@ body:has(#helpBtn) { --bar-help: 64px; }
 .states-card__row > span b { color: var(--ink); font-weight: 600; }
 .states-card__text { margin: 0 0 8px; font: 400 13.5px/1.45 var(--font-text); }
 .states-card__acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+/* the History card (v2/js/history/history-layer.js): the realms' history's timeline, docked as the States infobox */
+.history-card__year { margin: 2px 0 6px; font: 600 24px/1.1 var(--font-display); color: var(--ink); font-variant-numeric: tabular-nums; }
+.history-card__time { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.history-card__time input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent);
+    background: linear-gradient(90deg, var(--chip-on) var(--done, 0%), var(--chip-track) var(--done, 0%)) center / 100% 4px no-repeat; }
+.history-card__ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 8px; font-weight: 600; color: var(--ink); }
+.history-card__ctl label { display: inline-flex; align-items: center; gap: 6px; }
+.history-card select, .history-card input[type=number] { font: 600 12.5px/1 var(--font-ui); color: var(--ink); background: var(--surface);
+    border: var(--line-hair) solid var(--rule); border-radius: var(--radius-input); padding: 4px 6px; min-height: 28px; }
+.history-card input[type=number] { width: 7em; }
+.history-card select:focus-visible, .history-card input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.history-card__chron { list-style: none; margin: 0 0 6px; padding: 0; max-height: 220px; overflow-y: auto; }
+.history-card__chron button { display: block; width: 100%; text-align: left; padding: 3px 4px; border: 0; border-radius: var(--radius-sm);
+    background: transparent; color: var(--body); cursor: pointer; font: 400 13.5px/1.35 var(--font-text); }
+.history-card__chron button:hover { background: var(--chip-track); }
+.history-card__chron button b { font: 600 11.5px/1 var(--font-ui); color: var(--muted); margin-right: 4px; }
+.history-card__note { margin: 4px 0 8px; color: var(--muted); font: 400 12.5px/1.4 var(--font-text); }
+.history-card__none { color: var(--muted); font: italic 400 13.5px/1.4 var(--font-text); }
 .states-labels .sl-sel { fill: none; stroke: var(--map-label); stroke-width: 2px; }
 /* (a picked place's food reach: the land that would sell to it first, washed and outlined) */
 .states-labels .sl-reach-fill { fill: var(--map-label); fill-opacity: 0.18; fill-rule: evenodd; }
@@ -837,6 +855,9 @@ body:has(#helpBtn) { --bar-help: 64px; }
     /* (a pick in the top half: the card drops to the bottom, above the sheet and its round buttons, so the ring stays in sight) */
     .states-card--low { top: auto; bottom: 128px; }
     .states-card__close { width: 44px; height: 44px; margin: -8px -10px 0 0; }
+    .history-card select, .history-card input[type=number], .history-card__time input[type=range] { min-height: 44px; }
+    .history-card__chron button { min-height: 44px; }
+    .history-card__chron { max-height: 160px; }
     /* the Food row's views: in the layer list too (as the Geology row's, below); its legend's chips and choices 44 px */
     .layer-bar #farmingTabs { display: none !important; }
     .evo-farm-chip { min-height: 44px; padding: 0 12px; font-size: 12px; }

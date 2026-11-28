@@ -1,0 +1,60 @@
+// Checks every data pack in v2/data/packs/ (build.md, Phase 1): the columns and kinds, numbers that are numbers and
+// inside their ranges, modules the registry knows on a cadence that divides 12 (or off), the meta rows the run needs,
+// what each module hard-requires and the world layers it reads, and every knob the history's code reads present.
+// Silent when clean; prints each problem and exits 1 otherwise.
+//
+//   node v2/tools/check-pack.mjs
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { parseTsv, packOf, COLUMNS, KINDS } from '../js/history/pack.js';
+import { MODULE, WORLD_LAYERS } from '../js/history/registry.js';
+
+const ROOT = 'v2/data/packs', CODE = 'v2/js/history', META = ['name', 'parent', 'start_year', 'end_year', 'reads'];
+const bad = [];
+const files = name => { const t = parseTsv(fs.readFileSync(`${ROOT}/${name}/pack.tsv`, 'utf8')); return { name, ...t }; };
+const names = fs.readdirSync(ROOT).filter(n => fs.existsSync(`${ROOT}/${n}/pack.tsv`));
+
+// the knobs the code reads
+const used = new Set();
+const walk = d => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else if (f.endsWith('.js')) for (const m of fs.readFileSync(p, 'utf8').matchAll(/\bK\.([A-Z][A-Z0-9_]*)/g)) used.add(m[1]); } };
+walk(CODE);
+
+for (const name of names) {
+    const own = files(name), at = r => `${name}/pack.tsv:${r.line}`;
+    if (own.head.join('|') !== COLUMNS.join('|')) bad.push(`${name}: columns are ${own.head.join(', ')}, not ${COLUMNS.join(', ')}`);
+    const seen = new Set();
+    for (const r of own.rows) {
+        if (r.width !== COLUMNS.length) bad.push(`${at(r)}: ${r.width} fields, not ${COLUMNS.length}`);
+        if (!KINDS.includes(r.kind)) { bad.push(`${at(r)}: kind "${r.kind}"`); continue; }
+        const key = `${r.kind} ${r.id}`;
+        if (seen.has(key)) bad.push(`${at(r)}: ${key} twice`); seen.add(key);
+        if (r.kind === 'module') {
+            if (!MODULE[r.id]) bad.push(`${at(r)}: no module ${r.id} in the registry`);
+            if (r.value !== 'off' && !(Number.isInteger(Number(r.value)) && Number(r.value) > 0 && 12 % Number(r.value) === 0)) bad.push(`${at(r)}: ${r.id}'s cadence ${r.value} doesn't divide 12`);
+        } else if (r.kind === 'feature' && r.value !== 'on' && r.value !== 'off') bad.push(`${at(r)}: feature ${r.id} is ${r.value}, not on or off`);
+        else if (r.kind === 'knob') {
+            const [v, lo, hi] = [r.value, r.low, r.high].map(Number);
+            if (![v, lo, hi].every(Number.isFinite)) bad.push(`${at(r)}: ${r.id} needs a number and its range`);
+            else if (lo > hi || v < lo || v > hi) bad.push(`${at(r)}: ${r.id} = ${v} outside [${lo}, ${hi}]`);
+            if (!r.note) bad.push(`${at(r)}: ${r.id} has no note`);
+        }
+    }
+    // the pack as it runs (parents first)
+    const chain = [];
+    for (let n = name, g = 0; n && n !== 'none' && g < 9; g++) { if (!names.includes(n)) { bad.push(`${name}: parent ${n} not found`); break; } const f = files(n); chain.unshift(f); n = f.rows.find(r => r.kind === 'meta' && r.id === 'parent')?.value; }
+    const pack = packOf(chain);
+    for (const k of META) if (!(k in pack.meta)) bad.push(`${name}: no meta ${k}`);
+    if (!(Number(pack.meta.end_year) > Number(pack.meta.start_year))) bad.push(`${name}: end_year must come after start_year`);
+    const reads = (pack.meta.reads || '').split(',').map(s => s.trim()).filter(Boolean);
+    for (const w of reads) if (!WORLD_LAYERS.includes(w)) bad.push(`${name}: reads ${w}, which no world has yet`);
+    for (const id of Object.keys(MODULE)) if (!(id in pack.modules)) bad.push(`${name}: module ${id} has no row (give it a cadence or off)`);
+    for (const [id, every] of Object.entries(pack.modules)) {
+        if (!every || !MODULE[id]) continue;
+        for (const q of MODULE[id].requires) if (!pack.modules[q]) bad.push(`${name}: ${id} is on but requires ${q}, which is off`);
+        for (const w of MODULE[id].world) if (!reads.includes(w)) bad.push(`${name}: ${id} is on but needs the world's ${w}, which the pack doesn't read`);
+    }
+    for (const k of used) if (!(k in pack.knobs)) bad.push(`${name}: the code reads knob ${k}, which the pack lacks`);
+    if (pack.knobs.START_PEOPLE < pack.knobs.SETTLE_PEOPLE) bad.push(`${name}: START_PEOPLE below SETTLE_PEOPLE`);
+}
+if (bad.length) { for (const b of bad) console.log(b); process.exit(1); }

@@ -124,7 +124,7 @@ bidder. The core rules don't change; `base_g` is just replaced by `p[h,g]`.
 
 - `travel_days` and `mode_rate` come from the map's network: road tier, river reach ([rivers](../world/sea.md#rivers-their-own-mode-on-the-travel-graph-core-decided-2026-11-26): navigable reaches, downstream faster than up, closed when frozen or low),
   sea lane between ports ([the sea](../world/sea.md): lanes open by tech, sailing time by seasonal wind, tolls
-  on contested lanes and blockades by fleet strength). Boats and ships need their techs.
+  on contested lanes and blockades by fleet strength). Boats and ships need their techs. Both are City size's haul, reused: `mode_rate` its cost in cart-days, `travel_days` km ÷ the speed by land or boat, each water step open only by tech ([what a step costs](../world/sea.md#what-a-step-costs-city-sizes-haul-opened-by-tech-core-decided-2026-11-28)).
 - Cheap, heavy or perishable goods die out after a hop or two; light, valuable, keeping goods (luxuries, fine tiers,
   tin) cross a continent by relay. That's [location by weight](production.md#location-by-weight) again.
 - **Outputs:** flow per hop and good, imports into [food](../realms/food.md) and `food_price`, "has tin" for techs

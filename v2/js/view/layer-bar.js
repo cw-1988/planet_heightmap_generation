@@ -99,6 +99,7 @@ export function mountLayerBar({ comes = 'Comes with Add detail', platesTip = '',
             </select></span>
             <label class="toggle-label" id="statesOverlayRow" title="The States view's map over this one: each state's border in its colour and its regions' finer, the state's and its regions' names across their land, its capital's and towns' names beside them (the States view's knobs set them)"><input type="checkbox" id="chkStates"><span class="toggle-track"><span class="toggle-thumb"></span></span>States</label>
             <label class="toggle-label" id="statesRegionsRow" title="The states' regions: their finer borders, their names across their land, and the one under the pointer lit. Off, only the states show"><input type="checkbox" id="chkRegions"><span class="toggle-track"><span class="toggle-thumb"></span></span>Regions</label>
+            <label class="toggle-label" id="historyOverlayRow" title="The realms' history on this planet, 10,000 BCE to 1450 CE, run month by month as you watch, over whichever view is shown: each colour one free realm with its vassals. Its card has the timeline. Phase 1: placeholder numbers"><input type="checkbox" id="chkHistory"><span class="toggle-track"><span class="toggle-thumb"></span></span>History</label>
             <label class="vs-item" id="statesNamesGroup" title="How strongly the states' and regions' names painted on the land show, from none to full"><span>Names</span> <input type="range" id="sStatesNames" min="0" max="1" value="1" step="0.05" aria-label="Names opacity"><span class="v" id="vStatesNames">100%</span></label>
             <span class="vs-item" id="paletteGroup" title="How heights are coloured on the Terrain view"><label for="palette">Colours</label> <select id="palette">
             <optgroup label="Maps">
@@ -207,8 +208,9 @@ Hover a river for its flood months">?</span></label>
     // (the tabs say which is shown: aria-pressed, kept by LayerBar.setLayer)
     for (const b of document.querySelectorAll('#layerBar .map-tab')) { b.type = 'button'; b.setAttribute('aria-pressed', String(b.classList.contains('active'))); }
     // (the layers a page has nothing for — an imported heightmap has no plates and no history for its rocks: `without`)
-    // (Empire focuses on valleys chosen with the Region pick, which only Generate has: `empire`)
-    if (!empire) { $('statesOverlayRow')?.remove(); $('statesRegionsRow')?.remove(); $('statesNamesGroup')?.remove(); }
+    // (Empire focuses on valleys chosen with the Region pick, which only Generate has: `empire`; the History switch is wired
+    // on Generate alone too, for now)
+    if (!empire) { $('statesOverlayRow')?.remove(); $('statesRegionsRow')?.remove(); $('statesNamesGroup')?.remove(); $('historyOverlayRow')?.remove(); }
     if (!empire) for (const id of ['farmEmpire', 'farmStates']) { document.querySelector(`#civTabs [data-layer="${id}"]`)?.remove(); $('mobileViewSwitch').querySelector(`option[value="${id}"]`)?.remove(); }
     for (const id of without) {
         document.querySelector(`#mapTabs [data-layer="${id}"]`)?.remove();

@@ -14,7 +14,8 @@ it for famine (need against yield), lawlessness (need, loose men), elite numbers
 |---|---|---|
 | Seats of higher titles | **Proposed:** a scored seat in the lord's own barony (below) | Weights |
 | Barony size | **Decided:** sized by people within a min and max in travel days, borders by the States regions' grow (above) | `BARONY_PEOPLE`, the min and max, `SETTLE_PEOPLE` |
-| People by way of life | **Decided:** each barony counts foragers, farmers and herders; rich foragers switch on; foragers push back (below) | `wild_cap`'s source, `SEDENTARY_DENSITY`, `FORAGER_FRICTION`, `ADOPT_YEARS` |
+| How peoples appear | **Decided (core):** every people seeded at once at the start, all equal, a minimum travel time apart (below) | `PEOPLE_GAP_DAYS`, `START_PEOPLE` |
+| People by way of life | **Decided, foragers module:** each barony counts foragers, farmers and herders; rich foragers switch on; foragers push back (below) | `wild_cap`'s source, `SEDENTARY_DENSITY`, `FORAGER_FRICTION`, `ADOPT_YEARS` |
 | Places inside baronies | **Decided:** the barony is the umbrella; villages a count per barony with a settlement pattern, towns and up real places (below) | The pattern's weights |
 | Growth towards a cap | **Decided:** one top rate per way of life; eras act through caps and deaths (below) | The rates' sources |
 | Attraction: land and jobs | **Proposed** | Weights |
@@ -122,14 +123,66 @@ once, before the run:
   2026-11-26):** optimise that grow, or a true watershed cut, for barony size; not now.
 - [ ] **Fixed for the whole run.** Shapes are cut once, from castle-era potential, so ids stay stable for titles, war
   aims and scrubbing. In the Neolithic many are still too big for their few villages; that's fine.
-- [ ] **Switched on when settled.** A barony is inactive (stepped coarsely) until its **settled** people pass
-  `SETTLE_PEOPLE`, whatever way they live (see [people by way of life](#people-by-way-of-life-foragers-farmers-herders));
-  then it's a new independent village polity, and the war, yield and title rules gather such polities into chiefdoms
-  and states.
+- [ ] **Switched on when settled.** A barony is inactive (stepped coarsely, holding nobody) until a people is
+  [seeded](#how-peoples-appear-one-seeding-at-the-start-core) in it or settlers moving in pass `SETTLE_PEOPLE`; then it's a new
+  independent village polity, and the war, yield and title rules gather such polities into chiefdoms and states. With
+  the [foragers module](#people-by-way-of-life-foragers-farmers-herders), its settled people of any way of life count.
 - [ ] Counted in people and travel time, never in cells (scale invariance). Earth comes out at roughly 30–60k baronies
   (against ~200k at a fixed 500 km²).
 
+### How peoples appear: one seeding at the start (core)
+
+**Decided 2026-11-28.** The core needs no wild plants, animals or foragers: a people is a number of people with a
+founder's flavour, and its food is the Food tab's potential. Every people is **seeded at once, at the start, all
+equal**, so no one gets a head start from the dice: the land and the neighbours make the winners. This replaces the
+forager counts and the hearth roll in the core; both live on in the
+[foragers module](#people-by-way-of-life-foragers-farmers-herders).
+
+```
+at month 0, once:
+    candidates = baronies whose land can feed people (capacity above wilderness)
+    scatter    = each next seed a random candidate, weighted by its potential, at least PEOPLE_GAP_DAYS of travel
+                 from every seed already placed, until no candidate is left    // a minimum-distance scatter, like the
+                                                                               // barony seeds; travel time keeps seas,
+                                                                               // mountains and deserts between them
+    each seed  = one barony switched on: START_PEOPLE people in a handful of villages, a founder's flavour,
+                 an independent village polity
+    every seed farms from the start, at the first farming techniques' potential (herds where the Food tab says pasture)
+
+after month 0: no new seeds; the empty baronies between fill by growth and migration (the farming front)
+```
+
+- [ ] **Everyone equal at the start.** Same size, same techs, same month. What differs is the land (a rich river
+  valley grows faster than a dry hill) and the neighbours (a people boxed in grows slower than one with open land).
+- [ ] **No separate hearths in the core.** Every seed farms, so every seed is in effect a hearth. Staggered hearths and
+  head starts belong to the foragers module.
+- [ ] **One knob that matters.** `PEOPLE_GAP_DAYS` sets how many peoples the world starts with; it's in travel days,
+  so it's scale invariant.
+- [ ] **The flavour comes from the land.** A people's flavour is picked by the seed among those its biome allows
+  (steppe, desert, river, forest, coast); it keeps it unless the culture module is on.
+- [ ] **Keyed by the seed**, so the scatter is the same every time a world is rebuilt.
+- [ ] **With the foragers module on**, its counts and hearth roll replace this seeding; the rest of the core reads the
+  same baronies switching on either way.
+- [ ] Not chosen: seeding over time (2026-11-28, same day: early seeds and the first hearth got centuries of head
+  start from the dice alone); the forager counts and the hearth roll in the core (they need wild ranges, which belong
+  to the life module, and no layer computes them yet).
+- [ ] The cost: the first act looks even, every people growing at once, until the land sorts them.
+
+- [ ] **First values (decided 2026-11-28):** starting points for the [tuner](../engine/scorecard.md#the-tuner-core), which moves
+  each inside its range in the pack:
+
+| Knob | First value | Range | Why |
+|---|---|---|---|
+| `PEOPLE_GAP_DAYS` | ~40 days of travel (~1,000 km by land at 25 km a day; at the start no sea wider than a raft's 60 km leg is crossed, [travel](../world/sea.md#what-a-step-costs-city-sizes-haul-opened-by-tech-core-decided-2026-11-28)) | 20–80 days: a range from the look (how many peoples, how long the first act lasts), not from the literature | ~60–80 peoples on an Earth-sized world: several per big continent (Europe ~6–8, Australia ~3–4), small islands mostly none until the front or the sea reaches them. At `FRONT_KM_PER_YEAR` ~1, neighbours grow apart ~500 years before their fronts meet, so the first act reads as separate peoples spreading out and the land fills well before bronze. ~20 crowds the map and they meet at once; ~80 leaves whole continents to one or two peoples for a thousand years |
+| `START_PEOPLE` | 500, as ~5 villages of ~100 | 150–1,500: one Dunbar-sized village up to a few dialect tribes | The classic size of a dialect tribe (Birdsell), about the smallest group that stays viable over centuries; it matches "a handful of villages". After a few centuries of growth it barely matters |
+
+- [ ] **`START_PEOPLE` ≥ `SETTLE_PEOPLE`**, a rule rather than a number, so a seed's barony is switched on from month 0.
+- [ ] The gap mostly sets how many peoples there are and how long the first act lasts; the start size hardly matters.
+
 ### People by way of life: foragers, farmers, herders
+
+> **Foragers module** (moved out of the core 2026-11-28). Requires the life module's wild ranges and wild food. When
+> absent: [seeding](#how-peoples-appear-one-seeding-at-the-start-core).
 
 **Decided 2026-11-26.** A way of life is how a place feeds itself, not who its people are: one culture can farm the
 valleys, herd the uplands and fish the coast, and farmers still hunt and gather on the side. Foragers (hunter-gatherers:
@@ -343,12 +396,15 @@ Fisher's `v = 2√(r·D)` (r the growth rate, D how far people move). Earth's fr
 ran faster on easy soils (the LBK) and by sea (the Cardial coasts), and stalled for over a thousand years at the
 Baltic and at climate edges.
 
+In the skeleton, before migration is built, a [simple spreading stub](../build.md#rules) stands in for this:
+an empty neighbour is settled after its distance ÷ `FRONT_KM_PER_YEAR` years (decided 2026-11-28).
+
 ```
 knob:  FRONT_KM_PER_YEAR (~1), the speed on easy farmland in a matching climate with no foragers in the way
 start: D = FRONT_KM_PER_YEAR² ÷ (4 × r_farm)     // r_farm from the pack's Neolithic growth rate
        move_reach for farmers set from D            // the flow above, per travel time, so barony size doesn't matter
 then everything bends it, each by its own cause:
-    foragers in the way     FORAGER_FRICTION, frontier raids, foragers taking up farming (population above)
+    foragers in the way     FORAGER_FRICTION, frontier raids, foragers taking up farming (foragers module only)
     another climate         the crops' yield, so the cap, falls with climate distance from where they're grown;
                             CROP_ADAPT_YEARS of farming a climate raises it again, so stalls end
     the sea                 boats shorten travel time along coasts and rivers, so the front leaps

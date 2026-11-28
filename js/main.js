@@ -39,6 +39,7 @@ import { valleyGrid } from './region-grid.js';
 import { empireOptions } from '../v2/js/evolution/empire-view.js';
 import { statesForget, statesBuild, regionsShown, setRegionsShown } from '../v2/js/evolution/states-view.js';
 import { mountStatesCard } from '../v2/js/evolution/states-card.js';
+import { syncHistory, historyOverlay, setHistoryOverlay } from '../v2/js/history/history-layer.js';
 import { statesOverlay, setStatesOverlay, setStatesNames, drawStatesTint, statesOverlayKey, statesLabels, statesOverlayCan, regionUnder } from '../v2/js/evolution/states-overlay.js';
 import { pieceOverlay } from './piece-overlay.js';
 import { store, sliderTooltip, detailWarning, progressiveSwitch, redrawFoldedSliders, sidePanel, buildOverlay, tutorial } from './page-chrome.js';
@@ -71,6 +72,9 @@ const regionShown = regionOverlay(pv.globe), piecesShown = pieceOverlay(pv.globe
 const stateNames = statesLabels(document.querySelector('.graticule-frame') ?? $('mapCanvas'));
 $('chkStates').checked = statesOverlay.on;
 $('chkStates').addEventListener('change', e => { setStatesOverlay(e.target.checked); viewChanged('view'); });
+// (the History switch: the realms' history over whichever view is shown; history-layer.js)
+$('chkHistory').checked = historyOverlay.on;
+$('chkHistory').addEventListener('change', e => setHistoryOverlay(e.target.checked));
 // (the Regions switch: the regions' borders, names and hover glow, in the overlay and on the States view; off, none of them)
 $('chkRegions').checked = regionsShown.on;
 $('chkRegions').addEventListener('change', e => {
@@ -360,6 +364,8 @@ function tick(now) {
     // (the States overlay's tint: drawn again once the food it rests on is worked out, or its options change)
     const stKey = statesOverlayKey(shownFin(), view.layer);
     if (stKey !== statesTintKey) { const was = statesTintKey; statesTintKey = stKey; if (was !== undefined) viewChanged('view'); }
+    // (the History overlay: its run, card and playhead; the realms sent to the globe's shader as the month shown moves)
+    syncHistory(shownFin(), world?.seed ?? 0, now, pv.globe);
     if (regionPick && world?.fin !== regionFin) { regionFin = world?.fin; regionPick.refresh(); }   // (the bar's words: the planet finished)
     regionShown.sync(world, regionChosen);                               // (the region pick's valleys: the shader's)
     piecesShown.sync(world, pending, hoveredPiece, tools.choosing ? tools.area : null);   // (the plate edits' tint: the shader's too)

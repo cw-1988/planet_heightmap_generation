@@ -14,14 +14,28 @@ docs say what the sim does; this file says in what order it comes to exist.
   before anything runs.
 - [ ] **The Lean preset first.** The core plus the treasury
   ([modules](modules.md#presets-not-every-combination)); other modules come after the core's phases.
-- [ ] **Phase 1, the skeleton:** baronies cut from the world, hearths that emerge, realms that grow, the two mood
+- [ ] **Phase 1, the skeleton:** baronies cut from the world, peoples [seeded](realms/population.md#how-peoples-appear-one-seeding-at-the-start-core) once at the start, all equal and a minimum distance apart, each farming from the start, realms that grow, the two mood
   meters with a few inputs, a crude revolt that splits a realm, and the film with a timeline to scrub
   ([playback](engine/playback.md)).
 - [ ] **The skeleton runs the whole span, 10,000 BCE to 1450 CE, with every system as a stub (decided 2026-11-26).**
   It proves the month tick, keyframes, scrubbing and splitting realms over all ~137,000 months; each later phase swaps
   a stub for the real system. The stubs:
-  - **Population:** the land's capacity times farming, with no migration and no stores.
-  - **Realms grow** by a simple strength roll against a neighbouring barony, standing in for war.
+  - **Population:** each barony's people grow up to the land's capacity times farming, with no stores.
+  - **Spreading** (decided 2026-11-28): the only way people move in the skeleton. Without it the land would stay as the
+    60–80 seeded baronies forever. An empty barony that borders a settled one gets settlers once farming has had time
+    to cross between them: the distance between their centres divided by `FRONT_KM_PER_YEAR` (~1 km a year, the
+    speed farming crossed Europe), so 30 km takes 30 years. The settlers, `SETTLE_PEOPLE` of them, move over from that
+    neighbour, and only if it has that many to spare. Repeated, this makes a ring of farming that spreads out from each
+    people until the rings meet. It's in km, so it doesn't change with the Detail slider, and it uses the same speed
+    knob as the real [farming front](realms/population.md#the-farming-front-a-wave-of-advance) that replaces it in the
+    food and population phase, so its tuning carries over.
+  - **Realms grow** (decided 2026-11-28) by the core's own rules, not a stand-in. Settling: a settled barony joins
+    the realm its settlers came from if it lies within that realm's reach, else it starts independent
+    ([a new village and its mother](diplomacy/vassals.md#a-new-village-and-its-mother-core)). War, at its simplest:
+    [war pressure](war/causes.md#why-wars-start-pressure-that-builds-in-peace) picks when, opportunity picks whom,
+    the target [yields or fights](war/causes.md#demand-yield-or-fight-outline), and armies are the
+    [levy](war/army.md#1-the-levy-men-who-owe-service) raised from the barony's real people, fought by
+    [strength](war/battle.md#strength) with no edges, terrain or supply yet.
   - **The people's meter** takes three inputs: tax (flat, by how the realm is held together), food (the harvest from
     the Food tab's potential against need) and distance from the seat. **The lords' meter** takes spoils and distance.
   - **A revolt** fires when the people are in the revolt band and can organise; the breakaway baronies become a new
@@ -29,11 +43,13 @@ docs say what the sim does; this file says in what order it comes to exist.
   - **The film:** a political map on the globe, plain speeds (no Auto), keyframes for scrubbing, and a minimal
     chronicle (founded, split, fell).
 - [ ] Not chosen: the Neolithic only (cheap and its tuning would last, but almost no empire to watch and the long run
-  untested), or starting at the first states with realms placed up front (drops hearths, and nothing should be placed).
+  untested), or starting at the first states with realms placed up front (skips the film's whole first act). Hearths that emerge
+  from wild ranges (2026-11-26) were dropped from the skeleton and the core on 2026-11-28: they need the life module.
 - [ ] **Later phases deepen one system each, from the ground up (decided 2026-11-26):**
   1. **Food and population:** the tax base, army size, hearths and the farming front rest on them; the Neolithic knobs
      get tuned and frozen here, as the [scorecard](engine/scorecard.md) plans era by era.
-  2. **War:** replaces the strength roll, and raises armies from real population.
+  2. **War:** the rest of it on top of the simple war: volunteers and paid troops, campaigns, battles and sieges,
+     casualties, peace terms, costs and raids.
   3. **Succession and titles:** the second way realms split, after revolt; realm lifespans become worth scoring.
   4. **Tech:** its gates (iron, cavalry, the fiscal techs) matter once war and rule are real.
   5. **The treasury:** completes the Lean preset.

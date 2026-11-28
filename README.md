@@ -118,12 +118,16 @@ v2/                     World Orogen V2 — the Evolution page (/evolution) and 
                         v2/js/view/ holds what every page shares — the planet on screen (planet-view.js) and the layer
                         bar over it (layer-bar.js), the look values fixed in place of sliders (look-config.js), the export panel (export-panel.js), its rasters, scales and README
                         (export-raster.js), the map projections (projections.js) and their GLSL inverses for the map
-                        view (projection-glsl.js), PNG and ZIP writers; v2/js/present/ is Generate's present-day world
+                        view (projection-glsl.js), PNG and ZIP writers; v2/js/present/ is Generate's present-day world; v2/js/history/ and
+                        v2/data/packs/ are the empire history in the making (plans/empire-history/),
+                        shown on Generate by the History switch
 tuning/
   climate/              Automated climate tuning suite — scores the simulated Köppen
                         map of an imported Earth heightmap against the observed
                         Köppen-Geiger classification and optimizes v2/js/climate/config.js
                         parameters to match (see tuning/climate/README.md)
+  history/              The empire history's scorecard and tuner (Phase 1: its checks so far, and
+                        view.html, a stand-alone viewer; see tuning/history/README.md)
   geology/              earth-deposits.mjs — Evolution's deposit climate tests (bauxite,
                         peat, salt, enriched copper, opal, turquoise) run on observed Earth climate beside
                         where those deposits really are

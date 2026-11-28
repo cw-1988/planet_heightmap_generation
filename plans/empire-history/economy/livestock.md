@@ -8,7 +8,7 @@ spreads with people. A continent with no wild horses or oxen has none until cont
 
 - [ ] **Rules name roles; species fill them.** Techs, edges, ways of life and recipes ask for a role ("a mount and
   grass"), never a species ("horses"). Each row below says which roles its animal fills, and the Earth rows are the
-  default set. A world with [rolled life](../life/README.md) swaps the rows and keeps every rule.
+  default set. A world with [rolled life](../life/rolled.md) swaps the rows and keeps every rule.
 - [ ] **The roles:**
 
 | Role | What it does in the model | Earth's default |

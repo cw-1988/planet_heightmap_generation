@@ -46,8 +46,8 @@ Decided 2026-11-26. Two tiers, so a one-number idea doesn't carry the machinery 
   revolt for ever) and need a second calibration. What stays tunable: loss aversion is a pack weight (1 turns it
   off), and conquered baronies keeping their old expectations is a feature, `stability.carried_expectations`
   ([meters](realms/stability/meters.md#expectations-mood-is-actual-minus-expected)).
-- [ ] **The rest are modules** (eight): treasury, traits, goods and trade, religion, clergy, culture, disease, climate
-  shocks. The scoping pass is done.
+- [ ] **The rest are modules** (nine): treasury, traits, goods and trade, religion, clergy, culture, disease, climate
+  shocks, and foragers (moved out of the core 2026-11-28). The scoping pass is done.
 
 ## What every module declares
 
@@ -124,6 +124,7 @@ without traits), [war](war/edges.md), basic [diplomacy](diplomacy/README.md) (va
 | Culture | — | Trade, religion | Each realm keeps its founder's flavour; no drift, no culture banner or mismatch | [cultures](cultures/README.md) |
 | Disease | — | Trade | No epidemics | [disease](disease/README.md) |
 | Climate shocks | — | — | No volcanic winters or cold centuries | [shocks](world/shocks.md) |
+| Foragers (2026-11-28) | Life (wild ranges, wild food) | Culture, climate shocks (the hearth roll's shock) | Every people is [seeded](realms/population.md#how-peoples-appear-one-seeding-at-the-start-core) at the start, all equal, each farming from the start: no forager counts, no push-back, no hearth roll | [population](realms/population.md#people-by-way-of-life-foragers-farmers-herders), [Neolithic](tech/neolithic.md#where-farming-begins-the-hearth-roll-foragers-module) |
 
 ### Features that were modules
 
@@ -205,13 +206,13 @@ keeps the model modular down to the small rules, and the docs say what each swit
 
 ## Presets, not every combination
 
-Ten modules make 1,024 combinations; only presets get tested:
+Eleven modules make 2,048 combinations; only presets get tested:
 
 | Preset | Modules | For |
 |---|---|---|
 | **Lean** | Core (with expectations) + treasury | Building and tuning the core; fast runs |
 | **Standard** | + traits, trade, religion, disease | The default |
-| **Full** | Everything: + clergy, culture, climate shocks, nomads, slavery | Depth |
+| **Full** | Everything: + clergy, culture, climate shocks, nomads, slavery; foragers once the life module exists | Depth |
 
 Nomads and slavery go in Full only (decided 2026-11-26): each adds depth on a few edges of the map (the steppe, the
 labour frontier), and the core has a working placeholder for each. Not chosen: nomads in Standard (the core already
@@ -240,4 +241,4 @@ weights), so switching one off is one line, and a pack that has no data for a mo
   where land is cheap and labour scarce; serfdom stays the core's bondage). Fleets and piracy were designed and folded
   into the core the same day: piracy as [lawlessness at sea](realms/stability/order.md#piracy-lawlessness-at-sea-core),
   surprise in [raids](war/raids.md#how-a-raid-runs-core); squadrons and sea battles cut. **Rolled life**
-  ([life](life/README.md), in design): plants and animals rolled per world, filling the roles Earth's species fill.
+  ([life](life/rolled.md), in design): plants and animals rolled per world, filling the roles Earth's species fill.

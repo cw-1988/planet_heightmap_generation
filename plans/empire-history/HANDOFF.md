@@ -72,11 +72,15 @@ Questions to settle:
 ## Still open elsewhere (shortest list; details in each file)
 
 - **README:** baronies are now **sized by people** (decided 2026-11-26, in [population](realms/population.md#how-baronies-are-cut-sized-by-people)):
-  cut once up front, switched on when settled. Borders follow the land with the States regions' grow (decided). Each
-  barony counts people per way of life (foragers, farmers, herders); rich foragers switch on, foragers push back on
-  farming frontiers (decided 2026-11-26, [population](realms/population.md#people-by-way-of-life-foragers-farmers-herders)).
-  Hearths emerge from a monthly taming roll (rich, settled, crowded foragers; a target count as the knob; decided
-  2026-11-26, [the hearth roll](tech/neolithic.md#where-farming-begins-the-hearth-roll)).
+  cut once up front, switched on when settled. Borders follow the land with the States regions' grow (decided).
+  **The core seeds its peoples (decided 2026-11-28):** every people is seeded once at the start, all equal, a minimum
+  travel time from each other, and every one farms from the start, so the core has no separate hearths (seeding over
+  time was dropped the same day: it gave the first seeds a head start from the dice); a people is a number of people with a
+  founder's flavour, fed by the Food tab's potential ([seeding](realms/population.md#how-peoples-appear-one-seeding-at-the-start-core)).
+  First values decided the same day: `PEOPLE_GAP_DAYS` ~40 travel days (~60–80 peoples on an Earth-sized world), `START_PEOPLE` 500 (~5 villages), never below `SETTLE_PEOPLE`. **Travel time (decided 2026-11-28):** the travel graph reuses City size's haul (`city-haul.js`: water cells, cart leg to water, the waterways' search; land as plain km at 25 km a day), each step carrying a cost in cart-days and a time in days; water steps open per realm by tech, so at the start only land and raft hops of 60 km or less, rivers and lakes with the Dugout canoe ([what a step costs](world/sea.md#what-a-step-costs-city-sizes-haul-opened-by-tech-core-decided-2026-11-28)). The skeleton spreads people with a [stub](build.md#rules): an empty neighbour is settled after its distance ÷ `FRONT_KM_PER_YEAR` years, with `SETTLE_PEOPLE` settlers from the neighbour. The scorecard's hearth count, its 10,000 BCE population, the hearth health check and the tamable-animals continent check now run only with the foragers module ([scorecard](engine/scorecard.md#checks-that-need-the-foragers-module-decided-2026-11-28)); the two seeding knobs are tuner starting points with ranges. The forager counts per way of life and
+  the hearth roll from wild ranges (decided 2026-11-26) moved into a **foragers module** that needs the life module
+  ([population](realms/population.md#people-by-way-of-life-foragers-farmers-herders),
+  [the hearth roll](tech/neolithic.md#where-farming-begins-the-hearth-roll-foragers-module), [modules](modules.md#the-modules)).
   Farming spreads as a wave of advance, knob `FRONT_KM_PER_YEAR` (decided 2026-11-26,
   [the farming front](realms/population.md#the-farming-front-a-wave-of-advance)).
   A new village: each starting culture has its own folk faith ([religion](religion/README.md#where-faiths-start)),
@@ -118,5 +122,5 @@ Questions to settle:
 4. ~~The open items in the README~~ done: barony shape, foragers, the Neolithic, the sea, packs, States as v1. Also done:
    earning techs (a roll per tech) and the [scorecard](engine/scorecard.md).
 5. Optimise the barony cut (the regions' grow, or a true watershed cut): a reminder, not now.
-6. Later modules: ~~nomads, slavery~~ (designed 2026-11-26; slavery trimmed); piracy folded into the core; [rolled life](life/README.md) in design (roles, not species, decided 2026-11-26); animal husbandry stays a later option.
+6. Later modules: ~~nomads, slavery~~ (designed 2026-11-26; slavery trimmed); piracy folded into the core; [rolled life](life/rolled.md) in design (roles, not species, decided 2026-11-26); animal husbandry stays a later option.
 7. ~~A build plan~~ **Done** in [build.md](build.md): the skeleton, the phase order, when modules come in.

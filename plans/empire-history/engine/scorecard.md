@@ -33,7 +33,7 @@ enough.
 | Determinism | The same seed gives a different history (compared by the hash of each keyframe) |
 | Not frozen | An era passes with almost no wars, splits or new realms |
 | No runaway | One realm holds most of a large landmass for longer than `RUNAWAY_YEARS` |
-| Every mechanic fires | A mechanic that should fire (plague, famine, revolt, hearth, split succession) never does across the seeds |
+| Every mechanic fires | A mechanic that should fire (plague, famine, revolt, split succession; a new hearth with the foragers module) never does across the seeds |
 | Scale invariance | The same world at twice the baronies gives patterns outside each other's spread |
 | Safety nets | A net fires more than `NET_BAR` times a run |
 | Modules | Turning a module on moves its patterns in the expected direction by a sensible amount, and stays mean-zero ([modules](../modules.md#calibration-each-module-is-mean-zero)) |
@@ -56,18 +56,34 @@ each seed's distribution, never on which realm or city:
 so they are several samples of what land does. Relative checks, on an Earth import and on synthetic worlds alike:
 
 - [ ] Farming spreads faster along a climate belt than across one (Diamond's axes).
-- [ ] Land without big tamable animals reaches states later and without draft animals.
+- [ ] Land without big tamable animals reaches states later and without draft animals (foragers module only, below).
 - [ ] Small islands stay chiefdoms longer; well-connected regions gain techs sooner than isolated ones (Henrich).
 
 **4. Earth as one draw inside the spread.** On an Earth import, Earth's real numbers must fall **somewhere inside** the
 seeds' spread, not at its middle:
 
-- [ ] World population ~5M at 10,000 BCE, ~200M at 1 CE, ~350–400M at 1450.
-- [ ] 7–10 farming hearths; the front at ~1 km a year.
+- [ ] World population ~200M at 1 CE, ~350–400M at 1450 (~5M at 10,000 BCE with the foragers module only, below).
+- [ ] The farming front at ~1 km a year (7–10 farming hearths with the foragers module only, below).
 - [ ] Marker techs' first appearance ([tech](../tech/README.md#how-techs-are-earned) `target_year`).
 - [ ] Largest realm's share of land per era; largest city per era.
 
 Outside every seed is a fail; anywhere inside is a pass.
+
+### Checks that need the foragers module (decided 2026-11-28)
+
+The core seeds every people at once, all farming ([seeding](../realms/population.md#how-peoples-appear-one-seeding-at-the-start-core)),
+with no foragers, no hearths and no wild animals. Four checks score what only the
+[foragers module](../modules.md) makes, so they run only when it's on:
+
+| Check | Kind | Why not in the core |
+|---|---|---|
+| 7–10 farming hearths | Earth | Every seeded people farms: the core has 60–80 starting points, and no hearths after month 0 |
+| World population ~5M at 10,000 BCE | Earth | That number is mostly foragers; the core starts with only its seeds (~70 × 500 ≈ 35,000) |
+| A new hearth fires | Health (every mechanic fires) | The core has no hearth mechanic |
+| Land without big tamable animals reaches states later | Continents | Without wild ranges, every people with pasture can herd |
+
+- [ ] The core keeps the farming front's speed, population at 1 CE and 1450, and every other check.
+- [ ] `scorecard.tsv` gets a `module` column (empty means core), like `techs.tsv`.
 
 ### Scoring (core)
 
@@ -100,7 +116,7 @@ per tuning pass (one system, one era):
   rejected; Earth is never scored alone.
 - [ ] **System by system:** stability knobs against lifespans and cycles, tech knobs against marker dates, population
   against the curve and city sizes, war against war sizes. A few knobs per pass, not all of them.
-- [ ] **Era by era:** the Neolithic knobs (hearths, front, growth) only need runs to 3,300 BCE; then they freeze and the
+- [ ] **Era by era:** the Neolithic knobs (the seeding, the front, growth; hearths with the foragers module) only need runs to 3,300 BCE; then they freeze and the
   next era is tuned from a saved keyframe.
 - [ ] Order: health first; a pass that breaks a health check is thrown away whatever its score.
 
@@ -149,5 +165,5 @@ app makes.
 
 | File | Columns |
 |---|---|
-| `scorecard.tsv` | Check id, kind (health, pattern, continents, Earth), measure, `lo`, `hi`, weight, source |
+| `scorecard.tsv` | Check id, kind (health, pattern, continents, Earth), measure, `lo`, `hi`, weight, source, `module` (empty means core) |
 | `pack.tsv` | Each tunable's literature range; `RUNAWAY_YEARS`, `NET_BAR`, `WARN_MARGIN`, `SEEDS` |

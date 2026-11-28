@@ -506,6 +506,16 @@ js/present/        Generate's present-day world (plans/GENERATE_REDESIGN_PLAN.md
                    identity rotations), world (put together, and Evolution's terrain + carving on Generate's own mesh),
                    layers (the Frame on the history's clock — its time the history's length, so a deposit's age reads
                    as Evolution's — for the finish, and the slim copy of it the page's hover stories read)
+js/history/        the empire history (plans/empire-history/; Phase 1, the walking skeleton): a layer on a finished
+                   world, 10,000 BCE to 1450 CE a month a tick, the same on every run of a seed — land (the world's grid and
+                   its people at castle-era and first-technique farming), baronies (the cut, by travel time, and their
+                   graph), state (typed arrays: keyframes are copies), registry (every module, its phase and requirements),
+                   tick (the six phases, cadences, decide then join), modules/ (food, population, spreading, meters, war,
+                   revolt; the rest empty hooks), seed-peoples, dist (travel days from the seats), film + chronicle (what
+                   the playback reads), run, history-worker (it cuts the baronies too when handed the land), history-layer
+                   (Generate's History switch: the run in the worker, its realms drawn by the globe's shader over
+                   the picture, app/history-glsl.js, and its card: play, speed, scrub, census, chronicle); pack (the data packs, data/packs/: knobs with ranges, modules
+                   and cadences — tuning/history/README.md), roll (keyed rolls), math (exp, ln, tanh… the same everywhere)
 js/save/           the planet file (plans/V2_SAVE_LOAD_PLAN.md): planet-file (save / read a history and its detailed moment),
                    tree-codec (any plain data with typed arrays as JSON + one binary), zip-io (a deflated ZIP written and
                    read in pieces), versions (what a file's data means; bump on a change of meaning), migrations (an older
@@ -516,7 +526,7 @@ js/app/            the lab: shell (lab-main), globe (its texture sampled from mi
                    history-runner / history-worker (a scene's history off the page's thread, frames streamed back),
                    helper-pool / helper-worker (a few workers the history's worker starts: the start world's layout
                    attempts and each rift's junctions, side by side — the same history)
-tools/             check scripts (+ lib/check-kit.mjs: shared frame helpers), trace / render / screenshot helpers; fixtures/saves/ (a
+tools/             check scripts (+ lib/check-kit.mjs: shared frame helpers; lib/generate-world.mjs: a Generate world built headless; check-pack, check-history and run-history for the empire history), trace / render / screenshot helpers; fixtures/saves/ (a
                    small planet file per version of the format, which check-save.mjs opens)
 ```
 

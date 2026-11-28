@@ -135,7 +135,7 @@ to fire on until the first chiefdoms. The early world gets event kinds of its ow
 
 | Event | When | Default |
 |---|---|---|
-| New hearth | A [hearth roll](../tech/neolithic.md#where-farming-begins-the-hearth-roll) tames a crop or animal far from anyone who knew it | Pop-up + slow |
+| New hearth | Foragers module only (in the core every people farms from the start, [so there are none](../tech/neolithic.md#where-farming-begins-in-the-core-everywhere-at-once)): a [hearth roll](../tech/neolithic.md#where-farming-begins-the-hearth-roll-foragers-module) tames a crop or animal far from anyone who knew it | Pop-up + slow |
 | First chiefdom on a landmass | The first title of chiefdom rank on that landmass | Pop-up + slow |
 | The farming front reaches a new landmass or climate belt | Farmers pass `SETTLE_PEOPLE` in a barony on a landmass or in a Köppen group with none yet | Pop-up + slow |
 | Famine, volcanic winter | As before | As before |

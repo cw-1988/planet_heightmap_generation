@@ -93,13 +93,17 @@ never by drift.
 
 ## Where cultures start
 
-- **Foragers first.** At the start everyone forages, so the land is seeded with cultures that all live by foraging,
+- **In the core: seeded peoples.** Every people is seeded at once at the start, all equal, a minimum travel time from each
+  other; each starts as its own culture with a flavour its biome allows, and each farms from the start
+  ([seeding](../realms/population.md#how-peoples-appear-one-seeding-at-the-start-core), decided 2026-11-28). The rest of this
+  list is what the foragers module adds.
+- **Foragers first (foragers module).** At the start everyone forages, so the land is seeded with cultures that all live by foraging,
   one per stretch of a set travel time (`forager_range` in the pack, in travel days, so it's scale invariant), drifting
   fast with nothing to hold them. "Forager" is a way of life, not a kind of culture: a culture can later live several
   ways at once, and each barony counts its people per way of life
   ([population](../realms/population.md#people-by-way-of-life-foragers-farmers-herders)). Foragers aren't passive: they
   raid farming frontiers, slow them down, and on rich coasts form chiefdoms of their own.
-- **The hearths.** A farming [hearth](../tech/neolithic.md#where-farming-begins-the-hearth-roll) is the forager
+- **The hearths (foragers module).** A farming [hearth](../tech/neolithic.md#where-farming-begins-the-hearth-roll-foragers-module) is the forager
   culture that tames first; it keeps its culture and takes the flavour its new way of life allows.
 - **Farming spreads with people and with ideas.** Where farmers move into forager land, their culture moves with them
   (demic spread: in Neolithic Europe ancient DNA shows the farmers largely replaced the foragers). Where foragers take up

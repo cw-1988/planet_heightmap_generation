@@ -1,0 +1,173 @@
+// The history's whole state: typed arrays only, so a keyframe is a copy and a restore is a copy back. Baronies are fixed
+// for the run (baronies.js); realms are born and fall, in arrays that grow. Each realm keeps its baronies in a linked
+// list and its vassals in another, so a barony or a vassal changes hands in O(1).
+
+import { Heap } from './heap.js';
+import { arcKm } from './math.js';
+
+const I32 = ['seat', 'liege', 'born', 'lastWar', 'kin', 'kinUntil', 'head', 'count', 'vHead', 'vNext', 'vPrev'];
+const F64 = ['people', 'room', 'gPeople', 'gRoom', 'lords', 'shame', 'spoils', 'hazard', 'threshold'];
+const U8 = ['alive', 'dirty'];
+const BAR_F64 = ['people'];
+const BAR_F32 = ['pH', 'lH', 'expTax', 'expFood', 'expSpoils', 'food', 'distH', 'distC'];
+const BAR_I32 = ['settled', 'holder', 'from', 'next', 'prev'];
+
+/** A growable Int32 list. */
+export class List {
+    constructor(cap = 256) { this.a = new Int32Array(cap); this.n = 0; }
+    push(...v) {
+        if (this.n + v.length > this.a.length) { const A = new Int32Array(Math.max(this.a.length * 2, this.n + v.length)); A.set(this.a.subarray(0, this.n)); this.a = A; }
+        for (const x of v) this.a[this.n++] = x;
+    }
+}
+export const CHRONICLE = { FOUNDED: 1, SPLIT: 2, FELL: 3 };
+
+export function makeState(B, pack, seed) {
+    const n = B.n, K = pack.knobs;
+    const st = {
+        seed: seed | 0, K, B, n, m: 0,
+        months: (Number(pack.meta.end_year) - Number(pack.meta.start_year)) * 12,
+        startYear: Number(pack.meta.start_year),
+        bar: {}, R: { n: 0, size: 0 },
+        heap: new Heap(1 << 12), src: new List(), dst: new List(), waiting: new List(),
+        chronicle: new List(), changed: new List(), mark: new Uint8Array(n), lieged: new List(),
+    };
+    for (const f of BAR_F64) st.bar[f] = new Float64Array(n);
+    for (const f of BAR_F32) st.bar[f] = new Float32Array(n);
+    for (const f of BAR_I32) st.bar[f] = new Int32Array(n).fill(-1);
+    st.bar.distH.fill(Infinity); st.bar.distC.fill(Infinity);
+    growRealms(st, Math.max(64, n >> 2));
+    // each edge's seat-to-seat km (the farming front's distance)
+    const g = B.graph, km = new Float32Array(g.to.length);
+    for (let a = 0; a < n; a++) for (let e = g.off[a]; e < g.off[a + 1]; e++) km[e] = arcKm(B.lat[a], B.lon[a], B.lat[g.to[e]], B.lon[g.to[e]]);
+    st.km = km;
+    return st;
+}
+
+function growRealms(st, cap) {
+    const R = st.R, old = R.size;
+    for (const [list, T] of [[I32, Int32Array], [F64, Float64Array], [U8, Uint8Array]]) for (const f of list) {
+        const A = new T(cap);
+        if (T === Int32Array) A.fill(-1);
+        if (old) A.set(R[f].subarray(0, old));
+        R[f] = A;
+    }
+    R.size = cap;
+}
+
+/** A new realm with its seat at barony `seat` (the seat's barony is not moved here). */
+export function newRealm(st, seat) {
+    const R = st.R;
+    if (R.n === R.size) growRealms(st, R.size * 2);
+    const r = R.n++;
+    R.seat[r] = seat; R.liege[r] = -1; R.born[r] = st.m; R.lastWar[r] = st.m; R.kin[r] = -1; R.kinUntil[r] = -1;
+    R.head[r] = -1; R.count[r] = 0; R.vHead[r] = -1; R.vNext[r] = -1; R.vPrev[r] = -1; R.alive[r] = 1; R.dirty[r] = 1;
+    R.people[r] = R.room[r] = R.gPeople[r] = R.gRoom[r] = R.lords[r] = R.shame[r] = R.spoils[r] = R.hazard[r] = 0;
+    R.threshold[r] = -1;
+    return r;
+}
+
+/** Barony b to realm r (or -1). Keeps both lists, the film's change list and the dirty flags. */
+export function setHolder(st, b, r) {
+    const { bar, R } = st, was = bar.holder[b];
+    if (was === r) return;
+    if (was >= 0) {
+        const p = bar.prev[b], q = bar.next[b];
+        if (p >= 0) bar.next[p] = q; else R.head[was] = q;
+        if (q >= 0) bar.prev[q] = p;
+        R.count[was]--; R.dirty[was] = 1; R.dirty[top(st, was)] = 1;
+    }
+    bar.holder[b] = r; bar.prev[b] = -1; bar.next[b] = -1;
+    if (r >= 0) {
+        const h = R.head[r];
+        bar.next[b] = h; if (h >= 0) bar.prev[h] = b; R.head[r] = b;
+        R.count[r]++; R.dirty[r] = 1; R.dirty[top(st, r)] = 1;
+    }
+    changed(st, b);
+}
+
+/** Realm v becomes a vassal of l (or free, l = -1). The film's realm list gets v. */
+export function setLiege(st, v, l) {
+    const R = st.R, was = R.liege[v];
+    if (was === l) return;
+    if (was >= 0) {
+        R.dirty[top(st, was)] = 1;
+        const p = R.vPrev[v], q = R.vNext[v];
+        if (p >= 0) R.vNext[p] = q; else R.vHead[was] = q;
+        if (q >= 0) R.vPrev[q] = p;
+    }
+    R.liege[v] = l; R.vPrev[v] = -1; R.vNext[v] = -1;
+    if (l >= 0) { const h = R.vHead[l]; R.vNext[v] = h; if (h >= 0) R.vPrev[h] = v; R.vHead[l] = v; R.dirty[top(st, l)] = 1; }
+    R.dirty[v] = 1;
+    st.lieged.push(v);
+}
+
+export const top = (st, r) => { const L = st.R.liege; while (L[r] >= 0) r = L[r]; return r; };
+/** Every realm's top realm at once (n realms, their lieges): each chain walked once. */
+export function topsOf(liege, n, out = new Int32Array(n)) {
+    out.fill(-1, 0, n);
+    const path = [];
+    for (let r = 0; r < n; r++) {
+        let x = r;
+        while (out[x] < 0 && x < n && liege[x] >= 0) { path.push(x); x = liege[x]; }
+        const t = out[x] >= 0 ? out[x] : x;
+        out[x] = t;
+        while (path.length) out[path.pop()] = t;
+    }
+    return out;
+}
+/** f(r) for r and every realm under it (vassals, their vassals...), in a fixed order. */
+export function group(st, r, f) {
+    const R = st.R, stack = [r];
+    while (stack.length) { const x = stack.pop(); f(x); for (let v = R.vHead[x]; v >= 0; v = R.vNext[v]) stack.push(v); }
+}
+export function changed(st, b) { if (!st.mark[b]) { st.mark[b] = 1; st.changed.push(b); } }
+
+export function chronicle(st, kind, realm, other, size) { st.chronicle.push(st.m, kind, realm, other, size); }
+
+/** The realm has no baronies left: it falls; its vassals go free. */
+export function fall(st, r) {
+    const R = st.R;
+    if (!R.alive[r]) return;
+    R.alive[r] = 0;
+    while (R.vHead[r] >= 0) setLiege(st, R.vHead[r], -1);
+    if (R.liege[r] >= 0) setLiege(st, r, -1);
+    chronicle(st, CHRONICLE.FELL, r, -1, 0);
+}
+
+/** A copy of everything that changes (a keyframe). */
+export function snapshot(st) {
+    const R = {};
+    for (const f of [...I32, ...F64, ...U8]) R[f] = st.R[f].slice(0, st.R.n);
+    const bar = {};
+    for (const f in st.bar) bar[f] = st.bar[f].slice();
+    const list = l => l.a.slice(0, l.n);
+    return {
+        m: st.m, Rn: st.R.n, R, bar, src: list(st.src), dst: list(st.dst), waiting: list(st.waiting), chronicle: list(st.chronicle),
+        heap: { k: st.heap.k.slice(0, st.heap.n), v: st.heap.v.slice(0, st.heap.n) },
+    };
+}
+/** The state back at a keyframe, its chronicle too. */
+export function restore(st, s) {
+    st.m = s.m;
+    if (st.R.size < s.Rn) growRealms(st, s.Rn);
+    st.R.n = s.Rn;
+    for (const f in s.R) { st.R[f].set(s.R[f]); }
+    for (const f in s.bar) st.bar[f].set(s.bar[f]);
+    const put = (l, a) => { if (l.a.length < a.length) l.a = new Int32Array(a.length * 2); l.a.set(a); l.n = a.length; };
+    put(st.src, s.src); put(st.dst, s.dst); put(st.waiting, s.waiting);
+    put(st.chronicle, s.chronicle);
+    if (st.heap.k.length < s.heap.k.length) { st.heap.k = new Float64Array(s.heap.k.length); st.heap.v = new Int32Array(s.heap.k.length); }
+    st.heap.k.set(s.heap.k); st.heap.v.set(s.heap.v); st.heap.n = s.heap.k.length;
+    st.changed.n = 0; st.mark.fill(0); st.lieged.n = 0;
+}
+
+/** A 32-bit hash of the whole state (the determinism checks compare these). */
+export function stateHash(st) {
+    let h = 0x811c9dc5;
+    const eat = a => { const u = new Uint8Array(a.buffer, a.byteOffset, a.byteLength); for (let i = 0; i < u.length; i++) h = Math.imul(h ^ u[i], 0x01000193); };
+    for (const f in st.bar) eat(st.bar[f]);
+    for (const f of [...I32, ...F64, ...U8]) eat(st.R[f].subarray(0, st.R.n));
+    eat(st.chronicle.a.subarray(0, st.chronicle.n));
+    return h >>> 0;
+}
