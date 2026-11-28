@@ -445,7 +445,7 @@ class CellHeap {
  *  opt: { ow: the most owners there can be (64; the regions 1,024), allow(o, c): whether owner o may take cell c }. An owner
  *  with `cells` grows from each of them. */
 function grow(S, cost, caps, power, L, opt = {}) {
-    const { w, h, n } = S, OW = opt.ow ?? 64, I = OW > 127 ? Int16Array : Int8Array, allow = opt.allow, X = opt.lay?.X, A = opt.lay?.A;
+    const { w, h, n } = S, OW = opt.ow ?? 64, I = OW > 127 ? Int16Array : Int8Array, allow = opt.allow, X = opt.lay?.X, A = opt.lay?.A, half = !!opt.lay?.half;
     const own1 = new I(n).fill(-1), own2 = new I(n).fill(-1), key1 = new Float32Array(n).fill(Infinity), key2 = new Float32Array(n).fill(Infinity);
     const t1k = new Float64Array(n).fill(Infinity), t2k = new Float64Array(n).fill(Infinity), t1o = new I(n).fill(-1);
     const ns = Math.PI * R / h, ew = new Float64Array(h);
@@ -469,11 +469,12 @@ function grow(S, cost, caps, power, L, opt = {}) {
         else { own2[c] = o; key2[c] = k; }
         const y = (c / w) | 0, x = c - y * w, p = power[o], cc = cost[c], xc = X ? X[c] : 0, ac = A ? A[c] : 0;
         // (a step: its ground's cost; onto a bigger river than the one it is on, the crossing — a diagonal step between
-        // two river cells crosses their river too; uphill, the climb)
+        // two river cells crosses their river too; uphill, the climb. With lay.half, the crossing half on and half off,
+        // so the owners from either bank reach the river alike and their border runs down its middle, not a bank)
         const step = (d, len, m1 = -1, m2 = -1) => {
             let e = len * 0.5 * (cc + cost[d]);
             if (X) {
-                let xd = X[d] - xc;
+                let xd = half ? 0.5 * Math.abs(X[d] - xc) : X[d] - xc;
                 if (m1 >= 0) xd = Math.max(xd, Math.min(X[m1], X[m2]) - Math.max(xc, X[d]));
                 if (xd > 0) e += xd;
                 if (A[d] > ac && ac > 0) e += CLIMB_KM * (A[d] - ac) / 1000;
@@ -800,12 +801,19 @@ function peopleOf(S, own1, key1, L, states, all) {
  *  axis across it) it rises less than half that. The fort stands up on the nearer flank, over the way through.
  *  Scored by how high the flanks stand, the road's traffic and a river; the best first. */
 export const FORT = { rise: 300, flankKm: 15, stepKm: 1.5, apartKm: 110, perState: 4, least: 0.35 };
-function narrowsOf(fin, S, routes, main, own1, key1, L) {
+/** The finished heights (m) at a lat, lon, or null before there are any. */
+function heightsOf(fin) {
     const P = fin.raster, Hm = P.heightM;
-    if (!Hm) return [];
-    const pw = P.w, ph = P.h ?? Math.round(P.ocean.length / pw), { w, h, land, riv } = S;
-    const hAt = (lat, lon) => Hm[Math.min(ph - 1, Math.max(0, Math.floor((90 - lat) / 180 * ph))) * pw + ((Math.floor((lon + 180) / 360 * pw) % pw) + pw) % pw];
-    const step = (lat, lon, a, km) => { const d = km / R / D; return [lat + d * Math.sin(a), lon + d * Math.cos(a) / Math.max(0.05, Math.cos(lat * D))]; };
+    if (!Hm) return null;
+    const pw = P.w, ph = P.h ?? Math.round(P.ocean.length / pw);
+    return Object.assign((lat, lon) => Hm[Math.min(ph - 1, Math.max(0, Math.floor((90 - lat) / 180 * ph))) * pw + ((Math.floor((lon + 180) / 360 * pw) % pw) + pw) % pw], { pxKm: 2 * Math.PI * R / pw });   // (pxKm: a pixel's width at the equator)
+}
+/** km along bearing a (radians from east, anticlockwise) from lat, lon: [lat, lon]. */
+const stepKm = (lat, lon, a, km) => { const d = km / R / D; return [lat + d * Math.sin(a), lon + d * Math.cos(a) / Math.max(0.05, Math.cos(lat * D))]; };
+function narrowsOf(fin, S, routes, main, own1, key1, L) {
+    const hAt = heightsOf(fin);
+    if (!hAt) return [];
+    const { w, h, land, riv } = S, step = stepKm;
     const best = new Map();   // (cell → its candidate: one per cell, the best road's)
     for (const r of routes) {
         if (r.tier > 2) continue;
@@ -848,13 +856,75 @@ function narrowsOf(fin, S, routes, main, own1, key1, L) {
     }
     return [...best.values()].sort((p, q) => q.score - p.score);
 }
+/** The marches (the owner, 2026-11-25: "forts should also be built in strategic locations in conflict zones"): every
+ *  flashpoint held from both sides, and every road (tier roadTier or better) that crosses a border watched from each
+ *  end; a state's forts within apartKm of each other are one. */
+export const MARCH = { roadTier: 2, apartKm: 90 };
+/** The castles (the owner, 2026-11-25: "more forts castles etc in defensible positions throughout the empires"): a hill
+ *  or spur that stands `rise` m or more above the ground ringKm round it (each ring at least 1, 2, 3 of the heights'
+ *  pixels out) on `open` of eight sides (Edinburgh's rock,
+ *  Masada, the Rhine's crags), over a road or a place (within one cell of it), read off the finished heights (m and km,
+ *  the same at every Detail). Scored by how far it stands up, the road's traffic and a river at its foot, half again in a
+ *  march (where the rival is nearly as near); a state gets one per km2 of its land (at least one, at most `most`), each
+ *  apartKm from every other fort and guarded place. A place within nearKm of the hill is the castle's own (it gains the
+ *  reason). */
+export const CASTLE = { rise: 100, ringKm: [3, 6, 9], open: 5, km2: 50000, most: 14, apartKm: 85, nearKm: 25, least: 0.3 };
+function castlesOf(fin, S, routes, main, own1, own2, key1, key2, L, all) {
+    const hAt = heightsOf(fin);
+    if (!hAt) return [];
+    const { w, h, n, land, riv } = S, by = new Uint8Array(n), out = [];
+    for (const r of routes) if (r.tier <= 2) for (const c of r.cells) by[c] = 1;
+    for (const p of all) by[p.c] = 1;
+    const watched = c => {
+        const y = (c / w) | 0, x = c - y * w;
+        for (let dy = -1; dy <= 1; dy++) { const yy = y + dy; if (yy < 0 || yy >= h) continue; for (let dx = -1; dx <= 1; dx++) if (by[yy * w + (x + dx + w) % w]) return true; }
+        return false;
+    };
+    const drops = new Float32Array(8), rings = CASTLE.ringKm.map((km, i) => Math.max(km, (i + 1) * hAt.pxKm));
+    for (let c = 0; c < n; c++) {
+        const a = own1[c];
+        if (!land[c] || a < 0 || key1[c] > L || !watched(c)) continue;
+        // (the hill's top: the highest of 4 × 4 points across the cell)
+        const y = (c / w) | 0, x = c - y * w;
+        let top = -Infinity, tlat = 0, tlon = 0;
+        for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
+            const lat = 90 - (y + (j + 0.5) / 4) / h * 180, lon = (x + (i + 0.5) / 4) / w * 360 - 180, v = hAt(lat, lon);
+            if (v > top) { top = v; tlat = lat; tlon = lon; }
+        }
+        if (top <= 0) continue;
+        // (how far it stands over each of eight sides: down to the highest of the ring there, each ring at least its
+        // count of the picture's pixels out, so a coarse picture never reads the hill's own pixel as its foot)
+        for (let k = 0; k < 8; k++) {
+            let hi = -Infinity;
+            for (const km of rings) { const [la, lo] = stepKm(tlat, tlon, k * Math.PI / 4, km); hi = Math.max(hi, hAt(la, lo)); }
+            drops[k] = top - hi;
+        }
+        const stands = Array.from(drops).sort((p, q) => q - p)[CASTLE.open - 1];
+        if (stands < CASTLE.rise) continue;
+        const march = own2[c] >= 0 && key2[c] <= 1.25 * key1[c] + 40;
+        const score = smooth(CASTLE.rise, 4 * CASTLE.rise, stands) * (1 + 0.2 * Math.log2(1 + main[c])) * (riv[c] >= CROSS_Q[0] ? 1.2 : 1) * (march ? 1.5 : 1);
+        if (score >= CASTLE.least) out.push({ c, lat: tlat, lon: tlon, state: a, score, march });
+    }
+    return out.sort((p, q) => q.score - p.score);
+}
 /** The forts: one on each side of every crossing between two states that is worth guarding — a mountain pass, a ford
  *  of a navigable river, a strait, a way through the marshes, a gap — on the state's own land nearest the crossing. A
  *  city or town already standing there is the fort instead (it gains the reason); else a new place. Open frontiers and
  *  crossings of the open sea get none. Then the narrows on the roads (narrowsOf), the best first, FORT.apartKm from
  *  every fort and FORT.perState to a state. */
-function fortsOf(S, chokes, states, own1, key1, L, o, cities, places, narrows = []) {
+function fortsOf(S, chokes, states, own1, key1, L, o, cities, places, narrows = [], { flash = [], routes = [], castles = [] } = {}) {
     const { w, h, land, rowKm } = S, forts = [], near = 0.75 * TIERS.villageKm;
+    const same = (p, g) => p.guards.some(q => q.kind === g.kind && q.to === g.to && q.over === g.over);
+    /** A fort for state a at cell c, guarding g: a capital, city or town of a's within `near` guards it instead, else a
+     *  fort of a's within km (each guard once), else a new fort. */
+    const raise = (c, a, g, km = near) => {
+        const lat = latOfCell(S, c), lon = lonOfCell(S, c);
+        const there = cities.concat(places).find(p => p.state === a && p.rank !== 'village' && arcKm(p.lat, p.lon, lat, lon) < near);
+        if (there) { there.guards ??= []; if (!same(there, g)) there.guards.push(g); return; }
+        const f = forts.find(p => p.state === a && arcKm(p.lat, p.lon, lat, lon) < km);
+        if (f) { if (!same(f, g)) f.guards.push(g); return; }
+        forts.push({ c, lat, lon, state: a, rank: 'fort', guards: [g], name: nameOf(Math.round(lat * 10), Math.round(lon * 10), o.roll + 6) });
+    };
     const mine = (c, a) => c >= 0 && land[c] && S.at[c] >= 0 && own1[c] === a && key1[c] <= L;
     /** The state's land cell nearest c (c itself when it is), within ~250 km. */
     const landOf = (c, a) => {
@@ -873,13 +943,22 @@ function fortsOf(S, chokes, states, own1, key1, L, o, cities, places, narrows = 
         for (const [c0, a, b] of [[k.at, own1[k.at], own1[k.at2]], [k.at2, own1[k.at2], own1[k.at]]]) {
             if (a < 0 || b < 0) continue;
             const c = landOf(c0, a);
-            if (c < 0) continue;
-            const lat = latOfCell(S, c), lon = lonOfCell(S, c), guards = { kind: k.kind, to: states[b].name };
-            const there = cities.concat(places).find(p => p.state === a && p.rank !== 'village' && arcKm(p.lat, p.lon, lat, lon) < near);
-            if (there) { (there.guards ??= []).push(guards); continue; }
-            const f = forts.find(p => p.state === a && arcKm(p.lat, p.lon, lat, lon) < near);
-            if (f) { f.guards.push(guards); continue; }
-            forts.push({ c, lat, lon, state: a, rank: 'fort', guards: [guards], name: nameOf(Math.round(lat * 10), Math.round(lon * 10), o.roll + 6) });
+            if (c >= 0) raise(c, a, { kind: k.kind, to: states[b].name });
+        }
+    }
+    // (the marches: each flashpoint held from both sides, over what makes it worth the fight)
+    for (const f of flash) for (const [a, b] of [[f.a, f.b], [f.b, f.a]]) {
+        if (a < 0 || b < 0) continue;
+        const c = landOf(f.c, a);
+        if (c >= 0) raise(c, a, { kind: 'contested march', to: states[b].name, over: f.metal }, MARCH.apartKm);
+    }
+    // (and each road across a border, watched from each end: the main roads first)
+    for (const r of routes.filter(r => r.tier <= MARCH.roadTier).sort((p, q) => p.tier - q.tier)) {
+        for (let i = 1; i < r.cells.length; i++) {
+            const c = r.cells[i - 1], d = r.cells[i], a = own1[c], b = own1[d];
+            if (a === b || !mine(c, a) || !mine(d, b)) continue;
+            raise(c, a, { kind: 'border road', to: states[b].name }, MARCH.apartKm);
+            raise(d, b, { kind: 'border road', to: states[a].name }, MARCH.apartKm);
         }
     }
     const inner = new Uint16Array(states.length), held = cities.concat(places);
@@ -895,6 +974,22 @@ function fortsOf(S, chokes, states, own1, key1, L, o, cities, places, narrows = 
     }
     // (a village standing on a fort's ground gives way to it)
     for (let i = places.length - 1; i >= 0; i--) if (places[i].rank === 'village' && forts.some(f => arcKm(f.lat, f.lon, places[i].lat, places[i].lon) < near)) places.splice(i, 1);
+    // (the castles on the high ground, the best first: each state's share of them, apart from every other hold; a place
+    // at the hill's foot is the castle's own, and a new castle stands over the nearest town)
+    const quota = states.map(s => Math.min(CASTLE.most, Math.max(1, Math.round(s.km2 / CASTLE.km2)))), had = new Uint16Array(states.length);
+    const all = cities.concat(places);
+    for (const k of castles) {
+        const { c, lat, lon, state: a } = k;
+        if (had[a] >= quota[a] || forts.some(f => arcKm(f.lat, f.lon, lat, lon) < CASTLE.apartKm)
+            || all.some(p => p.guards && arcKm(p.lat, p.lon, lat, lon) < CASTLE.apartKm)) continue;
+        had[a]++;
+        const there = all.find(p => p.state === a && arcKm(p.lat, p.lon, lat, lon) < CASTLE.nearKm);
+        if (there) { (there.guards ??= []).push({ kind: 'high ground' }); continue; }
+        const town = all.filter(p => p.state === a && p.rank !== 'village' && arcKm(p.lat, p.lon, lat, lon) < 2 * CASTLE.apartKm)
+            .sort((p, q) => arcKm(p.lat, p.lon, lat, lon) - arcKm(q.lat, q.lon, lat, lon))[0];
+        forts.push({ c, lat, lon, state: a, rank: 'fort', castle: true, march: k.march, guards: [{ kind: 'high ground', over: town?.name }],
+            name: nameOf(Math.round(lat * 10), Math.round(lon * 10), o.roll + 6) });
+    }
     return forts;
 }
 
@@ -1341,7 +1436,7 @@ export const WHY = {
     mineral: ['Salt', 'by a rich deposit of salt: pans, flats and the beds of dry lakes'],
     gem: ['Gems', 'by a deposit of gems worth working: diamonds, ruby and sapphire, emerald, lapis, opal, turquoise, and garnet where it is rich'],
     stone: ['Fine stone', 'by a rich deposit of a stone worth a journey: jade, obsidian, agate, marble'],
-    hold: ['Fort', 'guards a crossing between two states (a mountain pass, a ford, a strait, a way through the marshes) or a narrows on a road, where high ground closes in on a valley or a river’s pass'],
+    hold: ['Fort', 'guards a crossing between two states (a mountain pass, a ford, a strait, a way through the marshes), a contested march or a road across a border, or a narrows on a road, where high ground closes in on a valley or a river’s pass; or a castle on a hill standing over the land round it'],
 };
 /** The icons (a 12-unit box, strokes only). */
 export const WHY_ICON = {
@@ -1444,6 +1539,9 @@ export function whyWords(T, p) {
 const roadWords = (p, ends) => { const e = ends.filter(n => n !== p.name); return e.length === 2 ? `from ${e[0]} to ${e[1]}` : e.length ? `to ${e[0]}` : 'past it'; };
 /** What a fort guards, in words: "the mountain pass to X and the ford to Y". */
 const guardWords = p => (p.guards ?? []).map(g => (g.road ? `the ${g.kind} on the road ${roadWords(p, g.road)}`
+    : g.kind === 'high ground' ? (g.over ? `the high ground over ${g.over}` : 'the high ground above it')
+    : g.kind === 'border road' ? `the road into ${g.to}`
+    : g.kind === 'contested march' ? `the contested march with ${g.to}${g.over ? `, over its ${g.over}` : ''}`
     : `the ${g.kind === 'river crossing' ? 'ford' : g.kind} to ${g.to}`)).join(' and ') || 'a crossing';
 
 /** The most states there can be: the great ones (Count) and the smaller ones that rise between them. */
@@ -1733,7 +1831,8 @@ function* statesSteps(fin, S, key) {
     towns.unshift(...added);
     yield ['Raising the forts, and why each place stands', 0.82];
     caps.forEach((k, i) => { k.state = i; k.rank = 'cap'; });
-    places.unshift(...fortsOf(S, chokes, states, own1, key1, L, o, towns.concat(caps), places, narrowsOf(fin, S, routes, main, own1, key1, L)));
+    places.unshift(...fortsOf(S, chokes, states, own1, key1, L, o, towns.concat(caps), places, narrowsOf(fin, S, routes, main, own1, key1, L),
+        { flash, routes, castles: castlesOf(fin, S, routes, main, own1, own2, key1, key2, L, caps.concat(towns, places)) }));
     for (const k of caps) Object.assign(k, whyOf(S, M, k.c, null, false, !!k.guards));
     for (const t of towns) Object.assign(t, whyOf(S, M, t.c, main, t.hub, !!t.guards));
     for (const p of places) Object.assign(p, whyOf(S, M, p.c, null, p.hub, !!p.guards));
@@ -1743,7 +1842,7 @@ function* statesSteps(fin, S, key) {
     const feeds = peopleOf(S, own1, key1, L, states, caps.concat(towns, places));
     const roads = roadNet(S, routes, caps.concat(towns, places), calm, BENDS[o.bend] ?? 1, o.roll);
     yield ['Dividing the regions', 0.88];
-    const { reg, regions } = regionsOf(S, cost, caps, states, towns, places, G0.own1, own1, L, o, lay, warp);
+    const { reg, regions } = regionsOf(S, cost, caps, states, towns, places, G0.own1, own1, L, o, lay, { mult: wiggle });
     return { key, S, caps, own1, own2, key1, key2, power, states, chokes, bottlenecks, flash, towns, places, routes, roads, traffic: main, L, reach, cost, feeds, reg, regions,
         calm, wiggle, roll: o.roll };
 }
@@ -1815,6 +1914,70 @@ const ISLE_KM2 = 2.5 * PROVINCE_KM2, ISLE_ALL = 0.9, ISLE_ONE = 0.85;
 // was all but the outer 90 km, and the borders kept the natural regions' blocky edges across ranges and rivers: the
 // owner, 2026-11-25)
 const CORE_SHARE = 0.6, CREST_KM = 1200;
+// (a region's own rivers, whatever River borders says: from REG_Q[0] m³/s a river divides, crossing it a toll of
+// REG_RIVER_KM × REG_RIVER_LEAST, rising to REG_RIVER_KM on the biggest, REG_Q[1]; the seed's core keeps to one side of
+// them, and the warp keeps off them and the crests, easing back over REG_CALM_KM. The owner, 2026-11-25: "the regions
+// dont align with the rivers at all": the core straddled the rivers, the toll was the states' (small, and none without
+// River borders) and the states' warp, calm only on the biggest rivers, shifted the borders off them by ~100 km)
+const REG_Q = [150, 3000], REG_RIVER_KM = 900, REG_RIVER_LEAST = 0.4, REG_CALM_KM = 400;
+/** The regions' dividing lay, per cell: X the toll of coming onto it (as layOf's, its rivers and crests), A its height
+ *  (layOf's), div whether it is a divide (a river from REG_Q[0], or a crest of half or more); half: the toll half on and
+ *  half off (grow's), so a border lies down the river's middle. */
+function regionLay(S, cost, lay) {
+    const { n, land, riv } = S, X = Float32Array.from(lay.X), div = new Uint8Array(n), lq = Math.log(REG_Q[1] / REG_Q[0]);
+    for (let c = 0; c < n; c++) {
+        if (!land[c]) continue;
+        const k = Math.max(1, cost[c]), crest = S.crest ? S.crest[c] : 0;
+        if (riv && riv[c] >= REG_Q[0]) {
+            X[c] = Math.max(X[c], REG_RIVER_KM * k * (REG_RIVER_LEAST + (1 - REG_RIVER_LEAST) * smooth(0, 1, Math.log(riv[c] / REG_Q[0]) / lq)));
+            div[c] = 1;
+        }
+        X[c] = Math.max(X[c], CREST_KM * k * crest);
+        if (crest >= 0.5) div[c] = 1;
+    }
+    return { X, A: lay.A, div, half: true };
+}
+/** How far the warp may move a region's owner, per cell (0…1): none on a divide, back to all of it REG_CALM_KM from one
+ *  (as the 1.5th power of the km, so a cell near a river is moved much less than it lies from it). */
+function regionCalm(S, div) {
+    const { w, h, n } = S, ns = Math.PI * R / h, d = new Float32Array(n);
+    for (let c = 0; c < n; c++) d[c] = div[c] ? 0 : Infinity;
+    const ew = y => Math.max(1, 2 * Math.PI * R / w * Math.cos(Math.PI / 2 - (y + 0.5) * Math.PI / h));
+    for (let pass = 0; pass < 2; pass++) {
+        for (let y = 0; y < h; y++) { const e = ew(y), g = Math.hypot(e, ns); for (let x = 0; x < w; x++) { const c = y * w + x; if (!(d[c] > 0)) continue;
+            let m = d[c] + 0, l = y * w + (x + w - 1) % w; m = Math.min(m, d[l] + e);
+            if (y > 0) m = Math.min(m, d[c - w] + ns, d[(y - 1) * w + (x + w - 1) % w] + g, d[(y - 1) * w + (x + 1) % w] + g);
+            d[c] = m; } }
+        for (let y = h - 1; y >= 0; y--) { const e = ew(y), g = Math.hypot(e, ns); for (let x = w - 1; x >= 0; x--) { const c = y * w + x; if (!(d[c] > 0)) continue;
+            let m = Math.min(d[c], d[y * w + (x + 1) % w] + e);
+            if (y < h - 1) m = Math.min(m, d[c + w] + ns, d[(y + 1) * w + (x + 1) % w] + g, d[(y + 1) * w + (x + w - 1) % w] + g);
+            d[c] = m; } }
+    }
+    const out = new Float32Array(n);
+    for (let c = 0; c < n; c++) out[c] = Math.min(1, d[c] / REG_CALM_KM) ** 1.5;
+    return out;
+}
+/** Each seed's core kept to one side of the divides: its cells off them, the biggest piece they fall into (4-connected). */
+function oneSide(S, seeds, div) {
+    const { w, h, n } = S, mark = new Int32Array(n).fill(-1), seen = new Int32Array(n).fill(-1), queue = new Int32Array(n);
+    seeds.forEach((k, i) => { if (k.cells) for (const c of k.cells) if (!div[c]) mark[c] = i; });
+    seeds.forEach((k, i) => {
+        if (!k.cells) return;
+        let best = null;
+        for (const c0 of k.cells) {
+            if (mark[c0] !== i || seen[c0] >= 0) continue;
+            let qn = 0;
+            seen[c0] = i; queue[qn++] = c0;
+            for (let qi = 0; qi < qn; qi++) {
+                const c = queue[qi], y = (c / w) | 0, x = c - y * w;
+                const f = d => { if (mark[d] === i && seen[d] < 0) { seen[d] = i; queue[qn++] = d; } };
+                f(y * w + (x + 1) % w); f(y * w + (x + w - 1) % w); if (y > 0) f(c - w); if (y < h - 1) f(c + w);
+            }
+            if (!best || qn > best.length) best = Array.from(queue.subarray(0, qn));
+        }
+        if (best) { k.cells = best; k.c = best[0]; }
+    });
+}
 /** Each seed's core: its cells at least CORE_SHARE as far from another seed's land (or land no seed holds) as its
  *  farthest. The coast is not an edge. */
 function coresOf(S, seeds) {
@@ -1908,7 +2071,7 @@ function bordersOf(S, own, N) {
     }
     return out;
 }
-function regionsOf(S, cost, caps, states, towns, places, own0, own1, L, o, lay, warp) {
+function regionsOf(S, cost, caps, states, towns, places, own0, own1, L, o, lay, warp) {   // (warp: { mult }, the build's wiggle)
     const { w, n, land, area, pop } = S, { levels, nodes } = S.nature, all = caps.concat(towns, places);
     natureNames(S, all, o);
     let total = 0;
@@ -1936,11 +2099,14 @@ function regionsOf(S, cost, caps, states, towns, places, own0, own1, L, o, lay, 
     coresOf(S, seeds);
     // (a crest is a toll as a big river is: coming onto its sharpest costs CREST_KM on its own ground (a mountain's cost, so
     // the toll outweighs the climb a range already is), leaving it nothing, so two regions meet on it rather than one
-    // climbing over and taking the far slope; S.crest, dividesOf's; calmOf keeps the warp off it)
-    const X = Float32Array.from(lay.X);
-    if (S.crest) for (let c = 0; c < n; c++) X[c] = Math.max(X[c], CREST_KM * Math.max(1, cost[c]) * S.crest[c]);
-    const reg0 = grow(S, cost, seeds, seeds.map(() => 1), L, { ow: 1024, lay: { X, A: lay.A } });
-    const reg = warpField(S, reg0, L, warp.du, warp.dv);
+    // climbing over and taking the far slope; S.crest, dividesOf's. The rivers the regions' own (regionLay); each core
+    // on one side of them, and the warp, the regions' own too, off them: so the borders run along them)
+    const rl = regionLay(S, cost, lay);
+    oneSide(S, seeds, rl.div);
+    const reg0 = grow(S, cost, seeds, seeds.map(() => 1), L, { ow: 1024, lay: rl });
+    const calm = regionCalm(S, rl.div), rw = warpCells(S, calm, warp.mult, o.roll);
+    const reg = warpField(S, reg0, L, rw.du, rw.dv);
+    reg.calm = calm;
     const regions = seeds.map((k, i) => ({ i, state: -1, states: [], seat: null, name: '', nat: k.nat, level: k.level ?? -1, part: k.part, km2: 0, people: 0, places: 0 }));
     // (the states holding each: their land in it, read through the warp as the map reads it)
     const held = regions.map(() => new Map());
@@ -1998,8 +2164,10 @@ export function natureAt(T, lat, lon) {
  *  regions'). */
 export function ownerAt(T, u, v, r, G = T, warped = false) {
     // (the fine warp: the place read a little way off, as far as the calm there lets it; r.u, r.v the place read)
-    if (!warped && T.wiggle > 0 && T.calm) {
-        const s = T.wiggle * sample(T.calm, T.S.w, T.S.h, u, v), k = r.k ??= [0, 0];
+    // (a field with its own calm, the regions', is warped by that: theirs keeps off the rivers and crests)
+    const calm = G.calm ?? T.calm;
+    if (!warped && T.wiggle > 0 && calm) {
+        const s = T.wiggle * sample(calm, T.S.w, T.S.h, u, v), k = r.k ??= [0, 0];
         if (s > 0) { warpKm(90 - v * 180, u * 360 - 180, FINE_KM, FINE_SWAY, T.roll, k); moveUV(u, v, s * k[0], s * k[1], k); u = k[0]; v = k[1]; }
     }
     r.u = u; r.v = v;
@@ -2058,7 +2226,7 @@ export function statesColorAt(fin, W) {
         // thinner and the globe, which shows the picture several times smaller, averages it away — but the colour of the
         // state it crosses toward ink, not ink; where it meets a state's border, the state's line is the one drawn)
         if (regionsShown.on) {
-            ownerAt(T, r.u, r.v, q, T.reg, true);
+            ownerAt(T, u, v, q, T.reg);
             if (q.a >= 0 && q.b >= 0 && q.kb - q.ka < 1.4 * pxKm * unit) return regionEdge(k, c);
         }
         // (the frontier: where the rival is nearly as near, striped with its colour)
@@ -2088,7 +2256,7 @@ export function statesLine(fin, u, v) {
     const cap = near(T.caps, PIN_KM * 1.5), choke = near(T.bottlenecks, MARK_KM * 2), fl = near(T.flash, MARK_KM * 2);
     const rival = r.b >= 0 && r.kb <= T.L && r.kb < 1.12 * r.ka + 25 ? ` · contested with <b>${T.states[r.b].name}</b>` : '';
     const town = !cap && (near(T.towns, PIN_KM * 1.5) || near(T.places, PIN_KM));
-    const extra = cap ? ` · <b>its capital</b>${cap.hand ? ' (placed by hand)' : ''}, ~${people(cap.people)}: ${whyWords(T, cap)}` : town ? ` · <b>${town.name}</b>, ${RANK[town.rank]} of ~${people(town.people)}: ${whyWords(T, town)}` : choke ? ` · <b>a ${choke.kind}</b> between ${T.states[choke.a].name} and ${T.states[choke.b].name}`
+    const extra = cap ? ` · <b>its capital</b>${cap.hand ? ' (placed by hand)' : ''}, ~${people(cap.people)}: ${whyWords(T, cap)}` : town ? ` · <b>${town.name}</b>, ${town.castle ? 'a castle' : RANK[town.rank]} of ~${people(town.people)}: ${whyWords(T, town)}` : choke ? ` · <b>a ${choke.kind}</b> between ${T.states[choke.a].name} and ${T.states[choke.b].name}`
         : fl ? ` · <b>a flashpoint</b>${fl.metal ? ` over ${fl.metal}` : ''}` : '';
     return `<b>${s.name}</b> — could feed ~${people(s.people)}${rival}${extra}`;
 }
@@ -2126,7 +2294,7 @@ export function statesLegendHTML(fin, { head, note }) {
         `<div class="evo-farm-chips">${stepper}${reach}${wiggle}${bendStep}</div><div class="evo-farm-chips">${chips}</div>` +
         `<ol class="empire-spots states-list">${list}</ol>` +
         `<div class="evo-legend-note states-why-key"><b>Why places stand</b> (the icons before their names): ${key}</div>` +
-        `<div class="evo-legend-note"><b>Places</b>, tier under tier (Christaller's central places): a capital, cities ~${TIERS.cityKm} km apart, market towns ~${TIERS.townKm} km, villages ~${TIERS.villageKm} km where the land could feed them, mining towns and villages by the deposits worth working (gold, silver, gems, tin, copper, salt, jade: in the hills and the dry country farming alone would leave empty, their miners fed by the food they buy), and forts at the crossings worth guarding and on the hills over the narrows the roads run through (a valley or a river’s pass between high ground). Names go to the most important first (people, tier, why it stands) as the screen has room: zoom in to see the smaller ones. Every resource shows at every zoom: zoomed out, at the most important place holding it in each state; zoomed in, at the most important in each natural region (its badge alone where the name has no room). <b>Regions</b>: the land's own parts, cut from the natural regions and blind to the borders, so one may run across two states — land of one character (mountains, a plateau, marsh, desert, farmland, pasture, forest), named for its metal or gem where the places living by one hold much of its people</div>` +
+        `<div class="evo-legend-note"><b>Places</b>, tier under tier (Christaller's central places): a capital, cities ~${TIERS.cityKm} km apart, market towns ~${TIERS.townKm} km, villages ~${TIERS.villageKm} km where the land could feed them, mining towns and villages by the deposits worth working (gold, silver, gems, tin, copper, salt, jade: in the hills and the dry country farming alone would leave empty, their miners fed by the food they buy), and forts at the crossings worth guarding, in the contested marches and on the roads across a border, and on the hills over the narrows the roads run through (a valley or a river’s pass between high ground), and castles on the hills that stand over the land round them. Names go to the most important first (people, tier, why it stands) as the screen has room: zoom in to see the smaller ones. Every resource shows at every zoom: zoomed out, at the most important place holding it in each state; zoomed in, at the most important in each natural region (its badge alone where the name has no room). <b>Regions</b>: the land's own parts, cut from the natural regions and blind to the borders, so one may run across two states — land of one character (mountains, a plateau, marsh, desert, farmland, pasture, forest), named for its metal or gem where the places living by one hold much of its people</div>` +
         (hubs ? `<div class="evo-legend-note"><b>Trade hubs</b>: where the goods of different lands first meet on the roads (Ullman's complementarity, Cooley's break-of-bulk) — grain and livestock where farmers and herders meet, metals and gems coming down from the hills, the sea's trade at a harbour — the more and the dearer the goods the better, then the busiest junctions; one or two a state, none where nothing meets. Each place joins its near neighbours; each village leads to its nearest town, each town to its nearest city, each city to its capital, and neighbouring capitals to each other, round the hills rather than over them; three places that would chain meet at a fork between them instead. The villages most tracks run through, or where goods meet, grow into market towns</div><ol class="empire-spots">${hubs}</ol>` : '') +
         (necks ? `<div class="evo-legend-note"><b>Bottlenecks</b> (diamonds)</div><ol class="empire-spots">${necks}</ol>` : '') +
         (flashes ? `<div class="evo-legend-note"><b>Flashpoints</b> (open pins): contested and worth it</div><ol class="empire-spots">${flashes}</ol>` : '') +
@@ -2174,12 +2342,14 @@ const row = (label, html) => `<div class="states-card__row"><b>${label}</b><span
 const act = (name, label) => `<button type="button" class="evo-farm-chip" data-states-act="${name}">${label}</button>`;
 /** One reason in full, for the card. */
 function whyLine(p, k) {
+    const dep = k === 'mine' ? p.metal ?? 'metal' : k === 'precious' ? p.precious ?? 'gold' : k === 'mineral' ? p.mineral ?? 'salt'
+        : k === 'gem' ? p.gem ?? 'gems' : k === 'stone' ? p.stone ?? 'fine stone' : null;
+    if (dep) return `<li>${ICON(k, p)} <b>${dep[0].toUpperCase()}${dep.slice(1)}</b></li>`;
     const words = k === 'trade' ? `${p.meets?.length ? `${goodsWords(p)} could meet here` : 'on a busy road'}${p.joins?.length ? `, on the roads from ${list(p.joins.slice(0, 6))}${p.joins.length > 6 ? ' and more' : ''}` : ''}`
-        : k === 'port' ? 'on the sea coast' : k === 'farm' ? 'amid land that could feed many'
-        : k === 'mine' ? (p.metal ? `by a deposit of ${p.metal}` : 'by a metal deposit')
-        : k === 'precious' ? `by a deposit of ${p.precious ?? 'gold'}` : k === 'mineral' ? `by a deposit of ${p.mineral ?? 'salt'}`
-        : k === 'gem' ? `by a deposit of ${p.gem ?? 'gems'}` : k === 'stone' ? `by a deposit of ${p.stone ?? 'fine stone'}` : `guards ${guardWords(p)}`;
-    return `<li>${ICON(k, p)} <b>${WHY[k][0]}</b>: ${words}</li>`;
+        : k === 'port' ? 'on the sea coast' : k === 'farm' ? 'amid land that could feed many' : `guards ${guardWords(p)}`;
+    // (a hold on the high ground alone is a castle, and holds it rather than guards it)
+    const castle = k === 'hold' && p.guards?.length && p.guards.every(g => g.kind === 'high ground');
+    return `<li>${ICON(k, p)} <b>${castle ? 'Castle' : WHY[k][0]}</b>: ${castle ? words.replace(/^guards /, 'holds ') : words}</li>`;
 }
 /** What a state lives by, from its places' reasons weighed by their people: a few words, the most first. The places with
  *  no reason of their own farm. */
@@ -2203,19 +2373,6 @@ function yieldsOf(T, i, has) {
     }
     return [...out];
 }
-/** The region a place lies in, in words. */
-const regionWords = (T, p) => { const g = T.regions[p.region]; return g?.name ? `${g.name}, ` : ''; };
-/** A region's seat in words: a capital is named for its state ("the capital, Arn"), any other place by its own name. */
-const seatWords = (T, p) => (p === T.states[p.state]?.cap ? `the capital, ${T.states[p.state].name}` : p.name);
-/** The other states a region runs into, in words ("shared with Arn and Tesk"), or ''. */
-const sharedWords = (T, g, s) => { const o = g.states.filter(([k, km2]) => k !== s && km2 >= REGION_HELD * g.km2).map(([k]) => T.states[k].name); return o.length ? `; shared with ${list(o)}` : ''; };
-/** The natural regions at a place, for the card: the smallest holding it, and the largest where that is another. */
-function landRow(T, lat, lon) {
-    const chain = natureAt(T, lat, lon);
-    if (!chain) return '';
-    const g = chain[0], top = chain[chain.length - 1], words = k => `<b>${k.name}</b> (${k.what}${k.ore ? `, rich in ${k.ore}` : ''})`;
-    return row('Land', `${words(g)}${top.name !== g.name ? `, in ${words(top)}` : ''}`);
-}
 /** The infobox for a pick (statesPicked): what the state or the place is about. { title, why, html } or null. */
 export function statesInfo(fin, pick) {
     const P = statesPicked(fin, pick);
@@ -2223,28 +2380,24 @@ export function statesInfo(fin, pick) {
     const T = statesOf(fin), nm = i => T.states[i].name, here = where(P.lat, P.lon);
     if (P.kind !== 'land') {
         const p = P.place, s = T.states[P.state], isCap = P.kind === 'cap';
-        const what = isCap ? `Capital of ${s.name}` : p.market ? 'Market town' : p.hub ? 'Trade hub' : { city: 'City', town: 'Town', village: 'Village', fort: 'Fort' }[p.rank];
+        const what = isCap ? `Capital of ${s.name}` : p.market ? 'Market town' : p.hub ? 'Trade hub' : p.castle ? 'Castle' : { city: 'City', town: 'Town', village: 'Village', fort: 'Fort' }[p.rank];
         let html = `<div class="states-card__sub">${what}${isCap && p.hand ? ' · placed by hand' : ''} · ${here}</div>` +
             (p.why.length ? `<ul class="states-card__why">${p.why.map(k => whyLine(p, k)).join('')}</ul>` : `<p class="states-card__text">A farming place: no reason beyond the land round it.</p>`) +
             (p.market && p.meets?.length && !p.hub ? row('Market', `${goodsWords(p)} could change hands here`) : '') +
             row('People', `~${people(p.people)}${p.miners >= 0.5 * p.people ? `, most of them at the ${p.res?.name ?? 'deposit'} workings` : p.miners > 0 ? `, ~${people(p.miners)} of them at the ${p.res?.name ?? 'deposit'} workings` : ''}`) +
             row('Food from', `out to ~${(Math.round(feedKm(p) / 5) * 5).toLocaleString()} km (outlined)`) +
-            (isCap ? '' : row('In', `${regionWords(T, p)}<b>${s.name}</b>`)) + landRow(T, p.lat, p.lon);
+            (isCap ? '' : row('In', `<b>${s.name}</b>`));
         html += `<div class="states-card__acts">${isCap ? act('drop', 'Drop this capital') : act('promote', 'Make it a capital')}</div>`;
         return { title: isCap ? s.name : p.name, why: p.why, place: p, html };
     }
     if (P.state < 0)
         return { title: 'Unclaimed land', why: [], html: `<div class="states-card__sub">${here}</div><p class="states-card__text">No state holds this land. A capital of its own would claim it.</p><div class="states-card__acts">${act('found', 'Found a capital here')}</div>` };
     const s = T.states[P.state], { has, lacks } = holds(s), focus = focusOf(T, P.state), yields = yieldsOf(T, P.state, has);
-    const regs = s.regions.map(r => T.regions[r]), mineR = T.regions[ownerAt(T, (P.lon + 180) / 360, (90 - P.lat) / 180, {}, T.reg).a];
     const html = `<div class="states-card__sub"><i class="states-sw" style="background:${css(CAT[s.colour])}"></i>A state · ~${people(s.people)} people · ${areaWords(s.km2)}</div>` +
         row('Capital', `${s.cap.why.map(k => ICON(k, s.cap)).join('')} <b>${s.name}</b>`) +
         row('Lives by', `${focus.map(ICON).join('')} ${list(focus.map(k => FOCUS[k]))}`) +
         row('Produces', yields.length ? list(yields) : 'food, little else of note') +
         row('Lacks', lacks.length ? list(lacks) : 'none of the basics: it has iron, copper, tin and salt') +
-        (mineR ? row('Region', `<b>${mineR.name}</b>${mineR.nat ? ` — ${mineR.nat.what}, its people ${mineR.nat.living}` : ''}; seat ${seatWords(T, mineR.seat)}${sharedWords(T, mineR, s.i)}`) : '') +
-        landRow(T, P.lat, P.lon) +
-        (regs.length > 1 ? row('Regions', regs.map(g => g === mineR ? `<b>${g.name}</b>` : g.name).join(', ')) : '') +
         (P.rival >= 0 ? row('Here', `a frontier ${nm(P.rival)} could as well hold`) : '') +
         `<div class="states-card__acts">${act('found', 'Found a capital here')}</div>`;
     return { title: s.name, why: [], html };

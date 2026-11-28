@@ -322,8 +322,7 @@ only that grid, and a change of the Food knobs sends the rasters again.
      planet, whose pieces that matter come nearest one to about 600,000 km² of land (`PROVINCE_KM2`; a piece matters
      when it is at least 35 % of that, `PROVINCE_LEAST`). The land is shared out from the cores of those pieces (each
      piece's land at least 60 % as far in from its edges with the others as its deepest point, `CORE_SHARE`; once all but
-     its outer 90 km, which kept the pieces' blocky edges) by cost, so where two regions meet is settled by the ground, on a crest or a river: a crest is a toll as a big river is (coming onto the sharpest costs 1200 km on its own ground, `CREST_KM`, so the toll outweighs the climb a range already is; leaving it costs nothing), so two regions meet on it rather than one climbing over to take the far slope, and the borders' wiggle stays off it; with the same climb and
-     river crossing and read through the same warp as the states (so a region does not leave a piece of land stranded);
+     its outer 90 km, which kept the pieces' blocky edges) by cost, so where two regions meet is settled by the ground, on a crest or a river (the owner, 2026-11-25: "the regions dont align with the rivers at all"). Each seed first keeps only its biggest piece on one bank and one side of the crests (`oneSide`), so no region starts astride a river. Then a crest and a river of 150 m³/s or more are tolls of their own (`regionLay`): coming onto the sharpest crest costs 1200 km on its own ground (`CREST_KM`), and a river from 360 km at 150 m³/s up to 900 km at 3000 (`REG_RIVER_KM`, `REG_RIVER_LEAST`, `REG_Q`), paid half on, half off, so two regions meet on it rather than one crossing over to take the far bank or slope. The regions' own warp fades out within 400 km of a river or crest (`REG_CALM_KM`), so their borders run straight along it and wiggle only across open country; the map and the overlay read the regions through that warp. With the same climb as the states (so a region does not leave a piece of land stranded);
      the land of the pieces too small, and the islets, goes to the region cheapest to reach from it. An island with no
      piece's seed on it but of 60,000 km² or more (`ISLAND_KM2`, a tenth of a province) seeds a region of its own, so a
      region does not reach across the sea to take it (the owner, 2026-11-25: regions "somehow cross water"); smaller
@@ -358,6 +357,17 @@ only that grid, and a change of the Food knobs sends the rasters again.
       how high the flanks stand, the road's traffic, a main road and a river, the best first, each 110 km from every
       other fort or guarded place and at most 4 to a state; the fort stands up on the nearer flank, three-fifths of the
       way to its crest, over the way through (a town or city already there guards it instead).
+      The **marches** (`MARCH`): every flashpoint is held from both sides (a **contested march**, over the metal that
+      makes it worth the fight), and every main road and road that crosses a border is watched from each end (a **border
+      road**, into the neighbour); a state's forts within 90 km of each other are one, a town or city there guards it
+      instead. Last the **castles** (`CASTLE`, `castlesOf`), on defensible ground throughout each state: a hill or spur
+      whose top stands 100 m or more above the ground round it (3, 6 and 9 km out, or one, two and three pixels of the
+      finished heights where those are coarser) on five of eight sides (Edinburgh's rock, Masada,
+      the Rhine's crags), over a road or a place, read off the finished heights. Scored by how far it stands up, the
+      road's traffic and a river at its foot, half again in a march (where the rival is nearly as near), the best first:
+      one per 50,000 km² of a state's land (at least one, at most 14), each 85 km from every other fort and guarded
+      place. A place within 25 km of the hill is the castle's own (it gains the tower); else a new **castle** stands
+      there, over the nearest town.
   14. **Why each place stands** (the coloured badges before its name), one icon for each kind of reason, and a resource's badge in that resource's own colour (copper brown, iron steel blue, gold yellow, emerald green…; gems that share a hue are split in two colours): a trade hub (two arrows; only a hub: a busy road alone is what most towns stand on), a harbour (anchor:
       within about 15 km of the open sea; a lake's shore is not a coast), farmland (wheat:
       rich food land), metals (pick: iron, copper, tin, lead and zinc, the metal named), gold and silver (an ingot), salt (a
@@ -407,13 +417,12 @@ only that grid, and a change of the Food knobs sends the rasters again.
   a village or a fort (its pin or its name) to open a card on it, docked at the right as every other infobox (on a
   phone, under the view strip, or near the bottom when the pick is high up, so the card never hides it). A place's card
   says what it is (capital, city, trade hub, market town, town, village, fort), why it stands there (each reason in
-  full), the people who could live in it, **Food from** (how far its market reaches; that land is **outlined on the
+  full; a deposit is named on its own, as *Tin*), the people who could live in it, **Food from** (how far its market reaches; that land is **outlined on the
   map**: a soft fill and a line, rounded, holes where a nearer place pulls harder, stopping at its state's border) and
-  the region and state it lies in. A state's card is short: the people it could feed and its area, its **Capital** (with
+  the state it lies in. A state's card is short: the people it could feed and its area, its **Capital** (with
   why it stands), what it **Lives by** (its main focus: farming, sea, river or overland trade, mining, gold and silver,
   salt, gems, fine stone or holding its passes, from the reasons of its places weighted by their people), what it
-  **Produces** (its metals, salt, gems and stone), what it **Lacks** (of iron, copper, tin and salt), the **Region** clicked
-  (its name, its seat and the other states it is shared with) and all its **Regions** (the clicked one in bold) and, on a contested frontier, the rival that could as well hold it. The selected place is
+  **Produces** (its metals, salt, gems and stone), what it **Lacks** (of iron, copper, tin and salt) and, on a contested frontier, the rival that could as well hold it. The selected place is
   ringed. The card
   closes with × or Escape, and a click on the sea. It works the same over every view with the States overlay on.
 - **Hand edits, from the card**: **Found a capital here** (on land, held or unclaimed) adds a state there; **Make it a

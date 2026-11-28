@@ -75,7 +75,7 @@ const stateOf = v => v >> RB;
 function ownerCode(T, u, v, q, g) {
     ownerAt(T, u, v, q);
     if (q.a < 0 || q.ka > T.L) return -1;
-    ownerAt(T, q.u, q.v, g, T.reg, true);
+    ownerAt(T, u, v, g, T.reg);   // (read through the regions' own warp, which keeps off the rivers and crests)
     // (the regions are the land's, blind to the states: one may run across a state's border, and its code then differs only
     // in its state)
     return (q.a << RB) | (g.a + 1);

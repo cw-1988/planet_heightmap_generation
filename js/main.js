@@ -60,8 +60,11 @@ const inspectEl = $('debugLayer');
 
 const pv = new PlanetView({ isTouch: IS_TOUCH, gpu: new URLSearchParams(location.search).get('gpu') !== '0', paletteKey: 'orogen.generate.palette',
     onChange: viewChanged, alive: (fin) => fin === world?.fin,
-    extraLines: (ctx, W, view) => { drawStatesTint(ctx, W, world?.fin, view.layer); drawPlateLines(ctx, W, view, world); },
-    extraLinesKey: (view) => `${world?.version ?? 0}|${view.layer === 'plates'}|${statesOverlayKey(world?.fin, view.layer)}` });
+    // (the States tint only over the world it was worked out for: not over a new build's steps while it is under way)
+    extraLines: (ctx, W, view) => { drawStatesTint(ctx, W, shownFin(), view.layer); drawPlateLines(ctx, W, view, world); },
+    extraLinesKey: (view) => `${world?.version ?? 0}|${view.layer === 'plates'}|${statesOverlayKey(shownFin(), view.layer)}` });
+/** The shown world's finish, or none while a new build's steps are shown in its place (rung-view.js). */
+function shownFin() { return world && !rungs.live ? world.fin : null; }
 const view = pv.view;
 const regionShown = regionOverlay(pv.globe), piecesShown = pieceOverlay(pv.globe);
 // (the States overlay: the States view's map over every view — its tint and borders through extraLines, its names here)
@@ -355,14 +358,14 @@ function tick(now) {
     if (statesWorld !== world) { statesWorld = world; statesForget(); statesCard.close(); }   // (and the States view's hand-placed capitals)
     statesCard.sync();
     // (the States overlay's tint: drawn again once the food it rests on is worked out, or its options change)
-    const stKey = statesOverlayKey(world && !rungs.live ? world.fin : null, view.layer);
+    const stKey = statesOverlayKey(shownFin(), view.layer);
     if (stKey !== statesTintKey) { const was = statesTintKey; statesTintKey = stKey; if (was !== undefined) viewChanged('view'); }
     if (regionPick && world?.fin !== regionFin) { regionFin = world?.fin; regionPick.refresh(); }   // (the bar's words: the planet finished)
     regionShown.sync(world, regionChosen);                               // (the region pick's valleys: the shader's)
     piecesShown.sync(world, pending, hoveredPiece, tools.choosing ? tools.area : null);   // (the plate edits' tint: the shader's too)
     pv.render(now);
     statesHover();
-    stateNames.show(world && !rungs.live ? world.fin : null, pv.globe.frameView(), statesOverlay.on && pv.pictured);
+    stateNames.show(shownFin(), pv.globe.frameView(), statesOverlay.on && pv.pictured);
 }
 requestAnimationFrame(tick);
 
