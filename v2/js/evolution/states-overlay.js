@@ -57,13 +57,18 @@ export function setStatesNames(v) {
     try { localStorage.setItem(NAMES_PREF, String(v)); } catch { /* (kept for this visit only) */ }
 }
 /** The tint's strength d km from a border between states: like a fresnel rim, full on the border, falling off fast, none at F. */
+// (the Regions switch on with the States overlay off: the regions alone, a thin ink line round each (the states' own
+// borders among them) and their names; no state's colour, roads or names. Generate's States switch went (the owner,
+// 2026-11-28: regions "independent of that"). Set by drawStatesTint from the key: 'rt')
+let bare = false;
+const BARE_INK = [27, 42, 58];   // (pin-ink, as states-view.js's PIN_INK)
 const fadeAt = (d, F) => F <= 0 ? 1 : d >= F ? 0 : (1 - d / F) ** 2;
 /** Whether the overlay can show on this moment: a finished planet with its food worked out (the States view's input) and
  *  states worked out for it (statesOf asks the worker for them, and shows the last ones while new ones come). */
 export const statesOverlayCan = (fin) => !!fin?.raster?.farming && !!statesOf(fin);
 /** The key its borders are redrawn by (PlanetView's extraLinesKey): off, or the states' options and the states that came. */
 export const statesOverlayKey = (fin, layer) => {
-    const kind = layer === 'farmStates' ? 'sr' : statesOverlay.on ? 'st' : null;
+    const kind = layer === 'farmStates' ? 'sr' : statesOverlay.on ? 'st' : regionsShown.on ? 'rt' : null;
     return kind && statesOverlayCan(fin) ? `${kind}|${statesKey()}|${farmOptionsKey()}|${statesStamp()}|${kind === 'st' ? `${statesOverlay.tint}|${statesOverlay.fade}` : 0}|${statesOverlay.names}|${+regionsShown.on}` : 'st-off';
 };
 
@@ -150,7 +155,7 @@ function planetFill(T, kept, F) {
  *  land between them left clear. */
 function planetTint(T, fin, W) {
     let kept = owners.get(T);
-    if (kept?.fin === fin && kept.W === W && kept.regions === regionsShown.on) return kept;
+    if (kept?.fin === fin && kept.W === W && kept.regions === regionsShown.on && kept.bare === bare) return kept;
     const H = W >> 1, { own, dist } = ownerPicture(T, fin, W), canvas = document.createElement('canvas'), dark = [0, 0, 0];
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext('2d'), img = ctx.createImageData(W, H), px = img.data;
@@ -168,16 +173,18 @@ function planetTint(T, fin, W) {
             for (let dx = -2; dx <= 2; dx++) {
                 const b = own[yy * W + (x + dx + W) % W];
                 if (b === -2) continue;
+                const near = dx >= -1 && dx <= 1 && dy >= -1 && dy <= 1;
+                if (bare) { if (near && b >= 0 && (stateOf(b) !== a || regionSplit(b, v))) inner = true; continue; }
                 if (b < 0 || stateOf(b) !== a) { edge = true; break; }
-                if (dx >= -1 && dx <= 1 && dy >= -1 && dy <= 1 && regionSplit(b, v)) inner = true;
+                if (near && regionSplit(b, v)) inner = true;
             }
         }
         if (!edge && !inner) continue;
-        const c = edge ? CAT[T.states[a].colour] : regionEdge(CAT[T.states[a].colour], dark);
+        const c = bare ? BARE_INK : edge ? CAT[T.states[a].colour] : regionEdge(CAT[T.states[a].colour], dark);
         px[4 * i] = c[0]; px[4 * i + 1] = c[1]; px[4 * i + 2] = c[2]; px[4 * i + 3] = edge ? 255 : REGION_EDGE * 255 | 0;
     }
     ctx.putImageData(img, 0, 0);
-    owners.set(T, kept = { fin, W, canvas, own, dist, fill: null, fillF: null, regions: regionsShown.on });
+    owners.set(T, kept = { fin, W, canvas, own, dist, fill: null, fillF: null, regions: regionsShown.on, bare });
     return kept;
 }
 /** A zoomed-in tile's borders, worked out at its own pixels: the land is where the tile is opaque (its sea half see-through).
@@ -225,12 +232,13 @@ function tileTint(T, ctx, W, m, tint, F, pic) {
                 const xx = x + dx, j = yy * cw + xx;
                 if (xx < 0 || xx >= cw || px[4 * j + 3] !== 255) continue;
                 const b = own[j];
+                if (bare) { if (dx >= 0 && dy >= 0 && b >= 0 && (stateOf(b) !== a || regionSplit(b, v))) inner = true; continue; }
                 if (b < 0 || stateOf(b) !== a) { edge = true; break; }
                 if (dx >= 0 && dy >= 0 && regionSplit(b, v)) inner = true;   // (one side only: a pixel wide)
             }
         }
         if (!edge && !inner) continue;
-        const c = edge ? CAT[T.states[a].colour] : regionEdge(CAT[T.states[a].colour], dark), t = edge ? 1 : REGION_EDGE;
+        const c = bare ? BARE_INK : edge ? CAT[T.states[a].colour] : regionEdge(CAT[T.states[a].colour], dark), t = edge ? 1 : REGION_EDGE;
         for (let j = 0; j < 3; j++) px[4 * i + j] = Math.round(px[4 * i + j] * (1 - t) + c[j] * t);
     }
     ctx.putImageData(img, 0, 0);
@@ -240,20 +248,21 @@ function tileTint(T, ctx, W, m, tint, F, pic) {
 export function drawStatesTint(ctx, W, fin, layer) {
     const key = statesOverlayKey(fin, layer);
     if (key === 'st-off') return;
+    bare = key.startsWith('rt');
     const T = statesOf(fin), m = ctx.getTransform(), whole = Math.abs(m.a * W - ctx.canvas.width) < 2 && Math.abs(m.e) < 1 && Math.abs(m.f) < 1;
     // (on the States view itself its own picture has the borders: only the roads go over it)
     if (whole && key[1] === 't') {
         ctx.save(); ctx.imageSmoothingEnabled = true;
         const pic = planetTint(T, fin, Math.min(2048, ctx.canvas.width));
-        if (statesOverlay.tint > 0) { ctx.globalAlpha = statesOverlay.tint; ctx.drawImage(planetFill(T, pic, statesOverlay.fade), 0, 0, W, W >> 1); ctx.globalAlpha = 1; }
+        if (statesOverlay.tint > 0 && !bare) { ctx.globalAlpha = statesOverlay.tint; ctx.drawImage(planetFill(T, pic, statesOverlay.fade), 0, 0, W, W >> 1); ctx.globalAlpha = 1; }
         ctx.drawImage(pic.canvas, 0, 0, W, W >> 1);
         ctx.restore();
     } else if (key[1] === 't') {
         // (a tile reads its fade off the whole planet's picture: the one already made, else one 2,048 px wide)
         const kept = owners.get(T), pic = kept?.fin === fin ? kept : planetTint(T, fin, 2048);
-        ctx.save(); tileTint(T, ctx, W, m, statesOverlay.tint, statesOverlay.fade, pic); ctx.restore();
+        ctx.save(); tileTint(T, ctx, W, m, bare ? 0 : statesOverlay.tint, statesOverlay.fade, pic); ctx.restore();
     }
-    ctx.save(); drawRoads(T, ctx, W, m, whole, fin); ctx.restore();
+    if (!bare) { ctx.save(); drawRoads(T, ctx, W, m, whole, fin); ctx.restore(); }
     ctx.save(); drawSurfaceNames(T, ctx, W, m, whole); ctx.restore();
 }
 
@@ -422,7 +431,7 @@ function drawSurfaceNames(T, ctx, W, m, whole) {
     if (!(op > 0)) return;
     const E = engraver(), x = E.getContext('2d');
     for (const nm of surfaceNames(T)) {
-        if (nm.v1 < va || nm.v0 > vb || (nm.reg >= 0 && !regionsShown.on)) continue;   // (a region's name: only with the Regions switch on)
+        if (nm.v1 < va || nm.v0 > vb || (nm.reg >= 0 ? !regionsShown.on : bare)) continue;   // (a region's name: only with the Regions switch on; a state's: not with the regions alone)
         const fpx = nm.fs * kmPx;
         if (!whole && fpx * m.a < F.minPx) continue;
         const font = `${nm.style} ${fpx.toFixed(2)}px ${fam}`, wall = Math.min(C.wallPx[1], Math.max(C.wallPx[0], C.wall * fpx * m.a)), a = op * nm.alpha;
@@ -775,7 +784,8 @@ export function statesLabels(after) {
         const boxAt = (at, rel, pad = 0) => [at[0] + rel[0] - pad, at[1] + rel[1] - pad, at[0] + rel[2] + pad, at[1] + rel[3] + pad];
         const pins = boxes();   // (the places' own boxes, without the states' and regions' names)
         const put = (at, rel, lat, lon, html, kind, box) => { kept.add(box); if (kind) pins.add(box); items.push({ at, rel, lat, lon, html, kind }); };
-        const RP = rankedPlaces(T), anchors = boxes(), named = new Set();
+        // (the regions alone, Generate's Regions switch: no places, only the hovered region lit)
+        const RP = bareLabels ? { caps: [], places: [], keepers: () => [] } : rankedPlaces(T), anchors = boxes(), named = new Set();
         if (wonT !== T) { won = new Map(); wonT = T; }
         // (every place's name keeps GAP_PX from every place name already shown, the most important first: so the screen,
         // not a tier, decides how many show — zoomed out a few, zoomed in more, a crowded valley thinner than the steppe)
@@ -890,10 +900,13 @@ export function statesLabels(after) {
             l.g.setAttribute('transform', `translate(${at[0].toFixed(1)} ${at[1].toFixed(1)})`);
         }
     }
-    function show(fin, fv, on) {
+    let bareLabels = false;
+    /** `bare`: the regions alone (no places named), only the hovered region lit. */
+    function show(fin, fv, on, bare = false) {
         if (!on || !statesOverlayCan(fin)) { clear(); return; }
         const T = statesOf(fin), w = innerWidth, h = innerHeight, now = performance.now(), vk = keyOf(fv);
         let moved = false;
+        if (bare !== bareLabels) { bareLabels = bare; laidT = null; }
         if (size !== `${w}x${h}`) { size = `${w}x${h}`; svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.style.width = `${w}px`; svg.style.height = `${h}px`; laidT = null; }
         if (T !== laidT) { layout(T, fv); laidT = T; laidAt = now; viewKey = vk; moved = true; }
         else if (vk !== viewKey) {

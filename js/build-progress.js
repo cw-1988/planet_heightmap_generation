@@ -3,7 +3,7 @@
 // climate, rivers, lakes, ice, rocks and food: v2/js/finish/finish.js, its stages and their share of the time) — and
 // the card says which runs, what it is doing and how far along it is, and when zooming in starts adding detail (the
 // finish's fine detail drawn: its drivers, well before the finish is done). Generate (js/main.js) and Import
-// (js/import-main.js) share it; Generate has a third step, its states and empires (v2/js/evolution/states-view.js).
+// (js/import-main.js) share it; Generate has a third step, its regions (and the states they divide) (v2/js/evolution/states-view.js).
 
 import { stageWords } from '../v2/js/finish/stage-words.js';
 import { pctWords } from '../v2/js/finish/stage-clock.js';
@@ -40,8 +40,8 @@ export function buildProgress(steps = 2) {
         build(p, text) { show(`Step 1 of ${steps} · Building the planet`, p / 100, text ?? ''); zoomNote(false); },
         /** The finish's stage, its share of the whole finish (0 … 1) and the stage's own (0 … 1, or null: not known). */
         finishing(stage, share, own = null) { show(`Step 2 of ${steps} · Finishing the world`, share, `${stageWords(stage)}…`, '', own); },
-        /** The states and empires (Generate's third step): how far along (0 … 1) and what it is doing. */
-        states(share, text) { show(`Step 3 of ${steps} · Founding the states`, share, text); },
+        /** The regions, and the states they divide (Generate's third step): how far along (0 … 1) and what it is doing. */
+        states(share, text) { show(`Step 3 of ${steps} · Drawing the regions`, share, text); },
         /** The finish's fine detail drawn: zooming in now adds it. */
         zoomReady() { zoomNote(true); },
         /** The finish over: done (the card goes a moment later), or `problem` (it stays, saying so). */

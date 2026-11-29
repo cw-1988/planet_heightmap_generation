@@ -1,28 +1,45 @@
 // The history on a worker thread (playback.md: the sim runs ahead of the playhead). In: { B, pack, seed } (the baronies
 // cut on the page, baronies.js, and the loaded pack), or { L, pack, seed } (the land, land.js: the baronies cut here, and
-// sent back first as { type: 'baronies', n, owner, graph: { off, to } }, what the page draws them with). Out, once a year of sim: { type: 'year', from, m, people, offsets, frames,
+// sent back first as { type: 'baronies', n, owner, graph: { off, to } }, what the page draws them with). Out, once a year of sim: { type: 'year', from, m, people, dead, tally (tally.js), offsets, frames,
 // chronicle, keys }: months [from, m) of the film (offsets into frames, one per month), the chronicle's new records
 // (5 ints each, chronicle.js) and any new keyframes, as maps only ({ m, Rn, R: { liege }, bar: { holder } }, what
-// film.js mapOf reads; the full ones are dropped, so a whole run stays small); at the end { type: 'done', m, hash }. Phase 1 runs on one worker:
+// film.js mapOf reads; the full ones are dropped, so a whole run stays small); at the end { type: 'done', m, hash }.
+// The start message may say paused: true; later messages { type: 'pause' } and { type: 'resume' } hold the run between
+// years and let it go on (it works in slices of about 50 ms, reading its messages between them). Phase 1 runs on one worker:
 // decide-then-join is in place for more (tick.js), the split comes later.
 
-import { runHistory, stateHash } from './run.js';
+import { beginHistory, stateHash } from './run.js';
 import { cutBaronies } from './baronies.js';
+import { makeTally, tallyNew } from './tally.js';
 
 const slim = k => (k.bar.people ? { m: k.m, Rn: k.Rn, R: { liege: k.R.liege }, bar: { holder: k.bar.holder } } : k);
 
-self.onmessage = ({ data: { B, L, pack, seed } }) => {
+let paused = false, wake = null;
+const hold = () => new Promise(res => { wake = res; });
+// (a yield to the message queue, faster than setTimeout's clamp)
+const breathe = () => new Promise(res => { const c = new MessageChannel(); c.port1.onmessage = () => res(); c.port2.postMessage(0); });
+
+self.onmessage = ({ data }) => {
+    if (data.type === 'pause') { paused = true; return; }
+    if (data.type === 'resume') { paused = false; wake?.(); wake = null; return; }
+    paused = !!data.paused;
+    go(data);
+};
+
+async function go({ B, L, pack, seed }) {
     if (!B) {
         B = cutBaronies(L, pack.knobs);
         self.postMessage({ type: 'baronies', n: B.n, owner: B.owner, graph: { off: B.graph.off, to: B.graph.to } });
     }
     let fromM = 0, fromC = 0, fromK = 0;
+    const tally = makeTally();
     const send = (st, film, keys) => {
         const base = film.off.a[fromM];
         let people = 0;
         for (let b = 0; b < st.n; b++) people += st.bar.people[b];
+        tallyNew(st, tally, fromC);
         self.postMessage({
-            type: 'year', from: fromM, m: st.m, people,
+            type: 'year', from: fromM, m: st.m, people, dead: st.dead, tally: tally.slice(),
             offsets: film.off.a.slice(fromM, st.m).map(o => o - base),
             frames: film.data.a.slice(base, film.data.n),
             chronicle: st.chronicle.a.slice(fromC, st.chronicle.n),
@@ -30,7 +47,13 @@ self.onmessage = ({ data: { B, L, pack, seed } }) => {
         });
         fromM = st.m; fromC = st.chronicle.n; fromK = keys.length;
     };
-    const { st, film, keys } = runHistory(B, pack, { seed, onYear: send });
+    while (paused) await hold();
+    const h = beginHistory(B, pack, { seed, onYear: send });
+    for (let t = performance.now(); !h.done();) {
+        h.year();
+        if (performance.now() - t > 50) { await breathe(); while (paused) await hold(); t = performance.now(); }
+    }
+    const { st, film, keys } = h;
     if (fromM < st.m) send(st, film, keys);
     self.postMessage({ type: 'done', m: st.m, hash: stateHash(st) });
-};
+}

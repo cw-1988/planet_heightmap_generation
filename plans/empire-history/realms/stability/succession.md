@@ -28,6 +28,21 @@ Each holder keeps:
 The title's succession law comes from culture, structure and techs. A few bytes per barony, so even thousands of
 baronies cost nothing next to the per-barony work that runs anyway.
 
+### The simplified first slice (built 2026-11-28)
+
+`v2/js/history/modules/succession.js` is a stripped-down stand-in for this module, marked so in its code. Every
+realm has a ruler with an age and a dynasty (no traits). Each year the ruler dies with a Gompertz chance by age,
+`DEATH_AT_20` × 2^((age − 20) / `DEATH_DOUBLING`) (pre-modern life tables: about 1% a year at 20, doubling every
+7–12 years), and a new ruler of `HEIR_AGE` ± 10 follows. One law for everyone, the tribal one: the land is shared
+among the heirs (partible inheritance, Anderson's chiefly cycling). One heir, then each further heir with `HEIR_MORE`,
+up to `HEIRS_MAX`. The eldest keeps the realm and its seat; each younger heir is seated at the barony farthest from the
+seats so far and takes the baronies nearest it over the realm's land, a new realm of the same dynasty, kin to the
+eldest for `KIN_YEARS` and under the same liege; each vassal goes to the heir seated nearest it.
+
+Still to come from the design above: the laws (eldest takes all, seniority, tanistry, elective) from culture,
+structure and techs; traits; child rulers and regencies; claimants and succession wars; a line dying out; rulers
+killed in battle; titles above the realm.
+
 ### Traits (decided 2026-11-26)
 
 Traits are cheap: each is one weight on a roll the realm already makes, so the list can be rich. Every holder carries

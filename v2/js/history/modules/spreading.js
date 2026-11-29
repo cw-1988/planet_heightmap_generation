@@ -25,7 +25,7 @@ export default {
             if (bar.people[a] < spare) { keep.push(a); continue; }
             for (let e = g.off[a]; e < g.off[a + 1]; e++) {
                 const b = g.to[e];
-                if (bar.settled[b] >= 0 || B.first[b] < K.SETTLE_PEOPLE) continue;
+                if (bar.settled[b] >= 0 || st.cap[b] < K.SETTLE_PEOPLE) continue;
                 const at = Math.max(st.m, Math.ceil(bar.settled[a] + 12 * st.km[e] / K.FRONT_KM_PER_YEAR));
                 st.heap.push(at, st.src.n); st.src.push(a); st.dst.push(b);
             }

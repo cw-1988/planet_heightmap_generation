@@ -33,14 +33,10 @@ import { plateColors, platesLegendHTML, INSPECT, inspectColors, drawPlateLines, 
 import { state } from './state.js';
 import { mountEditTools } from './edit-tools.js';
 import { editHeld, isEditKey } from './edit-key.js';
-import { mountRegionPick, regionChosen } from './region-pick.js';
-import { regionOverlay } from './region-overlay.js';
-import { valleyGrid } from './region-grid.js';
-import { empireOptions } from '../v2/js/evolution/empire-view.js';
 import { statesForget, statesBuild, regionsShown, setRegionsShown } from '../v2/js/evolution/states-view.js';
-import { mountStatesCard } from '../v2/js/evolution/states-card.js';
-import { syncHistory, historyOverlay, setHistoryOverlay } from '../v2/js/history/history-layer.js';
-import { statesOverlay, setStatesOverlay, setStatesNames, drawStatesTint, statesOverlayKey, statesLabels, statesOverlayCan, regionUnder } from '../v2/js/evolution/states-overlay.js';
+import { syncHistory, setHistoryOverlay } from '../v2/js/history/history-layer.js';
+import { mountSideTabs } from './side-tabs.js';
+import { statesOverlay, setStatesNames, drawStatesTint, statesOverlayKey, statesLabels, statesOverlayCan, regionUnder } from '../v2/js/evolution/states-overlay.js';
 import { pieceOverlay } from './piece-overlay.js';
 import { store, sliderTooltip, detailWarning, progressiveSwitch, redrawFoldedSliders, sidePanel, buildOverlay, tutorial } from './page-chrome.js';
 import { findWorld, keepWorld, worldKey } from './world-keep.js';
@@ -54,35 +50,47 @@ const IS_TOUCH = state.isTouchDevice;
 // ── the page: the map's frame beside the globe's canvas, the canvas the window's, the bar over it ──
 if (!$('mapCanvas')) { const m = document.createElement('canvas'); m.id = 'mapCanvas'; m.hidden = true; $('canvas').after(m); }
 Object.assign($('canvas').style, { position: 'fixed', inset: '0', width: '100vw', height: '100vh' });
-mountLayerBar({ comes: 'Comes a few seconds after the planet', empire: true,
+// (the regions and the History, no States switch and no Civilizations views: the owner, 2026-11-28 — the History in the
+// sidebar's Civilization tab instead)
+mountLayerBar({ comes: 'Comes a few seconds after the planet', regions: true, without: ['civ'],
     platesTip: 'The plates in their colours, each piece a shade of its own, the boundaries by kind and the motion as arrows — Ctrl-click (⌘-click on a Mac) a piece to raise or sink it, in any view' });
 // (the Inspect list: the world's past, per region)
 const inspectEl = $('debugLayer');
 
 const pv = new PlanetView({ isTouch: IS_TOUCH, gpu: new URLSearchParams(location.search).get('gpu') !== '0', paletteKey: 'orogen.generate.palette',
     onChange: viewChanged, alive: (fin) => fin === world?.fin,
-    // (the States tint only over the world it was worked out for: not over a new build's steps while it is under way)
+    // (the regions only over the world they were worked out for: not over a new build's steps while it is under way)
     extraLines: (ctx, W, view) => { drawStatesTint(ctx, W, shownFin(), view.layer); drawPlateLines(ctx, W, view, world); },
     extraLinesKey: (view) => `${world?.version ?? 0}|${view.layer === 'plates'}|${statesOverlayKey(shownFin(), view.layer)}` });
 /** The shown world's finish, or none while a new build's steps are shown in its place (rung-view.js). */
 function shownFin() { return world && !rungs.live ? world.fin : null; }
 const view = pv.view;
-const regionShown = regionOverlay(pv.globe), piecesShown = pieceOverlay(pv.globe);
-// (the States overlay: the States view's map over every view — its tint and borders through extraLines, its names here)
-const stateNames = statesLabels(document.querySelector('.graticule-frame') ?? $('mapCanvas'));
-$('chkStates').checked = statesOverlay.on;
-$('chkStates').addEventListener('change', e => { setStatesOverlay(e.target.checked); viewChanged('view'); });
-// (the History switch: the realms' history over whichever view is shown; history-layer.js)
-$('chkHistory').checked = historyOverlay.on;
-$('chkHistory').addEventListener('change', e => setHistoryOverlay(e.target.checked));
-// (the Regions switch: the regions' borders, names and hover glow, in the overlay and on the States view; off, none of them)
+const piecesShown = pieceOverlay(pv.globe);
+// (no States overlay here: the regions draw alone, states-overlay.js's 'rt' key — whatever a past visit saved)
+statesOverlay.on = false;
+// (the panel's World and Civilization tabs: the Civilization tab shows the history over the map, World hides it — no
+// switch for it in the view strip: the owner, 2026-11-28)
+mountSideTabs({ onTab: civ => setHistoryOverlay(civ) });
+// (the Regions switch: the regions' borders and names over every view; off, none of them)
 $('chkRegions').checked = regionsShown.on;
-$('chkRegions').addEventListener('change', e => {
-    setRegionsShown(e.target.checked);
-    if (!e.target.checked) statesOverlay.hover = -1;
-    viewChanged('view');
-});
-// (the Names slider: the opacity of the states' and regions' names painted on the land, here and on the States view)
+$('chkRegions').addEventListener('change', e => { setRegionsShown(e.target.checked); if (!e.target.checked) statesOverlay.hover = -1; viewChanged('view'); });
+// (the region under the pointer lit, its border and name shining: the names' layer, with no places named)
+const regionGlow = statesLabels(document.querySelector('.graticule-frame') ?? $('mapCanvas'));
+const regionsFin = () => (regionsShown.on && pv.pictured && world && !rungs.live && statesOverlayCan(world.fin) ? world.fin : null);
+const onPlanet = (t) => pv.ui.canvas.contains(t) || pv.ui.map.contains(t) || t === pv.globe?.controls?.domElement;
+// (read once a frame from the last move, only with a mouse or pen (a touch has no hover), not mid-drag)
+let hoverMove = null;
+addEventListener('pointermove', (e) => { hoverMove = e; }, { passive: true });
+document.documentElement.addEventListener('pointerleave', () => { hoverMove = { gone: true }; });
+function regionHover() {
+    const e = hoverMove;
+    if (!e) return;
+    hoverMove = null;
+    const fin = !e.gone && e.pointerType !== 'touch' && !e.buttons && onPlanet(e.target) ? regionsFin() : null;
+    const p = fin && pv.placeUnder(e);
+    statesOverlay.hover = p ? regionUnder(fin, p[0], p[1]) : -1;
+}
+// (the Names slider: the opacity of the regions' names painted on the land)
 {
     const sl = $('sStatesNames'), out = $('vStatesNames');
     const show = () => { out.textContent = `${Math.round(statesOverlay.names * 100)}%`; };
@@ -95,7 +103,6 @@ console.info(`[generate] painting ${pv.gpu ? `on the GPU at ${pv.GPU_WIDTH} px` 
 
 let world = null;            // the planet shown: its mesh, first picture, plates and edits, and its finished moment once done
 let dirty = true, version = 0;
-let regionPick = null, empireTurnedOn = false, regionFin = null;   // (the Region pick's handle; whether the Empire view turned it on)
 const pending = new Set();   // the pieces whose edit waits for Rebuild
 const shapes = new Map();    // the pieces' characters (js/piece-shapes.js): the piece's index in the layout's list → { c, lv }
 /** The characters as the worker and the planet code read them. */
@@ -104,16 +111,9 @@ let hoveredPiece = -1;
 let selectionChanged = () => {};                        // (the edit tools', once mounted: paint keeps to the selection)
 const finisher = new FinishService(), progressive = progressiveSwitch(), bar = buildProgress(3);   // (Progressive off: Detail N alone, no ladder; bar: the progress card)
 
-let statesTintKey;                                       // (the States overlay's key the picture was last painted with)
+let statesTintKey;                                       // (the regions' key the picture was last painted with)
 function viewChanged(what) {
     dirty = true;
-    // (the Empire view focuses on valleys: the Region pick on while it shows, off again after if it turned it on)
-    if (what === 'layer' && regionPick) {
-        if (view.layer === 'farmEmpire' && !regionPick.isOn()) { regionPick.setOn(true); empireTurnedOn = true; }
-        else if (view.layer !== 'farmEmpire' && empireTurnedOn) { regionPick.setOn(false); empireTurnedOn = false; }
-        // (the States view is the whole planet: no region to pick there, and on a phone the button would sit on its legend)
-        document.querySelector('.region-pick')?.toggleAttribute('hidden', view.layer === 'farmStates');
-    }
     if (what === 'layer' && !view.layer.startsWith('inspect:') && inspectEl) inspectEl.value = '';
     updateChip();
 }
@@ -304,9 +304,9 @@ async function finish(w) {
     }
 }
 
-/** The build's third step: the states and empires (v2/js/evolution/states-view.js), worked out once the world is finished,
- *  in a worker (states-worker.js) that reports each step, so the card can say how far along they are while the page stays
- *  live; the overlay shows them once done. */
+/** The build's third step: the states and their regions (v2/js/evolution/states-view.js), worked out once the world is
+ *  finished, in a worker (states-worker.js) that reports each step, so the card can say how far along they are while the
+ *  page stays live; the Regions switch shows them once done. */
 async function foundStates(w) {
     if (!w.fin?.raster?.farming) return;
     const t0 = performance.now();
@@ -358,20 +358,16 @@ function tick(now) {
     requestAnimationFrame(tick);
     if (dirty && (world || rungs.live || sketch)) { dirty = false; paint(); }   // (mid-build too: the tabs stay live)
     pv.updatePatch(now, world && !rungs.live ? pv.shows(world.fin) : null, world?.fin, world?.seed);
-    if (empireOptions.mask && regionChosen.world !== world) empireFocus();   // (a new planet: the focus starts again)
-    if (statesWorld !== world) { statesWorld = world; statesForget(); statesCard.close(); }   // (and the States view's hand-placed capitals)
-    statesCard.sync();
-    // (the States overlay's tint: drawn again once the food it rests on is worked out, or its options change)
+    if (statesWorld !== world) { statesWorld = world; statesForget(); }   // (a new planet: the last one's states forgotten)
+    // (the regions: drawn again once the states they divide are worked out, or their options change)
     const stKey = statesOverlayKey(shownFin(), view.layer);
     if (stKey !== statesTintKey) { const was = statesTintKey; statesTintKey = stKey; if (was !== undefined) viewChanged('view'); }
     // (the History overlay: its run, card and playhead; the realms sent to the globe's shader as the month shown moves)
     syncHistory(shownFin(), world?.seed ?? 0, now, pv.globe);
-    if (regionPick && world?.fin !== regionFin) { regionFin = world?.fin; regionPick.refresh(); }   // (the bar's words: the planet finished)
-    regionShown.sync(world, regionChosen);                               // (the region pick's valleys: the shader's)
     piecesShown.sync(world, pending, hoveredPiece, tools.choosing ? tools.area : null);   // (the plate edits' tint: the shader's too)
     pv.render(now);
-    statesHover();
-    stateNames.show(shownFin(), pv.globe.frameView(), statesOverlay.on && pv.pictured);
+    regionHover();
+    regionGlow.show(regionsFin(), pv.globe.frameView(), !!regionsFin(), true);
 }
 requestAnimationFrame(tick);
 
@@ -474,46 +470,7 @@ const tools = mountEditTools(pv, {
     selected: () => pending,                          // (the plates selected for Rebuild: paint keeps to them too)
 });
 selectionChanged = () => tools.selectionChanged();
-regionPick = mountRegionPick(pv, { world: () => world, changed: empireFocus });
-// The States infobox (v2/js/evolution/states-card.js): in the States view, or over any view with the States overlay on,
-// a click on the planet (a drag still turns it) opens a card on the place or the state there; its buttons found and
-// drop capitals. Not while Ctrl is held (the plate edits), in edit mode, painting, or picking a region.
-let statesWorld = null, statesDown = null;
-const statesFin = () => (world && !rungs.live && statesOverlayCan(world.fin) ? world.fin : null);
-const statesCard = mountStatesCard({ fin: statesFin, changed: () => viewChanged(view.layer === 'farmStates' ? 'farm' : 'view') });
-const onPlanet = (t) => pv.ui.canvas.contains(t) || pv.ui.map.contains(t) || t === pv.globe?.controls?.domElement;
-const statesClickable = () => statesFin() && (view.layer === 'farmStates' || (statesOverlay.on && pv.pictured)) && !tools.choosing && !regionPick?.isOn() && !(IS_TOUCH && state.editMode);
-addEventListener('pointerdown', (e) => { statesDown = e.button === 0 && !editHeld(e) && onPlanet(e.target) && statesClickable() ? { x: e.clientX, y: e.clientY } : null; }, true);
-addEventListener('pointerup', (e) => {
-    const d = statesDown;
-    statesDown = null;
-    if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) >= 6 || !statesClickable()) return;
-    const fin = statesFin(), hit = stateNames.pick(fin, pv.globe.frameView(), e.clientX, e.clientY), p = hit ? null : pv.placeUnder(e);
-    const pick = hit ?? (p && { kind: 'land', lat: 90 - p[1] * 180, lon: p[0] * 360 - 180 });
-    if (pick) statesCard.open(pick, e.clientX, e.clientY); else statesCard.close();
-}, true);
-// The region under the pointer, lit by the names' layer (its border and name shine): read once a frame from the last
-// move, only with a mouse or pen (a touch has no hover), not mid-drag, and only where the States overlay shows.
-let hoverMove = null;
-addEventListener('pointermove', (e) => { hoverMove = e; }, { passive: true });
-document.documentElement.addEventListener('pointerleave', () => { hoverMove = { gone: true }; });
-function statesHover() {
-    const e = hoverMove;
-    if (!e) return;
-    hoverMove = null;
-    const fin = !e.gone && e.pointerType !== 'touch' && !e.buttons && onPlanet(e.target) && statesOverlay.on && pv.pictured ? statesFin() : null;
-    const p = fin && pv.placeUnder(e);
-    statesOverlay.hover = p ? regionUnder(fin, p[0], p[1]) : -1;
-}
-/** The Empire view's focus (v2/js/evolution/empire-view.js): the valleys chosen with the Region pick, read off the
- *  valleys' map once it is built. */
-function empireFocus() {
-    const C = regionChosen, ids = C.ids.size && C.world === world ? new Set(C.ids) : null;
-    if (ids && C.V && !C.V.grid) valleyGrid(world, C.V).then(() => { if (C.ids.size) empireFocus(); });
-    empireOptions.mask = ids && C.V?.grid ? { grid: C.V.grid, ids } : null;
-    empireOptions.version++;
-    if (view.layer === 'farmEmpire') viewChanged('farm');
-}
+let statesWorld = null;   // (the world the states were last worked out for)
 $('editToggle')?.addEventListener('click', () => { state.editMode = !state.editMode; $('editToggle').classList.toggle('active', state.editMode); $('editToggle').setAttribute('aria-pressed', String(state.editMode)); if (!state.editMode) setHovered(-1); });
 
 // ── the sliders: their values, the stale build button, Reapply, the climate ──

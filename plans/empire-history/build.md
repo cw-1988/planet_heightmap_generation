@@ -51,6 +51,8 @@ docs say what the sim does; this file says in what order it comes to exist.
   2. **War:** the rest of it on top of the simple war: volunteers and paid troops, campaigns, battles and sieges,
      casualties, peace terms, costs and raids.
   3. **Succession and titles:** the second way realms split, after revolt; realm lifespans become worth scoring.
+     A simplified first slice is built (2026-11-28, `modules/succession.js`): rulers with an age and a dynasty, a
+     yearly death chance by age, and the land shared among heirs; see [succession](realms/stability/succession.md#the-simplified-first-slice-built-2026-11-28).
   4. **Tech:** its gates (iron, cavalry, the fiscal techs) matter once war and rule are real.
   5. **The treasury:** completes the Lean preset.
 

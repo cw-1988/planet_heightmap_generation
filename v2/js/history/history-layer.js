@@ -7,19 +7,43 @@
 // The history starts the first time the switch is on over a planet: the land read off the finished world on the page
 // (land.js), the baronies cut in the worker, then a year of film at a time. A map is kept every CHECK months to scrub
 // back from; the playhead never runs past what has been simulated. Colours are kept from one drawing to the next: a
-// realm that has a colour keeps it, the oldest first; a clash between two neighbours moves the younger.
+// realm that has a colour keeps it, the oldest first; a clash between two neighbours moves the younger. Each free realm
+// also flies a flag: a second colour in one of sixteen patterns, chosen when it first holds land and kept for its life.
 
-import { loadPack } from './pack.js';
+import { loadPack, withOverrides } from './pack.js';
+import { MODULES, ABOUT, KNOBS } from './registry.js';
 import { landOf } from './land.js';
 import { List, CHRONICLE } from './state.js';
 import { mapOf, playTo, topsOn } from './film.js';
 import { words } from './chronicle.js';
+import { TALLY_KINDS, SIZES, DEPTHS, ROW } from './tally.js';
 
 /** The switch: off at first on every visit (a history is minutes of work in the background, not to start unasked). */
 export const historyOverlay = { on: false };
 export function setHistoryOverlay(on) { historyOverlay.on = !!on; const c = document.getElementById('chkHistory'); if (c) c.checked = !!on; }
 const PACK = 'earth-castle', CHECK = 1200, ROOT = new URL('../../../', import.meta.url);
-const SPEEDS = [10, 50, 200, 1000];   // (years a second)
+// (the playback speed, in years a second, on a log slider from 5 seconds a month to 50 years a second)
+const SPEED_MIN = 1 / 60, SPEED_MAX = 50, SPEED_STEPS = 1000;
+const speedAt = v => SPEED_MIN * (SPEED_MAX / SPEED_MIN) ** (v / SPEED_STEPS);
+const speedStep = y => Math.round(SPEED_STEPS * Math.log(y / SPEED_MIN) / Math.log(SPEED_MAX / SPEED_MIN));
+const speedText = y => {
+    const sm = 1 / (12 * y), round = v => v >= 10 ? Math.round(v) : Math.round(v * 10) / 10;
+    if (sm >= 1) return `${round(sm)} s a month`;
+    if (round(12 * y) < 12) return `${round(12 * y)} months a second`;
+    const n = round(y); return n === 1 ? '1 year a second' : `${n} years a second`;
+};
+// (each realm's flag: its field the realm colour, a second colour and one of NP patterns drawn in it, kept for the
+// realm's life; owner, 2026-11-29: "official flags", more patterns that feel discernible. The shader's histBand draws
+// them: lines across, down and both diagonals, a grid, a diagonal grid, dots, rings, checks, lozenges, waves across and
+// down, zigzags across and down, plus marks and saltire marks. FAMILY: the patterns that read alike, kept apart between
+// neighbours first)
+const NP = 16, FAMILY = [0, 0, 1, 1, 2, 2, 3, 4, 5, 5, 6, 6, 7, 7, 8, 8];
+// (a seeded integer hash, so a realm's flag is the same each time this history is watched)
+function hash(a, b, c) {
+    let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x632be5ab, 0xc2b2ae35) ^ Math.imul(c + 1, 0x27d4eb2f);
+    h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; h = Math.imul(h, 0x297a2d39); h ^= h >>> 15;
+    return h >>> 0;
+}
 const REDRAW_MS = 150;                // (the overlay sent again at most this often while it plays)
 const SW = 1024;                      // (the baronies' rows on the GPU: a texel each)
 const CHRONICLE_LINES = 14;
@@ -31,6 +55,9 @@ let packP = null;
 const packOnce = () => (packP ??= loadPack(PACK, p => fetch(new URL(p, ROOT)).then(r => { if (!r.ok) throw new Error(`${p}: ${r.status}`); return r.text(); })));
 
 // ── colours, from the tokens (map colours: the same in both themes)
+// (the realms: the categorical eight and two more, realm-9 and realm-10: more realms meet than eight can keep apart;
+// owner, 2026-11-28)
+const REALM_TOKENS = [1, 2, 3, 4, 5, 6, 7, 8].map(i => `--cat-${i}`).concat([9, 10].map(i => `--realm-${i}`)), NC = REALM_TOKENS.length;
 let CAT = null, INK = null;
 function rgbOf(name) {
     const s = getComputedStyle(document.documentElement).getPropertyValue(name).trim(), m = s.match(/^#([0-9a-f]{6})$/i);
@@ -42,6 +69,8 @@ function rgbOf(name) {
 // ── the run
 let run = null;
 let globe = null;
+// (the simulation held: kept for the next run too, a new planet's, until resumed or run again)
+let building = true;
 function stop() { run?.worker?.terminate(); if (run?.sent) globe?.setHistoryGrid(null); run = null; }
 function append(list, a, add = 0) {
     if (list.n + a.length > list.a.length) { const A = new Int32Array(Math.max(list.a.length * 2, list.n + a.length)); A.set(list.a.subarray(0, list.n)); list.a = A; }
@@ -56,10 +85,11 @@ async function start(fin, seed) {
         fin, seed, worker: null, B: null, w: 0, h: 0, film: { off: new List(1 << 14), data: new List(1 << 16) }, chron: new List(1 << 14),
         people: [], headM: 0, headMap: null, checks: [], done: false, months: 1, start: 0, began: 0, status: 'Reading the land…',
         playhead: 0, playing: true, shown: null, tops: null, colour: new Int8Array(0), sizes: null, grid: null, fill: null, hold: null,
+        charge: new Int8Array(0), pattern: new Int8Array(0), lands: null, stripe: null,
         drawnM: -1, drawnAt: 0, sent: false, census: '', chronicle: '',
     };
     let pack;
-    try { pack = await packOnce(); } catch (e) { r.status = `The history's pack did not load (${e.message})`; return; }
+    try { pack = withOverrides(await packOnce(), choice); applied = JSON.stringify(choice); markChoice(); } catch (e) { r.status = `The history's pack did not load (${e.message})`; return; }
     await new Promise(res => setTimeout(res, 30));   // (the card's words up before the land is read, which takes a moment)
     if (run !== r) return;
     let L;
@@ -83,14 +113,14 @@ async function start(fin, seed) {
         else if (d.type === 'done') { r.done = true; r.status = `Done: ${yearText(r.start + Math.floor(r.months / 12) - 1)} reached in ${fmt.format(Math.round((performance.now() - r.began) / 1000))} s`; }
     };
     r.worker.onerror = e => { if (run === r) r.status = `The history stopped: ${e.message}`; };
-    r.worker.postMessage({ L, pack, seed });
+    r.worker.postMessage({ L, pack, seed, paused: !building });
 }
 function onYear(r, d) {
     if (!r.headMap) { r.headMap = mapOf(d.keys[0]); r.checks.push({ m: 0, map: cloneMap(r.headMap) }); }
     append(r.film.off, d.offsets, r.film.data.n);
     append(r.film.data, d.frames);
     append(r.chron, d.chronicle);
-    r.people.push({ m: d.m, people: d.people });
+    r.people.push({ m: d.m, people: d.people, dead: d.dead, tally: d.tally });
     while (r.headM < d.m) {
         const to = Math.min(d.m, (Math.floor(r.headM / CHECK) + 1) * CHECK);
         playTo(r.film, r.headMap, r.headM, to); r.headM = to;
@@ -123,11 +153,12 @@ function recolour(r, map) {
     for (let i = 0; i < map.n; i++) start[i + 1] += start[i];
     const at = start.slice(0, map.n), list = new Int32Array(start[map.n]);
     for (let b = 0; b < n; b++) if (tops[b] >= 0) list[at[tops[b]]++] = b;
+    r.lands = { start, list };
     const order = [], fresh = [];
     for (let i = 0; i < map.n; i++) if (!sizes[i]) colour[i] = -1; else (colour[i] >= 0 ? order : fresh).push(i);
     fresh.sort((a, b) => sizes[b] - sizes[a] || a - b);
     order.push(...fresh);
-    const done = new Uint8Array(map.n), used = new Uint8Array(8), count = new Int32Array(8);
+    const done = new Uint8Array(map.n), used = new Uint8Array(NC), count = new Int32Array(NC);
     for (const t of order) {
         used.fill(0);
         for (let i = start[t]; i < start[t + 1]; i++) {
@@ -137,34 +168,83 @@ function recolour(r, map) {
         let c = colour[t];
         if (c < 0 || used[c]) {
             c = -1;
-            for (let k = 0; k < 8; k++) if (!used[k] && (c < 0 || count[k] < count[c])) c = k;
-            if (c < 0) c = colour[t] >= 0 ? colour[t] : t % 8;   // (all eight around it: keep what it had)
+            for (let k = 0; k < NC; k++) if (!used[k] && (c < 0 || count[k] < count[c])) c = k;
+            if (c < 0) c = colour[t] >= 0 ? colour[t] : t % NC;   // (all ten around it: keep what it had)
         }
         colour[t] = c; count[c]++; done[t] = 1;
+    }
+}
+/** Each top realm's flag (0: none, else 1 + charge + NC × pattern): the field is its colour, the charge and the pattern
+ *  are chosen the first time it holds land and kept while it does. The pattern keeps clear of its neighbours' families
+ *  first, then of their patterns; the charge is never the field and keeps clear of the neighbours' charges. The first
+ *  try is a seeded hash of the realm, so a realm's flag is the same each time this history is watched. */
+function flags(r, map) {
+    const n = map.n, g = r.B.graph, tops = r.tops, sizes = r.sizes, colour = r.colour, { start, list } = r.lands;
+    if (r.pattern.length < n) {
+        const p = new Int8Array(n * 2).fill(-1), c = new Int8Array(n * 2).fill(-1);
+        p.set(r.pattern); c.set(r.charge); r.pattern = p; r.charge = c;
+    }
+    const pattern = r.pattern, charge = r.charge, seed = r.seed | 0;
+    const out = r.stripe = r.stripe && r.stripe.length >= n ? r.stripe : new Uint8Array(2 * n);
+    out.fill(0);
+    const fam = new Uint8Array(9), pat = new Uint8Array(NP), chg = new Uint8Array(NC);
+    for (let t = 0; t < n; t++) {
+        if (!sizes[t]) { pattern[t] = charge[t] = -1; continue; }
+        const needP = pattern[t] < 0, needC = charge[t] < 0 || charge[t] === colour[t];
+        if (needP || needC) {
+            fam.fill(0); pat.fill(0); chg.fill(0);
+            for (let i = start[t]; i < start[t + 1]; i++) {
+                const b = list[i];
+                for (let e = g.off[b]; e < g.off[b + 1]; e++) {
+                    const u = tops[g.to[e]];
+                    if (u < 0 || u === t) continue;
+                    if (pattern[u] >= 0) { fam[FAMILY[pattern[u]]] = 1; pat[pattern[u]] = 1; }
+                    if (charge[u] >= 0) chg[charge[u]] = 1;
+                }
+            }
+            const h = hash(seed, t, 7);
+            if (needP) {
+                let p = -1;
+                for (let j = 0; j < NP && p < 0; j++) { const q = (h + j) % NP; if (!fam[FAMILY[q]]) p = q; }
+                for (let j = 0; j < NP && p < 0; j++) { const q = (h + j) % NP; if (!pat[q]) p = q; }
+                pattern[t] = p >= 0 ? p : h % NP;
+            }
+            if (needC) {
+                const h2 = hash(seed, t, 11);
+                let c = -1;
+                for (let j = 0; j < NC && c < 0; j++) { const q = (h2 + j) % NC; if (q !== colour[t] && !chg[q]) c = q; }
+                if (c < 0) c = (colour[t] + 1 + h2 % (NC - 1)) % NC;
+                charge[t] = c;
+            }
+        }
+        out[t] = 1 + charge[t] + NC * pattern[t];
     }
 }
 /** The overlay at month m, sent to the shader: each barony's free realm's colour (none where no one holds it) and its
  *  holder — the shader draws the realms translucent over the view's own land, a dark line where free realms meet (or a
  *  realm meets unheld land or the sea), its vassals' borders faint inside. */
 function drawOverlay(r, m) {
-    CAT ??= [1, 2, 3, 4, 5, 6, 7, 8].map(i => rgbOf(`--cat-${i}`)); INK ??= rgbOf('--pin-ink');
+    CAT ??= REALM_TOKENS.map(rgbOf); INK ??= rgbOf('--pin-ink');
     const map = mapAt(r, m), Hd = map.holder, n = r.B.n, fill = r.fill, hold = r.hold;
     recolour(r, map);
-    const tops = r.tops, colour = r.colour;
+    flags(r, map);
+    const tops = r.tops, colour = r.colour, stripe = r.stripe;
     fill.fill(0); hold.fill(0);
     for (let b = 0; b < n; b++) {
         const t = tops[b], k = 4 * b;
         if (t < 0) continue;
         const f = CAT[colour[t]], hb = Hd[b] + 1;
         fill[k] = f[0]; fill[k + 1] = f[1]; fill[k + 2] = f[2]; fill[k + 3] = 255;
-        hold[k] = hb & 255; hold[k + 1] = (hb >> 8) & 255; hold[k + 2] = hb >> 16;
+        hold[k] = hb & 255; hold[k + 1] = (hb >> 8) & 255; hold[k + 2] = hb >> 16; hold[k + 3] = stripe[t];
     }
-    if (!r.sent) { globe.setHistoryGrid(r.grid, r.w, r.h); r.sent = true; }
+    if (!r.sent) { globe.setHistoryGrid(r.grid, r.w, r.h); globe.setHistoryColours(CAT); sendStripes(); r.sent = true; }
     globe.setHistoryState(fill, hold, SW, fill.length / (4 * SW));
     r.drawnM = m;
     r.census = censusHTML(r, map, m);
     r.chronicle = chronicleHTML(r, m);
+    r.tally = tallyHTML(r, m);
 }
+const big = p => (p >= 1e9 ? `${(p / 1e9).toFixed(2)} billion` : p >= 1e6 ? `${(p / 1e6).toFixed(1)} million` : fmt.format(Math.round(p)));
 function censusHTML(r, map, m) {
     let free = 0, vassals = 0, held = 0, biggest = -1;
     const sizes = r.sizes;
@@ -172,59 +252,193 @@ function censusHTML(r, map, m) {
     const alive = new Uint8Array(map.n);
     for (let b = 0; b < r.B.n; b++) if (map.holder[b] >= 0) { held++; alive[map.holder[b]] = 1; }
     for (let i = 0; i < map.n; i++) if (alive[i] && map.liege[i] >= 0) vassals++;
-    let p = null;
-    for (const e of r.people) { if (e.m > m) break; p = e.people; }
+    let p = null, dead = null;
+    for (const e of r.people) { if (e.m > m) break; p = e.people; dead = e.dead; }
     const rows = [['Free realms', fmt.format(free)], ['Vassals', fmt.format(vassals)],
         ['Baronies', `${fmt.format(held)} held of ${fmt.format(r.B.n)}`],
         ['Biggest', biggest < 0 ? '—' : `realm ${biggest}, ${fmt.format(sizes[biggest])} baronies`],
-        ['People', p == null ? '—' : p >= 1e9 ? `${(p / 1e9).toFixed(2)} billion` : `${(p / 1e6).toFixed(1)} million`]];
+        ['People', p == null ? '—' : big(p)], ['Killed in war', dead == null ? '—' : big(dead)]];
     return rows.map(([a, b]) => `<div class="states-card__row"><b>${a}</b><span>${b}</span></div>`).join('');
+}
+// the chronicle's filter: which kinds of entry, and one realm or all (the foundings are thousands: off at first)
+const KINDS = [['Founded', [CHRONICLE.FOUNDED]], ['Rose up', [CHRONICLE.SPLIT]], ['Conquered', [CHRONICLE.FELL]],
+    ['Broke free', [CHRONICLE.LEFT_ANGRY, CHRONICLE.LEFT_STRONG]], ['Beaten back', [CHRONICLE.CRUSHED]], ['Heirs', [CHRONICLE.PARTED]]];
+const SHOWN = new Set(KINDS.slice(1).flatMap(k => k[1]));
+let pickRealm = -1;
+function filterHTML() {
+    return KINDS.map(([name, ks], i) => { const on = SHOWN.has(ks[0]); return `<button type="button" class="evo-farm-chip${on ? ' on' : ''}" data-f="${i}" aria-pressed="${on}">${name}</button>`; }).join('');
+}
+// the break-aways measured (tally.js), up to the month shown: how many of each, how big, and the realm they left
+const TALLY_NAMES = ['Rose up', 'Broke free, lords angry', 'Broke free, stronger', 'Beaten back', 'Shared inheritance', 'Conquered'];
+function tallyHTML(r, m) {
+    let t = null;
+    for (const e of r.people) { if (e.m > m) break; t = e.tally; }
+    if (!t) return '<p class="history-card__none">Nothing yet.</p>';
+    const n = x => fmt.format(x);
+    const table = (cap, cols, cell) => `<table class="history-card__tally"><caption>${cap}</caption><thead><tr><th></th>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${
+        TALLY_KINDS.map((k, i) => `<tr><th>${TALLY_NAMES[i]}</th>${cols.map((c, j) => `<td>${cell(i * ROW, j, k)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    const fell = k => k === CHRONICLE.FELL;
+    return `<div class="history-card__tally-box">${
+        table('How many, by baronies broken away', ['All', ...SIZES], (o, j, k) => (j === 0 ? n(t[o]) : fell(k) ? '' : n(t[o + j])))
+    }${table('The realm they left: its baronies, and how deep it sat (0: a free realm)', [...SIZES, ...DEPTHS.map(d => `Depth ${d}`)],
+        (o, j, k) => (fell(k) ? '' : n(t[o + 1 + SIZES.length + j])))}</div>`;
 }
 function chronicleHTML(r, m) {
     const a = r.chron.a, out = [];
     for (let i = r.chron.n - 5; i >= 0 && out.length < CHRONICLE_LINES; i -= 5) {
-        if (a[i] >= m || a[i + 1] === CHRONICLE.FOUNDED) continue;   // (the foundings are thousands: only the splits and falls)
+        if (a[i] >= m || !SHOWN.has(a[i + 1]) || (pickRealm >= 0 && a[i + 2] !== pickRealm && a[i + 3] !== pickRealm)) continue;
         const e = { month: a[i], year: r.start + Math.floor(a[i] / 12), kind: a[i + 1], realm: a[i + 2], other: a[i + 3], size: a[i + 4] };
         out.push(`<li><button type="button" data-m="${e.month + 1}"><b>${yearText(e.year)}</b> ${esc(words(e).replace(/^[^:]*: /, ''))}</button></li>`);
     }
-    return out.length ? out.join('') : '<li class="history-card__none">No realm has broken away or fallen yet.</li>';
+    return out.length ? out.join('') : '<li class="history-card__none">Nothing of these yet.</li>';
 }
+
+// ── the module picker: which modules and features the next run uses, and their knobs (the pack's own choice at first)
+const choice = { modules: {}, features: {}, knobs: {} };
+let applied = JSON.stringify(choice);
+// (a knob's value as shown: a share in %, else the number, three figures at most)
+const knobText = (v, how) => how === '%' ? `${+(100 * v).toPrecision(3)}%` : String(+v.toPrecision(3));
+const knobInt = (pack, id) => [pack.knobs[id], ...pack.ranges[id]].every(Number.isInteger);
+function modsHTML(pack) {
+    const built = MODULES.filter(m => !m.empty), later = MODULES.filter(m => m.empty);
+    const box = (key, on, name, desc, sub = false) => `<label class="history-card__mod${sub ? ' history-card__mod--feature' : ''}">
+        <input type="checkbox" data-k="${key}"${on ? ' checked' : ''}><span><b>${esc(name)}</b> ${esc(desc)}</span></label>`;
+    const knobs = (g, sub = false) => {
+        const list = (KNOBS[g] || []).filter(([id]) => id in pack.knobs && pack.ranges[id][0] < pack.ranges[id][1]);
+        if (!list.length) return '';
+        return `<details class="history-card__knobs${sub ? ' history-card__knobs--feature' : ''}"><summary>Settings</summary>${list.map(([id, name, how = '']) => {
+            const v = pack.knobs[id], [lo, hi] = pack.ranges[id];
+            return `<label class="history-card__knob"><span>${esc(name)}</span>
+                <input type="range" data-n="${id}" data-g="${g}" data-how="${how}" min="${lo}" max="${hi}" step="${knobInt(pack, id) ? 1 : 'any'}" value="${v}"
+                    aria-label="${esc(name)}, ${esc(knobText(lo, how))} to ${esc(knobText(hi, how))}"><output>${knobText(v, how)}</output></label>`;
+        }).join('')}</details>`;
+    };
+    // (a module with several features folds them away, each with its own settings)
+    const feats = m => {
+        const list = (m.features || []).map(x => box(`f:${m.id}.${x.id}`, !!pack.features[`${m.id}.${x.id}`], x.name, x.desc, true) + knobs(`${m.id}.${x.id}`, true)).join('');
+        return (m.features || []).length > 1 ? `<details class="history-card__knobs history-card__feats"><summary>Features (${m.features.length})</summary>${list}</details>` : list;
+    };
+    return built.map(m => box(`m:${m.id}`, pack.modules[m.id] > 0, ...(ABOUT[m.id] || [m.id, ''])) + knobs(m.id) + feats(m)).join('')
+        + `<p class="history-card__note">Not built yet: ${later.map(m => esc((ABOUT[m.id] || [m.id])[0])).join(', ')}.</p>`;
+}
+function mountMods() {
+    packOnce().then(pack => {
+        ui.mods.innerHTML = modsHTML(pack);
+        const moduleOn = m => m in choice.modules ? choice.modules[m] > 0 : pack.modules[m] > 0;
+        const featureOn = x => moduleOn(x.split('.')[0]) && (x in choice.features ? choice.features[x] : !!pack.features[x]);
+        // (a module off greys its features; a module or feature off greys its knobs)
+        const grey = () => {
+            for (const el of ui.mods.querySelectorAll('[data-k^="f:"]')) el.disabled = !moduleOn(el.dataset.k.slice(2).split('.')[0]);
+            for (const el of ui.mods.querySelectorAll('[data-n]')) el.disabled = !(el.dataset.g.includes('.') ? featureOn(el.dataset.g) : moduleOn(el.dataset.g));
+        };
+        grey();
+        ui.mods.onchange = e => {
+            const k = e.target.dataset?.k;
+            if (!k) return;
+            const [kind, id] = k.split(':'), on = e.target.checked;
+            if (kind === 'm') { if ((pack.modules[id] > 0) === on) delete choice.modules[id]; else choice.modules[id] = on ? 12 : 0; }
+            else { if (!!pack.features[id] === on) delete choice.features[id]; else choice.features[id] = on; }
+            grey();
+            markChoice();
+        };
+        // (a knob: kept to three figures; back at the pack's value, no longer a change)
+        ui.mods.oninput = e => {
+            const id = e.target.dataset?.n;
+            if (!id) return;
+            const v = +(+e.target.value).toPrecision(3);
+            e.target.nextElementSibling.textContent = knobText(v, e.target.dataset.how);
+            if (v === pack.knobs[id]) delete choice.knobs[id]; else choice.knobs[id] = v;
+            markChoice();
+        };
+    }, () => {});
+}
+function markChoice() { if (ui) { const dirty = JSON.stringify(choice) !== applied; ui.dirty.hidden = !dirty; setText(ui.run, dirty ? 'Run again with these' : 'Run again'); } }
 
 // ── the card
 let card = null, ui = null, lastT = 0, speed = 50;
+// (the flags' patterns: on, a cell's size in km, the share of each cell in the second colour; live, mid-run)
+const stripeLook = { on: true, km: 40, duty: 0.34 };
+const sendStripes = () => globe?.setHistoryStripes(stripeLook.on, stripeLook.km, stripeLook.duty);
+// (Generate: in the panel's Civilization tab, #panelCiv — js/side-tabs.js — always there, its timeline once the overlay
+// is on; a page without that tab: docked at the right as the States infobox, while the overlay is on)
 function mountCard() {
+    const host = document.getElementById('panelCiv');
     card = document.createElement('div');
-    card.className = 'states-card history-card'; card.hidden = true;
+    card.className = host ? 'states-card history-card history-card--panel' : 'states-card history-card'; card.hidden = !host;
     card.setAttribute('role', 'region'); card.setAttribute('aria-labelledby', 'historyCardTitle');
     card.innerHTML = `<div class="states-card__head"><h2 id="historyCardTitle">History</h2>
-            <button type="button" class="states-card__close" data-h="close" aria-label="Turn the History overlay off"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg></button></div>
+            ${host ? '' : '<button type="button" class="states-card__close" data-h="close" aria-label="Turn the History overlay off"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>'}</div>
+        <div class="history-card__off" data-h="off" hidden>
+            <p class="states-card__text">The realms' history on this planet, 10,000 BCE to 1450 CE, run month by month as you
+                watch: who holds the land, who breaks away, who falls. Each colour over the map is one free realm with its vassals.</p>
+            <button type="button" class="og-btn og-btn--primary" data-h="show">Show the history</button>
+        </div>
+        <p class="history-card__wait" data-h="wait" hidden>Comes once the planet is finished.</p>
+        <div data-h="body">
         <p class="states-card__sub" data-h="status"></p>
+        <button type="button" class="evo-farm-chip history-card__build" data-h="build" aria-pressed="false">Pause simulation</button>
         <div class="history-card__year" data-h="year">—</div>
         <div class="history-card__time">
             <button type="button" class="evo-farm-chip" data-h="play">Pause</button>
-            <input type="range" data-h="scrub" min="0" max="1" value="0" step="1" aria-label="The month shown">
+            <div class="history-card__track">
+                <input type="range" data-h="scrub" min="0" max="1" value="0" step="1" aria-label="The month shown">
+                <div class="visually-hidden" data-h="built" role="progressbar" aria-label="How much of the history is built" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+            </div>
         </div>
-        <label class="history-card__ctl">Speed <select data-h="speed">${SPEEDS.map(s => `<option value="${s}"${s === speed ? ' selected' : ''}>${fmt.format(s)} years a second</option>`).join('')}</select></label>
+        <label class="history-card__ctl history-card__speed">Speed <input type="range" data-h="speed" min="0" max="${SPEED_STEPS}" step="1" value="${speedStep(speed)}" aria-label="Playback speed"> <span data-h="speedText">${speedText(speed)}</span></label>
         <div data-h="census"></div>
-        <p class="states-card__label">Chronicle</p>
-        <ol class="history-card__chron" data-h="chron"></ol>
+        <details class="history-card__mods-box" open><summary>Chronicle</summary>
+            <div class="evo-farm-chips" data-h="filter" role="group" aria-label="Which entries the chronicle shows">${filterHTML()}</div>
+            <label class="history-card__ctl">Only realm <input type="number" data-h="realm" min="0" step="1" placeholder="all"></label>
+            <ol class="history-card__chron" data-h="chron"></ol></details>
+        <details class="history-card__mods-box"><summary>Visuals</summary>
+            <div class="history-card__ctl">
+                <button type="button" class="evo-farm-chip on" data-h="stripes" aria-pressed="true">Flags</button>
+                <label>Size <input type="range" data-h="stripeKm" min="10" max="300" step="10" value="40" aria-label="The flags' pattern size, km"></label>
+                <label>Weight <input type="range" data-h="stripeDuty" min="0.15" max="0.6" step="0.05" value="0.34" aria-label="How much of each flag is its second colour"></label>
+            </div></details>
         <p class="history-card__note">Each colour is one free realm with all its vassals. Dark lines: where free realms meet; faint
-            lines: its vassals' borders; land without colour is held by no one. Phase 1: the numbers are placeholders.</p>
+            lines: its vassals' borders; land without colour is held by no one. Each free realm flies its own flag: its colour with a
+            second colour in one of sixteen patterns (lines, grids, dots, rings, checks, waves, zigzags, marks), kept for the realm's life. Phase 1: the numbers are placeholders.</p>
+        <details class="history-card__mods-box"><summary>Break-aways, measured</summary>
+            <div data-h="tally"></div></details>
+        <details class="history-card__mods-box"><summary>Modules and features</summary>
+            <div data-h="mods"></div></details>
+        <p class="history-card__dirty" data-h="dirty" hidden>Changed: run again to see it.</p>
         <div class="history-card__ctl">
             <label>History seed <input type="number" data-h="seed" min="0" step="1"></label>
             <button type="button" class="evo-farm-chip" data-h="run">Run again</button>
+        </div>
+        ${host ? '<button type="button" class="og-btn" data-h="hide">Hide the history</button>' : ''}
         </div>`;
-    document.body.append(card);
+    (host ?? document.body).append(card);
     ui = Object.fromEntries([...card.querySelectorAll('[data-h]')].map(e => [e.dataset.h, e]));
-    ui.close.onclick = () => setHistoryOverlay(false);
+    if (ui.close) ui.close.onclick = () => setHistoryOverlay(false);
+    if (ui.hide) ui.hide.onclick = () => setHistoryOverlay(false);
+    ui.show.onclick = () => setHistoryOverlay(true);
     ui.play.onclick = () => { if (run) { run.playing = !run.playing; if (run.playing && run.playhead >= run.months - 1) run.playhead = 0; } };
-    ui.speed.onchange = () => { speed = Number(ui.speed.value); };
+    ui.speed.oninput = () => { speed = speedAt(Number(ui.speed.value)); setText(ui.speedText, speedText(speed)); };
+    ui.stripes.onclick = () => { stripeLook.on = !stripeLook.on; ui.stripes.classList.toggle('on', stripeLook.on); ui.stripes.setAttribute('aria-pressed', String(stripeLook.on)); sendStripes(); };
+    ui.stripeKm.oninput = () => { stripeLook.km = Number(ui.stripeKm.value); sendStripes(); };
+    ui.stripeDuty.oninput = () => { stripeLook.duty = Number(ui.stripeDuty.value); sendStripes(); };
     ui.scrub.oninput = () => { if (run) { run.playhead = Math.min(run.headM, Number(ui.scrub.value)); run.playing = false; } };
     ui.chron.onclick = e => {
         const b = e.target.closest('button[data-m]');
         if (b && run) { run.playhead = Math.min(run.headM, Number(b.dataset.m)); run.playing = false; }
     };
-    ui.run.onclick = () => { if (run?.fin) start(run.fin, Number(ui.seed.value) | 0); };
+    const refilter = () => { if (run && run.drawnM >= 0) { run.chronicle = chronicleHTML(run, run.drawnM); setHTML(ui.chron, run.chronicle); } };
+    ui.filter.onclick = e => {
+        const b = e.target.closest('button[data-f]');
+        if (!b) return;
+        const ks = KINDS[Number(b.dataset.f)][1], on = !SHOWN.has(ks[0]);
+        for (const k of ks) if (on) SHOWN.add(k); else SHOWN.delete(k);
+        b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+        refilter();
+    };
+    ui.realm.oninput = () => { const v = ui.realm.value.trim(); pickRealm = v === '' ? -1 : Number(v) | 0; refilter(); };
+    mountMods();
+    ui.run.onclick = () => { if (run?.fin) { building = true; start(run.fin, Number(ui.seed.value) | 0); } };
+    ui.build.onclick = () => { building = !building; run?.worker?.postMessage({ type: building ? 'resume' : 'pause' }); };
 }
 const setText = (el, t) => { if (el.textContent !== t) el.textContent = t; };
 const setHTML = (el, h) => { if (el.dataset.html !== h) { el.innerHTML = h; el.dataset.html = h; } };
@@ -236,23 +450,29 @@ export function syncHistory(fin, seed, now, g) {
     globe = g;
     if (!card) mountCard();
     if (run && run.fin !== fin) stop();
-    const on = historyOverlay.on && !!fin;
-    card.hidden = !on;
+    const on = historyOverlay.on && !!fin, inPanel = card.classList.contains('history-card--panel');
+    if (!inPanel) card.hidden = !on;
+    else { ui.off.hidden = historyOverlay.on; ui.wait.hidden = !historyOverlay.on || !!fin; ui.body.hidden = !on; }
     const dt = lastT ? Math.min(0.1, (now - lastT) / 1000) : 0; lastT = now;
     globe.setHistoryShown(on && !!run?.sent, INK && INK.map(v => v / 255));
     if (!on) return;
     if (!run) { start(fin, seed >>> 0); ui.seed.value = String(seed >>> 0); }
     const r = run;
-    setText(ui.status, r.status);
+    setText(ui.status, !building && !r.done ? `Simulation paused${r.headM ? ` at ${yearText(r.start + Math.floor(r.headM / 12))}` : ''}` : r.status);
+    ui.build.hidden = r.done;
+    setText(ui.build, building ? 'Pause simulation' : 'Resume simulation'); ui.build.setAttribute('aria-pressed', String(!building));
     if (!r.headMap || !r.fill) return;
     if (r.playing) { r.playhead = Math.min(r.headM, r.playhead + dt * 12 * speed); if (r.done && r.playhead >= r.headM) r.playing = false; }
     const m = Math.floor(r.playhead);
     ui.scrub.max = String(r.months); ui.scrub.value = String(m);
-    ui.scrub.style.setProperty('--done', `${(100 * r.headM / r.months).toFixed(2)}%`);
+    // (the scrub's track: played to the thumb, then tinted as far as the history is built; a hidden progressbar says it)
+    const built = (100 * r.headM / r.months).toFixed(1), at = (100 * m / Math.max(1, r.months)).toFixed(2);
+    if (ui.built.getAttribute('aria-valuenow') !== built) { ui.built.setAttribute('aria-valuenow', built); ui.scrub.style.setProperty('--built', `${built}%`); }
+    ui.scrub.style.setProperty('--at', `${at}%`);
     setText(ui.year, yearText(r.start + Math.floor(m / 12)));
     setText(ui.play, r.playing ? 'Pause' : 'Play');
     if (m !== r.drawnM && (!r.playing || now - r.drawnAt >= REDRAW_MS)) {
         drawOverlay(r, m); r.drawnAt = now;
-        setHTML(ui.census, r.census); setHTML(ui.chron, r.chronicle);
+        setHTML(ui.census, r.census); setHTML(ui.chron, r.chronicle); setHTML(ui.tally, r.tally);
     }
 }

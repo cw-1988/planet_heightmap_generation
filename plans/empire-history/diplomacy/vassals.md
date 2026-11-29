@@ -37,6 +37,29 @@ on demand(R → T) answered with yield:
   which cuts into its own food and treasury.
 - [ ] A conquered seat (war, not yield) goes to the realm that started the war, as held land.
 
+### The bond across a culture line (culture module, decided 2026-11-29)
+
+Homage is a personal bond, and a lord swears it more readily to a ruler of his own people. Built today, the bond reads
+only size and distance ([causes](../war/causes.md): `HOMAGE_RATIO`, and the reach `ADMIN_DAYS × ADMIN_REACH`, seat to
+seat). With cultures on, both read the two courts' culture as well.
+
+```
+cd     = culture distance between the two courts' versions, 0 … 1        // the split test's weighted distance, scaled by SPLIT_DIST
+ratio  = HOMAGE_RATIO × (1 + HOMAGE_FOREIGN × cd)                         // a foreign lord yields only to a bigger edge
+reach  = ADMIN_DAYS × ADMIN_REACH × (1 + KIN_REACH × same)               // same: 1 when both courts are of one culture
+```
+
+- [ ] **Harder across a culture line.** A realm demands homage of a foreign one only with a bigger edge; short of it,
+  the demand is a barony, as today. Placeholder `HOMAGE_FOREIGN` 1 (range 0–2): at the farthest distance, twice the
+  ratio.
+- [ ] **Kin reach a little farther.** Two courts of one culture keep the bond `KIN_REACH` (0.5, range 0–1) beyond the
+  reach: shared speech, custom and kin ties carry an oath farther than a stranger's would.
+- [ ] **The bond keeps reading it.** Once sworn, the vassal's lords' meter already counts a culture apart from the
+  liege's ([meters](../realms/stability/meters.md): shared faith and culture with the liege), so a foreign vassal is the
+  likelier to [leave](#leaving-lords-revolts-and-breakaways-core). Nothing new is needed for that.
+- [ ] **Scale invariant:** a ratio of baronies, a distance in travel days and a culture distance, none in cells.
+- [ ] **Off** (no culture module): the ratio and the reach as built.
+
 ### Titles grow out of the tree (core)
 
 Nothing above the barony is drawn in advance. A **title is what a ruler actually holds**: a baron who gathers the
@@ -181,11 +204,20 @@ A vassal or tributary leaves by breaking its treaty. For a vassal this is the [l
 revolt](../realms/stability/order.md) that stability already has; this rule only says when it starts and how it is
 fought.
 
+Built crudely so far (feature `war.leave`, default on, 2026-11-28): yearly, angry = the vassal's lords' meter ≤ −80,
+greedy as below with host = its whole following's people and own levy = the liege's own people; then one battle by
+strength. Won, it goes free (the chronicle's "broke away"); lost, both sides only lose men. With `war.loyal`
+(default on), the liege's other vassals whose lords aren't in revolt join its side: their people count in own_levy
+(for greedy and the battle) and their levies bleed with it. An angry vassal rises only when its odds of winning
+reach `BID_ODDS` (0.25); below that it stays angry and waits for its chance (measured: without it, three in four angry
+bids had under a 1 % chance and the same vassals tried every year; see the CHANGELOG). No one joins the rebel, no claimants, no tributaries yet.
+**Off:** vassals never leave.
+
 ```
 yearly, per vassal V of overlord O (and per tributary, against the realm it pays):
     angry  = V's lords' meter in the revolt band                 // stability's trigger
     greedy = V.war_pressure > LEAVE_PRESSURE and host(V) > own_levy(O) × LEAVE_RATIO
-    if angry or greedy:  V breaks its treaty
+    if greedy or (angry and odds(host(V), own_levy(O)) ≥ BID_ODDS):  V breaks its treaty   // anger alone is no plan
 on break:
     every other vassal of O whose lords' meter is in unrest or worse, and who shares V's banner, may join V
     the rebels fight O as a war on the normal rules (war/), at their own scale
@@ -202,7 +234,7 @@ on break:
 
 - [ ] **Each culture speaks its own sounds.** When a culture forms it rolls a sound set (onsets, vowels, endings) in
   its flavour's style, and every name it gives comes from that set. A culture that
-  [splits](../cultures/README.md#ethnogenesis) hands its set to both halves with a few sounds drifted, so the two
+  [splits](../cultures/README.md#ethnogenesis-when-a-version-becomes-a-people) hands its set to both halves with a few sounds drifted, so the two
   peoples' names still sound related, as Spanish and Italian names do. This is the Language axis made audible.
 - [ ] **A place is named by its first settlers** and keeps that name under later owners. Earth: the Thames and the
   Avon are older than the English; the Guadalquivir is *al-wādī al-kabīr*; Massachusetts and the Mississippi kept
@@ -227,4 +259,4 @@ on break:
 
 | File | Columns |
 |---|---|
-| `pack.tsv` | `TRIBUTE_SHARE`, `TRIBUTE_YEARS`, `ADMIN_DAYS`, `KIN_YEARS`, `KIN_YIELD`, `MIN_VASSALS` (placeholder 2), `STATELESS_MAX_RANK` (4), `SPAN` (~8), `DEMESNE_PEOPLE`, `LAPSE_YEARS`, `DRIFT_YEARS` (~100), `RESTORE_SHARE` (0.5), `FORGET_YEARS`, `TITLE_MOOD`, `TITLE_BONUS`, `LEAVE_PRESSURE`, `LEAVE_RATIO`, `RENAME` |
+| `pack.tsv` | `TRIBUTE_SHARE`, `TRIBUTE_YEARS`, `ADMIN_DAYS`, `KIN_YEARS`, `KIN_YIELD`, `MIN_VASSALS` (placeholder 2), `STATELESS_MAX_RANK` (4), `SPAN` (~8), `DEMESNE_PEOPLE`, `LAPSE_YEARS`, `DRIFT_YEARS` (~100), `RESTORE_SHARE` (0.5), `FORGET_YEARS`, `TITLE_MOOD`, `TITLE_BONUS`, `LEAVE_PRESSURE`, `LEAVE_RATIO`, `BID_ODDS`, `RENAME`, `HOMAGE_FOREIGN` (1), `KIN_REACH` (0.5) |

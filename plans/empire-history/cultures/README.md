@@ -5,7 +5,7 @@ axes and drift rates); the flavours stay in [titles](titles.md) and [ways of lif
 
 > **Module:** culture. **Uses if present:** trade (contact), religion (a sacred language), tech (writing).
 > **Absent:** each realm keeps its founder's flavour; no drift, no culture mismatch or banner, tech spread ignores
-> language. See [modules](../modules.md).
+> language, homage reads only size and reach. See [modules](../modules.md).
 
 Not one culture per empire: an empire can rule many peoples, and one people can live under many realms (the Greeks
 under the Romans, the Germans across the Holy Roman Empire's patchwork). A culture is a layer of its own, like faiths.
@@ -207,9 +207,86 @@ A new culture is a banner waiting to be raised: the far half of an empire that h
 | Settlement pattern | The settlement axis pulls a barony's pattern; split inheritance pulls towards hamlets |
 | Presentation | The flavour's titles and names |
 
+## The first build (decided 2026-11-29)
+
+What the culture module does before the pieces it leans on exist. Each line says what it waits for.
+
+- [ ] **One culture per barony for now: `SHARE_SLOTS = 1`.** Shares move by migration, and migration is part of the
+  population core but not built yet ([population](../realms/population.md); `spreading.js` only settles empty
+  neighbours). With one slot a barony keeps its culture, and new land takes its settlers'. Raised to ~3 when migration
+  lands; same code.
+- [ ] **Prestige is the court term only** until towns, writing and luxuries exist: `W_TOWN`, `W_WRITE` and `W_LUX`
+  read 0, so `prestige_c = 1 + W_COURT × court_c`. Each term switches on with what it reads.
+- [ ] **Pull within a culture, shares across.** Versions of one culture pull each other's axes together (the drift
+  engine). Between two cultures only the shares move ([assimilation](#what-slows-and-pulls)); their axes never pull,
+  or two peoples side by side would average into one and nothing would ever split. With one slot, nothing moves
+  across a culture line but the court's culture ([the ruler's culture](#the-rulers-culture)).
+- [ ] **The split check, once a decade.** Each culture's anchor is its versions' mean, weighted by people. Baronies
+  whose version is farther than `SPLIT_DIST` from it, grouped by adjacency, become a new culture when a group holds
+  at least `SPLIT_MIN` people (placeholder: a barony's worth). A decade because drift is slow; in years, so scale
+  invariant.
+- [ ] **The chronicle tells it.** A new kind of entry for each: *a new people* (the split: parent, new name, where)
+  and *the court takes up its subjects' culture* (the ruler's switch). Filtered like the others on the card.
+- [ ] **The vassal bond reads it** from the start: homage is harder across a culture line, and kin reach a little
+  farther ([the bond across a culture line](../diplomacy/vassals.md#the-bond-across-a-culture-line-culture-module-decided-2026-11-29)).
+
+## Seeing cultures: the History card's layers (decided 2026-11-29)
+
+One map answers both questions at once (owner, 2026-11-29: "make the pattern a culture and the empire the colors"):
+**colour is the realm, pattern is the people.** One people across many realms reads as one pattern running under
+several colours; one realm over many peoples, as one colour with several patterns in it.
+
+- [ ] **Colour = realm.** The realms keep their fill from the ten, their outlines (dark between free realms, faint
+  round their vassals) and their colouring so no two touching realms share one. Nothing about the realm changes.
+- [ ] **Pattern = named culture.** Each barony's largest culture draws its pattern over the realm's fill, from the
+  sixteen the flags use today (`histBand`). Tone on tone: the pattern is a darker shade of the realm's own colour,
+  not a second colour, so the colour still says the realm at a glance and only the texture says the people. (A
+  second colour would read as a second realm.)
+- [ ] **Laid on the ground, not on the realm.** The pattern is fixed to the land in km, as the flags are, so where a
+  people runs across a border its pattern runs on unbroken; only the shade changes with the colour under it. That
+  seam-free run is how a people is read against its rulers.
+- [ ] **Coloured among peoples as realms are among realms:** no two touching cultures share a pattern, and none shares
+  one with a culture it touches within the same realm's colour. Sixteen patterns are enough for the handful to few
+  dozen named cultures a continent holds (below); further away, patterns repeat.
+- [ ] **The realm flags give way.** Today each realm carries a flag (a second colour in a pattern) because there are no
+  cultures yet. Once the culture module runs, the pattern belongs to the people and the realms lose their flags: the
+  realm keeps only its colour. Until then the flags stay as they are.
+- [ ] **A Layers foldout on the History card**, not a map tab: the history is an overlay over any view, so its layers
+  belong with it. It picks what the pattern shows: **Cultures**, later **Faiths**, or **None** (colour and outlines
+  only). The colour is always the realm. (This replaces a separate Cultures fill: one map, not two.)
+- [ ] **On the GPU:** a texel per barony holds its culture's pattern (as `uHistHold`'s A holds the flag now), sent
+  again as the month moves; the realm's fill, keys and outlines are untouched.
+- [ ] **The card names them:** the census lists the largest cultures by people, each with a swatch of its pattern, so
+  pattern is never alone.
+- [ ] **Later, with `SHARE_SLOTS` above 1:** a second share above `SHARE_MIN` could be shown, the two patterns
+  alternating in bands; not in the first build.
+
+### How fine a culture is
+
+- **The pattern marks the named culture, about a language** (Barth's ethnic group: a people who call themselves one),
+  never the per-barony versions. Each barony's culture drifts on its axes; those local versions are the dialects and
+  customs, read in the readout, not drawn. A pattern changes only where the named culture does: at a split
+  ([ethnogenesis](#ethnogenesis-when-a-version-becomes-a-people)), an assimilation, or a new people founded.
+- **How many.** Seeded peoples start about 40 travel days apart (`PEOPLE_GAP_DAYS`, 25–60), a handful to a dozen per
+  continent. Over one to two thousand years of drift (`SPLIT_DIST`) they split into language-sized peoples: Europe
+  about 1000 CE held a few dozen, each a few hundred km across, which the 40 km pattern cells read well at.
+
+### Kin patterns
+
+- **A people that splits off takes a pattern from its parent's family**: the sixteen fall into nine families, as the
+  flags already group them (`FAMILY` in `history-layer.js`: lines across and down, the two diagonals, the two grids,
+  dots, rings, the two checks, the waves, the zigzags, the marks), and a daughter people takes another member of its
+  parent's: lines across become lines down, waves across become waves down. Dots and rings stand alone, so a daughter
+  of dots takes rings and the other way round. Related peoples look related, as the Romance or Slavic peoples are, and
+  a family's spread on the map shows where an old people went.
+- **The cost, accepted:** sister peoples look more alike than strangers, so a border between them reads more faintly.
+  The touching rule still keeps their patterns apart, and the card names both. When a family's members are all taken
+  nearby, the daughter takes a pattern from another family.
+
 ## Still open
 
 - `forager_range` and the drift rates; whether foragers should drift faster than farmers.
 - The prestige weights `W_COURT`, `W_TOWN`, `W_WRITE`, `W_LUX`; `ASSIM`, `NATIVE`, `SHARE_SLOTS` (~3), `SHARE_MIN` (~5%).
 - More axes only if they feed an existing sum (~~a candidate: honour and feud versus courts~~ decided 2026-11-26: [honour](#honour-decided-2026-11-26)).
 - `HONOUR_FEUD`, `HONOUR_CURB` and honour's drift rates.
+- `SPLIT_MIN`; `HOMAGE_FOREIGN` (1) and `KIN_REACH` (0.5), in [vassals](../diplomacy/vassals.md#the-bond-across-a-culture-line-culture-module-decided-2026-11-29).

@@ -79,6 +79,9 @@
     --cat-6: #7B358B;
     --cat-7: #0578A4;
     --cat-8: #C66178;
+    /* The realms: two more after the eight, for the History overlay only (more realms meet than eight keep apart) */
+    --realm-9: #BA48DE;  /* orchid */
+    --realm-10: #483FD5;  /* indigo */
     /* Ore families */
     --ore-alloy: #923718;  /* Ore family: Iron and alloy metals (iron, nickel, platinum and chromium). One metal alone takes its family’s c… */
     --ore-base: #2BB3B7;  /* Ore family: Base metals (copper, tin, lead and zinc, aluminium). One metal alone takes its family’s colour, r… */

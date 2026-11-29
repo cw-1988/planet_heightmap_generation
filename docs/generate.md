@@ -180,11 +180,29 @@ top of the new ground.
   characters; when the code passes 2,000 characters the seed field's tooltip warns that some places may cut the link
   short (save a planet file instead, or use fewer, longer strokes).
 
-## Region (fork addition)
+## The panel's tabs: World and Civilization (fork addition)
 
-Choose pieces and open them as a flat regional map with its own erosion and rivers: [region.md](region.md).
+The panel opens on two tabs under its title (`js/side-tabs.js`; the owner, 2026-11-28: the history "its own tab in the
+generate window, named civilization, and everything that has lived in the generate tab until now should be under the
+world tab"):
 
-## Empire (fork addition)
+- **World**: every section the panel had: Shape your world, Terrain sculpting, Climate, Inspect, Stats.
+- **Civilization**: the History card (below). Opening the tab shows the history over the map, and the World tab hides it
+  (the owner, 2026-11-28: the tab is the switch; the view strip has no Civilizations switch). **Hide the history** at the
+  card's foot turns it off while the tab is open and **Show the history** brings it back.
+
+Arrow keys move between the tabs. The browser remembers the tab chosen. Export map and the links stay under both. On a
+phone the tabs are 44 px.
+
+## Region, Empire, City size and States: off Generate (fork addition)
+
+The owner, 2026-11-28: the states "are now obsolete…same as the empire city size and states tab under civilizations.
+same for the region window to the side". So Generate no longer has the **Civilizations** map tab (Empire, City size,
+States), the **States** switch, or the **Region pick** bar (choosing pieces and opening them as a flat regional map,
+[region.md](region.md)). Their code stays in the repository (Evolution keeps City size); the sections below describe
+them as they were, and the states' method, which the regions still run on.
+
+### Empire (as it was)
 
 **Civilizations → Empire** (`v2/js/evolution/empire-view.js`) is a heat map of where cities could best be founded,
 with the best spots pinned and listed. It is Generate's alone: it focuses on the valleys chosen with the Region pick,
@@ -212,10 +230,14 @@ and only Generate has one.
 
 On a phone the legend moves under the Region bar, and its buttons are 44 px.
 
-## States (fork addition)
+### States (as it was; the regions still run on it)
 
 **Civilizations → States** (`v2/js/evolution/states-view.js`) draws a political map for the whole planet as it is
 now: a base to adjust, not a history. Every part is a knob or a click away.
+
+Today the states are still worked out, with their first knobs, but only as the frame the **regions** are cut in
+(the build's third step, "Drawing the regions"); they are not drawn, and their legend, infobox, hand edits, readout and
+export below are not on the page.
 
 They are worked out in a worker (`v2/js/evolution/states-worker.js`), so the page stays live while they are: once the
 world is finished (the build's third step), and again after each change of a knob or a click. Until the new states
@@ -437,7 +459,14 @@ only that grid, and a change of the Food knobs sends the rasters again.
 
 The Region pick hides in this view (it is the whole planet). On a phone the legend's buttons are 44 px.
 
-**The States overlay** (`v2/js/evolution/states-overlay.js`): the **States** switch in the view strip lays these states
+**The Regions switch** (`v2/js/evolution/states-overlay.js`), in the view strip: the land's regions over every view,
+on their own (the owner, 2026-11-28: "please make them independent of that", of the States switch). Their borders are
+drawn fine in ink (`BARE_INK`), half see-through, and their names engraved into the land as described below; there is no
+tint, no road, no state's name and no place. With a mouse, the region under the pointer lights up as described below (its
+border and name; `statesLabels` with no places named). Off at first, remembered by the browser. The **Names** slider beside it sets
+how strongly the names show.
+
+**The States overlay, as it was** (`v2/js/evolution/states-overlay.js`): the **States** switch in the view strip lays these states
 over every other view: Terrain, Satellite, the climate, Geology, Food. Each state's colour tints its land as a rim,
 like a fresnel glow: full (100 %) on a border between states, falling off fast inland ((1 − d / 20 km)²) to none 20 km in: a narrow band
 of the state's colour inside its border; the coast gets none. Both are fixed in `v2/js/view/look-config.js`
@@ -510,30 +539,77 @@ On Satellite, the clouds lie over it as over the land.
 
 ## History (fork addition, Phase 1)
 
-The **History** switch (in the view strip, beside Regions; `v2/js/history/history-layer.js`) runs the empire history (`plans/empire-history/`) on the
+The **History** (the panel's Civilization tab; `v2/js/history/history-layer.js`) runs the empire history (`plans/empire-history/`) on the
 planet shown, from 10,000 BCE to 1450 CE, one month per step, and plays it as it runs. This is Phase 1, the walking
 skeleton: its numbers are placeholders (`v2/data/packs/earth-castle/pack.tsv`), so the world fills within a few thousand
 years and then barely changes.
 
-- **Start**: the first time the switch is on over a finished planet. The land and its people are read off the planet on the
+- **Start**: the first time the Civilization tab is opened, Show the history pressed over a finished planet. The land and its people are read off the planet on the
   page; the baronies are cut and the history run in a worker (`v2/js/history/history-worker.js`), so the page stays
   live. A new planet stops it. The same planet and history seed always give the same history.
-- **The map**: each free realm and all its vassals in one of the eight categorical colours, laid over whichever view is
+- **The map**: each free realm and all its vassals in one of ten colours (the eight categorical colours and two more, `realm-9` orchid and `realm-10` indigo), laid over whichever view is
   shown (Terrain, Satellite, Köppen…), so the globe, every map projection and zoom show it. The globe's shader draws it
   (`v2/js/app/history-glsl.js`), so every zoomed-in tile shows the same year, and borders run smooth at any zoom. Dark lines are where free realms meet (or a
   realm meets unheld land or the sea); faint lines inside a colour are its vassals' borders; bare land is held by no
   one. A realm keeps its colour from one year to the next; when two neighbours clash, the younger one changes.
-- **The card** (docked at the right, as the States infobox):
-  - **Play / Pause** and **Speed** (10, 50, 200 or 1,000 years a second).
-  - **The scrub bar**: any month already simulated (the filled part of the track); the playhead never runs past the
-    simulation.
-  - **The year and the census**: free realms, vassals, baronies held, the biggest realm, people.
-  - **Chronicle**: the latest realms that broke away or fell, newest first; click one to jump to it.
+  **Flags**: every free realm flies its own, so neighbours that look alike can be told apart. Its field is the realm's
+  colour; a second colour (never the field's) is drawn over it in one of sixteen patterns: lines across, down and on
+  both diagonals, a grid, a diagonal grid, dots, rings, checks, lozenges, waves across and down, zigzags across and
+  down, plus marks and saltire marks. A realm's flag is chosen the first time it holds land, from the history seed and
+  the realm, avoiding its neighbours' patterns (the look-alike pairs first) and their second colours, and kept for the
+  realm's life; a realm that loses all its land and comes back chooses again. The pattern cells are 40 km by default, a
+  third of each the second colour; where a cell is under a few pixels the pattern fades into the two colours' mix.
+  Under the card's **Visuals** (folded), the **Flags** switch turns the patterns off, **Size** sets a cell's size
+  (10–300 km) and **Weight** how much of each cell is the second colour (15–60 %; checks and lozenges are always half);
+  all three change the map at once, mid-run, with no run again.
+- **The card** (in the panel's Civilization tab; until the History is on it explains itself and offers **Show the
+  history**):
+  - **Play / Pause** and **Speed**, a slider from 5 seconds a month to 50 years a second (on a log scale; 50 at first),
+    its value written beside it.
+  - **Pause simulation** holds the simulation itself (Play / Pause only holds the playback): nothing more is worked out
+    until **Resume simulation**. It stays held for a new planet too, until resumed or **Run again**; it hides once the run is done.
+  - **The scrub bar**: any month already simulated; the playhead never runs past the simulation. Its track is
+    filled up to the playhead, then tinted as far as the history is built, so it shows how far the worker has got.
+  - **The year and the census**: free realms, vassals, baronies held, the biggest realm, people, and everyone killed
+    in war so far.
+  - **Chronicle** (a foldout, open at first): the latest entries, newest first; click one to jump to it. Its chips pick the kinds shown (Founded,
+    off at first; Rose up, baronies in revolt breaking away; Conquered, a realm losing its last barony to a conqueror
+    or to rebels; Broke free, a vassal winning its freedom, its lords in revolt or grown stronger than its liege; Beaten
+    back, a vassal's failed bid; Heirs, a younger heir taking a share of the realm at its ruler's death), and **Only realm** narrows it to one realm's entries.
+  - **Break-aways, measured** (folded): up to the month shown, how many of each kind of chronicle entry, by how many
+    baronies broke away, and the realm they left (its size in baronies, and how deep it sat: 0 a free realm, 1 its
+    vassal, …), counted on the worker once a year. For tuning the history by eye.
+  - **Modules and features** (folded): a box for each module the history has built (Population, Food, Spreading, Moods,
+    War, Revolt, Succession) and, under each, its features (War: **Vassals**, a won war making the whole losing realm a vassal, off
+    so every war takes one barony; **Giving in**, the target giving in when that costs less than fighting, where homage
+    costs years of tribute, so a realm gives it only when it would almost surely lose; **Only big realms take vassals**, homage demanded only
+    by a realm three times its target's baronies or more (`HOMAGE_RATIO`, a rank's stand-in), a smaller one taking a
+    barony; **War weariness**, the dead of a war slowing the next
+    one; **Vassals break free**, a vassal that has outgrown its liege, or whose lords are in revolt and that has a fair chance (`BID_ODDS`, 1 in 4), fighting to go free;
+    **Loyal vassals**, the liege's other vassals whose lords are not in revolt fighting a break-away on its side). War
+    is tribal while no tech or culture lets a realm reach farther: a realm fights only for baronies within 3 days' walk of its seat
+    (`ARMY_DAYS`), and homage binds only a realm whose seat lies within its reach (3 days), else the demand is a barony.
+    Succession is a simplified first version of the planned module: every realm has a ruler who ages, and dies each
+    year with a chance that rises with age (`DEATH_AT_20`, 1.2%, doubling every `DEATH_DOUBLING`, 9 years); a new
+    ruler is 15 to 35. Its feature **Shared inheritance** lets the land be shared at a death, as chiefdoms passed it
+    on: each further heir with `HEIR_MORE` (35%), up to 4; the eldest keeps the seat, each younger heir takes the
+    barony farthest from the seats so far and the baronies nearest it, a realm of its own, kin to the eldest and under
+    the same liege. Off, one heir takes all.
+    A module with several features (War) folds them under **Features**. Under a module or feature, a folded **Settings** list holds its knobs as sliders (`KNOBS` in
+    `v2/js/history/registry.js`), each running over the pack's low–high range with its value beside it (shares in %):
+    Population's growth rates and the land the first farmers work; Spreading's settlers, front speed and how long
+    kinship lasts; Moods' reach, tax and weights; War's army reach (`ARMY_DAYS`, 1 to 5 days), pressure, levy and
+    losses, and each war feature's own; Revolt's chance and smallest following; Succession's death chance, its
+    doubling and the new ruler's age, and Shared inheritance's chance of each further heir and most heirs.
+    They start as
+    the pack sets them (`pack.tsv`); a change shows "Changed: run again to see it" and applies on **Run again with
+    these**. A module off greys its features, and a module or feature off greys its settings. The modules not built
+    yet are listed below.
   - **History seed** and **Run again**: the same planet with another history.
-  - **×** closes the card and turns the switch off.
+  - **Hide the history** turns the switch off (the card stays, offering Show the history).
 - **Not yet**: hovering over or clicking a realm on the planet; export.
 
-On a phone the card sits under the view strip, and its controls are 44 px.
+On a phone the card is in the bottom sheet's Civilization tab, and its controls are 44 px.
 
 `tuning/history/view.html` is a stand-alone viewer of the same history on a flat map, with a hover readout (see
 `tuning/history/README.md`).

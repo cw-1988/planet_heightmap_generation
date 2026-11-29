@@ -4,9 +4,12 @@
 
 import { Heap } from './heap.js';
 import { arcKm } from './math.js';
+import { roll, what } from './roll.js';
 
-const I32 = ['seat', 'liege', 'born', 'lastWar', 'kin', 'kinUntil', 'head', 'count', 'vHead', 'vNext', 'vPrev'];
-const F64 = ['people', 'room', 'gPeople', 'gRoom', 'lords', 'shame', 'spoils', 'hazard', 'threshold'];
+const W_RULER = what('ruler');
+
+const I32 = ['seat', 'liege', 'born', 'lastWar', 'kin', 'kinUntil', 'head', 'count', 'vHead', 'vNext', 'vPrev', 'rulerBorn', 'dynasty'];
+const F64 = ['people', 'room', 'gPeople', 'gRoom', 'lords', 'shame', 'spoils', 'hazard', 'threshold', 'weary'];
 const U8 = ['alive', 'dirty'];
 const BAR_F64 = ['people'];
 const BAR_F32 = ['pH', 'lH', 'expTax', 'expFood', 'expSpoils', 'food', 'distH', 'distC'];
@@ -20,12 +23,16 @@ export class List {
         for (const x of v) this.a[this.n++] = x;
     }
 }
-export const CHRONICLE = { FOUNDED: 1, SPLIT: 2, FELL: 3 };
+// SPLIT: baronies rose and broke away (a revolt); FELL: the last barony lost (other = by whom, size 1 = overthrown by
+// rebels, 0 = conquered); LEFT_ANGRY / LEFT_STRONG: a vassal broke free, its lords in revolt or grown stronger than
+// its liege; CRUSHED: a vassal's bid to break free was beaten back; PARTED: a younger heir took a share of the realm
+// (other) at its ruler's death (succession.js).
+export const CHRONICLE = { FOUNDED: 1, SPLIT: 2, FELL: 3, LEFT_ANGRY: 4, LEFT_STRONG: 5, CRUSHED: 6, PARTED: 7 };
 
 export function makeState(B, pack, seed) {
     const n = B.n, K = pack.knobs;
     const st = {
-        seed: seed | 0, K, B, n, m: 0,
+        seed: seed | 0, K, B, n, m: 0, F: { ...pack.features }, dead: 0,   // (dead: everyone killed in war so far)
         months: (Number(pack.meta.end_year) - Number(pack.meta.start_year)) * 12,
         startYear: Number(pack.meta.start_year),
         bar: {}, R: { n: 0, size: 0 },
@@ -41,6 +48,10 @@ export function makeState(B, pack, seed) {
     const g = B.graph, km = new Float32Array(g.to.length);
     for (let a = 0; a < n; a++) for (let e = g.off[a]; e < g.off[a + 1]; e++) km[e] = arcKm(B.lat[a], B.lon[a], B.lat[g.to[e]], B.lon[g.to[e]]);
     st.km = km;
+    // each barony's cap with the first techniques: the land's potential, only FIELD_SHARE of it cleared and worked
+    // (hoe and stone axe, gardens by the village; population.md). Fixed for the run until a tech raises it.
+    st.cap = new Float64Array(n);
+    for (let b = 0; b < n; b++) st.cap[b] = B.first[b] * K.FIELD_SHARE;
     return st;
 }
 
@@ -62,8 +73,10 @@ export function newRealm(st, seat) {
     const r = R.n++;
     R.seat[r] = seat; R.liege[r] = -1; R.born[r] = st.m; R.lastWar[r] = st.m; R.kin[r] = -1; R.kinUntil[r] = -1;
     R.head[r] = -1; R.count[r] = 0; R.vHead[r] = -1; R.vNext[r] = -1; R.vPrev[r] = -1; R.alive[r] = 1; R.dirty[r] = 1;
-    R.people[r] = R.room[r] = R.gPeople[r] = R.gRoom[r] = R.lords[r] = R.shame[r] = R.spoils[r] = R.hazard[r] = 0;
+    R.people[r] = R.room[r] = R.gPeople[r] = R.gRoom[r] = R.lords[r] = R.shame[r] = R.spoils[r] = R.hazard[r] = R.weary[r] = 0;
     R.threshold[r] = -1;
+    // its ruler (succession.js): a dynasty of its own, a founder of HEIR_AGE ± 10 (the age kept as a birth month)
+    R.dynasty[r] = r; R.rulerBorn[r] = st.m - Math.round(12 * ((st.K.HEIR_AGE ?? 25) - 10 + 20 * roll(st.seed, st.m, W_RULER, r)));
     return r;
 }
 
@@ -102,6 +115,9 @@ export function setLiege(st, v, l) {
     st.lieged.push(v);
 }
 
+/** The age in years of realm r's ruler. */
+export const rulerAge = (st, r) => (st.m - st.R.rulerBorn[r]) / 12;
+
 export const top = (st, r) => { const L = st.R.liege; while (L[r] >= 0) r = L[r]; return r; };
 /** Every realm's top realm at once (n realms, their lieges): each chain walked once. */
 export function topsOf(liege, n, out = new Int32Array(n)) {
@@ -125,14 +141,14 @@ export function changed(st, b) { if (!st.mark[b]) { st.mark[b] = 1; st.changed.p
 
 export function chronicle(st, kind, realm, other, size) { st.chronicle.push(st.m, kind, realm, other, size); }
 
-/** The realm has no baronies left: it falls; its vassals go free. */
-export function fall(st, r) {
+/** The realm has no baronies left: it falls (to realm by, conquered or, how = 1, overthrown); its vassals go free. */
+export function fall(st, r, by = -1, how = 0) {
     const R = st.R;
     if (!R.alive[r]) return;
     R.alive[r] = 0;
     while (R.vHead[r] >= 0) setLiege(st, R.vHead[r], -1);
     if (R.liege[r] >= 0) setLiege(st, r, -1);
-    chronicle(st, CHRONICLE.FELL, r, -1, 0);
+    chronicle(st, CHRONICLE.FELL, r, by, how);
 }
 
 /** A copy of everything that changes (a keyframe). */

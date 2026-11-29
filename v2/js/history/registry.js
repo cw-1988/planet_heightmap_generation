@@ -8,6 +8,7 @@ import spreading from './modules/spreading.js';
 import meters from './modules/meters.js';
 import war from './modules/war.js';
 import revolt from './modules/revolt.js';
+import succession from './modules/succession.js';
 
 export const PHASES = ['world', 'land', 'economy', 'meters', 'events', 'tech'];
 
@@ -21,9 +22,47 @@ export const MODULES = [
     empty('foragers', 'land', { world: ['life'] }), empty('nomads', 'land'), empty('slavery', 'land'),
     empty('treasury', 'economy'), empty('trade', 'economy'),
     meters, empty('traits', 'meters'),
-    war, revolt,
+    war, revolt, succession,
     empty('tech', 'tech'),
 ];
 export const MODULE = Object.fromEntries(MODULES.map(m => [m.id, m]));
+/** Each module's name and what it does, for the Civilization tab's module picker (history-layer.js). */
+export const ABOUT = {
+    population: ['Population', 'People have children until their land can feed no more.'],
+    food: ['Food', 'How much each harvest brings in, against what people eat.'],
+    spreading: ['Spreading', 'Farmers move into the empty land next to them.'],
+    meters: ['Moods', 'How happy the common people and the lords are. Unhappy people can rebel.'],
+    war: ['War', 'Realms demand land or loyalty from their neighbours, who give in or fight.'],
+    revolt: ['Revolt', 'Unhappy baronies break away and become realms of their own.'],
+    succession: ['Succession', 'Rulers grow old and die, and their children inherit. A simplified first version.'],
+    tech: ['Technology', 'Not built yet.'], treasury: ['Treasury', 'Not built yet.'], traits: ['Traits', 'Not built yet.'],
+    trade: ['Trade', 'Not built yet.'], religion: ['Religion', 'Not built yet.'], clergy: ['Clergy', 'Not built yet.'],
+    culture: ['Culture', 'Not built yet.'], disease: ['Disease', 'Not built yet.'], shocks: ['Climate shocks', 'Not built yet.'],
+    foragers: ['Foragers', 'Not built yet.'], nomads: ['Nomads', 'Not built yet.'], slavery: ['Slavery', 'Not built yet.'],
+};
+/** Every feature by its id (module.feature). */
+export const FEATURE = Object.fromEntries(MODULES.flatMap(m => (m.features || []).map(f => [`${m.id}.${f.id}`, { ...f, module: m.id }])));
 /** The world layers the history can stand on today (a module that needs another is refused). */
 export const WORLD_LAYERS = ['people', 'koppen', 'height', 'ocean', 'lake', 'rivers'];
+/** The knobs the module picker shows under each module (key: module id) or feature (module.feature), as
+ *  [knob, name, how it is shown ('%' a share, else the number)]; each slider runs over the pack's low–high range.
+ *  A knob is listed once, under the module or feature it matters most to. */
+export const KNOBS = {
+    population: [['R_FARM', 'Farmers: growth a year', '%'], ['R_HERD', 'Herders: growth a year', '%'], ['R_FORAGE', 'Gatherers: growth a year', '%'],
+        ['FIELD_SHARE', 'Share of the land the first farmers till', '%']],
+    spreading: [['SETTLE_PEOPLE', 'Settlers needed to found a barony'], ['FRONT_KM_PER_YEAR', 'How fast farming spreads, km a year'], ['KIN_YEARS', 'How long family ties last, years']],
+    meters: [['ADMIN_DAYS', 'How far a realm can rule, days of travel'], ['ADMIN_REACH', 'Share of that distance it really holds', '%'], ['TAX_RATE', 'Tax taken from the people', '%'],
+        ['EXPECT_YEARS', 'How long people take to get used to things, years'], ['W_TAX', 'How much tax upsets people'], ['W_FOOD', 'How much hunger upsets people'],
+        ['W_DIST', 'How much a far-off ruler upsets people'], ['W_SPOILS', 'How much winning land pleases the lords'], ['SPOILS_YEARS', 'How long the lords stay pleased, years']],
+    war: [['ARMY_DAYS', 'How far armies march, days'], ['WAR_W0', 'How eager realms are for war'], ['WAR_K', 'How sharply that eagerness rises'], ['WAR_PEACE', 'Restlessness from each year of peace'],
+        ['WAR_LAND', 'War from too little land'], ['WAR_STAB', 'War from restless lords'], ['LEVY_SHARE', 'Share of the people who fight', '%'],
+        ['BATTLE_GAMMA', 'How much the bigger army is favoured'], ['LOSS_WIN', 'Soldiers the winner loses', '%'], ['LOSS_LOSE', 'Soldiers the loser loses', '%']],
+    'war.homage': [['TRIBUTE_SHARE', 'Extra tax a vassal pays its overlord', '%'], ['TRIBUTE_YEARS', 'How costly being a vassal feels, years of tax']],
+    'war.yield': [['FIGHT_DAMAGE', 'Damage a fight is expected to do', '%'], ['YIELD_MOOD', 'Shame of giving in', '%'], ['KIN_YIELD', 'Giving in to family feels this costly, ×']],
+    'war.rank': [['HOMAGE_RATIO', 'How many times bigger to take a vassal']],
+    'war.weariness': [['W_DEAD', 'How much the dead weigh on the next war'], ['WEARY_YEARS', 'How long weariness lasts, years']],
+    'war.leave': [['LEAVE_PRESSURE', 'Eagerness a vassal needs to break free'], ['LEAVE_RATIO', 'Strength it needs against its overlord, ×'], ['BID_ODDS', 'Chance of winning it needs before it rebels', '%']],
+    revolt: [['REVOLT_P', 'Yearly chance of revolt when people are angry', '%'], ['BANNER_MIN', 'People needed to start a revolt']],
+    succession: [['DEATH_AT_20', 'Yearly chance a ruler dies at 20', '%'], ['DEATH_DOUBLING', 'Years until that chance doubles'], ['HEIR_AGE', 'Age of a new ruler (± 10)']],
+    'succession.split': [['HEIR_MORE', 'Chance of each extra heir', '%'], ['HEIRS_MAX', 'Most heirs']],
+};

@@ -15,6 +15,10 @@ A box is ticked when the rule is built and tested. Each group is a feature
 
 ### Weariness (core)
 
+Built crudely so far (feature `war.weariness`, default on, 2026-11-28): each battle adds `W_DEAD` × the share of the
+side's people killed; it fades with a half-life of `WEARY_YEARS` and divides the war pressure, W / (1 + weariness).
+No wars that last yet, so no asking for peace. **Off:** no weariness.
+
 Every side at war builds weariness each month from four things it can count:
 
 ```

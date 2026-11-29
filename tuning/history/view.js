@@ -191,7 +191,8 @@ function census(map, m) {
 }
 let lastList = '';
 function chronicleTo(m) {
-    const want = { [CHRONICLE.FOUNDED]: $('fFounded').checked, [CHRONICLE.SPLIT]: $('fSplit').checked, [CHRONICLE.FELL]: $('fFell').checked };
+    const want = { [CHRONICLE.FOUNDED]: $('fFounded').checked, [CHRONICLE.SPLIT]: $('fSplit').checked, [CHRONICLE.FELL]: $('fFell').checked,
+        [CHRONICLE.LEFT_ANGRY]: $('fLeft').checked, [CHRONICLE.LEFT_STRONG]: $('fLeft').checked, [CHRONICLE.CRUSHED]: $('fCrushed').checked, [CHRONICLE.PARTED]: $('fParted').checked };
     const a = chron.a, out = [], start = Number(pack.meta.start_year);
     for (let i = chron.n - 5; i >= 0 && out.length < 80; i -= 5) {
         if (a[i] >= m) continue;
@@ -262,7 +263,7 @@ function describe(c) {
     $('run').onclick = run;
     $('play').onclick = () => { playing = !playing; setPlay(); };
     $('scrub').oninput = () => { playhead = Math.min(headM, Number($('scrub').value)); playing = false; setPlay(); };
-    for (const id of ['fFounded', 'fSplit', 'fFell']) $(id).onchange = redraw;
+    for (const id of ['fFounded', 'fSplit', 'fFell', 'fLeft', 'fCrushed']) $(id).onchange = redraw;
     cv.onmousemove = ev => { $('readout').textContent = describe(cellAt(ev)); };
     cv.onmouseleave = () => { $('readout').textContent = ''; };
     cv.onclick = ev => {

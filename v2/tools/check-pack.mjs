@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseTsv, packOf, COLUMNS, KINDS } from '../js/history/pack.js';
-import { MODULE, WORLD_LAYERS } from '../js/history/registry.js';
+import { MODULE, FEATURE, WORLD_LAYERS } from '../js/history/registry.js';
 
 const ROOT = 'v2/data/packs', CODE = 'v2/js/history', META = ['name', 'parent', 'start_year', 'end_year', 'reads'];
 const bad = [];
@@ -32,7 +32,10 @@ for (const name of names) {
         if (r.kind === 'module') {
             if (!MODULE[r.id]) bad.push(`${at(r)}: no module ${r.id} in the registry`);
             if (r.value !== 'off' && !(Number.isInteger(Number(r.value)) && Number(r.value) > 0 && 12 % Number(r.value) === 0)) bad.push(`${at(r)}: ${r.id}'s cadence ${r.value} doesn't divide 12`);
-        } else if (r.kind === 'feature' && r.value !== 'on' && r.value !== 'off') bad.push(`${at(r)}: feature ${r.id} is ${r.value}, not on or off`);
+        } else if (r.kind === 'feature') {
+            if (r.value !== 'on' && r.value !== 'off') bad.push(`${at(r)}: feature ${r.id} is ${r.value}, not on or off`);
+            if (!FEATURE[r.id]) bad.push(`${at(r)}: no feature ${r.id} in the registry`);
+        }
         else if (r.kind === 'knob') {
             const [v, lo, hi] = [r.value, r.low, r.high].map(Number);
             if (![v, lo, hi].every(Number.isFinite)) bad.push(`${at(r)}: ${r.id} needs a number and its range`);
@@ -48,6 +51,7 @@ for (const name of names) {
     if (!(Number(pack.meta.end_year) > Number(pack.meta.start_year))) bad.push(`${name}: end_year must come after start_year`);
     const reads = (pack.meta.reads || '').split(',').map(s => s.trim()).filter(Boolean);
     for (const w of reads) if (!WORLD_LAYERS.includes(w)) bad.push(`${name}: reads ${w}, which no world has yet`);
+    for (const id of Object.keys(FEATURE)) if (!(id in pack.features)) bad.push(`${name}: feature ${id} has no row (on or off)`);
     for (const id of Object.keys(MODULE)) if (!(id in pack.modules)) bad.push(`${name}: module ${id} has no row (give it a cadence or off)`);
     for (const [id, every] of Object.entries(pack.modules)) {
         if (!every || !MODULE[id]) continue;

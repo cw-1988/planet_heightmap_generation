@@ -1,5 +1,5 @@
 // The peoples, seeded once at month 0 (population.md, "How peoples appear"): all equal, each a random barony weighted by
-// what its land feeds with the first techniques, at least PEOPLE_GAP_DAYS of travel from every seed already placed,
+// what its land feeds with the first techniques (st.cap), at least PEOPLE_GAP_DAYS of travel from every seed already placed,
 // until no candidate is left. Each is START_PEOPLE people and an independent village polity, farming from the start.
 
 import { Heap } from './heap.js';
@@ -9,15 +9,15 @@ import { newRealm, setHolder, chronicle, CHRONICLE } from './state.js';
 export function seedPeoples(st) {
     const { B, K, bar } = st, g = B.graph, n = st.n;
     const open = new Uint8Array(n);
-    for (let b = 0; b < n; b++) if (B.first[b] >= K.START_PEOPLE) open[b] = 1;
+    for (let b = 0; b < n; b++) if (st.cap[b] >= K.START_PEOPLE) open[b] = 1;
     const near = new Float64Array(n).fill(Infinity), H = new Heap(1 << 12), W = what('seed-people');
     const seeds = [];
     for (let k = 0; ; k++) {
         let sum = 0;
-        for (let b = 0; b < n; b++) if (open[b]) sum += B.first[b];
+        for (let b = 0; b < n; b++) if (open[b]) sum += st.cap[b];
         if (!(sum > 0)) break;
         let u = roll(st.seed, 0, W, k) * sum, s = -1;
-        for (let b = 0; b < n; b++) if (open[b]) { s = b; u -= B.first[b]; if (u < 0) break; }
+        for (let b = 0; b < n; b++) if (open[b]) { s = b; u -= st.cap[b]; if (u < 0) break; }
         seeds.push(s);
         // close every candidate within the gap
         H.clear(); near[s] = 0; H.push(0, s);

@@ -7,7 +7,12 @@
 // painted every zoomed tile in view again, a few a frame: the tiles showed different years, a patchwork (owner,
 // 2026-11-28: "weird grid like fragments"). No loops: the four texels round the place, each side of a border taking the
 // place where its texels weigh more (bilinear), so the borders run smooth at any zoom, not in the grid's steps.
-export const HISTORY_GLSL = `uniform sampler2D uHistId, uHistFill, uHistHold; uniform vec4 uHistSize; uniform float uHistOn; uniform vec3 uHistInk;
+// uHistHold's A: the free realm's flag, 0 none, else 1 + second colour + 10 × pattern (uHistCat, the realms' ten): its
+// field the realm's colour, the second colour in one of sixteen patterns (histBand), chosen when the realm first holds
+// land and kept for its life (owner, 2026-11-29: the colours as "official flags", more patterns that feel discernible).
+// uHistStripe: x on (1) or off, y a pattern cell's size on the ground in km, z the share of each cell in the second
+// colour — the History card's Flags switch and sliders, live, mid-run.
+export const HISTORY_GLSL = `uniform sampler2D uHistId, uHistFill, uHistHold; uniform vec4 uHistSize; uniform float uHistOn; uniform vec3 uHistInk; uniform vec3 uHistCat[10]; uniform vec3 uHistStripe;
 float histId(vec2 i) {
     i.x = mod(i.x, uHistSize.x); i.y = clamp(i.y, 0.0, uHistSize.y - 1.0);
     vec3 k = floor(textureLod(uHistId, (i + 0.5) / uHistSize.xy, 0.0).rgb * 255.0 + 0.5);
@@ -19,6 +24,47 @@ float histHold(float id) {
     if (id < 0.0) return -1.0;
     vec3 k = floor(textureLod(uHistHold, histAt(id), 0.0).rgb * 255.0 + 0.5);
     return k.r + 256.0 * k.g + 65536.0 * k.b - 1.0;
+}
+float histStripe(float id) { return id < 0.0 ? 0.0 : floor(textureLod(uHistHold, histAt(id), 0.0).a * 255.0 + 0.5); }
+// (the flags' patterns: how much of the second colour here, 0 or 1 inside the pattern, smoothed over a pixel; q is the
+// place on the ground in pattern cells (uHistStripe.y km each), w a pixel in cells, worked out once outside any branch,
+// so the derivatives stay in uniform control flow; d the share of the cell in the second colour)
+float histCov(float dist, float w) { return 1.0 - smoothstep(-w, w, dist); }
+float histLines(float s, float d, float w) { return histCov((abs(fract(s) - 0.5) * 2.0 - d) * 0.5, w); }
+float histBox(vec2 c, vec2 b) { vec2 e = abs(c) - b; return length(max(e, 0.0)) + min(max(e.x, e.y), 0.0); }
+float histChecks(vec2 q, float w) {
+    float tx = abs(fract(q.x) - 0.5) - 0.25, ty = abs(fract(q.y) - 0.5) - 0.25;
+    return 0.5 - 0.5 * clamp(tx / w, -1.0, 1.0) * clamp(ty / w, -1.0, 1.0);
+}
+// (pattern p: 0 lines across, 1 down, 2 and 3 the diagonals, 4 a grid, 5 a diagonal grid, 6 dots, 7 rings, 8 checks,
+// 9 lozenges, 10 and 11 waves across and down, 12 and 13 zigzags across and down, 14 plus marks, 15 saltire marks; by
+// lat/long km, so they meet at the date line unevenly; where a cell is under a few pixels the pattern fades into the
+// two colours' mix)
+float histBand(vec2 tc, float p) {
+    float lat = (tc.y - 0.5) * 3.14159265, y = tc.y * 3.14159265 * 6371.0, x = fract(tc.x) * 6.2831853 * 6371.0 * cos(lat);
+    vec2 q = vec2(x, y) / max(uHistStripe.y, 1.0);
+    float w = max(max(fwidth(q.x), fwidth(q.y)), 1e-5), d = uHistStripe.z, mean = d, v;
+    vec2 r = vec2(q.x + q.y, q.y - q.x) * 0.70710678, c = fract(q) - 0.5;
+    if (p < 0.5) v = histLines(q.y, d, w);
+    else if (p < 1.5) v = histLines(q.x, d, w);
+    else if (p < 2.5) v = histLines(r.x, d, w);
+    else if (p < 3.5) v = histLines(r.y, d, w);
+    else if (p < 4.5) { float g = 1.0 - sqrt(1.0 - d); v = max(histLines(q.x, g, w), histLines(q.y, g, w)); }
+    else if (p < 5.5) { float g = 1.0 - sqrt(1.0 - d); v = max(histLines(r.x, g, w), histLines(r.y, g, w)); }
+    else if (p < 6.5) v = histCov(length(c) - sqrt(d / 3.14159265), w);
+    else if (p < 7.5) v = histCov(abs(length(c) - 0.3) - d / (4.0 * 3.14159265 * 0.3), w);
+    else if (p < 8.5) { v = histChecks(q, w); mean = 0.5; }
+    else if (p < 9.5) { v = histChecks(r, w); mean = 0.5; }
+    else if (p < 10.5) v = histLines(q.y + 0.2 * sin(6.2831853 * q.x), d, w * 1.6);
+    else if (p < 11.5) v = histLines(q.x + 0.2 * sin(6.2831853 * q.y), d, w * 1.6);
+    else if (p < 12.5) v = histLines(q.y + abs(fract(q.x) - 0.5), d, w * 1.4);
+    else if (p < 13.5) v = histLines(q.x + abs(fract(q.y) - 0.5), d, w * 1.4);
+    else {
+        vec2 k = p < 14.5 ? c : vec2(c.x + c.y, c.y - c.x) * 0.70710678;
+        float h = d / 2.56;
+        v = histCov(min(histBox(k, vec2(0.32, h)), histBox(k, vec2(h, 0.32))), w);
+    }
+    return mix(v, mean, clamp(w * 4.0 - 1.0, 0.0, 1.0));
 }
 float histKey(vec4 f) { return f.a < 0.5 ? -1.0 : floor(f.r * 255.0 + 0.5) + 256.0 * floor(f.g * 255.0 + 0.5) + 65536.0 * floor(f.b * 255.0 + 0.5); }
 // (the corner whose key weighs most here, and by how much it outweighs the next key: 0 on the border between them)
@@ -43,12 +89,16 @@ vec3 withHistory(vec3 base, vec2 tc) {
     vec4 fill = R.x < 0.5 ? fa : R.x < 1.5 ? fb : R.x < 2.5 ? fc : fd;
     vec3 ink = pow(uHistInk, vec3(2.2)), lin = pow(fill.rgb, vec3(2.2));   // (linear light: the colours are sRGB)
     float held = step(0.5, fill.a);
-    vec3 col = mix(base, lin, 0.55 * held);
+    float sc = histStripe(R.x < 0.5 ? a : R.x < 1.5 ? b : R.x < 2.5 ? c : d) - 1.0;
+    float band = histBand(tc, floor(max(sc, 0.0) / 10.0));
+    vec3 tint = lin;
+    if (uHistStripe.x > 0.5 && sc >= 0.0 && held > 0.5) tint = mix(lin, pow(uHistCat[int(mod(sc, 10.0))], vec3(2.2)), band);
+    vec3 col = mix(base, tint, 0.55 * held);
     col = mix(col, mix(lin, ink, 0.3), 0.6 * held * histLine(H.y));
     return mix(col, held > 0.5 ? mix(lin, ink, 0.55) : ink, 0.85 * histLine(R.y));
 }`;
 
 /** The uniforms HISTORY_GLSL reads, before any history is sent. */
 export function historyUniforms(THREE) {
-    return { uHistId: { value: null }, uHistFill: { value: null }, uHistHold: { value: null }, uHistSize: { value: new THREE.Vector4(1, 1, 1, 1) }, uHistOn: { value: 0 }, uHistInk: { value: new THREE.Vector3(0.1, 0.1, 0.1) } };
+    return { uHistId: { value: null }, uHistFill: { value: null }, uHistHold: { value: null }, uHistSize: { value: new THREE.Vector4(1, 1, 1, 1) }, uHistOn: { value: 0 }, uHistInk: { value: new THREE.Vector3(0.1, 0.1, 0.1) }, uHistCat: { value: Array.from({ length: 10 }, () => new THREE.Vector3(0.5, 0.5, 0.5)) }, uHistStripe: { value: new THREE.Vector3(1, 40, 0.34) } };
 }

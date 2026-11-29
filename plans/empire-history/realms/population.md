@@ -147,7 +147,8 @@ at month 0, once:
                                                                                // mountains and deserts between them
     each seed  = one barony switched on: START_PEOPLE people in a handful of villages, a founder's flavour,
                  an independent village polity
-    every seed farms from the start, at the first farming techniques' potential (herds where the Food tab says pasture)
+    every seed farms from the start, at the first farming techniques' potential × FIELD_SHARE (herds where the Food tab
+                 says pasture)
 
 after month 0: no new seeds; the empty baronies between fill by growth and migration (the farming front)
 ```
@@ -259,6 +260,16 @@ Each place grows towards what can keep its people, from two sources:
 cap_place = land_cap + jobs_cap                 jobs_cap = Σ over the place's sources (every deposit, trade, court, ...)
 people → cap   logistic, at the way of life's top rate r_max (a rate per year, closed form per tick)
 ```
+
+**The land cap before the plough: `FIELD_SHARE` (decided 2026-11-28).** The Food tab's potential is the land fully
+worked. Before the plough, oxen and iron axes, farmers cleared and worked only gardens near the village (Bogaard's
+intensive Neolithic plots), so the first techniques' cap is that potential × `FIELD_SHARE`, 0.1 (range 0.05–0.25):
+about 4 people a km² where the plough era holds about 40, as Linear Pottery regions held about 5–10 and the land
+between much less. Later techniques raise the share. The barony cut still counts the castle-era potential.
+
+- [ ] Which techniques raise `FIELD_SHARE`, and by how much (the plough, draught oxen, iron axes; the tech tree).
+- [ ] The other half of the early surplus of people: every seed farms from the start. The foragers module (above)
+  keeps most land with foragers until farming reaches it.
 
 ### Growth rates: one top rate per way of life (decided 2026-11-26)
 

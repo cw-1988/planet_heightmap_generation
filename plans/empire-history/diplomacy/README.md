@@ -19,7 +19,7 @@ kept. Richer diplomacy (marriages, envoys) comes as modules that build on it.
 | Piece | Status | Missing |
 |---|---|---|
 | Deciders, vassals and tribute (one rule at every tier, bands to empires) | **Proposed** | Tribute size |
-| Leaving: lords' revolts and breakaways | **Proposed** | `LEAVE_PRESSURE`, `LEAVE_RATIO` |
+| Leaving: lords' revolts and breakaways | **Proposed** | `LEAVE_PRESSURE`, `LEAVE_RATIO`, `BID_ODDS` |
 | Titles from the land | **Proposed** | The share needed; the mood bonus |
 | Alliances | **Proposed** | Weights of the relation terms; how alliances end |
 | Treaties: peace, truce, market access | **Proposed** | Term weights |

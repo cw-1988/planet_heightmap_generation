@@ -76,7 +76,7 @@ function depositChecklist() {
  * #legendCard. `o.comes`: how the detailed layers come (Evolution: "Comes with Add detail"); `o.platesTip`: the Plates tab's
  * title.
  */
-export function mountLayerBar({ comes = 'Comes with Add detail', platesTip = '', without = [], empire = false } = {}) {
+export function mountLayerBar({ comes = 'Comes with Add detail', platesTip = '', without = [], empire = false, regions = false, history = false } = {}) {
     const $ = id => document.getElementById(id);
     $('layerBar').innerHTML = `
         <div id="viewStrip" class="view-strip" role="toolbar" aria-label="View">
@@ -98,9 +98,9 @@ export function mountLayerBar({ comes = 'Comes with Add detail', platesTip = '',
                 <option value="2.5">2.5&deg;</option>
             </select></span>
             <label class="toggle-label" id="statesOverlayRow" title="The States view's map over this one: each state's border in its colour and its regions' finer, the state's and its regions' names across their land, its capital's and towns' names beside them (the States view's knobs set them)"><input type="checkbox" id="chkStates"><span class="toggle-track"><span class="toggle-thumb"></span></span>States</label>
-            <label class="toggle-label" id="statesRegionsRow" title="The states' regions: their finer borders, their names across their land, and the one under the pointer lit. Off, only the states show"><input type="checkbox" id="chkRegions"><span class="toggle-track"><span class="toggle-thumb"></span></span>Regions</label>
-            <label class="toggle-label" id="historyOverlayRow" title="The realms' history on this planet, 10,000 BCE to 1450 CE, run month by month as you watch, over whichever view is shown: each colour one free realm with its vassals. Its card has the timeline. Phase 1: placeholder numbers"><input type="checkbox" id="chkHistory"><span class="toggle-track"><span class="toggle-thumb"></span></span>History</label>
-            <label class="vs-item" id="statesNamesGroup" title="How strongly the states' and regions' names painted on the land show, from none to full"><span>Names</span> <input type="range" id="sStatesNames" min="0" max="1" value="1" step="0.05" aria-label="Names opacity"><span class="v" id="vStatesNames">100%</span></label>
+            <label class="toggle-label" id="statesRegionsRow" title="The land's regions: their borders, along rivers and crests, and their names across their land"><input type="checkbox" id="chkRegions"><span class="toggle-track"><span class="toggle-thumb"></span></span>Regions</label>
+            <label class="toggle-label" id="historyOverlayRow" title="The civilizations on this planet: their realms' history, 10,000 BCE to 1450 CE, run month by month as you watch, over whichever view is shown: each colour one free realm with its vassals. Its card has the timeline. Phase 1: placeholder numbers"><input type="checkbox" id="chkHistory"><span class="toggle-track"><span class="toggle-thumb"></span></span>Civilizations</label>
+            <label class="vs-item" id="statesNamesGroup" title="How strongly the names painted on the land show, from none to full"><span>Names</span> <input type="range" id="sStatesNames" min="0" max="1" value="1" step="0.05" aria-label="Names opacity"><span class="v" id="vStatesNames">100%</span></label>
             <span class="vs-item" id="paletteGroup" title="How heights are coloured on the Terrain view"><label for="palette">Colours</label> <select id="palette">
             <optgroup label="Maps">
             <option value="relief" selected>Relief</option>
@@ -210,12 +210,17 @@ Hover a river for its flood months">?</span></label>
     // (the layers a page has nothing for — an imported heightmap has no plates and no history for its rocks: `without`)
     // (Empire focuses on valleys chosen with the Region pick, which only Generate has: `empire`; the History switch is wired
     // on Generate alone too, for now)
-    if (!empire) { $('statesOverlayRow')?.remove(); $('statesRegionsRow')?.remove(); $('statesNamesGroup')?.remove(); $('historyOverlayRow')?.remove(); }
+    // (`regions`: the Regions switch and the Names slider, drawn without the States switch; `history`: the History switch —
+    // Generate's, 2026-11-28, its States switch and Empire and States views gone)
+    if (!empire) $('statesOverlayRow')?.remove();
+    if (!empire && !regions) { $('statesRegionsRow')?.remove(); $('statesNamesGroup')?.remove(); }
+    if (!empire && !history) $('historyOverlayRow')?.remove();
     if (!empire) for (const id of ['farmEmpire', 'farmStates']) { document.querySelector(`#civTabs [data-layer="${id}"]`)?.remove(); $('mobileViewSwitch').querySelector(`option[value="${id}"]`)?.remove(); }
     for (const id of without) {
         document.querySelector(`#mapTabs [data-layer="${id}"]`)?.remove();
         $('mobileViewSwitch').querySelector(`option[value="${id}"]`)?.remove();
         if (id === 'geology') $('mobileGeology')?.remove();
+        if (id === 'civ') $('mobileCiv')?.remove();
         // (the Civilizations views stand on the food's: a page without Food has none of them)
         if (id === 'farming') { $('mobileFarming')?.remove(); $('mobileCiv')?.remove(); document.querySelector('#mapTabs [data-layer="civ"]')?.remove(); }
     }

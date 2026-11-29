@@ -1,4 +1,5 @@
-// The chronicle, minimal (build.md): founded, split, fell, as structured records { month, year, kind, realm, other,
+// The chronicle, minimal (build.md): founded, rose and broke away, conquered or overthrown, a vassal broke free or was
+// beaten back, shared among heirs, as structured records { month, year, kind, realm, other,
 // size }; a line of words for each. Realms have no names yet (a later phase): they are numbered.
 
 import { CHRONICLE } from './state.js';
@@ -15,6 +16,12 @@ const yearText = y => (y < 0 ? `${-y} BCE` : `${y + 1} CE`);
 export function words(e) {
     const r = `Realm ${e.realm}`;
     if (e.kind === CHRONICLE.FOUNDED) return `${yearText(e.year)}: ${r} founded${e.other >= 0 ? ` by settlers from realm ${e.other}` : ''}`;
-    if (e.kind === CHRONICLE.SPLIT) return `${yearText(e.year)}: ${r} broke away from realm ${e.other} with ${e.size} ${e.size === 1 ? 'barony' : 'baronies'}`;
+    const n = `${e.size} ${e.size === 1 ? 'barony' : 'baronies'}`;
+    if (e.kind === CHRONICLE.SPLIT) return `${yearText(e.year)}: ${r} rose against realm ${e.other} and broke away with ${n}`;
+    if (e.kind === CHRONICLE.LEFT_ANGRY) return `${yearText(e.year)}: ${r}, its lords in revolt, broke free of realm ${e.other} with ${n}`;
+    if (e.kind === CHRONICLE.LEFT_STRONG) return `${yearText(e.year)}: ${r}, grown stronger than realm ${e.other}, broke free with ${n}`;
+    if (e.kind === CHRONICLE.PARTED) return `${yearText(e.year)}: ${r} went to a younger heir of realm ${e.other}'s ruler, with ${n}`;
+    if (e.kind === CHRONICLE.CRUSHED) return `${yearText(e.year)}: ${r} tried to break free of realm ${e.other} and was beaten back`;
+    if (e.other >= 0) return `${yearText(e.year)}: Realm ${e.other} ${e.size === 1 ? 'overthrew' : 'conquered'} realm ${e.realm}`;
     return `${yearText(e.year)}: ${r} fell`;
 }

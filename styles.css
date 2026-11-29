@@ -108,6 +108,12 @@ body { background: var(--ui-page); overflow: hidden; font-family: var(--font-ui)
 .og-tag { align-self: flex-start; display: inline-flex; align-items: center; padding: 4px 10px; border-radius: var(--radius-full); background: var(--l-tint, var(--chip-track)); color: var(--l-ink, var(--ink)); font: 600 11px/1.2 var(--font-ui); letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; }
 .og-eyebrow { display: flex; align-items: center; gap: 14px; color: var(--gold-ink); font: 600 11px/1.2 var(--font-ui); letter-spacing: 0.22em; text-transform: uppercase; }
 .og-eyebrow::before { content: ""; width: 40px; height: 1px; background: var(--gold); }
+.og-tabs { display: flex; align-items: center; gap: var(--space-6); }
+.og-tab { position: relative; align-self: stretch; display: flex; align-items: center; padding: 0; border: none; background: none; color: var(--ink); font: 500 14px/1 var(--font-ui); text-decoration: none; cursor: pointer; white-space: nowrap; }
+.og-tab[aria-selected="true"], .og-tab[aria-current="page"] { font-weight: 600; }
+.og-tab[aria-selected="true"]::after, .og-tab[aria-current="page"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 12px; height: 2px; border-radius: 1px; background: var(--gold); }
+.og-tabs--bar .og-tab { min-height: var(--size-touch); }
+.og-tabs--bar .og-tab[aria-selected="true"]::after { bottom: 6px; }
 .og-btn:hover { background: var(--chip-track); }
 .og-btn--primary:hover { background: var(--accent); filter: brightness(1.1); }
 .og-seg__opt:hover { color: var(--ink); }
@@ -306,6 +312,10 @@ body { background: var(--ui-page); overflow: hidden; font-family: var(--font-ui)
 #ui.collapsed #sidebarHeader > div { display: none; }
 #ui.collapsed #sidebarContent { display: none; }
 #ui.collapsed #sidebarHeader { margin-bottom: 0; }
+/* the panel's World and Civilization tabs (js/side-tabs.js): over a hairline, the chosen one underlined in gold */
+.side-tabs { margin: -8px 0 var(--space-3); border-bottom: var(--line-hair) solid var(--rule); }
+.og-tabs--bar.side-tabs .og-tab { min-height: 40px; }
+.side-panel[hidden] { display: none; }
 .section { margin-bottom: 6px; }
 .section summary {
     display: flex; align-items: center; gap: 10px;
@@ -819,15 +829,31 @@ body:has(#helpBtn) { --bar-help: 64px; }
 .states-card__acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 /* the History card (v2/js/history/history-layer.js): the realms' history's timeline, docked as the States infobox */
 .history-card__year { margin: 2px 0 6px; font: 600 24px/1.1 var(--font-display); color: var(--ink); font-variant-numeric: tabular-nums; }
+.history-card__build { margin: 0 0 6px; }
 .history-card__time { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-.history-card__time input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent);
-    background: linear-gradient(90deg, var(--chip-on) var(--done, 0%), var(--chip-track) var(--done, 0%)) center / 100% 4px no-repeat; }
+.history-card__track { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+/* (the scrub draws its own track: accent up to the thumb, a tint as far as the history is built, the rest bare) */
+.history-card__track input[type=range] { --scrub: linear-gradient(to right, var(--accent) 0 var(--at, 0%), color-mix(in srgb, var(--muted) 50%, var(--chip-track)) var(--at, 0%) var(--built, 0%), var(--chip-track) var(--built, 0%));
+    -webkit-appearance: none; appearance: none; width: 100%; height: 20px; margin: 0; background: none; cursor: pointer; }
+.history-card__track input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: var(--radius-full); background: var(--scrub); }
+.history-card__track input[type=range]::-moz-range-track { height: 6px; border-radius: var(--radius-full); background: var(--scrub); }
+.history-card__track input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -5px; border: 2px solid var(--surface); border-radius: var(--radius-full); background: var(--accent); }
+.history-card__track input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border: 2px solid var(--surface); border-radius: var(--radius-full); background: var(--accent); }
+.history-card__track input[type=range]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.history-card__speed input[type=range] { flex: 1; min-width: 8em; accent-color: var(--accent); }
+.history-card__speed { font-variant-numeric: tabular-nums; }
 .history-card__ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 8px; font-weight: 600; color: var(--ink); }
 .history-card__ctl label { display: inline-flex; align-items: center; gap: 6px; }
 .history-card select, .history-card input[type=number] { font: 600 12.5px/1 var(--font-ui); color: var(--ink); background: var(--surface);
     border: var(--line-hair) solid var(--rule); border-radius: var(--radius-input); padding: 4px 6px; min-height: 28px; }
 .history-card input[type=number] { width: 7em; }
 .history-card select:focus-visible, .history-card input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.history-card__tally-box { overflow-x: auto; }
+.history-card__tally { border-collapse: collapse; margin: 4px 0 8px; font: 500 11.5px/1.3 var(--font-ui); color: var(--ink); font-variant-numeric: tabular-nums; }
+.history-card__tally caption { text-align: left; padding: 0 0 2px; color: var(--muted); }
+.history-card__tally th, .history-card__tally td { padding: 2px 4px; border-bottom: var(--line-hair) solid var(--rule); white-space: nowrap; }
+.history-card__tally td, .history-card__tally thead th { text-align: right; }
+.history-card__tally tbody th { text-align: left; font-weight: 600; }
 .history-card__chron { list-style: none; margin: 0 0 6px; padding: 0; max-height: 220px; overflow-y: auto; }
 .history-card__chron button { display: block; width: 100%; text-align: left; padding: 3px 4px; border: 0; border-radius: var(--radius-sm);
     background: transparent; color: var(--body); cursor: pointer; font: 400 13.5px/1.35 var(--font-text); }
@@ -835,6 +861,36 @@ body:has(#helpBtn) { --bar-help: 64px; }
 .history-card__chron button b { font: 600 11.5px/1 var(--font-ui); color: var(--muted); margin-right: 4px; }
 .history-card__note { margin: 4px 0 8px; color: var(--muted); font: 400 12.5px/1.4 var(--font-text); }
 .history-card__none { color: var(--muted); font: italic 400 13.5px/1.4 var(--font-text); }
+/* (Generate: in the panel's Civilization tab, not docked — the panel is its card) */
+.states-card.history-card--panel { position: static; width: auto; max-height: none; overflow: visible; background: none; border: 0; box-shadow: none; padding: 0; }
+.history-card--panel .og-btn { margin-top: var(--space-2); }
+.history-card--panel [hidden] { display: none; }
+.history-card__wait { margin: 4px 0; color: var(--muted); font: italic 400 13.5px/1.4 var(--font-text); }
+/* the module picker (history-layer.js): each module a checkbox, its features under it */
+.history-card__mods-box { margin: var(--space-2) 0; border-top: 1px solid var(--rule); padding-top: var(--space-2); }
+.history-card__mods-box summary { cursor: pointer; font: 600 12.5px/1.4 var(--font-ui); color: var(--ink); padding: var(--space-1) 0; }
+.history-card__mods-box summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.history-card__mod { display: flex; align-items: flex-start; gap: var(--space-2); margin: var(--space-1) 0; font: 400 13px/1.35 var(--font-text); color: var(--muted); cursor: pointer; }
+.history-card__mod b { font: 600 12.5px/1.35 var(--font-ui); color: var(--ink); }
+.history-card__mod input { margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+.history-card__mod input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.history-card__mod--feature { margin-left: var(--space-5); }
+.history-card__mod:has(input:disabled) { opacity: 0.5; cursor: default; }
+/* a module's or feature's knobs: a folded Settings list of sliders, each over the pack's range, its value beside it */
+.history-card__knobs { margin: 0 0 var(--space-2) calc(13px + var(--space-2)); }
+.history-card__knobs--feature { margin-left: calc(var(--space-5) + 13px + var(--space-2)); }
+.history-card__knobs summary { cursor: pointer; font: 500 12px/1.4 var(--font-ui); color: var(--muted); padding: 2px 0; }
+.history-card__knobs summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.history-card__knob { display: grid; grid-template-columns: 1fr 4.5em; align-items: center; column-gap: var(--space-2); margin: var(--space-1) 0; font: 400 12.5px/1.35 var(--font-text); color: var(--muted); }
+.history-card__knob span { grid-column: 1 / -1; }
+.history-card__knob input { width: 100%; margin: 0; accent-color: var(--accent); }
+.history-card__knob input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.history-card__knob output { font: 500 12px/1 var(--font-ui); color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+.history-card__knob:has(input:disabled) { opacity: 0.5; }
+/* a module with several features: they fold away too, under the module's settings */
+.history-card__feats .history-card__mod--feature { margin-left: 0; }
+.history-card__feats .history-card__knobs--feature { margin-left: calc(13px + var(--space-2)); }
+.history-card__dirty { margin: 0 0 var(--space-1); color: var(--accent); font: 600 12px/1.4 var(--font-ui); }
 .states-labels .sl-sel { fill: none; stroke: var(--map-label); stroke-width: 2px; }
 /* (a picked place's food reach: the land that would sell to it first, washed and outlined) */
 .states-labels .sl-reach-fill { fill: var(--map-label); fill-opacity: 0.18; fill-rule: evenodd; }
@@ -855,8 +911,12 @@ body:has(#helpBtn) { --bar-help: 64px; }
     /* (a pick in the top half: the card drops to the bottom, above the sheet and its round buttons, so the ring stays in sight) */
     .states-card--low { top: auto; bottom: 128px; }
     .states-card__close { width: 44px; height: 44px; margin: -8px -10px 0 0; }
-    .history-card select, .history-card input[type=number], .history-card__time input[type=range] { min-height: 44px; }
+    .history-card select, .history-card input[type=number], .history-card__track input[type=range], .history-card__speed input[type=range] { min-height: 44px; }
     .history-card__chron button { min-height: 44px; }
+    .history-card__mod { min-height: 44px; align-items: center; }
+    .history-card__mods-box summary { min-height: 44px; display: flex; align-items: center; }
+    .history-card__knobs summary { min-height: 44px; display: flex; align-items: center; }
+    .history-card__knob input { min-height: 44px; }
     .history-card__chron { max-height: 160px; }
     /* the Food row's views: in the layer list too (as the Geology row's, below); its legend's chips and choices 44 px */
     .layer-bar #farmingTabs { display: none !important; }
@@ -1619,6 +1679,9 @@ body.terrain-tool-on #planetCanvas, body.terrain-tool-on canvas { cursor: crossh
         min-height: 0;
         padding-right: 0; padding-left: 0;
     }
+
+    /* (the panel's tabs a full tap high: style guide, Phones) */
+    .og-tabs--bar.side-tabs .og-tab { min-height: var(--size-touch); min-width: var(--size-touch); justify-content: center; }
 
     /* Disable content scroll during handle drag */
     #ui.dragging #sidebarContent {

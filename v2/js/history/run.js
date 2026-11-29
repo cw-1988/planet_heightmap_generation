@@ -12,6 +12,13 @@ import { makeFilm, record } from './film.js';
  * Returns { st, film, keys }.
  */
 export function runHistory(B, pack, opts = {}) {
+    const h = beginHistory(B, pack, opts);
+    while (!h.done()) h.year();
+    return { st: h.st, film: h.film, keys: h.keys };
+}
+
+/** The same run, a year at a time (the worker pauses between years): { st, film, keys, done(), year() }. */
+export function beginHistory(B, pack, opts = {}) {
     const st = makeState(B, pack, opts.seed ?? 0);
     const ctx = { reverse: !!opts.reverse };
     const phases = plan(pack), film = makeFilm(), keys = [];
@@ -20,14 +27,18 @@ export function runHistory(B, pack, opts = {}) {
     keys.push(snapshot(st));
     let last = now();
     const months = Math.min(opts.months ?? st.months, st.months);
-    while (st.m < months) {
-        step(st, phases, ctx, film);
-        if (st.m % 12 === 0) {
-            if (now() - last >= every) { keys.push(snapshot(st)); last = now(); }
-            opts.onYear?.(st, film, keys);
+    const done = () => st.m >= months;
+    function year() {
+        while (st.m < months) {
+            step(st, phases, ctx, film);
+            if (st.m % 12 === 0) {
+                if (now() - last >= every) { keys.push(snapshot(st)); last = now(); }
+                opts.onYear?.(st, film, keys);
+                return;
+            }
         }
     }
-    return { st, film, keys };
+    return { st, film, keys, done, year };
 }
 
 /** One month, its changes onto the film (read before the next month clears them). */

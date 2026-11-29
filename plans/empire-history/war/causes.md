@@ -102,6 +102,23 @@ its own noisy guess of the odds against the cost of giving in, and **yields** (t
 
   The demand still names a target title ([scope](scope.md#the-war-is-about-a-title-core)): the title taken, or the
   realm the tribute or homage is asked of.
+
+  **Homage (feature war.homage, default on), to tweak (2026-11-28).** In the skeleton a won or yielded homage hands
+  the whole losing realm, with every vassal under it, to the winner, so one realm swallows another's whole tree at a
+  stroke: on seed 2 one realm holds about 16,800 of 48,000 baronies by year 1,250. **Off:** every demand is a title,
+  one barony at a time. **Yielding (feature war.yield, default on). Off:** the target always fights. Both switch in
+  the Civilization tab's module picker. The first tweak (2026-11-28): homage is priced as `TRIBUTE_YEARS` of tribute,
+  so it is yielded only to near-certain defeat (before, 5 % of the people against a fight's 10 % damage: always);
+  **Rank (feature war.rank, default on)**, homage only from a realm of `HOMAGE_RATIO` (3, range 1.5–5) times its
+  target's baronies or more (rank's stand-in until titles have ranks: each rank historically held about 3–10 of the
+  one below; before 2026-11-28 any margin, even one barony, was enough), else the demand is a title, as tribute treaties aren't built; **Off:** anyone can demand homage.
+  **The core is tribal (2026-11-28):** with no tech, culture or nobility built, a realm fights only within `ARMY_DAYS`
+  (3, range 1–5; was 15, a castle-era army's range) of its seat, and homage binds only a realm whose seat is within
+  the reach (`ADMIN_DAYS` × `ADMIN_REACH`, 3 days), seat to seat; farther, the demand is a barony. Tribal war was
+  fought against neighbours a day or three away (the Turkana gather over 1–3 days; Talheim was a raid on a nearby
+  village); the long raids (an Iroquois party's 20 days) were small and took no land. `army_reach` grows with tech. With cultures on, the ratio grows across a culture line and the reach between kin ([the bond across a culture line](../diplomacy/vassals.md#the-bond-across-a-culture-line-culture-module-decided-2026-11-29)).
+  Weariness and vassals leaving are built crudely too ([costs](costs.md#weariness-core),
+  [vassals](../diplomacy/vassals.md#leaving-lords-revolts-and-breakaways-core)).
 - [ ] **Modules add their own demands:** religion adds **conversion** (Charlemagne's Saxon wars, the Northern Crusades)
   and **holy places** that can't be yielded, Fearon's indivisible prize, so those wars are the hardest to end; trade
   adds **ports and tolls** (Venice's and Genoa's quarters, the Opium Wars' treaty ports); nomads add

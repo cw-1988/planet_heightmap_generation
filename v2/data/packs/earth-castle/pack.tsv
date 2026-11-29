@@ -13,6 +13,7 @@ module	spreading	1			core stub: the farming front (phase 2)
 module	meters	3			core: the two mood meters (phase 4)
 module	war	1			core: pressure, demand, yield or fight (phase 5)
 module	revolt	3			core: bands, banners, breakaways (phase 5)
+module	succession	12			core, simplified: rulers age and die, heirs share the land (phase 5)
 module	tech	12			core: empty in Phase 1 (phase 6)
 module	treasury	12			Lean: empty in Phase 1 (phase 3)
 module	traits	off			empty hook
@@ -25,6 +26,13 @@ module	shocks	off			empty hook: climate shocks
 module	foragers	off			empty hook; requires life
 module	nomads	off			empty hook
 module	slavery	off			empty hook
+feature	war.homage	on			a won war can make the whole losing realm a vassal (off: every war takes one barony)
+feature	war.yield	on			the target gives in when that costs less than fighting (off: it always fights)
+feature	war.rank	on			only a realm of more baronies can demand homage (off: anyone can)
+feature	war.weariness	on			the dead of a war slow the next one (off: no weariness)
+feature	war.leave	on			a vassal in revolt, or stronger than its liege, can fight to go free (off: vassals stay)
+feature	succession.split	on			at a ruler's death several heirs can share the land, each a realm (off: one heir takes all)
+feature	war.loyal	on			the liege's other vassals, lords not in revolt, fight a break-away on its side (off: it fights alone)
 knob	BARONY_PEOPLE	60000	20000	150000	castle-era potential a barony holds (the Food tab's People with every technique; Earth ~30–60k baronies)
 knob	BARONY_MIN_DAYS	0.5	0.25	1	a barony is at least this many travel days across
 knob	BARONY_MAX_DAYS	3	1.5	6	and at most this many
@@ -36,13 +44,19 @@ knob	PEOPLE_GAP_DAYS	40	25	60	travel days between seeded peoples
 knob	START_PEOPLE	500	150	1500	people in each seed; never below SETTLE_PEOPLE
 knob	SETTLE_PEOPLE	100	50	300	settlers who found a barony
 knob	FRONT_KM_PER_YEAR	1	0.6	1.5	speed of the farming front (Ammerman and Cavalli-Sforza)
+knob	FIELD_SHARE	0.1	0.05	0.25	share of the land's first-technique potential its farmers clear and work (hoe, stone axe: gardens by the village; ~4 a km² where the plough era holds ~40)
 knob	R_FARM	0.01	0.005	0.015	farmers' growth a year at low density
 knob	R_HERD	0.006	0.003	0.01	herders' growth a year
 knob	R_FORAGE	0.003	0.001	0.005	gatherers' growth a year, on land that only gathering feeds
 knob	ADMIN_DAYS	10	5	20	a realm's reach from its seat, in travel days (stateless)
 knob	ADMIN_REACH	0.3	0.1	1	share of ADMIN_DAYS a stateless realm holds together (admin_reach before any tech)
-knob	ARMY_DAYS	15	5	30	how far a realm looks for a target, in travel days
+knob	ARMY_DAYS	3	1	5	how far a realm looks for a target, in travel days (tribal: a few days' walk; no tech raises it yet)
 knob	KIN_YEARS	50	20	100	years a kin treaty lasts
+knob	DEATH_AT_20	0.012	0.005	0.03	a ruler's yearly chance of dying at 20: illness, accident, war (succession, simplified; pre-modern life tables)
+knob	DEATH_DOUBLING	9	7	12	years over which that chance doubles with age (Gompertz)
+knob	HEIR_AGE	25	18	35	a new ruler's age in years, ± 10
+knob	HEIR_MORE	0.35	0.15	0.6	the chance of each further heir taking a share of the land (partible inheritance)
+knob	HEIRS_MAX	4	2	6	the most heirs a realm is shared among
 knob	KIN_YIELD	0.6	0.3	0.9	kin yield more readily: cost of yielding ×
 knob	WAR_W0	1	0.5	2	war pressure scale
 knob	WAR_K	2	1	3	war pressure shape
@@ -58,6 +72,13 @@ knob	YIELD_MOOD	0.1	0	0.3	the meter hit of yielding, in shares of the target's w
 knob	EXPECT_YEARS	27	20	35	half-life of expectations, in years
 knob	TAX_RATE	0.05	0.02	0.1	share taken by a stateless realm
 knob	TRIBUTE_SHARE	0.05	0.02	0.15	extra share a vassal pays its liege
+knob	HOMAGE_RATIO	3	1.5	5	how many times its target's baronies a realm must hold to demand homage (a rank's stand-in)
+knob	TRIBUTE_YEARS	15	5	40	years of tribute a homage is worth, against a fight
+knob	W_DEAD	30	10	100	weariness per share of the people killed
+knob	WEARY_YEARS	10	3	30	half-life of war weariness, in years
+knob	LEAVE_PRESSURE	1	0.5	2	war pressure a vassal needs to break with a weaker liege
+knob	LEAVE_RATIO	1	0.5	3	how many times the liege's own people a vassal's following must be to try
+knob	BID_ODDS	0.25	0.1	0.5	the odds of winning an angry vassal needs before it rises (below, it waits)
 knob	W_TAX	300	100	800	people's meter per unit of tax above expected
 knob	W_FOOD	60	20	150	people's meter per unit of food against need above expected
 knob	W_DIST	20	5	50	meter per unit of distance beyond reach

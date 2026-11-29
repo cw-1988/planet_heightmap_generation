@@ -201,6 +201,13 @@
         </div>
         <div id="sidebarContent">
         <div id="viewStripSlot"></div>
+        <!-- the panel's two tabs (js/side-tabs.js): the world's own controls, and the peoples' history on it -->
+        <div class="og-tabs og-tabs--bar side-tabs" role="tablist" aria-label="Panel">
+            <button type="button" class="og-tab" role="tab" id="tabWorld" aria-selected="true" aria-controls="panelWorld">World</button>
+            <button type="button" class="og-tab" role="tab" id="tabCiv" aria-selected="false" aria-controls="panelCiv" tabindex="-1">Civilization</button>
+        </div>
+        <div id="panelCiv" class="side-panel" role="tabpanel" aria-labelledby="tabCiv" hidden></div>
+        <div id="panelWorld" class="side-panel" role="tabpanel" aria-labelledby="tabWorld">
         <details class="section is-plates" open>
             <summary>Shape your world</summary>
             <div class="section-body">
@@ -333,6 +340,7 @@
             <summary>Stats</summary>
             <div id="stats"></div>
         </details>
+        </div>
         <button id="exportBtn" class="export-btn">Export map</button>
         <div id="repoLink">
             <a class="rl-github" href="https://github.com/raguilar011095/planet_heightmap_generation" target="_blank" rel="noopener" title="Source code on GitHub"><svg width="16" height="16" aria-hidden="true"><use href="assets/social.svg#github"/></svg>GitHub</a>
@@ -368,7 +376,7 @@
             </div>
             <div class="tutorial-step" data-step="3">
                 <h3>Visualize your world</h3>
-                <p>Switch between <strong>Terrain</strong>, <strong>Satellite</strong>, <strong>Climate</strong>, <strong>Geology</strong>, <strong>Food</strong>, <strong>Heightmap</strong> and <strong>Plates</strong> with the tabs over the planet. <strong>Climate</strong> opens its own row of maps &mdash; K&ouml;ppen, temperature, rain, wind, currents, and under <strong>More&hellip;</strong> pressure, sea ice, aridity, growing season and more &mdash; each for the year, January or July (the Satellite view too); <strong>Geology</strong> its rocks, deposits and what each technological age could reach; <strong>Food</strong> its farmland, staple foods, ways of life and people. The arrow at the tabs' left opens the view options above them: <strong>Globe</strong> or <strong>Map</strong>, the map in any of ten <strong>projections</strong>, its centre, the grid, the terrain's <strong>Colours</strong>, the hillshade, the clouds and the rivers; the world's past is in <strong>Inspect (advanced)</strong> in the sidebar.</p>
+                <p>Switch between <strong>Terrain</strong>, <strong>Satellite</strong>, <strong>Climate</strong>, <strong>Geology</strong>, <strong>Food</strong>, <strong>Heightmap</strong> and <strong>Plates</strong> with the tabs over the planet. <strong>Climate</strong> opens its own row of maps &mdash; K&ouml;ppen, temperature, rain, wind, currents, and under <strong>More&hellip;</strong> pressure, sea ice, aridity, growing season and more &mdash; each for the year, January or July (the Satellite view too); <strong>Geology</strong> its rocks, deposits and what each technological age could reach; <strong>Food</strong> its farmland, staple foods, ways of life and people. The arrow at the tabs' left opens the view options above them: <strong>Globe</strong> or <strong>Map</strong>, the map in any of ten <strong>projections</strong>, its centre, the grid, the terrain's <strong>Colours</strong>, the hillshade, the clouds, the rivers and the land's named <strong>Regions</strong>; the world's past is in <strong>Inspect (advanced)</strong> in the sidebar. The sidebar's <strong>World</strong> tab holds the planet's controls; its <strong>Civilization</strong> tab plays the history of the realms on it.</p>
             </div>
             <div class="tutorial-step" data-step="4">
                 <h3>Save &amp; share</h3>

@@ -5,7 +5,7 @@ the tables live beside it, one topic per file:
 
 | Folder | File | Goes into | What it holds |
 |---|---|---|---|
-| `cultures/` | [README.md](cultures/README.md) | `pack.tsv` | Cultures: peoples on the faith drift engine, language and inheritance axes, assimilation, ethnogenesis; the flavour rides on them |
+| `cultures/` | [README.md](cultures/README.md) | `pack.tsv` | Cultures: peoples on the faith drift engine, language and inheritance axes, assimilation, ethnogenesis; the flavour rides on them; the first build, and the History card's layers (colour the realm, pattern the people) |
 | | [titles.md](cultures/titles.md) | `titles.tsv` | Title ladders per culture flavour |
 | | [structures.md](cultures/structures.md) | `cultures.tsv` | Pre-state tiers and how realms are held together |
 | | [ways-of-life.md](cultures/ways-of-life.md) | `cultures.tsv` | Ways of life, which biome forces which |
@@ -31,6 +31,7 @@ the tables live beside it, one topic per file:
 | `world/` | [sea.md](world/sea.md) | (pack rates) | The sea: one travel graph for land and water, lanes gated by tech, seasonal winds, fleet strength |
 | (top) | [modules.md](modules.md) | `pack.tsv` | Every mechanic past a small core is a module: what each needs, what it's like when off, presets |
 | (top) | [build.md](build.md) | — | The build plan: a walking skeleton first (Lean preset), then phases that deepen one system each |
+| (top) | [CHANGELOG.md](CHANGELOG.md) | — | Every change to how the history runs: what we saw (measured), why we changed it, and what it tells us about real realms |
 | `tech/` | [README.md](tech/README.md) | `techs.tsv` | Tech columns, effects, stats, how techs are earned, learning by doing |
 | | [neolithic.md](tech/neolithic.md), [bronze-age.md](tech/bronze-age.md), [iron-age.md](tech/iron-age.md), [castle-era.md](tech/castle-era.md) | `techs.tsv` | The techs, era by era |
 

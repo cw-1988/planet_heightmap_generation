@@ -121,7 +121,7 @@ without traits), [war](war/edges.md), basic [diplomacy](diplomacy/README.md) (va
 | Treasury | — | Tech (fiscal tools), trade (tolls) | Taxes are a fixed term on the meters; no debt, no bankruptcy, no corruption | [treasury](realms/treasury.md) |
 | Religion: faiths and drift | — | Trade (spread), culture | One faith everywhere; no mismatch, no schisms | [religion](religion/README.md) |
 | Clergy: an actor across realms | Religion | Treasury | Faiths have no head, land, councils or holy wars | [religion](religion/README.md#the-clergy-an-empire-across-empires-fighting-on-three-fronts) |
-| Culture | — | Trade, religion | Each realm keeps its founder's flavour; no drift, no culture banner or mismatch | [cultures](cultures/README.md) |
+| Culture | — | Trade, religion | Each realm keeps its founder's flavour; no drift, no culture banner or mismatch; homage reads only size and reach; the realms keep their flags as the pattern | [cultures](cultures/README.md) |
 | Disease | — | Trade | No epidemics | [disease](disease/README.md) |
 | Climate shocks | — | — | No volcanic winters or cold centuries | [shocks](world/shocks.md) |
 | Foragers (2026-11-28) | Life (wild ranges, wild food) | Culture, climate shocks (the hearth roll's shock) | Every people is [seeded](realms/population.md#how-peoples-appear-one-seeding-at-the-start-core) at the start, all equal, each farming from the start: no forager counts, no push-back, no hearth roll | [population](realms/population.md#people-by-way-of-life-foragers-farmers-herders), [Neolithic](tech/neolithic.md#where-farming-begins-the-hearth-roll-foragers-module) |

@@ -1,0 +1,245 @@
+# The empire history's change log
+
+Every change to how the history runs gets an entry, newest first. Each entry says **what changed**, **what we saw**
+that made us change it (measured, with the seed and the years), and **what it tells us**: the lesson about how real
+realms worked that the model had to learn. A change made only to measure says so.
+
+The numbers are from Generate's world on seed 2 (about 48,000–52,000 baronies), the pack's defaults, unless an entry
+says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the exact counts.
+
+---
+
+## 2026-11-28
+
+### Rulers die, and heirs share the land (succession, simplified)
+
+- **Changed:** a first, simplified succession module (`modules/succession.js`, marked simplified in its code). Every
+  realm has a ruler with an age and a dynasty; each year the ruler may die, a Gompertz chance by age (`DEATH_AT_20`
+  0.012, doubling every `DEATH_DOUBLING` 9 years); the new ruler is `HEIR_AGE` 25 ± 10. With `succession.split`, the
+  land is shared among one to `HEIRS_MAX` (4) heirs, each further heir with `HEIR_MORE` (0.35): the eldest keeps the
+  seat, each younger heir takes the farthest barony and the land nearest it, kin to the eldest, under the same liege.
+  The chronicle has a new kind, Heirs.
+- **Seen before:** after war targets were kept within the reach, no barony rose up and nothing broke realms apart
+  but vassals leaving; realms only grew.
+- **What it tells us:** chiefdoms broke at succession more than at revolt. A chief's land was shared among his kin,
+  and a chiefdom grown under one strong chief came apart at the next death (Anderson's chiefly cycling; Cahokia,
+  Hawaii before Kamehameha).
+- **Not measured yet.** A smoke run (seed 2, 40,000 cells, 300 years): 3,482 heirs' shares, ruler ages 15–66
+  (median 34). `check-history` passes.
+
+### Fields before the plough: a tenth of the land worked
+
+- **Changed:** a barony's cap with the first techniques is the Food tab's potential × `FIELD_SHARE`, 0.1 (range
+  0.05–0.25), in growth, food, the meters' room, seeding and spreading. The barony cut is unchanged.
+- **Seen before:** about 40 people a km² from the start, so 2,150 million by 7500 BCE on seed 2 (Earth then: a few
+  million), and a 56-barony realm ruled millions.
+- **What it tells us:** the land's potential is the land fully worked. Hoe farmers with stone axes cleared gardens by
+  the village (Bogaard), a few people a km² across a region (Linear Pottery: about 5–10 in its settled loess). The
+  other half of the surplus stays: every seed farms from the first year, which the foragers module is for.
+- **Measured** (seed 2, 2,500 years): 1.1 M people at 9750 BCE, 56 M at 9000 BCE, 196 M by 8000 BCE and level
+  after (was 2,150 M). The land fills by 8500 BCE (47,600 baronies held, was 51,400: 4,400 can't hold a seed or
+  settlers now). Earth had a few million then, so still about 40× too many: everyone farms from the start.
+
+### War targets lie within the reach
+
+- **Changed:** a war's target barony must itself lie within `ARMY_DAYS` of the attacker's seat. Before, any
+  neighbour of a barony in reach would do, one more hop of about 2.4 days, so the real reach was about 5 days.
+- **Seen before:** the biggest realm held 55–64 baronies (60,000–95,000 km², a state's size) though 3 days from a
+  seat reach only 7 baronies at the median (about 11,000 km², a complex chiefdom).
+- **What it tells us:** a reach is where the army can walk to, not where its last village can see.
+- **Measured** (seed 2, 2,500 years, with the field share below): the biggest realm with its vassals holds 32–38
+  baronies (was 55–64); about 14,900 free realms hold 47,600 baronies, 3 each (was 5,100 and 10); 1,640 vassals;
+  211 broke free, 164 beaten back. **No barony rose up** (was 10,961): the meters anger only land past the reach,
+  and a realm now never holds any. A chiefdom that never breaks from within is the next gap: real ones split at a
+  succession (Anderson's chiefly cycling), not from distance.
+
+### The core is tribal: war within 3 days, homage only within reach
+
+- **Changed:** a realm fights only within `ARMY_DAYS` of its seat, now 3 travel days (range 1–5; was 15, a
+  castle-era army's range), and homage binds only a realm whose seat is within the reach (`ADMIN_DAYS` ×
+  `ADMIN_REACH`, 3 days), seat to seat over the two realms' land; farther, the demand is a barony.
+- **Seen before:** with no culture, religion or tech, the core grew realms of 450–600 baronies and vassal trees of
+  thousands. Wars looked 15 days out and kept what they took however far it was; homage bound a realm at any
+  distance. The 3-day reach only made the far lands angry.
+- **What it tells us:** without writing, roads or a nobility to hand land down to, a realm is a tribe or a chiefdom:
+  a few villages, breaking at the next bad succession (Cahokia, Hawaii before Kamehameha). Tribal war was fought
+  against neighbours a day or three away (Turkana raiders gather over 1–3 days; Talheim and Schöneck-Kilianstädten
+  were raids on nearby villages); the long raids, an Iroquois party's 20 days, were small and took no land. Bigger
+  states should come only from the modules that cause them: vassalage in diplomacy, an elite, admin tech raising
+  the reach.
+- **Measured** (seed 2, 2,500 years, 9750–7500 BCE; the old run's figures at 6000 BCE after 4,000): the biggest realm
+  with its vassals tops out at 55–64 baronies from 9250 BCE on and stays there (was 450–840); about 5,100 free
+  realms hold 51,400 baronies, 10 each on average (was 878 and about 59); 1,000 vassals (was 8,800); 268 vassals
+  broke free and 176 bids were beaten back in 2,500 years (19,272 and 29,805 in 4,000). Expected a few baronies to
+  about ten: the average is that, the biggest is five times it.
+- **Checked (barony size, seed 2):** a barony is 1,188 km² at the median (p10 381, p90 3,009; 34 km across), cut to
+  hold 60,000 people at castle-era potential, so small where food is rich. A barony's neighbour is 2.4 days away at
+  the median, and 3 days from a seat reach 7 baronies (p90 17), about 11,000 km²: a complex chiefdom's size. A
+  realm of 56 baronies is 60,000–95,000 km², a state's. It outgrows the reach because a target only needs a
+  neighbour within 3 days (one more hop, about 5 days), and vassals within reach bring land beyond it.
+- **Seen beside it:** the people are far too many for the time. A barony holds about 50,000 at the first
+  techniques' potential, about 40 a km², and the world reaches 2,150 million by 7500 BCE (Earth then: a few
+  million; early farmers lived at a few a km²). So a 56-barony realm rules millions, not a chiefdom's thousands.
+
+### Homage needs three times the target's baronies (`HOMAGE_RATIO`)
+
+- **Changed:** with `war.rank` on, a realm demands homage only of a target it outnumbers `HOMAGE_RATIO` (3, range
+  1.5–5) to one in baronies, a stand-in for one rank of difference until titles have ranks; otherwise it demands a
+  barony. Before, any margin was enough, even one barony.
+- **Seen (4,000 years; before → after):** vassals broke free 19,272 → 6,181; failed bids 29,805 → 10,320; vassals
+  8,788 → 7,539; free realms 878 → 1,030; the biggest realm 599 → 460 baronies; people 2,049 → 2,196 million.
+  Revolts (baronies rising) 42,625 → 50,318, realms fallen 66,676 → 76,143.
+- **What it tells us:** a lord swore to a clearly greater lord. A rank was about 3–10 of the one below (a county a
+  dozen castellanies, England about 200 baronies under one king), and a vassal nearly as big as its liege soon
+  outgrows it: with the gap, two in three of the break-aways never happen.
+
+### Open: one ordinary attack in five is hopeless (measured only, nothing changed)
+
+- **Seen (4,000 years, loyal vassals and `BID_ODDS` on):** ordinary wars between realms kill about 0.015–0.037 % of
+  the people a year, angry and greedy bids another 0.004–0.026 %: about 0.06 % a year in all, under the 0.1–0.5 % a
+  year usually guessed for pre-modern war. The 3.0 billion dead over 4,000 years is that rate adding up, not a
+  slaughter. Wars come due 0.05 → 0.34 times per free realm a year; 14–27 % find no one in reach. Most demands are
+  for a title; 45 → 81 % are yielded, and attackers win about half the fights that follow. Fights grow from about 3
+  to 24 baronies a side.
+- **The one odd number:** about 19 % of fights start with the attacker's odds under 0.1, and only 3–5 % of those win.
+- **What it tells us:** the war dead are plausible; the count looked large only because 4,000 years is long. But a
+  ruler, like an angry vassal, rarely starts a war he can't win. The likely next step is the same gate as `BID_ODDS`
+  for ordinary wars, measured first.
+
+### Stripes in nine patterns; the card's speed is a slider (the map)
+
+- **Changed:** a break-away's stripes are lines in six directions (every 30°) or one of three crosses, nine patterns
+  that sibling break-aways take in turn (were four directions). The stripe controls moved into a Visuals foldout, the
+  chronicle into a foldout of its own. Speed is a log slider from 5 seconds a month to 50 years a second (was 10, 50,
+  200 or 1,000 years a second), and a bar under the scrub shows how far the history is built. Only the map and the
+  card changed, not the rules.
+- **Seen:** not looked at over a long run yet.
+- **What it tells us:** nothing about history; more siblings of one empire can be told apart.
+
+### Ten realm colours, and the stripes stay with a live switch (the map)
+
+- **Changed:** the realms take ten colours, the eight categorical ones and two more (`realm-9` orchid, `realm-10`
+  indigo). The History card has a Stripes switch, Spacing (30–300 km) and Width (15–60 %), live during a run. Only
+  the map changed, not the rules.
+- **Seen:** the stripes first read as confusing; once empires grew large they read fine, so they stay, adjustable.
+  Ten colours pass the palette check on every pair (normal sight 15.1 at worst, colour-blind 6.0, legal with
+  labels); an eleventh does not. Grey and white fail: they read as no colour, and on this map as unheld land or ice.
+- **What it tells us:** nothing about history; it is how the map tells more neighbours apart.
+
+### An angry vassal rises only when it could win (`BID_ODDS`)
+
+- **Changed:** a vassal whose lords are in revolt fights to go free only when its odds of winning reach `BID_ODDS`
+  (0.25, range 0.1–0.5); below that it stays angry and waits for its chance. Greedy bids (a vassal that has outgrown
+  its liege) are unchanged.
+- **Seen (4,000 years, loyal vassals on; before → after):** failed bids 6.1 million → 29,800, or 193 → 1.5 per vassal
+  freed; vassals freed 31,400 → 19,300; people at the end **177 → 2,049 million**; 1,488 → 878 free realms, 10,280 →
+  8,788 vassals, the biggest realm 487 → 599 baronies. No vassal bid over 100 times in the first 2,000 years. With
+  loyal vassals off: failed bids 2.1 million → 46,700, people 1,177 → 1,984 million.
+- **Loyal vassals, measured again with the gate:** on against off, 878 against 1,010 free realms, 8,788 against 6,737
+  vassals, 19,300 against 42,100 freed. Now it does what it should: realms hold together because their loyal
+  vassals stand with them, and the population isn't hurt by it.
+- **What it tells us:** anger is not a plan. Discontented lords grumble for generations and rise when the liege is
+  weak: a minority, a disputed succession, a lost war (the Anarchy under Stephen; the barons against John after
+  Bouvines). A revolt with no chance isn't fought; it waits.
+- **Still open:** war deaths over 4,000 years are now 3.0 billion, against about 2 billion living at the end. About
+  40 % are angry bids and nearly all the rest ordinary wars between realms, measured since (the Open entry above: the rate is
+  plausible). A failed bid still costs the rebel nothing but men.
+
+### Break-aways are striped in the colour of the empire they left (the map)
+
+- **Changed:** a realm that rose up or went free is striped in its old empire's colour while the realm it left still
+  holds land; break-aways from one realm take the four stripe directions in turn. Only the map changed, not the rules.
+- **Seen before:** when an empire split, the two halves looked like any two strangers: nothing on the map said they
+  had been one.
+- **What it tells us:** a split leaves a claim behind. The realm that was left still calls the break-away its own (a
+  rebel duchy, a lost province), and that claim is history's next war; the map should show it until the old realm is
+  gone.
+
+### Loyal vassals fight on the liege's side (feature `war.loyal`, on): measured, it makes things worse for now
+
+- **Changed:** when a vassal fights to go free, the liege's other direct vassals whose lords are not in revolt fight on
+  its side: their people count in the "has it outgrown its liege" test and in the battle, and their levies bleed too.
+- **Seen (4,000 years, `war.loyal` off → on):** failed bids 2.1 million → 6.1 million (31 → 193 per vassal freed);
+  vassals freed 67,300 → 31,400; at the end 1,758 → 1,488 free realms, 4,097 → 10,280 vassals, and **1,177 → 177
+  million people**. Fewer died in war in all (5.9 → 1.9 billion), only because there were far fewer people to die.
+- **What it tells us:** loyal vassals do hold realms together (more vassals, fewer break-aways), as Henry II's barons
+  did in 1173–74. But with every angry vassal still trying every year, a stronger liege only means more doomed
+  revolts, and now the loyal vassals' men die in them too: the population never recovers. The missing piece is the
+  one the open entry below names: a rebel rises only when it has a real chance, and a failed bid costs it. Until
+  then, these numbers are not history.
+
+### Open, now answered by `BID_ODDS` above: most bids for freedom fail, and they kill too many
+
+- **Seen:** by about 6,770 BCE (3,230 years), 149,000 vassals tried to break free and were beaten back, against
+  14,000 that made it, 10 to 1. Nearly all were small, 1 to 10 baronies, leaving big realms (11 or more baronies),
+  most often a free realm's direct vassals. War deaths reached 51 million of 227 million people by 8,950 BCE, mostly
+  from these failed bids: every angry or strong vassal tries every single year.
+- **What it suggests:** a liege doesn't stand alone against a rebel. Its loyal vassals fight on its side (it was their
+  oath, and the rebel's lands went to the winners: Henry II's barons crushed his sons' revolt of 1173–74). A bid needs
+  a real cause and a chance, not a yearly try; a failed one should cost the rebel (its title, its lands). Not built
+  yet: the next step, measured first.
+- **Measured (2,000 years, each bid's odds of winning as it was made):** the angry bids are the whole problem. Without
+  loyal vassals, three in four angry bids had under a 1 % chance and 3–5 % of angry bids won; with them, 91 % had under
+  1 % and 0.6 % won. The same vassals try again and again: by year 2,000, 1,233 vassals (2,933 with loyal vassals) had
+  bid over 100 times. Angry bids made 68 % of the war dead by then (92–97 % with loyal vassals). The greedy bids are
+  sound: by their rule they are made at better than even odds, and about two in three win.
+- **Why they keep trying:** a vassal's lords are angry mostly at distance from the top seat and at the shame of having
+  yielded. Losing changes neither, so the anger never cools, and nothing asks whether the bid could win.
+
+### The chronicle names the cause, counts the dead and is measured
+
+- **Changed:** "fell" became "A conquered B" (or "overthrew", when rebels take the last barony). A revolt ("rose up and
+  broke away"), a vassal breaking free (its lords in revolt, or grown stronger than its liege) and a failed bid
+  ("beaten back") are separate entries. The History card counts everyone killed in war, filters the chronicle by kind
+  and by realm, and measures the break-aways: how many, how big, and the size and depth of the realm they left.
+- **Why:** to measure before changing anything. "Broke away" mixed two causes, and nothing showed at what level the
+  break-aways happened.
+- **What it tells us:** break-aways happen at the bottom. Almost none is over 10 baronies, none over 50; a realm
+  breaks off its edges, it doesn't split in halves.
+
+### Vassals can leave (feature `war.leave`)
+
+- **Changed:** once a year a vassal may fight to go free: when its lords' meter is in the revolt band (≤ −80), or when
+  its war pressure passes `LEAVE_PRESSURE` and its whole following outnumbers its liege's own people `LEAVE_RATIO` to
+  one. One battle by strength; won, it is free.
+- **Seen before:** a vassal stayed a vassal forever, so realms could only grow. On seed 2, by year 2,500: 51 free
+  realms, 22,982 vassals, the biggest realm 16,802 baronies. After all four of this day's war changes: 1,890 free
+  realms, 4,450 vassals, the biggest 414 baronies.
+- **What it tells us:** loyalty is kept, not owned. A lord whose lords are furious, or whose vassal has outgrown him,
+  holds his realm only as long as he can answer them. Great vassals outgrowing their kings is how the Carolingian
+  realm came apart, and why the dukes of Normandy and Burgundy could act as kings.
+
+### War weariness (feature `war.weariness`)
+
+- **Changed:** each battle adds `W_DEAD` × the share of a side's people killed; it fades with a half-life of
+  `WEARY_YEARS` (10) and divides the war pressure, W / (1 + weariness).
+- **Seen before:** the dead didn't matter. A realm that had just lost a sixth of its levy could start the next war the
+  moment its pressure came due.
+- **What it tells us:** wars exhaust the people who fight them. A generation that has buried its sons is slow to start
+  another war, which is why peace tends to follow the bloodiest wars, not the cheap ones.
+
+### Only a greater realm demands homage (feature `war.rank`)
+
+- **Changed:** homage (the whole realm becoming a vassal) is demanded only by a realm of more baronies than its target,
+  a stand-in for rank until titles have ranks; a smaller realm demands a single barony instead.
+- **Seen before:** any realm that won a war could make any other its vassal, a small one swallowing a big one's whole
+  tree.
+- **What it tells us:** a lord swears to a greater lord, not a lesser one. Homage follows rank and power; a small realm
+  can't credibly ask a bigger one to kneel, so it fights over land instead.
+
+### Homage costs years of tribute (`TRIBUTE_YEARS`)
+
+- **Changed:** giving homage is priced as `TRIBUTE_YEARS` (15) of tribute, `TRIBUTE_SHARE` of the people a year, not
+  one year's. A realm now yields it only when it would almost surely lose a fight (about 97 % odds against it).
+- **Seen before:** homage was always yielded: it cost 5.5 % of the target's people, a fight at least 10 %. Whole realms
+  with all their vassals flipped from one liege to the next at every demand, so empires built up and flipped at a
+  stroke, and one realm held about 16,800 of 48,000 baronies by year 1,250.
+- **What it tells us:** power isn't given away lightly. Submitting means paying for a generation and losing your
+  freedom, so rulers fought rather than kneel, and empires that grew by agreement alone hardly existed. They were
+  built by force, or by marriage and inheritance, and the people who built them had to want power badly enough to
+  take it.
+
+### The module picker
+
+- **Changed:** the History card lists the modules and their features as switches; a change applies on Run again.
+- **Why:** to see what one rule does by running without it (homage first: with it off, every war takes one barony).

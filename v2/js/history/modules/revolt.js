@@ -49,7 +49,7 @@ export default {
             const r = newRealm(st, seat);
             for (const b of members) setHolder(st, b, r);
             chronicle(st, CHRONICLE.SPLIT, r, h, members.length);
-            if (R.count[h] <= 0) fall(st, h);
+            if (R.count[h] <= 0) fall(st, h, r, 1);
         }
     },
 };

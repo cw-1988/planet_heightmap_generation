@@ -20,7 +20,7 @@ export default {
     id: 'meters', phase: 'meters', requires: [], world: [],
     run(st, ctx, dt) {
         refreshDistances(st);
-        const { B, K, bar, R } = st, reach = K.ADMIN_DAYS * K.ADMIN_REACH;
+        const { K, bar, R } = st, reach = K.ADMIN_DAYS * K.ADMIN_REACH;
         const topOf = topsOf(R.liege, R.n);
         const f = 1 - exp(-dt * LN2 / K.EXPECT_YEARS);
         chunks(ctx, st.n, (lo, hi) => {
@@ -46,8 +46,8 @@ export default {
             const h = bar.holder[b];
             if (h < 0) continue;
             const p = bar.people[b], t = topOf[h];
-            R.people[h] += p; R.room[h] += B.first[b]; R.lords[h] += p * bar.lH[b];
-            R.gPeople[t] += p; R.gRoom[t] += B.first[b]; gl[t] += p * bar.lH[b];
+            R.people[h] += p; R.room[h] += st.cap[b]; R.lords[h] += p * bar.lH[b];
+            R.gPeople[t] += p; R.gRoom[t] += st.cap[b]; gl[t] += p * bar.lH[b];
         }
         const fade = exp(-dt * LN2 / K.SPOILS_YEARS);
         for (let r = 0; r < R.n; r++) {
