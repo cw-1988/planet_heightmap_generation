@@ -513,6 +513,8 @@ function mountCard() {
                 <label>Weight <input type="range" data-h="stripeDuty" min="0.15" max="0.6" step="0.05" value="0.34" aria-label="How much of the land the pattern covers"></label>
             </div>
             <div class="history-card__ctl" data-h="lineCtl">
+                <label>Realm lines <input type="range" data-h="realmPx" min="0" max="4" step="0.25" value="1.5" aria-label="The width of the lines between realms within a people, px"></label>
+                <label>People lines <input type="range" data-h="peoplePx" min="0" max="10" step="0.5" value="1.5" aria-label="The width of the lines between peoples, px"></label>
             </div>
             <div class="history-card__ctl">
                 <label>Line colour <input type="color" class="history-card__colour" data-h="lineCol" aria-label="The colour of every line between realms and peoples"></label>
@@ -548,6 +550,8 @@ function mountCard() {
     ui.stripeKm.oninput = () => { stripeLook.km = Number(ui.stripeKm.value); sendStripes(); };
     ui.stripeDuty.oninput = () => { stripeLook.duty = Number(ui.stripeDuty.value); sendStripes(); };
     ui.lineCol.oninput = () => { const h = ui.lineCol.value; stripeLook.lineRGB = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255); sendStripes(); };
+    ui.realmPx.oninput = () => { stripeLook.realmPx = Number(ui.realmPx.value); sendStripes(); };
+    ui.peoplePx.oninput = () => { stripeLook.peoplePx = Number(ui.peoplePx.value); sendStripes(); };
     ui.lineOp.oninput = () => { stripeLook.lineOp = Number(ui.lineOp.value); sendStripes(); };
     ui.lineReset.onclick = () => { stripeLook.lineRGB = null; if (INK) ui.lineCol.value = hexOf(INK); sendStripes(); };
     ui.scrub.oninput = () => { if (run) { run.playhead = Math.min(run.headM, Number(ui.scrub.value)); run.playing = false; } };
