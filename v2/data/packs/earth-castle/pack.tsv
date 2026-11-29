@@ -20,7 +20,7 @@ module	traits	off			empty hook
 module	trade	off			empty hook (cadence 3 when built)
 module	religion	off			empty hook (cadence 12 when built)
 module	clergy	off			empty hook; requires religion
-module	culture	off			empty hook (cadence 12 when built)
+module	culture	12			one culture per barony; the language drifts, far branches become new peoples, courts can take up their subjects' culture
 module	disease	off			empty hook (cadence 1 when built)
 module	shocks	off			empty hook: climate shocks
 module	foragers	off			empty hook; requires life
@@ -87,4 +87,14 @@ knob	SPOILS_YEARS	20	5	40	half-life of spoils, in years
 knob	REVOLT_P	0.3	0.05	0.8	yearly chance of a revolt at the bottom of the band
 knob	BANNER_MIN	500	100	3000	smallest following (people × depth) that can raise a banner
 knob	STATELESS_MAX_RANK	4	4	4	highest rank stateless realms reach (fixed)
+knob	DRIFT	0.015	0.005	0.03	culture: the language's random step, per square root of a year (placeholder; two cut-off versions reach SPLIT_DIST in ~700–2800 years)
+knob	PULL	0.02	0.005	0.05	culture: how fast a version moves towards the versions it touches, a year (placeholder)
+knob	PULL_BORDER	0.25	0	1	culture: that pull across a top realm's border, × (shared rule holds a people together; placeholder)
+knob	SPLIT_DIST	0.7	0.4	1.2	culture: how far a version strays from its people's mean before it can split off (placeholder)
+knob	SPLIT_MIN	3000	500	20000	culture: people a far group needs to become a new people (placeholder)
+knob	W_COURT	1	0	3	culture: prestige of a court's culture: its versions pull harder, its ruler switches less (placeholder)
+knob	NATIVE	0.3	0	1	culture: chance a new ruler takes up the culture of most of the realm, when none of it shares the court's (placeholder)
+knob	W_CULTURE	20	0	60	people's meter per unit of culture gap to their holder's court (mismatch; placeholder)
+knob	HOMAGE_FOREIGN	1	0	2	homage across a culture line needs this much more strength, × (vassals.md; placeholder)
+knob	KIN_REACH	0.5	0	1	a realm of the same people reaches this much farther for homage, × (vassals.md; placeholder)
 knob	KEY_SECONDS	2	1	5	compute seconds between keyframes

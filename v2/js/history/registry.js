@@ -9,6 +9,7 @@ import meters from './modules/meters.js';
 import war from './modules/war.js';
 import revolt from './modules/revolt.js';
 import succession from './modules/succession.js';
+import culture from './modules/culture.js';
 
 export const PHASES = ['world', 'land', 'economy', 'meters', 'events', 'tech'];
 
@@ -16,7 +17,7 @@ const empty = (id, phase, more = {}) => ({ id, phase, requires: [], world: [], e
 
 /** In run order within each phase (the order never changes a result: modules only add terms or write intents). */
 export const MODULES = [
-    empty('shocks', 'world'), empty('disease', 'world'), empty('religion', 'world'), empty('culture', 'world'),
+    empty('shocks', 'world'), empty('disease', 'world'), empty('religion', 'world'), culture,
     empty('clergy', 'world', { requires: ['religion'] }),
     food, population, spreading,
     empty('foragers', 'land', { world: ['life'] }), empty('nomads', 'land'), empty('slavery', 'land'),
@@ -37,7 +38,7 @@ export const ABOUT = {
     succession: ['Succession', 'Rulers grow old and die, and their children inherit. A simplified first version.'],
     tech: ['Technology', 'Not built yet.'], treasury: ['Treasury', 'Not built yet.'], traits: ['Traits', 'Not built yet.'],
     trade: ['Trade', 'Not built yet.'], religion: ['Religion', 'Not built yet.'], clergy: ['Clergy', 'Not built yet.'],
-    culture: ['Culture', 'Not built yet.'], disease: ['Disease', 'Not built yet.'], shocks: ['Climate shocks', 'Not built yet.'],
+    culture: ['Culture', "Peoples drift apart in how they speak; far branches become new peoples, and courts can take up their subjects' culture."], disease: ['Disease', 'Not built yet.'], shocks: ['Climate shocks', 'Not built yet.'],
     foragers: ['Foragers', 'Not built yet.'], nomads: ['Nomads', 'Not built yet.'], slavery: ['Slavery', 'Not built yet.'],
 };
 /** Every feature by its id (module.feature). */
@@ -63,6 +64,10 @@ export const KNOBS = {
     'war.weariness': [['W_DEAD', 'How much the dead weigh on the next war'], ['WEARY_YEARS', 'How long weariness lasts, years']],
     'war.leave': [['LEAVE_PRESSURE', 'Eagerness a vassal needs to break free'], ['LEAVE_RATIO', 'Strength it needs against its overlord, ×'], ['BID_ODDS', 'Chance of winning it needs before it rebels', '%']],
     revolt: [['REVOLT_P', 'Yearly chance of revolt when people are angry', '%'], ['BANNER_MIN', 'People needed to start a revolt']],
+    culture: [['DRIFT', 'How fast speech drifts'], ['PULL', 'How strongly neighbours keep speaking alike'], ['PULL_BORDER', 'That pull across a border', '%'],
+        ['SPLIT_DIST', 'How far speech drifts before a new people forms'], ['SPLIT_MIN', 'People needed to form a new people'], ['W_COURT', "Pull of the court's speech"],
+        ['NATIVE', "Chance a ruler takes up the subjects' culture", '%'], ['W_CULTURE', 'How much a foreign ruler upsets people'],
+        ['HOMAGE_FOREIGN', 'How much harder a foreign vassal is to take, ×'], ['KIN_REACH', 'How much farther a realm reaches for its own people', '%']],
     succession: [['DEATH_AT_20', 'Yearly chance a ruler dies at 20', '%'], ['DEATH_DOUBLING', 'Years until that chance doubles'], ['HEIR_AGE', 'Age of a new ruler (± 10)']],
     'succession.split': [['HEIR_MORE', 'Chance of each extra heir', '%'], ['HEIRS_MAX', 'Most heirs']],
 };

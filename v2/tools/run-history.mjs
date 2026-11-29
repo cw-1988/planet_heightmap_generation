@@ -49,8 +49,8 @@ const { st, film, keys } = runHistory(B, pack, {
     },
 });
 const s = (performance.now() - t) / 1000;
-const count = new Array(8).fill(0);
+const count = new Array(10).fill(0);
 for (const e of entries(st)) count[e.kind]++;
-console.log(`chronicle: ${count[CHRONICLE.FOUNDED]} founded, ${count[CHRONICLE.SPLIT]} rose up, ${count[CHRONICLE.FELL]} fell, ${count[CHRONICLE.LEFT_ANGRY] + count[CHRONICLE.LEFT_STRONG]} vassals broke free (${count[CHRONICLE.LEFT_ANGRY]} angry, ${count[CHRONICLE.LEFT_STRONG]} strong), ${count[CHRONICLE.CRUSHED]} beaten back, ${count[CHRONICLE.PARTED]} heirs' shares`);
+console.log(`chronicle: ${count[CHRONICLE.FOUNDED]} founded, ${count[CHRONICLE.SPLIT]} rose up, ${count[CHRONICLE.FELL]} fell, ${count[CHRONICLE.LEFT_ANGRY] + count[CHRONICLE.LEFT_STRONG]} vassals broke free (${count[CHRONICLE.LEFT_ANGRY]} angry, ${count[CHRONICLE.LEFT_STRONG]} strong), ${count[CHRONICLE.CRUSHED]} beaten back, ${count[CHRONICLE.PARTED]} heirs' shares, ${count[CHRONICLE.PEOPLE]} new peoples, ${count[CHRONICLE.ADOPTED]} courts took up their subjects' culture; ${st.cultures.n / 3} peoples in all`);
 console.log(`film ${film.data.n / 2} changes, ${keys.length} keyframes; hash ${stateHash(st).toString(16)}; ${s.toFixed(1)} s, ${(1000 * s / st.m).toFixed(2)} ms/month`);
 if (process.argv.includes('--chronicle')) for (const e of entries(st).slice(-40)) console.log(words(e));

@@ -8,12 +8,15 @@ import { roll, what } from './roll.js';
 
 const W_RULER = what('ruler');
 
-const I32 = ['seat', 'liege', 'born', 'lastWar', 'kin', 'kinUntil', 'head', 'count', 'vHead', 'vNext', 'vPrev', 'rulerBorn', 'dynasty'];
-const F64 = ['people', 'room', 'gPeople', 'gRoom', 'lords', 'shame', 'spoils', 'hazard', 'threshold', 'weary'];
+const I32 = ['seat', 'liege', 'born', 'lastWar', 'kin', 'kinUntil', 'head', 'count', 'vHead', 'vNext', 'vPrev', 'rulerBorn', 'dynasty', 'cult'];
+const F64 = ['people', 'room', 'gPeople', 'gRoom', 'lords', 'shame', 'spoils', 'hazard', 'threshold', 'weary', 'clx', 'cly'];
 const U8 = ['alive', 'dirty'];
 const BAR_F64 = ['people'];
-const BAR_F32 = ['pH', 'lH', 'expTax', 'expFood', 'expSpoils', 'food', 'distH', 'distC'];
-const BAR_I32 = ['settled', 'holder', 'from', 'next', 'prev'];
+const BAR_F32 = ['pH', 'lH', 'expTax', 'expFood', 'expSpoils', 'food', 'distH', 'distC', 'lx', 'ly'];
+const BAR_I32 = ['settled', 'holder', 'from', 'next', 'prev', 'cult'];
+/** Each culture's row in st.cultures (cultures/README.md): the month it was born, its parent (-1: a seeded people) and
+ *  the barony it was born at. */
+export const CULTURE_ROW = 3;
 
 /** A growable Int32 list. */
 export class List {
@@ -26,8 +29,10 @@ export class List {
 // SPLIT: baronies rose and broke away (a revolt); FELL: the last barony lost (other = by whom, size 1 = overthrown by
 // rebels, 0 = conquered); LEFT_ANGRY / LEFT_STRONG: a vassal broke free, its lords in revolt or grown stronger than
 // its liege; CRUSHED: a vassal's bid to break free was beaten back; PARTED: a younger heir took a share of the realm
-// (other) at its ruler's death (succession.js).
-export const CHRONICLE = { FOUNDED: 1, SPLIT: 2, FELL: 3, LEFT_ANGRY: 4, LEFT_STRONG: 5, CRUSHED: 6, PARTED: 7 };
+// (other) at its ruler's death (succession.js). PEOPLE: a new people split off (realm = the new culture, other = its
+// parent, size = the barony at its heart); ADOPTED: a court took up its subjects' culture (realm, other = the culture it
+// left, size = the one it took up; culture.js).
+export const CHRONICLE = { FOUNDED: 1, SPLIT: 2, FELL: 3, LEFT_ANGRY: 4, LEFT_STRONG: 5, CRUSHED: 6, PARTED: 7, PEOPLE: 8, ADOPTED: 9 };
 
 export function makeState(B, pack, seed) {
     const n = B.n, K = pack.knobs;
@@ -38,6 +43,8 @@ export function makeState(B, pack, seed) {
         bar: {}, R: { n: 0, size: 0 },
         heap: new Heap(1 << 12), src: new List(), dst: new List(), waiting: new List(),
         chronicle: new List(), changed: new List(), mark: new Uint8Array(n), lieged: new List(),
+        cultures: new List(), cultMoved: new List(),   // (cultMoved: baronies whose culture changed this month, for the film)
+        on: Object.fromEntries(Object.entries(pack.modules).map(([k, v]) => [k, v > 0])),
     };
     for (const f of BAR_F64) st.bar[f] = new Float64Array(n);
     for (const f of BAR_F32) st.bar[f] = new Float32Array(n);
@@ -76,6 +83,8 @@ export function newRealm(st, seat) {
     R.people[r] = R.room[r] = R.gPeople[r] = R.gRoom[r] = R.lords[r] = R.shame[r] = R.spoils[r] = R.hazard[r] = R.weary[r] = 0;
     R.threshold[r] = -1;
     // its ruler (succession.js): a dynasty of its own, a founder of HEIR_AGE ± 10 (the age kept as a birth month)
+    // its court's culture: its seat's (an heir's court takes its parent's instead, succession.js)
+    R.cult[r] = st.bar.cult[seat]; R.clx[r] = st.bar.lx[seat]; R.cly[r] = st.bar.ly[seat];
     R.dynasty[r] = r; R.rulerBorn[r] = st.m - Math.round(12 * ((st.K.HEIR_AGE ?? 25) - 10 + 20 * roll(st.seed, st.m, W_RULER, r)));
     return r;
 }
@@ -159,7 +168,7 @@ export function snapshot(st) {
     for (const f in st.bar) bar[f] = st.bar[f].slice();
     const list = l => l.a.slice(0, l.n);
     return {
-        m: st.m, Rn: st.R.n, R, bar, src: list(st.src), dst: list(st.dst), waiting: list(st.waiting), chronicle: list(st.chronicle),
+        m: st.m, Rn: st.R.n, R, bar, src: list(st.src), dst: list(st.dst), waiting: list(st.waiting), chronicle: list(st.chronicle), cultures: list(st.cultures),
         heap: { k: st.heap.k.slice(0, st.heap.n), v: st.heap.v.slice(0, st.heap.n) },
     };
 }
@@ -172,10 +181,10 @@ export function restore(st, s) {
     for (const f in s.bar) st.bar[f].set(s.bar[f]);
     const put = (l, a) => { if (l.a.length < a.length) l.a = new Int32Array(a.length * 2); l.a.set(a); l.n = a.length; };
     put(st.src, s.src); put(st.dst, s.dst); put(st.waiting, s.waiting);
-    put(st.chronicle, s.chronicle);
+    put(st.chronicle, s.chronicle); put(st.cultures, s.cultures);
     if (st.heap.k.length < s.heap.k.length) { st.heap.k = new Float64Array(s.heap.k.length); st.heap.v = new Int32Array(s.heap.k.length); }
     st.heap.k.set(s.heap.k); st.heap.v.set(s.heap.v); st.heap.n = s.heap.k.length;
-    st.changed.n = 0; st.mark.fill(0); st.lieged.n = 0;
+    st.changed.n = 0; st.mark.fill(0); st.lieged.n = 0; st.cultMoved.n = 0;
 }
 
 /** A 32-bit hash of the whole state (the determinism checks compare these). */
@@ -185,5 +194,6 @@ export function stateHash(st) {
     for (const f in st.bar) eat(st.bar[f]);
     for (const f of [...I32, ...F64, ...U8]) eat(st.R[f].subarray(0, st.R.n));
     eat(st.chronicle.a.subarray(0, st.chronicle.n));
+    eat(st.cultures.a.subarray(0, st.cultures.n));
     return h >>> 0;
 }

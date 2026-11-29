@@ -1,8 +1,9 @@
 // The history on a worker thread (playback.md: the sim runs ahead of the playhead). In: { B, pack, seed } (the baronies
 // cut on the page, baronies.js, and the loaded pack), or { L, pack, seed } (the land, land.js: the baronies cut here, and
 // sent back first as { type: 'baronies', n, owner, graph: { off, to } }, what the page draws them with). Out, once a year of sim: { type: 'year', from, m, people, dead, tally (tally.js), offsets, frames,
-// chronicle, keys }: months [from, m) of the film (offsets into frames, one per month), the chronicle's new records
-// (5 ints each, chronicle.js) and any new keyframes, as maps only ({ m, Rn, R: { liege }, bar: { holder } }, what
+// chronicle, cultures, keys }: months [from, m) of the film (offsets into frames, one per month), the chronicle's new records
+// (5 ints each, chronicle.js), the new peoples (3 ints each, state.js CULTURE_ROW) and any new keyframes, as maps only
+// ({ m, Rn, R: { liege }, bar: { holder, cult } }, what
 // film.js mapOf reads; the full ones are dropped, so a whole run stays small); at the end { type: 'done', m, hash }.
 // The start message may say paused: true; later messages { type: 'pause' } and { type: 'resume' } hold the run between
 // years and let it go on (it works in slices of about 50 ms, reading its messages between them). Phase 1 runs on one worker:
@@ -12,7 +13,7 @@ import { beginHistory, stateHash } from './run.js';
 import { cutBaronies } from './baronies.js';
 import { makeTally, tallyNew } from './tally.js';
 
-const slim = k => (k.bar.people ? { m: k.m, Rn: k.Rn, R: { liege: k.R.liege }, bar: { holder: k.bar.holder } } : k);
+const slim = k => (k.bar.people ? { m: k.m, Rn: k.Rn, R: { liege: k.R.liege }, bar: { holder: k.bar.holder, cult: k.bar.cult } } : k);
 
 let paused = false, wake = null;
 const hold = () => new Promise(res => { wake = res; });
@@ -31,7 +32,7 @@ async function go({ B, L, pack, seed }) {
         B = cutBaronies(L, pack.knobs);
         self.postMessage({ type: 'baronies', n: B.n, owner: B.owner, graph: { off: B.graph.off, to: B.graph.to } });
     }
-    let fromM = 0, fromC = 0, fromK = 0;
+    let fromM = 0, fromC = 0, fromK = 0, fromP = 0;
     const tally = makeTally();
     const send = (st, film, keys) => {
         const base = film.off.a[fromM];
@@ -43,9 +44,10 @@ async function go({ B, L, pack, seed }) {
             offsets: film.off.a.slice(fromM, st.m).map(o => o - base),
             frames: film.data.a.slice(base, film.data.n),
             chronicle: st.chronicle.a.slice(fromC, st.chronicle.n),
+            cultures: st.cultures.a.slice(fromP, st.cultures.n),
             keys: keys.slice(fromK).map((k, i) => (keys[fromK + i] = slim(k))),
         });
-        fromM = st.m; fromC = st.chronicle.n; fromK = keys.length;
+        fromM = st.m; fromC = st.chronicle.n; fromK = keys.length; fromP = st.cultures.n;
     };
     while (paused) await hold();
     const h = beginHistory(B, pack, { seed, onYear: send });

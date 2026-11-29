@@ -2,7 +2,7 @@
 // settled one gets SETTLE_PEOPLE settlers from it once farming has had time to cross between their seats
 // (km / FRONT_KM_PER_YEAR years after the source was settled), if the source has them to spare: here, at least
 // 2 × SETTLE_PEOPLE, so it keeps as many as it sends. The new village joins its mother realm if within its reach, else
-// stands alone with a kin tie (vassals.md, "A new village and its mother").
+// stands alone with a kin tie (vassals.md, "A new village and its mother"). The settlers bring their culture, its version too.
 //
 // Arrivals wait in a heap by month; a source arms its neighbours once it has people to spare, and an arrival whose
 // source has none then tries again a year later. Pushes happen in barony order, so ties pop the same way every run.
@@ -38,6 +38,7 @@ export default {
             if (bar.settled[b] >= 0) continue;
             if (bar.holder[a] < 0 || bar.people[a] < spare) { st.heap.push(st.m + RETRY, i); continue; }
             bar.people[a] -= K.SETTLE_PEOPLE; bar.people[b] = K.SETTLE_PEOPLE; bar.settled[b] = st.m; bar.from[b] = a;
+            bar.cult[b] = bar.cult[a]; bar.lx[b] = bar.lx[a]; bar.ly[b] = bar.ly[a]; st.cultMoved.push(b);   // (the settlers' culture)
             const M = bar.holder[a];
             let days = Infinity;
             for (let e = g.off[a]; e < g.off[a + 1]; e++) if (g.to[e] === b) { days = bar.distH[a] + g.days[e]; break; }

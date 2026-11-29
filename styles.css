@@ -844,6 +844,7 @@ body:has(#helpBtn) { --bar-help: 64px; }
 .history-card__speed { font-variant-numeric: tabular-nums; }
 .history-card__ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 8px; font-weight: 600; color: var(--ink); }
 .history-card__ctl label { display: inline-flex; align-items: center; gap: 6px; }
+.history-card__ctl[hidden] { display: none; }
 .history-card select, .history-card input[type=number] { font: 600 12.5px/1 var(--font-ui); color: var(--ink); background: var(--surface);
     border: var(--line-hair) solid var(--rule); border-radius: var(--radius-input); padding: 4px 6px; min-height: 28px; }
 .history-card input[type=number] { width: 7em; }
@@ -861,6 +862,11 @@ body:has(#helpBtn) { --bar-help: 64px; }
 .history-card__chron button b { font: 600 11.5px/1 var(--font-ui); color: var(--muted); margin-right: 4px; }
 .history-card__note { margin: 4px 0 8px; color: var(--muted); font: 400 12.5px/1.4 var(--font-text); }
 .history-card__none { color: var(--muted); font: italic 400 13.5px/1.4 var(--font-text); }
+/* the largest peoples (the Cultures layer): each with its map pattern, in the text's ink */
+.history-card__peoples { list-style: none; margin: 0 0 var(--space-1); padding: 0; }
+.history-card__peoples li { display: flex; align-items: center; gap: var(--space-2); padding: 2px 0; font: 400 13.5px/1.35 var(--font-text); color: var(--body); }
+.history-card__peoples li b { color: var(--ink); font-weight: 600; }
+.history-card__swatch { flex: none; width: 20px; height: 20px; color: var(--ink); border: var(--line-hair) solid var(--rule); border-radius: var(--radius-sm); }
 /* (Generate: in the panel's Civilization tab, not docked — the panel is its card) */
 .states-card.history-card--panel { position: static; width: auto; max-height: none; overflow: visible; background: none; border: 0; box-shadow: none; padding: 0; }
 .history-card--panel .og-btn { margin-top: var(--space-2); }

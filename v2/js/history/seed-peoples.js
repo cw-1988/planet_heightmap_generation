@@ -1,10 +1,11 @@
 // The peoples, seeded once at month 0 (population.md, "How peoples appear"): all equal, each a random barony weighted by
 // what its land feeds with the first techniques (st.cap), at least PEOPLE_GAP_DAYS of travel from every seed already placed,
-// until no candidate is left. Each is START_PEOPLE people and an independent village polity, farming from the start.
+// until no candidate is left. Each is START_PEOPLE people and an independent village polity, farming from the start,
+// and a culture of its own (cultures/README.md, "Where cultures start"), its language at the origin of its own space.
 
 import { Heap } from './heap.js';
 import { roll, what } from './roll.js';
-import { newRealm, setHolder, chronicle, CHRONICLE } from './state.js';
+import { newRealm, setHolder, chronicle, CHRONICLE, CULTURE_ROW } from './state.js';
 
 export function seedPeoples(st) {
     const { B, K, bar } = st, g = B.graph, n = st.n;
@@ -32,6 +33,8 @@ export function seedPeoples(st) {
         }
     }
     for (const s of seeds) {
+        bar.cult[s] = st.cultures.n / CULTURE_ROW; bar.lx[s] = bar.ly[s] = 0;
+        st.cultures.push(0, -1, s);
         const r = newRealm(st, s);
         setHolder(st, s, r);
         bar.people[s] = K.START_PEOPLE; bar.settled[s] = 0;

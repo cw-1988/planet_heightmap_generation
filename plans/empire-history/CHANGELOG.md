@@ -9,6 +9,31 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ---
 
+## 2026-11-29
+
+### Peoples: cultures drift, split, and colour how realms hold together (the culture module, first build)
+
+- **Changed:** a culture module (`modules/culture.js`) on a drift engine faiths will share (`drift.js`). Each barony
+  holds one culture and a version of its language, a point that takes a random step each year (`DRIFT` 0.015 a
+  year's root) and is pulled towards the versions it touches of the same people (`PULL` 0.02 a year, a quarter as
+  much across a top realm's border, `PULL_BORDER`; a barony whose holder keeps that culture at court weighs
+  `1 + W_COURT`). Once a decade, baronies farther than `SPLIT_DIST` (0.7) from their people's mean, grouped by
+  adjacency, become a new people if they hold `SPLIT_MIN` (3,000) people and less than half of it. Seeded peoples
+  start one per seed; settlers take theirs along. Each realm keeps a court culture, its seat's; at a crowning the
+  ruler may take up the core's (`NATIVE` 0.3 × the share not of the court's culture ÷ (1 + `W_COURT`)). It reaches
+  the rest through three terms: the people's meter loses `W_CULTURE` (20) × the gap between a barony and its court
+  (1 across a people's line, else the distance ÷ `SPLIT_DIST`); homage across a culture line needs a ratio
+  `1 + HOMAGE_FOREIGN` (1) times as high; a vassal of the same people is held `1 + KIN_REACH` (0.5) as far. The
+  chronicle has two new kinds, New peoples and Courts. On the map, colour stays the realm and the pattern becomes
+  the people, tone on tone; the realms' flags give way while culture runs.
+- **Seen before:** the map said only who rules. A realm over many peoples and one people under many realms looked the
+  same, and nothing made a conquered land harder to hold than a home one.
+- **What it tells us:** a people is the line it keeps (Barth, 1969): versions of one speech drift apart where nothing
+  binds them, and shared rule and a court that speaks it hold them together. Rule over another people costs more
+  (mismatch, the harder homage), which is why empires of many peoples needed more to hold them.
+- **Not measured.** A smoke run (40,000 cells, 600 years): 255 peoples seeded, 15 courts switched, no splits yet (a
+  split takes the drift about 700 years or more at these knobs). `check-history` passes.
+
 ## 2026-11-28
 
 ### Rulers die, and heirs share the land (succession, simplified)

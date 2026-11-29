@@ -626,7 +626,8 @@ void main() {
     /** The realms' ten the stripes take their colour from (sRGB bytes), stripe code 1 + index + 10 × direction. */
     setHistoryColours(list) { list.forEach((c, i) => { if (i < 10) this.patch.uHistCat.value[i].set(c[0] / 255, c[1] / 255, c[2] / 255); }); this._dirty = true; }
     /** The break-aways' stripes: on, their spacing on the ground (km) and the share of each band in the old empire's colour. */
-    setHistoryStripes(on, km, duty) { this.patch.uHistStripe.value.set(on ? 1 : 0, km, duty); this._dirty = true; }
+    setHistoryLines(realm, people) { this.patch.uHistLines.value.set(realm, people); this._dirty = true; }
+    setHistoryStripes(mode, km, duty) { this.patch.uHistStripe.value.set(+mode || 0, km, duty); this._dirty = true; }
     /** The overlay shown (once a grid and a state are sent) or not; `ink`: its lines' colour (sRGB 0…1). */
     setHistoryShown(on, ink) {
         const U = this.patch, v = on && U.uHistId.value && U.uHistFill.value ? 1 : 0;

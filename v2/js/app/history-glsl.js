@@ -10,9 +10,16 @@
 // uHistHold's A: the free realm's flag, 0 none, else 1 + second colour + 10 × pattern (uHistCat, the realms' ten): its
 // field the realm's colour, the second colour in one of sixteen patterns (histBand), chosen when the realm first holds
 // land and kept for its life (owner, 2026-11-29: the colours as "official flags", more patterns that feel discernible).
-// uHistStripe: x on (1) or off, y a pattern cell's size on the ground in km, z the share of each cell in the second
-// colour — the History card's Flags switch and sliders, live, mid-run.
-export const HISTORY_GLSL = `uniform sampler2D uHistId, uHistFill, uHistHold; uniform vec4 uHistSize; uniform float uHistOn; uniform vec3 uHistInk; uniform vec3 uHistCat[10]; uniform vec3 uHistStripe;
+// In the Cultures layer (the culture module on) uHistHold's A is instead 1 + the pattern of the barony's people
+// (cultures/README.md, "Seeing cultures"): colour the realm, pattern the people, tone on tone — the pattern a darker
+// shade of the realm's own colour, picked by the corners' majority of peoples, so a culture line inside a realm is as
+// smooth as a border. There the lines change too: a people's border is bold (about 4 px), a realm's a hairline
+// (1 and 5 px by default, both set on the card; a vassal's fainter), as the colours already part realms and only the pattern parts peoples (owner, 2026-11-29).
+// uHistLines: the Cultures layer's line widths in px, x a realm's (and a vassal's, fainter), y a people's — the History
+// card's sliders; under 1 px a line fades rather than thins.
+// uHistStripe: x the mode (0 none, 1 flags, 2 cultures), y a pattern cell's size on the ground in km, z the share of
+// each cell in the pattern — the History card's Layers choice and sliders, live, mid-run.
+export const HISTORY_GLSL = `uniform sampler2D uHistId, uHistFill, uHistHold; uniform vec4 uHistSize; uniform float uHistOn; uniform vec3 uHistInk; uniform vec3 uHistCat[10]; uniform vec3 uHistStripe; uniform vec2 uHistLines;
 float histId(vec2 i) {
     i.x = mod(i.x, uHistSize.x); i.y = clamp(i.y, 0.0, uHistSize.y - 1.0);
     vec3 k = floor(textureLod(uHistId, (i + 0.5) / uHistSize.xy, 0.0).rgb * 255.0 + 0.5);
@@ -78,6 +85,10 @@ vec2 histMajority(vec4 k, vec4 w) {
 }
 // (a line about 1.5 screen pixels wide along the border where margin m reaches 0)
 float histLine(float m) { return 1.0 - clamp(m / max(fwidth(m), 1e-5) - 0.75, 0.0, 1.0); }
+// (the same, h pixels to each side of the border before it fades over one: 0.75 the usual line)
+float histLineW(float m, float h) { return 1.0 - clamp(m / max(fwidth(m), 1e-5) - h, 0.0, 1.0); }
+// (a line px wide: half each side of the border, the last pixel a ramp; thinner than 1 px, fainter)
+float histLinePx(float m, float px) { return min(px, 1.0) * histLineW(m, 0.5 * max(px, 1.0) - 1.0); }
 vec3 withHistory(vec3 base, vec2 tc) {
     if (uHistOn < 0.5) return base;
     vec2 p = vec2(fract(tc.x), tc.y) * uHistSize.xy - 0.5, i = floor(p), f = p - i;
@@ -89,16 +100,25 @@ vec3 withHistory(vec3 base, vec2 tc) {
     vec4 fill = R.x < 0.5 ? fa : R.x < 1.5 ? fb : R.x < 2.5 ? fc : fd;
     vec3 ink = pow(uHistInk, vec3(2.2)), lin = pow(fill.rgb, vec3(2.2));   // (linear light: the colours are sRGB)
     float held = step(0.5, fill.a);
-    float sc = histStripe(R.x < 0.5 ? a : R.x < 1.5 ? b : R.x < 2.5 ? c : d) - 1.0;
-    float band = histBand(tc, floor(max(sc, 0.0) / 10.0));
+    bool tone = uHistStripe.x > 1.5;
+    vec4 pk = vec4(histStripe(a), histStripe(b), histStripe(c), histStripe(d));
+    vec2 P = histMajority(pk, w);
+    // (the peoples' line: the majority among the held corners only, so a coast or unheld land draws no culture line)
+    vec2 Pc = histMajority(pk, w * vec4(step(0.5, fa.a), step(0.5, fb.a), step(0.5, fc.a), step(0.5, fd.a)));
+    float lineR = histLine(R.y), lineThin = histLinePx(R.y, uHistLines.x), lineC = histLinePx(Pc.y, uHistLines.y);
+    float px = tone ? P.x : R.x;
+    float sc = histStripe(px < 0.5 ? a : px < 1.5 ? b : px < 2.5 ? c : d) - 1.0;
+    float band = histBand(tc, tone ? max(sc, 0.0) : floor(max(sc, 0.0) / 10.0));
     vec3 tint = lin;
-    if (uHistStripe.x > 0.5 && sc >= 0.0 && held > 0.5) tint = mix(lin, pow(uHistCat[int(mod(sc, 10.0))], vec3(2.2)), band);
+    if (uHistStripe.x > 0.5 && sc >= 0.0 && held > 0.5) tint = tone ? mix(lin, lin * 0.45, band) : mix(lin, pow(uHistCat[int(mod(sc, 10.0))], vec3(2.2)), band);
     vec3 col = mix(base, tint, 0.55 * held);
-    col = mix(col, mix(lin, ink, 0.3), 0.6 * held * histLine(H.y));
-    return mix(col, held > 0.5 ? mix(lin, ink, 0.55) : ink, 0.85 * histLine(R.y));
+    col = mix(col, mix(lin, ink, 0.3), (tone ? 0.5 * histLinePx(H.y, uHistLines.x) : 0.6 * histLine(H.y)) * held);
+    // (in the Cultures layer the realms' colours already part them, so a realm's line is fine and a people's is bold)
+    if (tone) col = mix(col, mix(lin, ink, 0.6), 0.9 * held * lineC);
+    return mix(col, held > 0.5 ? mix(lin, ink, 0.55) : ink, (tone ? 0.6 * lineThin : 0.85 * lineR));
 }`;
 
 /** The uniforms HISTORY_GLSL reads, before any history is sent. */
 export function historyUniforms(THREE) {
-    return { uHistId: { value: null }, uHistFill: { value: null }, uHistHold: { value: null }, uHistSize: { value: new THREE.Vector4(1, 1, 1, 1) }, uHistOn: { value: 0 }, uHistInk: { value: new THREE.Vector3(0.1, 0.1, 0.1) }, uHistCat: { value: Array.from({ length: 10 }, () => new THREE.Vector3(0.5, 0.5, 0.5)) }, uHistStripe: { value: new THREE.Vector3(1, 40, 0.34) } };
+    return { uHistId: { value: null }, uHistFill: { value: null }, uHistHold: { value: null }, uHistSize: { value: new THREE.Vector4(1, 1, 1, 1) }, uHistOn: { value: 0 }, uHistInk: { value: new THREE.Vector3(0.1, 0.1, 0.1) }, uHistCat: { value: Array.from({ length: 10 }, () => new THREE.Vector3(0.5, 0.5, 0.5)) }, uHistStripe: { value: new THREE.Vector3(1, 40, 0.34) }, uHistLines: { value: new THREE.Vector2(1, 5) } };
 }

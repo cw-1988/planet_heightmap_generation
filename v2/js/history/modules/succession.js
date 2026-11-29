@@ -13,11 +13,15 @@
 // seniority, tanistry, elective), traits (born and temperament), child rulers and regencies, claimants and succession
 // wars, a dynasty dying out, rulers killed in battle. With succession.split off, the ruler still dies and a single heir
 // follows: the realm never splits.
+//
+// With the culture module on, the heirs keep their parent's court culture, and each new ruler may take up the culture
+// of most of its own baronies (culture.js, adoptCulture; cultures/README.md, "The ruler's culture").
 
 import { exp, ln, arcKm } from '../math.js';
 import { roll, what } from '../roll.js';
 import { chunks } from '../tick.js';
 import { newRealm, setHolder, setLiege, chronicle, CHRONICLE, rulerAge } from '../state.js';
+import { adoptCulture } from './culture.js';
 
 const W_DEATH = what('death'), W_HEIRS = what('heirs'), W_HEIR_AGE = what('heir-age');
 const LN2 = Math.LN2;
@@ -80,7 +84,8 @@ export default {
             let heirs = 1;
             if (st.F['succession.split']) while (heirs < K.HEIRS_MAX && heirs < R.count[h] && roll(st.seed, st.m, W_HEIRS, h, heirs) < K.HEIR_MORE) heirs++;
             crown(st, h, h);
-            if (heirs === 1) continue;
+            const adopt = r => { if (st.on.culture) adoptCulture(st, r); };
+            if (heirs === 1) { adopt(h); continue; }
             const seats = [R.seat[h]], S = shareOut(st, h, seats), { bar } = st;
             // the younger heirs' seats: each the barony farthest from the seats so far (more people, then the lower id, on a tie)
             while (seats.length < heirs) {
@@ -94,12 +99,13 @@ export default {
                 if (best < 0) break;
                 seats.push(S.members[best]);
             }
-            if (seats.length === 1) continue;
+            if (seats.length === 1) { adopt(h); continue; }
             S.run();
             const realms = [h];
             for (let k = 1; k < seats.length; k++) {
                 const r = newRealm(st, seats[k]);
                 R.dynasty[r] = R.dynasty[h]; crown(st, r, r);
+                R.cult[r] = R.cult[h]; R.clx[r] = R.clx[h]; R.cly[r] = R.cly[h];   // (the court the heir grew up at)
                 R.kin[r] = h; R.kinUntil[r] = st.m + Math.round(12 * K.KIN_YEARS);
                 if (R.liege[h] >= 0) setLiege(st, r, R.liege[h]);
                 realms.push(r);
@@ -120,6 +126,7 @@ export default {
                 if (k) setLiege(st, v, realms[k]);
             }
             for (let k = 1; k < realms.length; k++) chronicle(st, CHRONICLE.PARTED, realms[k], h, sizes[k]);
+            for (const r of realms) adopt(r);
         }
     },
 };

@@ -552,6 +552,15 @@ years and then barely changes.
   (`v2/js/app/history-glsl.js`), so every zoomed-in tile shows the same year, and borders run smooth at any zoom. Dark lines are where free realms meet (or a
   realm meets unheld land or the sea); faint lines inside a colour are its vassals' borders; bare land is held by no
   one. A realm keeps its colour from one year to the next; when two neighbours clash, the younger one changes.
+  **Cultures** (while the Culture module runs, as it does at first): colour is the realm, the pattern is the people
+  who live there, tone on tone: a darker shade of the realm's own colour in one of the sixteen patterns below, laid on
+  the ground in km, so a people that runs under several realms runs on unbroken and only the shade changes. No two
+  touching peoples share a pattern; a people that splits off takes the other of its parent's pair (lines across and
+  down, the two diagonals, the two grids, dots and rings, checks and lozenges, the waves, the zigzags, the marks), so
+  related peoples look related. Where a people's line crosses a realm, the pattern changes along it as smoothly as a
+  border runs. The lines change with it: a bold line where one people meets another (inside a realm too), and only a
+  hairline where realms meet within a people, since their colours already tell them apart (both widths are set under
+  Layers). With the Culture module off, the realms fly flags instead:
   **Flags**: every free realm flies its own, so neighbours that look alike can be told apart. Its field is the realm's
   colour; a second colour (never the field's) is drawn over it in one of sixteen patterns: lines across, down and on
   both diagonals, a grid, a diagonal grid, dots, rings, checks, lozenges, waves across and down, zigzags across and
@@ -559,9 +568,12 @@ years and then barely changes.
   the realm, avoiding its neighbours' patterns (the look-alike pairs first) and their second colours, and kept for the
   realm's life; a realm that loses all its land and comes back chooses again. The pattern cells are 40 km by default, a
   third of each the second colour; where a cell is under a few pixels the pattern fades into the two colours' mix.
-  Under the card's **Visuals** (folded), the **Flags** switch turns the patterns off, **Size** sets a cell's size
-  (10–300 km) and **Weight** how much of each cell is the second colour (15–60 %; checks and lozenges are always half);
-  all three change the map at once, mid-run, with no run again.
+  Under the card's **Layers** (folded), **Cultures** (or **Flags**, with the Culture module off) and **None** pick what
+  the pattern shows (None: the colours and lines only), **Size** sets a cell's size (10–300 km) and **Weight** how much
+  of each cell the pattern covers (15–60 %; checks and lozenges are always half); with Cultures, **Realm lines** (0–4 px,
+  1 by default; vassals' lines fainter) and **People lines** (0–10 px, 5 by default) set the two lines' widths, a line
+  under 1 px fading rather than thinning; all change the map at once, mid-run,
+  with no run again.
 - **The card** (in the panel's Civilization tab; until the History is on it explains itself and offers **Show the
   history**):
   - **Play / Pause** and **Speed**, a slider from 5 seconds a month to 50 years a second (on a log scale; 50 at first),
@@ -571,16 +583,18 @@ years and then barely changes.
   - **The scrub bar**: any month already simulated; the playhead never runs past the simulation. Its track is
     filled up to the playhead, then tinted as far as the history is built, so it shows how far the worker has got.
   - **The year and the census**: free realms, vassals, baronies held, the biggest realm, people, and everyone killed
-    in war so far.
+    in war so far; with the Culture module, how many peoples, and the six largest by baronies held, each with its
+    pattern as a swatch and the people it split from. Peoples are numbered for now.
   - **Chronicle** (a foldout, open at first): the latest entries, newest first; click one to jump to it. Its chips pick the kinds shown (Founded,
     off at first; Rose up, baronies in revolt breaking away; Conquered, a realm losing its last barony to a conqueror
     or to rebels; Broke free, a vassal winning its freedom, its lords in revolt or grown stronger than its liege; Beaten
-    back, a vassal's failed bid; Heirs, a younger heir taking a share of the realm at its ruler's death), and **Only realm** narrows it to one realm's entries.
+    back, a vassal's failed bid; Heirs, a younger heir taking a share of the realm at its ruler's death; New peoples, a people splitting from
+    another; Courts, a new ruler taking up the culture of most of the realm), and **Only realm** narrows it to one realm's entries.
   - **Break-aways, measured** (folded): up to the month shown, how many of each kind of chronicle entry, by how many
     baronies broke away, and the realm they left (its size in baronies, and how deep it sat: 0 a free realm, 1 its
     vassal, …), counted on the worker once a year. For tuning the history by eye.
   - **Modules and features** (folded): a box for each module the history has built (Population, Food, Spreading, Moods,
-    War, Revolt, Succession) and, under each, its features (War: **Vassals**, a won war making the whole losing realm a vassal, off
+    War, Revolt, Succession, Culture) and, under each, its features (War: **Vassals**, a won war making the whole losing realm a vassal, off
     so every war takes one barony; **Giving in**, the target giving in when that costs less than fighting, where homage
     costs years of tribute, so a realm gives it only when it would almost surely lose; **Only big realms take vassals**, homage demanded only
     by a realm three times its target's baronies or more (`HOMAGE_RATIO`, a rank's stand-in), a smaller one taking a
@@ -595,12 +609,23 @@ years and then barely changes.
     on: each further heir with `HEIR_MORE` (35%), up to 4; the eldest keeps the seat, each younger heir takes the
     barony farthest from the seats so far and the baronies nearest it, a realm of its own, kin to the eldest and under
     the same liege. Off, one heir takes all.
+    Culture is the first build of the planned module (`modules/culture.js`, on the drift engine `drift.js`; see
+    `plans/empire-history/cultures/README.md`): each barony holds one people and a version of its language, which takes
+    a small random step each year and is pulled towards the versions it touches of the same people, less across a free
+    realm's border and more towards baronies whose lord keeps that people at court. Once a decade, baronies that have
+    drifted far from their people, grouped by adjacency, become a new people if they hold enough people and less than
+    half of it. Settlers take their people with them. Each realm keeps a court culture, its seat's; a new ruler may
+    take up the culture of most of the realm, the likelier the less of it shares the court's. The gap between a
+    barony's version and its court's lowers its people's mood, and homage across a people's line needs a bigger
+    realm, while a vassal of the same people is held a little farther.
     A module with several features (War) folds them under **Features**. Under a module or feature, a folded **Settings** list holds its knobs as sliders (`KNOBS` in
     `v2/js/history/registry.js`), each running over the pack's low–high range with its value beside it (shares in %):
     Population's growth rates and the land the first farmers work; Spreading's settlers, front speed and how long
     kinship lasts; Moods' reach, tax and weights; War's army reach (`ARMY_DAYS`, 1 to 5 days), pressure, levy and
     losses, and each war feature's own; Revolt's chance and smallest following; Succession's death chance, its
-    doubling and the new ruler's age, and Shared inheritance's chance of each further heir and most heirs.
+    doubling and the new ruler's age, and Shared inheritance's chance of each further heir and most heirs; Culture's
+    drift, pull (and across a border), split distance and size, the court's weight, a new ruler's chance to take up
+    the realm's culture, and its weights on mood, homage and reach.
     They start as
     the pack sets them (`pack.tsv`); a change shows "Changed: run again to see it" and applies on **Run again with
     these**. A module off greys its features, and a module or feature off greys its settings. The modules not built

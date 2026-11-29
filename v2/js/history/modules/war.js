@@ -35,6 +35,7 @@ import { roll, what } from '../roll.js';
 import { chunks } from '../tick.js';
 import { refreshDistances } from '../dist.js';
 import { top, topsOf, group, setHolder, setLiege, fall, chronicle, CHRONICLE } from '../state.js';
+import { cultureGap } from './culture.js';
 
 const W_WAR = what('war'), W_BATTLE = what('battle');
 const W_LEAVE = what('leave');
@@ -123,8 +124,13 @@ export default {
             R.lastWar[T] = st.m; R.hazard[T] = 0; R.threshold[T] = -1;
             const { hunger } = pressure(st, r);
             let kind = !st.F['war.homage'] || K.WAR_LAND * hunger >= K.WAR_STAB * Math.max(0, -R.lords[r] / 100) ? TITLE : HOMAGE;
-            if (kind === HOMAGE && st.F['war.rank'] && sizeOf(st, r) < K.HOMAGE_RATIO * sizeOf(st, T)) kind = TITLE;   // (a rank's stand-in; no tribute treaties yet)
-            if (kind === HOMAGE && apart > K.ADMIN_DAYS * K.ADMIN_REACH) kind = TITLE;   // (no bond holds past the reach: seat to seat)
+            // across a culture line homage needs more strength, and among one people the bond reaches farther (vassals.md,
+            // "The bond across a culture line"; culture module on)
+            const gap = st.on.culture ? cultureGap(K, R.cult[r], R.clx[r], R.cly[r], R.cult[T], R.clx[T], R.cly[T]) : 0;
+            const ratio = K.HOMAGE_RATIO * (st.on.culture ? 1 + K.HOMAGE_FOREIGN * gap : 1);
+            const bond = K.ADMIN_DAYS * K.ADMIN_REACH * (st.on.culture ? 1 + K.KIN_REACH * (1 - gap) : 1);
+            if (kind === HOMAGE && st.F['war.rank'] && sizeOf(st, r) < ratio * sizeOf(st, T)) kind = TITLE;   // (a rank's stand-in; no tribute treaties yet)
+            if (kind === HOMAGE && apart > bond) kind = TITLE;   // (no bond holds past the reach: seat to seat)
             const tribute = K.TRIBUTE_SHARE * R.gPeople[T];
             const value = kind === TITLE ? bar.people[q] : tribute * K.TRIBUTE_YEARS;
             const kin = (R.kin[T] === r || R.kin[r] === T) && Math.max(R.kinUntil[T], R.kinUntil[r]) > st.m;

@@ -2,7 +2,8 @@
 // Each input counts against what they have come to expect (expected → actual with a half-life of EXPECT_YEARS), and a
 // loss weighs twice a gain.
 //   people: tax (flat by how the realm is held: TAX_RATE once a realm holds more than its own village, TRIBUTE_SHARE more
-//           under a liege), food (food.js), and distance from the holder's seat past its reach
+//           under a liege), food (food.js), distance from the holder's seat past its reach, and (culture module on)
+//           mismatch: W_CULTURE × the culture gap between the barony and its holder's court (culture.js)
 //   lords:  spoils (what the top realm won lately, a share of its people, fading over SPOILS_YEARS), distance from the
 //           top seat past its reach, and the shame of having yielded
 // Reach is ADMIN_DAYS × ADMIN_REACH (Phase 1 has no tech to raise admin_reach). Then the realms' sums, in barony order:
@@ -12,6 +13,7 @@ import { exp, tanh } from '../math.js';
 import { chunks } from '../tick.js';
 import { refreshDistances } from '../dist.js';
 import { topsOf } from '../state.js';
+import { cultureGap } from './culture.js';
 
 const LN2 = 0.6931471805599453;
 const mood = (w, gap) => w * gap * (gap < 0 ? 2 : 1);
@@ -31,7 +33,8 @@ export default {
                 const food = bar.food[b], spoils = R.spoils[t];
                 if (bar.expFood[b] === 0) { bar.expFood[b] = food; bar.expTax[b] = tax; bar.expSpoils[b] = spoils; }
                 const pS = mood(K.W_TAX, bar.expTax[b] - tax) + mood(K.W_FOOD, food - bar.expFood[b])
-                    - K.W_DIST * Math.max(0, bar.distH[b] / reach - 1);
+                    - K.W_DIST * Math.max(0, bar.distH[b] / reach - 1)
+                    - (st.on.culture ? K.W_CULTURE * cultureGap(K, bar.cult[b], bar.lx[b], bar.ly[b], R.cult[h], R.clx[h], R.cly[h]) : 0);
                 const lS = mood(K.W_SPOILS, spoils - bar.expSpoils[b]) - K.W_DIST * Math.max(0, bar.distC[b] / reach - 1) - R.shame[h];
                 bar.pH[b] = 100 * tanh(pS / 100); bar.lH[b] = 100 * tanh(lS / 100);
                 bar.expTax[b] += (tax - bar.expTax[b]) * f;

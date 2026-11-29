@@ -65,6 +65,11 @@ docs say what the sim does; this file says in what order it comes to exist.
   Full's modules (clergy, culture, climate shocks) follow, then nomads and slavery (decided 2026-11-26). Not chosen: modules only after Lean with no hooks (a
   misshapen hook means reworking the core) or interleaved with the core phases (Lean takes far longer and each phase is
   tuned twice).
+- [ ] **Culture came ahead of its turn (decided 2026-11-29),** before tech, the treasury and the Standard modules: the
+  map needed a second thing to read besides who rules (owner: "make the pattern a culture and the empire the colors"),
+  and peoples drifting apart under shifting realms is what makes the film read as history. Its first build leans on
+  nothing unbuilt (one culture per barony, the court as the only prestige, the language axis only), so later phases
+  switch its other terms on rather than rework it.
 - [ ] **Every phase ends with something to watch** (a history that plays and looks different from the last phase's)
   **and a [scorecard](engine/scorecard.md) check** that nothing already passing got worse.
 - [ ] **States v1 is lifted piece by piece**, as each piece is needed (the barony cut, places, roads, the overlay), not
