@@ -1,7 +1,8 @@
 // Look settings fixed in place of view-strip sliders (fork addition). The owner, 2026-11-24, after tuning them by eye:
 // "50% tint and 400km fade is fine. oh and beach width of 1x, opacity of 60% and beachside land. so now we can hardcode
 // that or put in a config file, so we dont have those slider because the clutter up the ui". Change them here.
-// Generate shows them on its World tab, in the Look foldout (js/look-panel.js), to try by eye; a reload goes back to these.
+// Generate shows them on its World tab, in the Look foldout (js/look-panel.js), to try by eye; that browser remembers a change
+// (localStorage orogen.generate.look), so a look worth keeping for everyone is written here.
 export const LOOK = {
     // The beach where a coast has one (finish/littoral.js BEACH_LOOK; docs/beach-look.md):
     beachWidth: 1,        // × how far it eats into the land (×1 as the waves make it: 60 m calm … 240 m exposed)

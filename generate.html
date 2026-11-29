@@ -320,10 +320,15 @@
             </div>
         </details>
         <details class="section is-land" id="lookSection">
-            <summary>Look <span class="tip" data-tip="How the rivers and beaches are drawn, at once and on every view. The starting values are set in v2/js/view/look-config.js; a reload goes back to them">?</span></summary>
+            <summary>Look <span class="tip" data-tip="How the rivers and beaches are drawn, at once and on every view. The starting values are set in v2/js/view/look-config.js; your changes are remembered by this browser">?</span></summary>
             <div class="section-body">
                 <div class="cg">
-                    <label>River width <span class="tip" data-tip="How thick the rivers' lines are drawn, × as made. The rivers drawn are those carrying 8 m³/s and more">?</span> <span class="v" id="vLookRiverWidth">×0.6</span></label>
+                    <label>River branches <span class="tip" data-tip="How many of the rivers' branches are drawn, by how much water they carry: Few — 150 m³/s and more; then 80, 40 and 20; Many — 8 m³/s. Applies on release">?</span> <span class="v" id="vLookRiverQ">Many</span></label>
+                    <input type="range" id="sLookRiverQ" min="0" max="4" step="1" value="4">
+                    <div class="slider-hint"><span>Few</span><span>Many</span></div>
+                </div>
+                <div class="cg">
+                    <label>River width <span class="tip" data-tip="How thick the rivers' lines are drawn, × as made">?</span> <span class="v" id="vLookRiverWidth">×0.6</span></label>
                     <input type="range" id="sLookRiverWidth" min="0.1" max="2" step="0.1" value="0.6">
                     <div class="slider-hint"><span>Thin</span><span>Thick</span></div>
                 </div>

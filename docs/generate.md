@@ -73,18 +73,19 @@ shown before, and a change in the panel turns it into Rebuild, which restarts th
 ### Look
 
 How the rivers and beaches are drawn, at once on every view (`js/look-panel.js`; the owner, 2026-11-29). Each starts
-at its value in `v2/js/view/look-config.js` and is not kept: a reload goes back to the config, so a look worth keeping
-is written there.
+at its value in `v2/js/view/look-config.js`; a change is remembered by this browser (`localStorage`
+`orogen.generate.look`, only the values that differ from the config; a value that no longer fits its slider is dropped).
 
 | Control | Range | Default | Description |
 |---------|-------|---------|-------------|
+| River branches | Few – Many | Many | Which rivers are drawn: those carrying at least 150, 80, 40, 20 or 8 m³/s (`riverQ`). Applies when the slider is let go |
 | River width | ×0.1 – ×2 | ×0.6 | How thick the rivers' lines are drawn, × as made |
 | Beach width | ×0 – ×3 | ×1 | How far the beach eats into the land where a coast has one (60 m calm … 240 m exposed at ×1) |
 | Beach opacity | 0 – 100 % | 60 % | How strongly the beach's sand shows |
 | Beach side | Sea – Land | Land | Which side of the shore the beach lies on |
 
-Which rivers are drawn is fixed in the config too (`riverQ`: those carrying 8 m³/s and more, once the view strip's
-Many; the Few / Normal / Many choice was taken out of the strip, the owner 2026-11-29).
+River branches was once the view strip's Few / Normal / Many choice (150 / 40 / 8 m³/s); it was taken out of the
+strip, with Many the config's default, the owner 2026-11-29.
 
 ### Inspect (advanced)
 
@@ -760,7 +761,7 @@ js/
   import-main.js        Import's page, on the shared core: the image's heights as the first picture, Evolution's
                         finish in the background (its climate, rivers, lakes, ice, dunes, Satellite, Food — no Frame, so
                         no Geology)
-  look-panel.js         The World tab's Look foldout: the rivers' width and the beach, from look-config.js, live
+  look-panel.js         The World tab's Look foldout: river branches and width, the beach; from look-config.js, live, remembered
   page-chrome.js        The chrome both pages share: slider bubbles, the Detail warning, the side panel and bottom sheet,
                         the build overlay, the tutorial
   a11y.js               Every tool page's keyboard and screen-reader basics (Evolution's too, loaded after each page's own
