@@ -103,7 +103,7 @@ export class PlanetView {
         const stored = (() => { try { return localStorage.getItem(paletteKey); } catch { return null; } })();
         /** The view: what is shown and how. */
         this.view = { deposit: 'all', age: 'bronze', ageRes: 'all', layer: 'terrain', palette: PALETTES[stored] ? stored : 'relief', mode: 'globe', grid: true, gridStep: 15, centerLon: 0, projection: 'equirect', projOpts: {}, season: 'year', finished: true,
-            water: true, riverQ: 40, byRegime: false, riverWidth: LOOK.riverWidth,     // (rivers and lakes on finished moments: the density's threshold, m³/s; coloured by regime; the lines' width ×)
+            water: true, riverQ: LOOK.riverQ, byRegime: false, riverWidth: LOOK.riverWidth,     // (rivers and lakes on finished moments: the density's threshold, m³/s; coloured by regime; the lines' width ×)
             shaded: true,                                                // (the hillshade; off, every view flat colour)
             clouds: true };                                              // (the clouds over the Satellite view — view/clouds.js)
         this.flat = null;
@@ -146,7 +146,6 @@ export class PlanetView {
         }, { capture: true, passive: false });
         restoreViewOptions(view); wireBeach(view, () => changed('view'));   // (the strip's options as last left: view/view-memory.js; the Beach sliders)
         $('chkWater').addEventListener('change', e => { view.water = e.target.checked; changed('water'); });
-        $('riverDensity').addEventListener('change', e => { view.riverQ = Number(e.target.value); changed('view'); });
         $('chkRegime').addEventListener('change', e => { view.byRegime = e.target.checked; changed('regime'); });
         $('chkShade').addEventListener('change', e => { view.shaded = e.target.checked; changed('view'); });
         $('chkClouds').addEventListener('change', e => { view.clouds = e.target.checked; changed('view'); });

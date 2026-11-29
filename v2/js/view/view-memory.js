@@ -1,5 +1,5 @@
 // The view strip's options remembered by the browser (docs/view-memory.md): Globe or Map, the map's centre, auto-rotate,
-// the grid and its spacing, hillshade, clouds, rivers and lakes, by regime and the rivers' density — one set for the three
+// the grid and its spacing, hillshade, clouds, rivers and lakes, by regime — one set for the three
 // pages, as the strip is theirs alike. The palette, the projection, Stars and the strip's fold keep their own keys
 // (planet-view.js, view-strip.js, stage.js). A control added to the strip goes in OPTIONS, or it is forgotten on reload.
 
@@ -17,7 +17,6 @@ const OPTIONS = [
     { id: 'chkClouds', field: 'clouds', kind: 'check' },
     { id: 'chkWater', field: 'water', kind: 'check' },
     { id: 'chkRegime', field: 'byRegime', kind: 'check' },
-    { id: 'riverDensity', field: 'riverQ', kind: 'choice', num: true },
 ];
 
 function load() {

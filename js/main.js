@@ -36,6 +36,7 @@ import { editHeld, isEditKey } from './edit-key.js';
 import { statesForget, statesBuild, regionsShown, setRegionsShown } from '../v2/js/evolution/states-view.js';
 import { syncHistory, setHistoryOverlay, historyLinesAt } from '../v2/js/history/history-layer.js';
 import { mountSideTabs } from './side-tabs.js';
+import { mountLookPanel } from './look-panel.js';
 import { statesOverlay, setStatesNames, drawStatesTint, statesOverlayKey, statesLabels, statesOverlayCan, regionUnder } from '../v2/js/evolution/states-overlay.js';
 import { pieceOverlay } from './piece-overlay.js';
 import { store, sliderTooltip, detailWarning, progressiveSwitch, redrawFoldedSliders, sidePanel, buildOverlay, tutorial } from './page-chrome.js';
@@ -100,6 +101,8 @@ function regionHover() {
     sl.value = statesOverlay.names; show();
     sl.addEventListener('input', () => { setStatesNames(parseFloat(sl.value)); show(); viewChanged('view'); });
 }
+// (the World tab's Look foldout: the rivers' width and the beach, from look-config.js, live)
+mountLookPanel({ view, changed: () => viewChanged('view') });
 // (a touch screen wider than a phone — a tablet — keeps the edit button too: styles.css body.touch)
 if (IS_TOUCH) document.body.classList.add('touch');
 console.info(`[generate] painting ${pv.gpu ? `on the GPU at ${pv.GPU_WIDTH} px` : 'on the CPU'}`);

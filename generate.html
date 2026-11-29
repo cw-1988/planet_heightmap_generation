@@ -319,6 +319,31 @@
                 </div>
             </div>
         </details>
+        <details class="section is-land" id="lookSection">
+            <summary>Look <span class="tip" data-tip="How the rivers and beaches are drawn, at once and on every view. The starting values are set in v2/js/view/look-config.js; a reload goes back to them">?</span></summary>
+            <div class="section-body">
+                <div class="cg">
+                    <label>River width <span class="tip" data-tip="How thick the rivers' lines are drawn, × as made. The rivers drawn are those carrying 8 m³/s and more">?</span> <span class="v" id="vLookRiverWidth">×0.6</span></label>
+                    <input type="range" id="sLookRiverWidth" min="0.1" max="2" step="0.1" value="0.6">
+                    <div class="slider-hint"><span>Thin</span><span>Thick</span></div>
+                </div>
+                <div class="cg">
+                    <label>Beach width <span class="tip" data-tip="How far the beach eats into the land where a coast has one, × as the waves make it (60 m calm … 240 m exposed at ×1)">?</span> <span class="v" id="vLookBeachWidth">×1</span></label>
+                    <input type="range" id="sLookBeachWidth" min="0" max="3" step="0.1" value="1">
+                    <div class="slider-hint"><span>None</span><span>Wide</span></div>
+                </div>
+                <div class="cg">
+                    <label>Beach opacity <span class="tip" data-tip="How strongly the beach's sand shows">?</span> <span class="v" id="vLookBeachAlpha">60%</span></label>
+                    <input type="range" id="sLookBeachAlpha" min="0" max="1" step="0.05" value="0.6">
+                    <div class="slider-hint"><span>Faint</span><span>Solid</span></div>
+                </div>
+                <div class="cg">
+                    <label>Beach side <span class="tip" data-tip="Which side of the shore the beach lies on: out over the sea, or on the land as made">?</span> <span class="v" id="vLookBeachShift">land</span></label>
+                    <input type="range" id="sLookBeachShift" min="-1" max="1" step="0.1" value="1">
+                    <div class="slider-hint"><span>Sea</span><span>Land</span></div>
+                </div>
+            </div>
+        </details>
         <details class="section is-rock" id="inspectSection">
             <summary>Inspect (advanced) <span class="tip" data-tip="The terrain's inner workings, stage by stage &mdash; what each geology and plate-physics pass built &mdash; to see why a planet looks as it does. The maps you'll want most are the tabs over the planet">?</span></summary>
             <div class="section-body">

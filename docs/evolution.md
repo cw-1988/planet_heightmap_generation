@@ -71,7 +71,7 @@ tells you when it will.
 Zoomed in, a detailed moment shows detail finer than its mesh, drawn in tiles at the screen's resolution as you pan and
 zoom (and in exports wider than the moment's picture): faint ridges and valleys on its mountains, cut by their rock,
 benches stepped through layered rock, ice-scoured knobs and karst hollows, dunes in its sand seas, coves along its
-coasts. The rivers' options (Rivers & lakes, By regime, density) are in the view strip.
+coasts. The rivers' options (Rivers & lakes, By regime) are in the view strip; which rivers are drawn (8 m³/s and more) is fixed in `v2/js/view/look-config.js`.
 
 ## Look around
 

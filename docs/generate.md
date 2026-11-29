@@ -70,6 +70,22 @@ Releasing any of them finishes the planet again (the ground stays): its rivers, 
 food all follow. The panel stays live during a build; the button reads Cancel build, which stops it and leaves the world
 shown before, and a change in the panel turns it into Rebuild, which restarts the build: [mid-build-rebuild.md](mid-build-rebuild.md). Lakes set is kept in the planet code (23 characters; at ±0 the code is the 22-character one as before).
 
+### Look
+
+How the rivers and beaches are drawn, at once on every view (`js/look-panel.js`; the owner, 2026-11-29). Each starts
+at its value in `v2/js/view/look-config.js` and is not kept: a reload goes back to the config, so a look worth keeping
+is written there.
+
+| Control | Range | Default | Description |
+|---------|-------|---------|-------------|
+| River width | ×0.1 – ×2 | ×0.6 | How thick the rivers' lines are drawn, × as made |
+| Beach width | ×0 – ×3 | ×1 | How far the beach eats into the land where a coast has one (60 m calm … 240 m exposed at ×1) |
+| Beach opacity | 0 – 100 % | 60 % | How strongly the beach's sand shows |
+| Beach side | Sea – Land | Land | Which side of the shore the beach lies on |
+
+Which rivers are drawn is fixed in the config too (`riverQ`: those carrying 8 m³/s and more, once the view strip's
+Many; the Few / Normal / Many choice was taken out of the strip, the owner 2026-11-29).
+
 ### Inspect (advanced)
 
 A folded section at the foot of the sidebar: **The world's past**, per region — Sea-floor age, Mountain belts by kind,
@@ -744,6 +760,7 @@ js/
   import-main.js        Import's page, on the shared core: the image's heights as the first picture, Evolution's
                         finish in the background (its climate, rivers, lakes, ice, dunes, Satellite, Food — no Frame, so
                         no Geology)
+  look-panel.js         The World tab's Look foldout: the rivers' width and the beach, from look-config.js, live
   page-chrome.js        The chrome both pages share: slider bubbles, the Detail warning, the side panel and bottom sheet,
                         the build overlay, the tutorial
   a11y.js               Every tool page's keyboard and screen-reader basics (Evolution's too, loaded after each page's own

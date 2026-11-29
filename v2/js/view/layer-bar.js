@@ -127,11 +127,6 @@ export function mountLayerBar({ comes = 'Comes with Add detail', platesTip = '',
             <label class="toggle-label" title="Clouds over the planet, from its climate — more where it rains, fewer under the dry highs — drifting slowly with the winds. On the Satellite view; the export has a Clouds layer and Satellite with clouds"><input type="checkbox" id="chkClouds" checked><span class="toggle-track"><span class="toggle-thumb"></span></span>Clouds</label>
             <span class="vs-item" id="waterGroup">
                 <label class="toggle-label"><input type="checkbox" id="chkWater" checked><span class="toggle-track"><span class="toggle-thumb"></span></span>Rivers &amp; lakes</label>
-                <span class="vs-item" id="riverDensityGroup" title="Which rivers are drawn, by how much water they carry: Few — 150 m³/s and more; Normal — 40 m³/s; Many — 8 m³/s. The bigger a river, the stronger its line; seasonal rivers are dashed, and those dry most of the year dotted"><select id="riverDensity">
-                <option value="150">Few</option>
-                <option value="40" selected>Normal</option>
-                <option value="8">Many</option>
-                </select></span>
                 <label class="toggle-label" id="regimeRow"><input type="checkbox" id="chkRegime"><span class="toggle-track"><span class="toggle-thumb"></span></span>By regime <span class="tip" data-tip="Colour the rivers by their year — each month's rain and snowmelt, run down the rivers:
 ${REGIME_STYLE.map((s, k) => `{${s.rgb}}${['Blue', 'Violet', 'Cyan', 'Brown'][k]}: ${REGIME_TIP[k]}`).join('\n')}
 Hover a river for its flood months">?</span></label>

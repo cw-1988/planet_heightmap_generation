@@ -936,7 +936,6 @@ body:has(#helpBtn) { --bar-help: 64px; }
     .evo-age-chips [data-age-res] { min-height: 32px; display: inline-flex; align-items: center; }
     .evo-chip { font-size: 12px; }
     .evo-chip button { min-height: 44px; padding: 0 16px; }
-    #riverDensity { min-height: 44px; }
 }
 
 .legend-koppen {

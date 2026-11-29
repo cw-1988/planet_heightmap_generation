@@ -6,8 +6,9 @@ called from `PlanetView.wire()` (`v2/js/view/planet-view.js`). Back to [shared.m
 ## What is kept
 
 One set in `localStorage` `orogen.view`, the same on Generate, Import and Evolution (the strip is theirs alike): Globe or
-Map, the map's centre, Auto-rotate, Grid lines and the grid spacing, Hillshade, Clouds, Rivers & lakes, By regime,
-the rivers' density (their line width was too, until it was fixed in look-config.js, 2026-11-24). Saved on each change; restored before the page wires the strip, onto the controls and the view
+Map, the map's centre, Auto-rotate, Grid lines and the grid spacing, Hillshade, Clouds, Rivers & lakes, By regime
+(the rivers' density and line width were too, until each was fixed in look-config.js, 2026-11-24 and 2026-11-29; a
+density an earlier visit saved is ignored). Saved on each change; restored before the page wires the strip, onto the controls and the view
 both, so the first picture already shows them. A remembered Map is shown once the strip is wired.
 
 The layer shown, in `localStorage` `orogen.layer` (`v2/js/view/layer-memory.js`; the owner, 2026-11-20: "i also want
