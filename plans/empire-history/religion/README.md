@@ -43,6 +43,28 @@ along the axis with the biggest gap, so the new faith differs where it actually 
 splits over who leads it (authority), another over whether the king heads it (crown). Doctrines become the axis
 positions at the founding, so `Exclusive` is just a start far along the exclusivity axis.
 
+**A culture line weakens the pull (decided 2026-11-29).** Neighbouring versions of one faith pull each other back
+together less when the people holding them differ in culture: people who speak differently meet less, read different
+translations and stop being pulled back. Drift goes on as before, so schisms come out along culture lines by
+themselves:
+
+```
+pull(a↔b) × (1 − GAP_CUT × cultureGap(a, b))      // cultureGap: 0 the same version, 1 another people
+```
+
+- **Earth:** East and West parted along the Latin–Greek line (1054), after centuries of liturgy and theology that
+  didn't translate cleanly; at Chalcedon (451) the Coptic, Syriac and Armenian churches broke from the Greek-speaking
+  one; the Reformation rode on vernacular Bibles and split roughly along the Germanic–Romance line.
+- **But culture is an accelerant, not the cause.** Splits came within one people too (the Old Believers, 1666; American
+  denominations over slavery, the Baptists in 1845), from authority and politics; those are the drift and reform roads
+  [below](#schisms-two-roads). And a faith with a strong head held across many peoples (the Latin Church across Latin
+  America, the Philippines and much of Africa).
+- **So the seat's pull isn't cut.** A seat and councils pull versions back by distance from the seat alone, whatever
+  the culture: that is how a strong head holds a faith across peoples.
+- `GAP_CUT` ~0.5 (range 0–0.9; a placeholder in `pack.tsv`); it reads the culture module's `cultureGap`, and is 0 with
+  culture off.
+- Not chosen: a separate schism chance raised by culture difference (a second rule for what weaker contact already does).
+
 - [ ] **The Earth pack ships these six axes (decided 2026-11-26).** Each feeds a rule already written: Authority the
   councils, cohesion and the clergy's head; Text fidelity; Exclusivity holy war, the cost of zeal and syncretism; Crown
   the clergy against the ruler and clergy realms; Way monasteries and monastic lands; Practice reform (front 3). A pack
@@ -147,12 +169,97 @@ from then on.
 - **Along trade routes.** Merchants carry it first: Buddhism on the Silk Road, Islam across the Indian Ocean and the
   Sahara. Uses the same contact as tech spread.
 - **From the top.** A ruler converts (for an alliance, for trade, for a clergy that crowns him) and the realm follows
-  slowly, the court and towns first, the countryside last. Clovis, Vladimir of Kiev, Ashoka.
+  slowly, the court and towns first, the countryside last. Clovis, Vladimir of Kiev, Ashoka. How hard it follows is
+  [the ruler's pull](#the-rulers-pull-grip-and-zeal-decided-2026-11-29), below.
 - **By conquest,** but the conquered often stay as they are and the conquerors convert instead (the Mongols in Persia
   and China): the same culture drift that runs for cultures.
 - **By migration,** with a people.
 
 Each barony holds **shares** of faiths rather than one, so conversion can be slow and a frontier can be mixed.
+
+### The ruler's pull: grip and zeal (decided 2026-11-29)
+
+A ruler can change a realm's **official** faith within a lifetime; what its people believe follows over generations,
+and only as hard as he pushes and as firmly as he holds the land.
+
+- **Official in a lifetime:** Rus baptised by Vladimir's order (988), Poland under Mieszko (966), Iceland by an assembly
+  vote (1000); England's official faith changed four times in about 25 years (Henry, Edward, Mary, Elizabeth).
+- **Believed over generations:** after England's switches, parish practice lagged the law by decades (Eamon Duffy,
+  *The Stripping of the Altars*, 1992). Under the caliphates most of Iran converted over two to three centuries
+  (Richard Bulliet's conversion curve, 1979), partly because rulers didn't want to lose the tax non-Muslims paid.
+- **Often not pushed at all:** the Ottomans ruled a Christian majority in the Balkans for centuries, the Mughals a
+  Hindu one; Akbar's court mixed faiths on purpose.
+- **Decided by whoever really holds the land:** a centralised king carries his lands with him (Henry's barons had no
+  say); in a loose realm the middle tier decides (in the Holy Roman Empire the emperor stayed Catholic, but the princes
+  chose for their own lands, made law at Augsburg in 1555: *cuius regio, eius religio*); a baron alone can shelter a
+  preacher, no more.
+
+**The official faith needs no field of its own.** It is the ruler's faith: [mismatch](../realms/stability/factors.md#mismatch)
+already reads it against the people's shares, and conviction's `faith_age` already counts from the day the realm took
+it. The lag is the shares moving slowly towards it, which is what calms or angers a realm in the meantime.
+
+**The pull.** Each ruler in a barony's chain (its holder, his liege, and on up) pulls its shares towards his own faith,
+once a year, the way [assimilation](../cultures/README.md#what-slows-and-pulls) moves culture shares:
+
+```
+weight_r = TIER_W[tier_r] × Π grip(links from the barony up to r)       // the holder's own link counts 1
+zeal_r   = TOLERANT_PULL + (1 − TOLERANT_PULL) × (1 − exclusivity_r)/2   // the ruler's faith's Exclusivity axis
+w_f      = share_f × (1 + W_RULER × Σ_{r of faith f} weight_r × zeal_r
+                        + preach_f(b))                                    // the clergy's own pull (below; 0 without the clergy module)
+share_f += CONVERT × (1 + W_TOWN_CONV × town_b) × (w_f / Σ_f w_f − share_f)
+```
+
+- **Grip** is the core's measure of how firmly a lord holds a vassal: the link's tenure times a falloff past the reach
+  ([structures](../cultures/structures.md#grip-how-firmly-a-link-holds-decided-2026-11-29)). Multiplied up the chain,
+  it reaches a village almost whole through appointed governors and barely through tributaries.
+- **The tier weight** makes a baron's own faith count little and a king's much: `TIER_W` rises with the title ladder.
+  So a strong king decides for his realm, and where the links to him are loose (inherited, then elected) the duke or
+  prince between carries more than the emperor above. Augsburg's patchwork comes out of the weights; no rule names it.
+- **Zeal:** an exclusive faith with a strong clergy pushes hard; a tolerant one pushes at `TOLERANT_PULL` (~0.1) of
+  that, so its rulers govern other faiths for centuries. Conviction already polices drift under an exclusive faith
+  ([schisms](#schisms-two-roads)); it doesn't enter here a second time.
+- **Towns first, the countryside last:** conversion runs faster where the jobs group is large (`town_b`, its share of
+  the barony's people), the court's and the market's people.
+- **Off** (no religion module): one faith everywhere, nothing to pull. Without the clergy module `preach_f = 0`.
+- Knobs, placeholders with ranges in `pack.tsv`: `TIER_W` (per tier), `TOLERANT_PULL`, `W_RULER`,
+  `CONVERT`, `W_TOWN_CONV`. Tuned by the [scorecard](../engine/scorecard.md) against how long a realm's people take to
+  share its ruler's faith (generations, not years), never against particular Earth faiths.
+- Not chosen: a fixed strong weight for religion and a weak one for culture (it would make every ruler a Vladimir;
+  most weren't), and a separate official-faith field (the ruler's faith already is one).
+
+### The clergy's own pull (decided 2026-11-29)
+
+The clergy converts on its own, not only through the ruler. A first draft had it only as a booster on the ruler's zeal
+(`× (1 + W_CLERGY × clergy_r)`), so its priests did nothing where no ruler of the faith pushed. History has them
+working in three places the ruler's pull can't reach:
+
+- **Ahead of the ruler.** Missionaries convert people before any king does, and the king is often last: Patrick in
+  Ireland (5th century) with no king behind him, Ansgar in Scandinavia (from 829) a century before its kings were
+  baptised, the Sufi orders in Anatolia, Bengal and Indonesia, Buddhist monks into Han China along the Silk Road.
+- **After the ruler.** Once a king converts, bishops, parishes and monasteries turn the countryside over generations.
+  They are the lag behind the official faith ([above](#the-rulers-pull-grip-and-zeal-decided-2026-11-29)), and what
+  closes it.
+- **Against the ruler.** A clergy keeps a faith alive under a ruler of another: Catholic priests in Elizabeth's England,
+  the Orthodox monasteries under the Ottomans, Nestorian churches under the caliphs.
+
+```
+presence_f(b) = min(1, Σ_{houses h of f} size_h × fall(days from h to b))   // the clergy's houses, by travel days
+backing_f(b)  = the share of b's rulers' weight (TIER_W × Π grip) that keeps faith f   // courtShare, as for culture
+preach_f(b)   = W_PREACH × (1 + W_MISSION × missionary_f) × presence_f(b) × (1 + W_PATRON × backing_f(b))
+```
+
+- **Houses** are the clergy's places: its seat, temples, monasteries and mission posts, each in a barony. `fall` is the
+  same falloff past the reach as grip's ([structures](../cultures/structures.md#grip-how-firmly-a-link-holds-decided-2026-11-29)),
+  so a house works on its neighbourhood, not the whole realm.
+- **Its own chain, not the ruler's.** Presence runs by distance from the houses, so it works under a ruler of another
+  faith too, only without his backing: weaker, never nothing.
+- **The ruler is a patron.** A ruler of the faith multiplies the clergy's pull (`W_PATRON`): he grants it land, protects
+  it, builds it houses. That is what the old booster term was trying to say.
+- **Missionary** (a doctrine, [the table](#doctrines-doctrinestsv)) raises the pull, and lets the clergy found mission posts beyond
+  its own realms (along trade routes); without it, houses are founded only where a ruler of the faith holds the land.
+- **A hostile ruler can close houses**, an action for later: Tang China against the Buddhist monasteries (845), the
+  Dissolution in England (1536–1541).
+- Knobs: `W_PREACH`, `W_MISSION`, `W_PATRON`. Where the houses go (which barony, why there) is still open.
 
 ## The clergy: an empire across empires, fighting on three fronts
 
@@ -360,3 +467,4 @@ seat falls to another faith loses its pull on drift until it finds a new seat.
 ## Still open
 
 - ~~Shares of faiths per barony or one faith each?~~ Shares, as in [cultures](../cultures/README.md#one-engine-used-twice) (`SHARE_SLOTS`, `SHARE_MIN`).
+- `TIER_W`, `TOLERANT_PULL`, `W_RULER`, `CONVERT`, `W_TOWN_CONV` ([the ruler's pull](#the-rulers-pull-grip-and-zeal-decided-2026-11-29)), `W_PREACH`, `W_MISSION`, `W_PATRON` ([the clergy's own pull](#the-clergys-own-pull-decided-2026-11-29)) and `GAP_CUT` ([a culture line](#doctrine-axes)); `TENURE_GRIP` in [structures](../cultures/structures.md#grip-how-firmly-a-link-holds-decided-2026-11-29).

@@ -11,6 +11,64 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-29
 
+### The court's prestige reaches a barony through every ruler above it, by grip (culture; the run changes a little)
+
+- **Changed:** in the culture drift, a barony's weight was `people × (1 + W_COURT)` when its own holder kept its
+  culture at court, else `people`. Now the bonus is the share of all its rulers' weight that keeps its culture: its
+  holder counts 1, each liege above × the grips of the links between (`grip.js`). A link's grip is `TENURE_GRIP` (0.5,
+  every link inherited until tenure is built) × 1 within the reach (`ADMIN_DAYS × ADMIN_REACH`), else reach ÷ days,
+  seat to seat. Every tier weighs 1 until the title ladder. `drift.js` also takes a `cut(b, a)` on each neighbour's
+  pull, for religion's `GAP_CUT`; culture passes none.
+- **Seen (seed 2, 3,000 years, 52,006 baronies):** almost no change. Until year 1,500 every 500-year reading is the
+  same to the decimal. At year 3,000: 1,171 → 1,168 peoples alive, mean gap to the court 0.237 → 0.237, foreign holder
+  7.9 → 8.0% of people, 1,484 → 1,479 broke free, 888 → 885 new peoples, 13,217 → 13,193 courts adopted. The share
+  differs from the old rule in no barony before year 900 and in 62 of 43,694 at 1,200. The mean grip is 0.48 (the
+  lowest 0.14), so the falloff works. `check-history` passes.
+- **What it tells us:** the chain only matters where a barony's rulers keep different peoples at court, and on this
+  world a barony, its holder and the lords above are one people in about 97% of places. Rank and tenure won't change
+  that; mixed realms (conquest and homage across a culture line) will, and they grow late in a run. The rule is built
+  for religion, where faiths cross peoples and a ruler's grip and zeal decide how fast his faith spreads.
+- **Bugs:** none found. The chronicle counts that looked wrong were the reader's: realms made = founded + parted among
+  heirs (600 years: 10,908 + 21,672 = 32,580), and every fall is a conquest. No barony rising up is known (see below,
+  "war targets were kept within the reach").
+
+### The clergy converts on its own, not only through the ruler (plans only)
+
+- **Changed (in the plans):** the clergy gets its own pull on a barony's faith shares, from its houses (seat, temples,
+  monasteries, mission posts) by travel days, multiplied by a ruler of the faith as patron (backing, by grip) and
+  raised by the Missionary doctrine ([religion](religion/README.md#the-clergys-own-pull-decided-2026-11-29)). It
+  replaces the booster on the ruler's zeal (`W_CLERGY`), which did nothing where no ruler of the faith pushed.
+- **Why:** clergies converted ahead of rulers (Patrick, Ansgar a century before Scandinavia's kings, the Sufi orders,
+  Buddhist monks into Han China), deepened belief after them (parishes and monasteries closing the lag), and kept a
+  faith alive under rulers of another (Elizabethan Catholics, Orthodox monasteries under the Ottomans).
+- **What it tells us:** a faith has two reaches, the ruler's chain and the clergy's houses, and they only partly
+  overlap. Where the houses go is still open.
+
+### Rulers pull faith by grip and zeal; a culture line weakens a faith's pull (plans only; the run is unchanged)
+
+- **Changed (in the plans):** a **grip** on every vassal link, its tenure × a falloff past the reach, multiplied up the
+  chain ([structures](cultures/structures.md#grip-how-firmly-a-link-holds-decided-2026-11-29)). Religion's ruler pull
+  reads it strongly: each ruler above a barony pulls its faith shares by tier weight × grip × his faith's zeal
+  (exclusivity and clergy), faster in towns ([religion](religion/README.md#the-rulers-pull-grip-and-zeal-decided-2026-11-29)).
+  Culture's court prestige reads the same weights weakly. Between versions of one faith, the pull is cut by the
+  culture gap of the people holding them, but the seat's pull isn't
+  ([religion](religion/README.md#doctrine-axes)). The official faith gets no field: it is the ruler's.
+- **Why:** three questions, worked through one after the other. *Is religion part of culture?* At the start, yes (each
+  people has its own folk faith), but faiths cross peoples, a people can hold several, and the clergy acts across
+  realms, so it stays a module of its own. *Do schisms follow culture lines?* Often (Latin and Greek in 1054;
+  Chalcedon in 451; the Reformation along the Germanic–Romance line), but splits come within one people too (the Old
+  Believers) and a strong head held a faith across many (the Latin Church), so culture works through weaker contact,
+  not a schism roll. *Who decides a realm's faith, and how fast?* Whoever really holds the land: a centralised king
+  (Henry's England), the middle tier in a loose realm (the princes at Augsburg, 1555), a baron hardly at all. And the
+  official faith can turn in a lifetime (Vladimir, 988; England four times in 25 years) while belief follows over
+  generations (Duffy on the English parishes; Bulliet's two to three centuries for Iran), and many rulers didn't push
+  (the Ottoman Balkans, the Mughals). Language never turned by decree: about three generations once a shift begins
+  (Fishman), centuries for Latin in Gaul and Arabic in Egypt.
+- **What it tells us:** a ruler's reach into belief is a matter of how he holds the land, not how high his title is,
+  and of whether his faith pushes. A weight fixed per layer (strong for faith, weak for culture) was the first idea
+  and the wrong shape: it would make every ruler a Vladimir.
+- **Built so far:** the culture half, the court by grip (the entry above). Religion's half waits for the religion module.
+
 ### Names, and the hover reads the mood off the film (page only; the run is unchanged)
 
 - **Changed:** every people, barony and realm has a name (`names.js`). A seeded people rolls a sound set (onsets,

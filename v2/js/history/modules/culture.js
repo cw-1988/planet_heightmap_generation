@@ -3,6 +3,7 @@
 // the origin (seed-peoples.js); settlers bring their barony's culture and version (spreading.js).
 //   court:  each realm keeps its court's culture and version (R.cult, clx, cly): its seat's, while the seat keeps the
 //           court's culture. A ruler can switch to the core's culture at crowning (adoptCulture, from succession.js).
+//           Its prestige reaches each barony through every ruler up the chain, by grip (grip.js, courtShare).
 //   split:  once a decade, each culture's anchor is its versions' people-weighted mean. Baronies farther than
 //           SPLIT_DIST from it, grouped by adjacency, become a new people when a group holds SPLIT_MIN people and less
 //           than half the culture's (the larger part stays the old people). The new people's versions are centred on
@@ -11,6 +12,7 @@
 // a culture line, else the distance over SPLIT_DIST.
 
 import { drift } from '../drift.js';
+import { courtShare } from '../grip.js';
 import { roll, what } from '../roll.js';
 import { chronicle, CHRONICLE, CULTURE_ROW } from '../state.js';
 
@@ -24,7 +26,7 @@ export default {
     id: 'culture', phase: 'world', requires: [], world: [],
     run(st, ctx, dt) {
         const { K, bar, R } = st;
-        drift(st, ctx, dt, { id: bar.cult, x: bar.lx, y: bar.ly, court: R.cult, w: W_DRIFT,
+        drift(st, ctx, dt, { id: bar.cult, x: bar.lx, y: bar.ly, court: courtShare(st, bar.cult, R.cult), w: W_DRIFT,
             pull: K.PULL, pullBorder: K.PULL_BORDER, wCourt: K.W_COURT, rate: K.DRIFT });
         courts(st);
         const every = Math.round(dt * 12);

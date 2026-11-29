@@ -65,7 +65,7 @@ export const KNOBS = {
     'war.leave': [['LEAVE_PRESSURE', 'Eagerness a vassal needs to break free'], ['LEAVE_RATIO', 'Strength it needs against its overlord, ×'], ['BID_ODDS', 'Chance of winning it needs before it rebels', '%']],
     revolt: [['REVOLT_P', 'Yearly chance of revolt when people are angry', '%'], ['BANNER_MIN', 'People needed to start a revolt']],
     culture: [['DRIFT', 'How fast speech drifts'], ['PULL', 'How strongly neighbours keep speaking alike'], ['PULL_BORDER', 'That pull across a border', '%'],
-        ['SPLIT_DIST', 'How far speech drifts before a new people forms'], ['SPLIT_MIN', 'People needed to form a new people'], ['W_COURT', "Pull of the court's speech"],
+        ['SPLIT_DIST', 'How far speech drifts before a new people forms'], ['SPLIT_MIN', 'People needed to form a new people'], ['W_COURT', "Pull of the court's speech"], ['TENURE_GRIP', "How much an overlord's court reaches a vassal's land", '%'],
         ['NATIVE', "Chance a ruler takes up the subjects' culture", '%'], ['W_CULTURE', 'How much a foreign ruler upsets people'],
         ['HOMAGE_FOREIGN', 'How much harder a foreign vassal is to take, ×'], ['KIN_REACH', 'How much farther a realm reaches for its own people', '%'],
         ['SOUND_DRIFT', 'Sounds a new people changes in its names']],

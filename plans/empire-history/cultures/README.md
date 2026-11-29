@@ -135,7 +135,8 @@ Prestige is derived each tick per culture version where it touches another, not 
 
 ```
 prestige_c = 1 + W_COURT × court_c + W_TOWN × town_c + W_WRITE × writes_c + W_LUX × lux_c
-court_c    = share of the baronies there whose holder is of culture c (weighted by title tier)
+court_c    = share of the baronies there whose rulers are of culture c: each ruler up the chain counts
+             TIER_W[tier] × Π grip (the same weights as religion's ruler pull; see below)
 town_c     = share of c's people there in the jobs group (towns, mines, ports)
 writes_c   = 1 if c's court has writing, else 0
 lux_c      = the lords' prosperity of c's holders there, against the other version's (production's mood from goods)
@@ -145,6 +146,14 @@ pull(a→b)  ∝ people_a × prestige_a
 - The baseline 1 keeps people alone enough for a majority to win; the terms let a ruling, urban, literate or rich
   minority win instead.
 - Migration doesn't read prestige: a rich town already draws people through wages and the meters (population).
+- **The court is every ruler above, by grip (decided 2026-11-29).** Not only the barony's own holder: his liege and
+  theirs count too, each by `TIER_W[tier] × Π grip` up the chain ([grip](structures.md#grip-how-firmly-a-link-holds-decided-2026-11-29)),
+  the weights religion's [ruler pull](../religion/README.md#the-rulers-pull-grip-and-zeal-decided-2026-11-29) uses.
+  Culture reads them weakly (`W_COURT` stays small), because no ruler ever made a people change language by decree:
+  a shift, once begun, takes about three generations and needs settlers, towns and a reason to use the new tongue
+  (Joshua Fishman's three-generation pattern). Latin in Gaul and Arabic in Egypt took centuries; Persian outlasted
+  both Arabic and Turkic rule. Faith reads the same weights strongly, because an official faith can change in a
+  lifetime. Not chosen: a separate measure for culture.
 
 **Assimilation inside a barony.** The shares move towards their pull, once a year:
 
@@ -230,6 +239,12 @@ What the culture module does before the pieces it leans on exist. Each line says
   and *the court takes up its subjects' culture* (the ruler's switch). Filtered like the others on the card.
 - [x] **The vassal bond reads it** from the start: homage is harder across a culture line, and kin reach a little
   farther ([the bond across a culture line](../diplomacy/vassals.md#the-bond-across-a-culture-line-culture-module-decided-2026-11-29)).
+- [x] **The court by grip (decided and built 2026-11-29).** The court bonus once counted only when the barony's own
+  holder shared its culture. Now it counts every ruler up the chain by `TIER_W × Π grip` ([above](#what-slows-and-pulls)),
+  as the share of that weight keeping the barony's culture (`grip.js`, `courtShare`). Until tenure is built every link
+  reads as inherited (`TENURE_GRIP`), and until the title ladder every tier weighs 1. `drift.js` also takes the option
+  religion needs, a `cut(b, a)` on each neighbour's pull (`GAP_CUT × cultureGap`), which culture doesn't use. Measured:
+  a small effect, as it should be ([change log](../CHANGELOG.md)).
 
 - [x] **Built with it (decided 2026-11-29):** only the language axis drifts (the slow axes wait for what pulls
   them); mismatch is the language gap between a barony and its court, one flat weight `W_CULTURE` in the people's

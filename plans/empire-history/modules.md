@@ -146,6 +146,12 @@ Khaldun's secular *asabiyyah*); religion adds the faith clock and everything tha
 | **Presence** `presence_b = Σ bodies × Π multipliers` | Garrisons, castles, armies by travel time | Clergy: military orders, temple guards. Treasury: mercenaries (later). Conviction: discipline ×. Traits: *Martial* ×. Corruption: `(1 − k)` ×. Religion, conviction, culture: shrink the revolt's `R` instead | No bodies, multiplier 1, no shrink |
 | **The watch** (suppression of lawlessness `L`) | Kin and village, lords' retainers, militia | Treasury: a paid watch. Religion: alms (less need), a moral watch. Conviction: honest officials. Corruption: `(1 − k)` × | Adds nothing |
 
+**Grip is core data, read by two modules (decided 2026-11-29).** How firmly each vassal link holds
+([structures](cultures/structures.md#grip-how-firmly-a-link-holds-decided-2026-11-29)) comes from the link's tenure and
+the reach, both core. Religion reads it strongly (the [ruler's pull](religion/README.md#the-rulers-pull-grip-and-zeal-decided-2026-11-29)
+on his lands' faiths), culture weakly (the court's prestige). With both off nothing reads it. Religion also uses
+culture's `cultureGap` to weaken the pull between versions across a culture line; with culture off, that cut is 0.
+
 Only one hard link: **clergy requires religion**. Every other link is "uses if present", so any module can be cut
 without breaking another.
 

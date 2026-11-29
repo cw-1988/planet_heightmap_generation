@@ -93,6 +93,7 @@ knob	PULL_BORDER	0.25	0	1	culture: that pull across a top realm's border, × (sh
 knob	SPLIT_DIST	0.7	0.4	1.2	culture: how far a version strays from its people's mean before it can split off (placeholder)
 knob	SPLIT_MIN	3000	500	20000	culture: people a far group needs to become a new people (placeholder)
 knob	W_COURT	1	0	3	culture: prestige of a court's culture: its versions pull harder, its ruler switches less (placeholder)
+knob	TENURE_GRIP	0.5	0	1	grip: how much of a lord's will reaches a vassal's land, an inherited link (every link until tenure is built; structures.md; placeholder)
 knob	NATIVE	0.3	0	1	culture: chance a new ruler takes up the culture of most of the realm, when none of it shares the court's (placeholder)
 knob	W_CULTURE	20	0	60	people's meter per unit of culture gap to their holder's court (mismatch; placeholder)
 knob	HOMAGE_FOREIGN	1	0	2	homage across a culture line needs this much more strength, × (vassals.md; placeholder)

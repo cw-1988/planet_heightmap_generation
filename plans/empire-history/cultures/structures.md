@@ -71,3 +71,33 @@ Each roll changes one link's tenure; techs and culture shift the odds.
 **In the data:** the culture flavour gives each tier a default link record (`titles.tsv` or a `structures.tsv`), techs
 unlock other tenures (`unlock_structure`), and a missing tier on a ladder (no Norse emperor, no Ottoman king) is simply
 skipped.
+
+## Grip: how firmly a link holds (decided 2026-11-29)
+
+One number per link, 0 to 1: how much of a lord's will reaches his vassal's land. It comes from two things the link
+already has, how it is held and how far it is:
+
+```
+grip(link) = TENURE_GRIP[tenure] × fall(days)       // days: travel time, the vassal's seat to the lord's
+fall(days) = 1 if days ≤ reach, else reach / days   // reach = ADMIN_DAYS × ADMIN_REACH, as homage uses
+```
+
+| Tenure | `TENURE_GRIP` | Why |
+|---|---|---|
+| Appointed, rotated | ~0.9 | The governor is the court's man and can be recalled (China, Byzantium) |
+| Life grant | ~0.7 | Taken back at death (the *timar*, the *iqta*) |
+| Inherited | ~0.5 | The vassal's line has interests of its own (feudal France, the Holy Roman Empire's princes) |
+| Elected | ~0.3 | The nobles chose the ruler, so they don't take his orders (Poland) |
+| Tribute, ally | ~0.1 | The local ruler keeps his seat, his gods and his ways (the Aztecs' tributaries) |
+
+Along a chain the grips multiply, so a village feels a ruler through every link between them: almost whole through
+appointed governors (0.9 × 0.9), faintly through an inherited duke under an elected king (0.5 × 0.3).
+
+- **What reads it:** religion, the ruler's pull on his lands' faiths
+  ([religion](../religion/README.md#the-rulers-pull-grip-and-zeal-decided-2026-11-29)), strongly; culture, the court's
+  weight in prestige ([cultures](README.md#what-slows-and-pulls)), weakly. One measure, a weight per reader.
+- **Core data, not a module:** it is read off the link record and the reach, so it exists whichever modules are on.
+- **Until tenure is built** every link reads as inherited: the grip is `TENURE_GRIP[inherited] × fall(days)`.
+- Knobs, placeholders with ranges in `pack.tsv`: `TENURE_GRIP` (per tenure, each 0–1, in this order).
+- Not chosen: grip from the relative strength of lord and vassal (armies, people). Strength already decides homage and
+  revolt; grip is about how the bond is held, so a strong vassal under a tight tenure still answers to the court.
