@@ -70,7 +70,8 @@ const piecesShown = pieceOverlay(pv.globe);
 statesOverlay.on = false;
 // (the panel's World and Civilization tabs: the Civilization tab shows the history over the map, World hides it — no
 // switch for it in the view strip: the owner, 2026-11-28)
-// (the Civilization tab's hover: no plate lines, no rain; the temperature by season and the food: the owner, 2026-11-29)
+// (the Civilization tab: its hover has no plate lines and no rain, the temperature by season and the food; no plate
+// edits there: the owner, 2026-11-29)
 let civTab = false;
 mountSideTabs({ onTab: civ => { civTab = civ; setHistoryOverlay(civ); } });
 // (the Regions switch: the regions' borders and names over every view; off, none of them)
@@ -377,7 +378,8 @@ requestAnimationFrame(tick);
 const regionAt = (e) => { const p = world ? pv.placeUnder(e) : null; return p ? { p, r: pv.cellUnder(world.tMesh, p) } : null; };
 // (Ctrl or ⌘ held: the piece under the pointer lights up at once, before the pointer moves — as on the old page)
 let editKey = false, lastPointer = null;
-const editing = (e) => editHeld(e) || editKey || (IS_TOUCH && state.editMode);
+// (none on the Civilization tab: no plate edits, no piece lit — the owner, 2026-11-29)
+const editing = (e) => !civTab && (editHeld(e) || editKey || (IS_TOUCH && state.editMode));
 function readout(e) {
     lastPointer = e;
     const at = regionAt(e);
@@ -386,7 +388,7 @@ function readout(e) {
     setHovered(editing(e) ? piece : -1);
     const dot = `<span style="color:${isOcean ? '#4af' : '#6b3'}">●</span>`, action = IS_TOUCH ? 'Tap' : 'Ctrl-click', head = [];
     const was = isOcean ? 'Ocean' : 'Land';
-    if (civTab && !tools.choosing && !isPending) { /* (the Civilization tab: no plate line) */ }
+    if (civTab) { /* (the Civilization tab: no plate line, and no plate edits) */ }
     else if (tools.choosing) head.push(`${dot} <b>${was}</b> plate · ${tools.area.has(piece) ? `paint kept to it · ${action} to free it` : `${action} to paint only in chosen plates`}`);
     else if (isPending) head.push(`${dot} <b>${was} → ${isOcean ? 'Land' : 'Ocean'}</b> <span style="color:var(--gold-ink)">(pending)</span> · ${action} to undo`);
     else head.push(`${dot} <b>${was}</b> plate · ${action} to ${isOcean ? 'raise land' : 'flood'}`);
@@ -412,7 +414,7 @@ for (const el of [pv.ui.canvas, pv.ui.map]) {
     let down = null;
     el.addEventListener('pointerdown', (e) => {
         // (Ctrl-click, or Cmd-click on a Mac — where Firefox reports a Ctrl-click as a right-click; issue #19)
-        const edit = (editHeld(e) && (e.button === 0 || e.button === 2)) || (e.button === 0 && IS_TOUCH && state.editMode);
+        const edit = !civTab && ((editHeld(e) && (e.button === 0 || e.button === 2)) || (e.button === 0 && IS_TOUCH && state.editMode));
         const at = edit && !building ? regionAt(e) : null;
         down = at ? { x: e.clientX, y: e.clientY, piece: world.r_plate[at.r] } : null;
     });

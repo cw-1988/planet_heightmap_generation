@@ -192,8 +192,8 @@ world tab"):
   card's foot turns it off while the tab is open and **Show the history** brings it back. Its hover card leaves out the
   plate lines (the piece, its plate and its crust) and the rain, gives the temperature a year, in winter and in summer
   (January in the north, July in the south, from the climate's months laid on the place's own height), and adds
-  **Food**: how many people a km² the land could feed, by the Food tab's options (the owner, 2026-11-29). The World
-  tab's hover card is unchanged.
+  **Food**: how many people a km² the land could feed, by the Food tab's options (the owner, 2026-11-29). Plate edits are off there too: Ctrl-click (and a tap in
+  edit mode) does nothing and lights no piece. The World tab's hover card and edits are unchanged.
 
 Arrow keys move between the tabs. The browser remembers the tab chosen. Export map and the links stay under both. On a
 phone the tabs are 44 px.
@@ -575,7 +575,7 @@ years and then barely changes.
   third of each the second colour; where a cell is under a few pixels the pattern fades into the two colours' mix.
   Under the card's **Layers** (folded), **Cultures** (or **Flags**, with the Culture module off) and **None** pick what
   the pattern shows (None: the colours and lines only), **Size** sets a cell's size (10–300 km) and **Weight** how much
-  of each cell the pattern covers (15–60 %; checks and lozenges are always half); with Cultures the peoples' outlines are thin (1.5 px); **Line colour** (the ink by default; **Ink** puts it back) draws every line
+  of each cell the pattern covers (15–60 %; checks and lozenges are always half); **Realm lines** (0–4 px) and **People lines** (0–10 px) set the widths of the lines between realms of one people and between peoples (both 1.5 px by default); **Line colour** (the ink by default; **Ink** puts it back) draws every line
   in one colour, never the realm's own, and **Line opacity** (0–100 %, full by default) how strongly; all change the
   map at once, mid-run,
   with no run again.
