@@ -189,7 +189,11 @@ world tab"):
 - **World**: every section the panel had: Shape your world, Terrain sculpting, Climate, Inspect, Stats.
 - **Civilization**: the History card (below). Opening the tab shows the history over the map, and the World tab hides it
   (the owner, 2026-11-28: the tab is the switch; the view strip has no Civilizations switch). **Hide the history** at the
-  card's foot turns it off while the tab is open and **Show the history** brings it back.
+  card's foot turns it off while the tab is open and **Show the history** brings it back. Its hover card leaves out the
+  plate lines (the piece, its plate and its crust) and the rain, gives the temperature a year, in winter and in summer
+  (January in the north, July in the south, from the climate's months laid on the place's own height), and adds
+  **Food**: how many people a km² the land could feed, by the Food tab's options (the owner, 2026-11-29). The World
+  tab's hover card is unchanged.
 
 Arrow keys move between the tabs. The browser remembers the tab chosen. Export map and the links stay under both. On a
 phone the tabs are 44 px.

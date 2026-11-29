@@ -25,7 +25,7 @@ import { DetailService, TileLayers, SLOT } from '../evolution/detail-view.js';
 import { DetailTiles } from '../evolution/detail-tiles.js';
 import { GEOLOGY_LAYERS, finishedGeologyColor, geologyLegendHTML, geologyLines, rockAt, rockLine, recAt, depositLines, ageLines, districtLines } from '../evolution/geology-view.js';
 import { stepByWheel } from './wheel-step.js';
-import { FARMING_LAYERS, finishedFarmingColor, farmingLegendHTML, farmingLines, farmChipClicked, farmPictureKey } from '../evolution/farming-view.js';
+import { FARMING_LAYERS, finishedFarmingColor, farmingLegendHTML, farmingLines, foodLine, farmChipClicked, farmPictureKey } from '../evolution/farming-view.js';
 import { initViewStrip, initProjectionPicker } from '../../../js/view-strip.js';
 import { LayerBar } from './layer-bar.js';
 import { restoreViewOptions, showRestoredMode } from './view-memory.js';
@@ -656,9 +656,10 @@ export class PlanetView {
      * The hover's lines at a place p: the page's own first (`head`), the height (the finished moment's where one is shown,
      * else `heightKm`), its lake and river, the place, the page's next (`after`), then the layer's own — the rock and its
      * record (`story`: the Frame the stories read, `rec`: the record cell where the picture has none), the deposits or the
-     * age, the district; the land's food; or the climate (`preview()`: a live surface's).
+     * age, the district; the land's food; or the climate (`preview()`: a live surface's). `civ` (Generate's Civilization
+     * tab): the climate without its rain, the temperature by season, and the people the land could feed.
      */
-    readoutLines({ p, fin, heightKm, head = [], after = [], story = null, rec = -1, preview = null }) {
+    readoutLines({ p, fin, heightKm, head = [], after = [], story = null, rec = -1, preview = null, civ = false }) {
         const view = this.view, lat = 90 - p[1] * 180, lon = p[0] * 360 - 180, lines = [...head];
         // (a finished moment shown: its own heights, its lakes and rivers, its own climate)
         const at = fin ? this.patchAt(fin, p[0], p[1]) ?? finishedAt(fin, p[0], p[1]) : null;
@@ -689,7 +690,8 @@ export class PlanetView {
         // the farming views: what the land could grow there, and why (its water, soil, season and ground)
         if (fin && FARMING_LAYERS.has(view.layer)) { lines.unshift(...farmingLines(fin, p[0], p[1], !!at.ocean, view.layer)); return lines; }
         // the climate: its Köppen class, temperature and rain
-        if (fin?.climate) lines.push(...finishedClimateLines(fin.climate, p[0], p[1], !!at.ocean, view.layer, view.season));
+        if (fin?.climate) lines.push(...finishedClimateLines(fin.climate, p[0], p[1], !!at.ocean, view.layer, view.season, civ));
+        if (civ && fin && !at.ocean) { const f = foodLine(fin, p[0], p[1]); if (f) lines.push(f); }
         else if (preview) lines.push(...preview());
         return lines;
     }

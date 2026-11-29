@@ -606,7 +606,7 @@ function satelliteColor(season, C, W, fin = null) {
 
 /** The hover readout's climate lines on a finished moment, at (u, v) of the map (0…1); `sea`: the picture is sea there.
  *  On the Satellite layer, the ground first: its biome, and its snow in the season shown. */
-export function finishedClimateLines(C, u, v, sea, layer = null, season = 'year') {
+export function finishedClimateLines(C, u, v, sea, layer = null, season = 'year', civ = false) {
     const R = C.raster, lines = [], W = R.w, x = Math.min(W - 1, Math.floor(u * W)), y = Math.min(R.h - 1, Math.floor(v * R.h));
     const i = sea ? -1 : landPixel(R, W, x, y), g = gridSampler(W);
     if (i >= 0 && layer === 'satellite' && R.cover) {
@@ -616,8 +616,17 @@ export function finishedClimateLines(C, u, v, sea, layer = null, season = 'year'
     if (i >= 0) {
         const K = KOPPEN_CLASSES[R.koppen[i]], [r, gg, b] = KOPPEN_RGB[R.koppen[i]];
         lines.push(`<span class="hi-label">Clima</span> <span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:rgb(${r},${gg},${b});vertical-align:middle;margin-right:4px"></span>${K.code} — ${K.name}`);
-        lines.push(`<span class="hi-label">Temp</span> ${(R.tAnnual[i] / 100).toFixed(1)} °C a year`);
-        lines.push(`<span class="hi-label">Rain</span> ${R.pAnnual[i].toLocaleString()} mm a year`);
+        const t = R.tAnnual[i] / 100;
+        if (civ) {
+            // (Generate's Civilization tab: winter and summer too, the climate grid's January and July against its year,
+            // laid on this pixel's own height; winter is January in the north, July in the south — and no rain)
+            const d = f => g(f, x, y) - g(C.T.year, x, y), north = v < 0.5;
+            const w = t + d(north ? C.T.jan : C.T.jul), s = t + d(north ? C.T.jul : C.T.jan);
+            lines.push(`<span class="hi-label">Temp</span> ${t.toFixed(1)} °C a year · ${w.toFixed(1)} °C in winter · ${s.toFixed(1)} °C in summer`);
+        } else {
+            lines.push(`<span class="hi-label">Temp</span> ${t.toFixed(1)} °C a year`);
+            lines.push(`<span class="hi-label">Rain</span> ${R.pAnnual[i].toLocaleString()} mm a year`);
+        }
     } else lines.push(`<span class="hi-label">Sea</span> ${g((C.Tsea ?? C.T).year, x, y).toFixed(1)} °C a year${g(C.ice, x, y) > 0.5 ? ' · sea ice' : ''}`);
     const line = layerLine(layer, season, C, f => g(f, x, y), i >= 0, key => (R.stats?.[key] && i >= 0 ? statValue(R.stats[key], key, i) : NaN));
     if (line) lines.unshift(line);

@@ -70,7 +70,9 @@ const piecesShown = pieceOverlay(pv.globe);
 statesOverlay.on = false;
 // (the panel's World and Civilization tabs: the Civilization tab shows the history over the map, World hides it — no
 // switch for it in the view strip: the owner, 2026-11-28)
-mountSideTabs({ onTab: civ => setHistoryOverlay(civ) });
+// (the Civilization tab's hover: no plate lines, no rain; the temperature by season and the food: the owner, 2026-11-29)
+let civTab = false;
+mountSideTabs({ onTab: civ => { civTab = civ; setHistoryOverlay(civ); } });
 // (the Regions switch: the regions' borders and names over every view; off, none of them)
 $('chkRegions').checked = regionsShown.on;
 $('chkRegions').addEventListener('change', e => { setRegionsShown(e.target.checked); if (!e.target.checked) statesOverlay.hover = -1; viewChanged('view'); });
@@ -384,7 +386,8 @@ function readout(e) {
     setHovered(editing(e) ? piece : -1);
     const dot = `<span style="color:${isOcean ? '#4af' : '#6b3'}">●</span>`, action = IS_TOUCH ? 'Tap' : 'Ctrl-click', head = [];
     const was = isOcean ? 'Ocean' : 'Land';
-    if (tools.choosing) head.push(`${dot} <b>${was}</b> plate · ${tools.area.has(piece) ? `paint kept to it · ${action} to free it` : `${action} to paint only in chosen plates`}`);
+    if (civTab && !tools.choosing && !isPending) { /* (the Civilization tab: no plate line) */ }
+    else if (tools.choosing) head.push(`${dot} <b>${was}</b> plate · ${tools.area.has(piece) ? `paint kept to it · ${action} to free it` : `${action} to paint only in chosen plates`}`);
     else if (isPending) head.push(`${dot} <b>${was} → ${isOcean ? 'Land' : 'Ocean'}</b> <span style="color:var(--gold-ink)">(pending)</span> · ${action} to undo`);
     else head.push(`${dot} <b>${was}</b> plate · ${action} to ${isOcean ? 'raise land' : 'flood'}`);
     // (the paint layer here, while it shows: js/edit-tools.js)
@@ -393,7 +396,7 @@ function readout(e) {
     // (the history under the pointer at the month shown, while its overlay is on: v2/js/history/history-layer.js)
     head.unshift(...historyLinesAt(p));
     const pr = w.present, pl = pr?.plates[pr.regionPlate[r]];
-    if (pl) {
+    if (pl && !civTab) {
         // (its speed here: the plate's rotation at this place, in Generate's frame)
         const e3 = pl.euler, xyz = w.tMesh.xyz, px = xyz[3 * r + 1], py = xyz[3 * r + 2], pz = xyz[3 * r];
         const cm = Math.hypot(e3[1] * pz - e3[2] * py, e3[2] * px - e3[0] * pz, e3[0] * py - e3[1] * px) * 6371 / 10;
@@ -401,7 +404,7 @@ function readout(e) {
         const crust = presentCrustLine(pr, r);
         if (crust) head.push(`<span class="hi-label">Crust</span> ${crust}`);
     }
-    pv.hover(pv.readoutLines({ p, fin: pv.shows(w.fin), heightKm: w.heightKm[r], head, story: w.story, rec: w.regionCell[r] }));
+    pv.hover(pv.readoutLines({ p, fin: pv.shows(w.fin), heightKm: w.heightKm[r], head, story: w.story, rec: w.regionCell[r], civ: civTab }));
 }
 function setHovered(piece) { hoveredPiece = piece; }       // (piece-overlay.js sends it on)
 pv.onPointer(readout);

@@ -360,6 +360,21 @@ const SOIL_GRADE = s => (s >= 0.75 ? 'rich' : s >= 0.5 ? 'good' : s >= 0.3 ? 'mi
 const GROUND = (slope, wet, opt) => (wet >= 0.35 ? `waterlogged${opt.raised ? ' — raised fields drain it' : ''}`
     : slope < 5 ? 'flat' : slope < 12 ? 'rolling' : slope < 30 ? `hilly${opt.terrace ? ' — terraced' : ''}` : slope < 75 ? `steep${opt.terrace ? ' — terraced' : ''}` : 'too steep to farm');
 /** The hover readout's farming lines at (u, v) of the map (0…1); `sea`: the picture is sea there. */
+/** The hover's one food line (Generate's Civilization tab): how many people a km² the land could feed here, by the Food
+ *  tab's options, as farmingLines' People line says it — or null where there's no farmland to read. */
+export function foodLine(fin, u, v) {
+    const F = fin?.raster?.farming, K = fin?.climate?.raster;
+    if (!F || !K || !hasHarvests(F)) return null;
+    const x = Math.min(F.w - 1, Math.floor(u * F.w)), i = landPixel(K, F.w, x, Math.min(F.h - 1, Math.floor(v * F.h)));
+    if (i < 0) return null;
+    const L = text => `<span class="hi-label">Food</span> ${text}`;
+    if (K.koppen[i] === KOPPEN_ID.EF) return L('none — under ice');
+    const p = {}, opt = farmOptions, r = placeAt(F, i, p, new Float64Array(2 * CROPS.length), opt, { scores: new Float64Array(STAPLES.length), foods: new Float64Array(STAPLES.length) });
+    const lv = livingAt(F, i, 90 - v * 180, u * 360 - 180, p, r, groundOf(fin), opt, {}, {});
+    const n = q => (q < 10 ? q.toFixed(q < 1 ? 2 : 1) : String(Math.round(q)));
+    return L(lv.people < 0.005 ? 'too few people to count' : `could feed ~${n(lv.people)} people a km²`);
+}
+
 export function farmingLines(fin, u, v, sea, layer = null) {
     const F = fin?.raster?.farming, K = fin?.climate?.raster;
     if (!F || !K || sea) return [];
