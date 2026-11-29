@@ -74,7 +74,7 @@ function riverside(L, c, K) {
     return fade * share * gain;
 }
 
-/** The baronies: { n, owner (per cell, −1 none), half (a river cell's other bank's barony, −1 none), river, seat, lat, lon, castle, first, way, area, cells } and the graph
+/** The baronies: { n, owner (per cell, −1 none), half (a river cell's other bank's barony, −1 none), seat, lat, lon, castle, first, way, area, cells } and the graph
  *  { off, to, days, sea } (CSR: barony b's neighbours are to[off[b]] … to[off[b + 1] − 1]). */
 export function cutBaronies(L, knobs) {
     const { n, land, castle } = L, K = knobs, CART = K.CART_KM;
@@ -196,9 +196,8 @@ export function cutBaronies(L, knobs) {
     }
     // 3. each barony's sums
     const B = {
-        // (half: a river cell's other bank's barony (−1: the cell is owner's whole); river: 1 on the cells the rivers cut
-        // along, so the map draws each split down the river's middle, its half each side the barony that bank's)
-        n: nb, owner, half, river: wall, seat: Int32Array.from(seats), lat: new Float64Array(nb), lon: new Float64Array(nb), castle: new Float64Array(nb),
+        // (half: a river cell's other bank's barony (−1: the cell is owner's whole))
+        n: nb, owner, half, seat: Int32Array.from(seats), lat: new Float64Array(nb), lon: new Float64Array(nb), castle: new Float64Array(nb),
         first: new Float64Array(nb), area: new Float64Array(nb), cells: new Float64Array(nb), way: new Uint8Array(nb),
     };
     const byWay = new Float64Array(4 * nb), seen = [];

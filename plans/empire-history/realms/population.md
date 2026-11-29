@@ -115,8 +115,7 @@ once, before the run:
         // the States regions' grow (states-view.js regionsOf): crests carry a toll, so borders run along them;
         // every river with banks (from BANK_Q) is a wall no barony grows over, so each bank is another barony's,
         // and each river cell is cut down its middle, half to each bank's barony (its people, land and bank strip;
-        // a cell with one bank, as a river's head or inside a wide one, whole to that bank) (owner, 2026-11-29);
-        // the map draws the same split (history-glsl.js histAround), so the border is the river itself, not a bank
+        // a cell with one bank, as a river's head or inside a wide one, whole to that bank) (owner, 2026-11-29)
     clamp: no barony narrower than BARONY_MIN_DAYS, none wider than BARONY_MAX_DAYS (one lord can only hold so far;
            past that a poor barony is cut anyway)
     cells with capacity ~0 (deep desert, ice, bare high mountains) belong to no barony: wilderness, passable, never held
