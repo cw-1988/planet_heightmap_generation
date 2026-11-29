@@ -133,9 +133,33 @@ says of the States places).
 - [ ] **Hover and click** read the site: its name, kind, owner, founding year, why it's there and what became of it.
 - [ ] The look follows the style guide's map pins (`docs/style-guide/`), as the States overlay already does.
 
+## First build: seats and capitals (decided 2026-11-29)
+
+The first build carries two kinds, **seats and capitals**, and is the map's alone: it reads the film the history
+already writes and changes nothing in the simulation, and the film carries no new data.
+
+- [ ] **Seats**: every barony's seat cell from `baronies.js` (`B.seat`), the barony's marker. In the chiefdom phase a
+  held seat is drawn as a small hill fort.
+- [ ] **Capitals**: for each top realm, its holder (from the film's holders and lieges), and that holder's own
+  barony's seat is the capital. It is the **current holder's** barony, not the founding barony, so the capital moves
+  when the court changes hands, as Aachen gave way to Paris. The old capital stays a seat. (The founding barony was
+  weighed and not chosen: it would leave a capital in a barony the court no longer holds.)
+- [ ] **Pins by importance**, after `states-overlay.js`: capitals always, with a larger mark and the realm's name; seats
+  as you zoom in (all of them at once, tens of thousands, would be noise).
+- [ ] **Names** from `names.js`; the hover card adds "the seat of X" or "capital of Y".
+
+What waits, and why:
+
+| Kind | Waits for |
+|---|---|
+| Market towns and cities | A town threshold and the people in each place ([population's](population.md#places-the-layer-under-the-barony) towns rules are proposed only) |
+| The clergy's houses | The [religion](../religion/README.md) module |
+| Castles, forts, towers, walls | [Fortifications](fortifications.md) |
+| Roads | Towns to join; then `roadsOf` from the States code |
+| Ruins | A fate to draw: in the first build a seat never falls, and an old capital simply stays a seat |
+
 ## Needs clarifying
 
-- How many site kinds the first build carries (settlements and seats first; houses and works with their modules).
 - Thresholds for a town and a city, the spacing per kind, the founding rates: pack knobs.
 - How much of the site list each film frame carries, against the keyframes.
 

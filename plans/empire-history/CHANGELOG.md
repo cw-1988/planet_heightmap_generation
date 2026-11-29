@@ -11,6 +11,20 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-29
 
+### Sites, the first build: seats and capitals, drawn by the map (plans only)
+
+**What changed.** [Sites](realms/sites.md#first-build-seats-and-capitals-decided-2026-11-29) gets its first build:
+two kinds, seats (every barony's seat from `baronies.js`) and capitals (the seat of each top realm's current holder's
+barony), read from the film by the map, with no change to the simulation and no new film data. Capitals are pinned
+always, seats as you zoom in, named in the hover card. Towns, houses, works, roads and ruins wait for the rules they
+need.
+
+**What we saw.** Nothing measured. Everything the two kinds need is already in the film: the seats, the holders and
+their lieges.
+
+**What it tells us.** A capital is where the court sits, not where the realm began: Aachen, then Paris. Tying it to the
+holder's barony lets it move with the court for free, and the old capital stays a place on the map.
+
 ### Sites: one layer of places on the map, the States code to reuse (plans only)
 
 **What changed.** A new plan, [sites](realms/sites.md): every place the history stands on the land is a site in a
