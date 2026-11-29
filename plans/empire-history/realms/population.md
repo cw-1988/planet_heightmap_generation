@@ -114,7 +114,9 @@ once, before the run:
     grow baronies from seeds by travel time until Σ capacity >= BARONY_PEOPLE
         // the States regions' grow (states-view.js regionsOf): crests carry a toll, so borders run along them;
         // every river with banks (from BANK_Q) is a wall no barony grows over, so each bank is another barony's,
-        // and each river cell joins the side that borders it most (owner, 2026-11-29)
+        // and each river cell joins the side that borders it most (owner, 2026-11-29); the map splits each river
+        // cell down the river's middle, each half the bank's barony (history-glsl.js histAround), so the border
+        // is the river itself, not a bank
     clamp: no barony narrower than BARONY_MIN_DAYS, none wider than BARONY_MAX_DAYS (one lord can only hold so far;
            past that a poor barony is cut anyway)
     cells with capacity ~0 (deep desert, ice, bare high mountains) belong to no barony: wilderness, passable, never held

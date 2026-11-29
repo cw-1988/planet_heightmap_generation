@@ -169,7 +169,9 @@ export function cutBaronies(L, knobs) {
     }
     // 3. each barony's sums
     const B = {
-        n: nb, owner, seat: Int32Array.from(seats), lat: new Float64Array(nb), lon: new Float64Array(nb), castle: new Float64Array(nb),
+        // (river: 1 on the cells the rivers cut along, so the map splits each down the river's middle, its half each
+        // side the barony that bank's; owner, 2026-11-29: "cut those left out baronies just in half along their spine")
+        n: nb, owner, river: wall, seat: Int32Array.from(seats), lat: new Float64Array(nb), lon: new Float64Array(nb), castle: new Float64Array(nb),
         first: new Float64Array(nb), area: new Float64Array(nb), cells: new Int32Array(nb), way: new Uint8Array(nb),
     };
     const byWay = new Float64Array(4 * nb), seen = [];

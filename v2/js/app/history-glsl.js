@@ -1,6 +1,7 @@
 // (fork addition) Generate's History overlay (v2/js/history/history-layer.js, GlobeView.setHistoryGrid): the realms of the
 // month shown, drawn by the shader over the picture and its zoomed-in tiles, as the plate edits are (piece-glsl.js).
-// uHistId: the barony + 1 under each texel of the history's grid (RGB, 0: none; the first row the south) — sent once a
+// uHistId: the barony + 1 under each texel of the history's grid (RGB, 0: none; A 255 a river cell, split down the
+// river's middle between the banks: histAround; the first row the south) — sent once a
 // history; uHistState's first rows (the fill): a texel per barony, RGB its free realm's colour (sRGB), A 255 where it is held (0: no one's);
 // its next as many (the hold): a texel per barony, RGB its holder + 1 — both sent again as the month shown moves, a few hundred KB.
 // uHistSize: the grid's width and height, the baronies' width and rows. Painted into the picture instead, each new month
@@ -72,10 +73,29 @@ vec2 histNames(vec2 tc) {
     }
     return res;
 }
-float histId(vec2 i) {
+vec2 histIdR(vec2 i) {                                             // (the barony there, and 1 on a river cell)
     i.x = mod(i.x, uHistSize.x); i.y = clamp(i.y, 0.0, uHistSize.y - 1.0);
-    vec3 k = floor(textureLod(uHistId, (i + 0.5) / uHistSize.xy, 0.0).rgb * 255.0 + 0.5);
-    return k.r + 256.0 * k.g + 65536.0 * k.b - 1.0;
+    vec4 k = floor(textureLod(uHistId, (i + 0.5) / uHistSize.xy, 0.0) * 255.0 + 0.5);
+    return vec2(k.r + 256.0 * k.g + 65536.0 * k.b - 1.0, step(127.5, k.a));
+}
+float histId(vec2 i) { return histIdR(i).x; }
+// (the four texels a place takes its barony from, and their weights. A river cell is split down the river's middle,
+// each half the bank's barony (owner, 2026-11-29: "cut those left out baronies just in half along their spine"): its
+// texels weigh nothing while a bank's is among the four, so the border lies halfway between the banks' texels, on the
+// river; where all four are river (a river two cells wide), the four corners of the ring round them, weighed over its
+// three texels' span; where those are river too, the cells' own baronies (baronies.js joins each to a bank).)
+void histAround(vec2 i, vec2 f, out vec4 id, out vec4 w) {
+    vec2 A = histIdR(i), B = histIdR(i + vec2(1.0, 0.0)), C = histIdR(i + vec2(0.0, 1.0)), D = histIdR(i + vec2(1.0, 1.0));
+    id = vec4(A.x, B.x, C.x, D.x);
+    w = vec4((1.0 - f.x) * (1.0 - f.y), f.x * (1.0 - f.y), (1.0 - f.x) * f.y, f.x * f.y);
+    vec4 riv = vec4(A.y, B.y, C.y, D.y);
+    if (dot(riv, vec4(1.0)) < 0.5) return;
+    vec4 bank = w * (1.0 - riv);
+    if (dot(bank, vec4(1.0)) > 0.0) { w = bank; return; }
+    vec2 E = histIdR(i - 1.0), F = histIdR(i + vec2(2.0, -1.0)), G = histIdR(i + vec2(-1.0, 2.0)), H = histIdR(i + 2.0);
+    vec2 g = (f + 1.0) / 3.0;
+    vec4 wo = vec4((1.0 - g.x) * (1.0 - g.y), g.x * (1.0 - g.y), (1.0 - g.x) * g.y, g.x * g.y) * (1.0 - vec4(E.y, F.y, G.y, H.y));
+    if (dot(wo, vec4(1.0)) > 0.0) { id = vec4(E.x, F.x, G.x, H.x); w = wo; }
 }
 // (the fills in the state texture's first uHistSize.w rows, the holders in the next as many: one texture for both,
 // a fragment shader having 16 at most)
@@ -146,8 +166,9 @@ float histLinePx(float m, float px) { return min(px, 1.0) * histLineW(m, 0.5 * m
 vec3 withHistory(vec3 base, vec2 tc) {
     if (uHistOn < 0.5) return base;
     vec2 p = vec2(fract(tc.x), tc.y) * uHistSize.xy - 0.5, i = floor(p), f = p - i;
-    float a = histId(i), b = histId(i + vec2(1.0, 0.0)), c = histId(i + vec2(0.0, 1.0)), d = histId(i + vec2(1.0, 1.0));
-    vec4 w = vec4((1.0 - f.x) * (1.0 - f.y), f.x * (1.0 - f.y), (1.0 - f.x) * f.y, f.x * f.y);
+    vec4 ids, w;
+    histAround(i, f, ids, w);
+    float a = ids.x, b = ids.y, c = ids.z, d = ids.w;
     vec4 fa = histFill(a), fb = histFill(b), fc = histFill(c), fd = histFill(d);
     vec2 R = histMajority(vec4(histKey(fa), histKey(fb), histKey(fc), histKey(fd)), w);
     vec2 H = histMajority(vec4(histHold(a), histHold(b), histHold(c), histHold(d)), w);

@@ -30,7 +30,7 @@ self.onmessage = ({ data }) => {
 async function go({ B, L, pack, seed }) {
     if (!B) {
         B = cutBaronies(L, pack.knobs);
-        self.postMessage({ type: 'baronies', n: B.n, owner: B.owner, lat: B.lat, lon: B.lon, graph: { off: B.graph.off, to: B.graph.to, days: B.graph.days } });
+        self.postMessage({ type: 'baronies', n: B.n, owner: B.owner, river: B.river, lat: B.lat, lon: B.lon, graph: { off: B.graph.off, to: B.graph.to, days: B.graph.days } });
     }
     let fromM = 0, fromC = 0, fromK = 0, fromP = 0;
     const tally = makeTally();

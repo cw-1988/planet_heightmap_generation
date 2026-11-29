@@ -127,11 +127,12 @@ async function start(fin, seed) {
                 r.nw.onerror = () => { r.namesBusy = false; };
                 r.nw.postMessage({ type: 'grid', owner: d.owner, w: r.w, h: r.h });
             }
-            // (the barony + 1 under each texel, the first row the south, as the shader reads it)
-            const { w, h } = r, own = d.owner, grid = r.grid = new Uint8Array(4 * w * h);
+            // (the barony + 1 under each texel, the first row the south, as the shader reads it; A 255 on a river cell,
+            // which the shader splits down its middle between the banks' baronies: HISTORY_GLSL histAround)
+            const { w, h } = r, own = d.owner, riv = d.river, grid = r.grid = new Uint8Array(4 * w * h);
             for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-                const b = own[y * w + x] + 1, k = 4 * ((h - 1 - y) * w + x);
-                grid[k] = b & 255; grid[k + 1] = (b >> 8) & 255; grid[k + 2] = b >> 16;
+                const c = y * w + x, b = own[c] + 1, k = 4 * ((h - 1 - y) * w + x);
+                grid[k] = b & 255; grid[k + 1] = (b >> 8) & 255; grid[k + 2] = b >> 16; grid[k + 3] = riv && riv[c] ? 255 : 0;
             }
             const rows = Math.max(1, Math.ceil(d.n / SW));
             r.fill = new Uint8Array(4 * SW * rows); r.hold = new Uint8Array(4 * SW * rows);
