@@ -13,7 +13,7 @@
 // In the Cultures layer (the culture module on) uHistHold's A is instead 1 + the pattern of the barony's people
 // (cultures/README.md, "Seeing cultures"): colour the realm, pattern the people, tone on tone — the pattern a darker
 // shade of the realm's own colour, picked by the corners' majority of peoples, so a culture line inside a realm is as
-// smooth as a border. There the lines change too: only a people's border is drawn, thin (1.5 px), and a realm's
+// smooth as a border. There the lines change too: only a people's border is drawn, thin (1.5 px), and none between a people and its daughter (the two patterns of one pair), and a realm's
 // only where two realms of one colour meet, as the colours already part realms and only the pattern parts peoples (owner, 2026-11-29).
 // uHistLines: the Cultures layer's line widths in px, x where two realms of one colour meet, y a people's, both 1.5
 // (owner, 2026-11-29: no width control); under 1 px a line fades rather than thins. uHistLineCol: every line's one colour (sRGB) and opacity,
@@ -106,8 +106,10 @@ vec3 withHistory(vec3 base, vec2 tc) {
     bool tone = uHistStripe.x > 1.5;
     vec4 pk = vec4(histStripe(a), histStripe(b), histStripe(c), histStripe(d));
     vec2 P = histMajority(pk, w);
-    // (the peoples' line: the majority among the held corners only, so a coast or unheld land draws no culture line)
-    vec2 Pc = histMajority(pk, w * vec4(step(0.5, fa.a), step(0.5, fb.a), step(0.5, fc.a), step(0.5, fd.a)));
+    // (the peoples' line: the majority among the held corners only, so a coast or unheld land draws no culture line;
+    // keyed on the pattern's pair (1 + pattern: 1 and 2 one pair, 3 and 4 the next), so a people and its daughter, the
+    // other pattern of one pair, draw no line: the pattern's change already parts them (owner, 2026-11-29))
+    vec2 Pc = histMajority(floor((pk + 1.0) * 0.5), w * vec4(step(0.5, fa.a), step(0.5, fb.a), step(0.5, fc.a), step(0.5, fd.a)));
     float lineR = histLine(R.y), lineC = histLinePx(Pc.y, uHistLines.y);
     // (fill's A: 129 + the free realm mod 126, so two realms of one colour that touch (all ten round one: rare) still
     // part: a hairline where the realm changes but the colour doesn't)

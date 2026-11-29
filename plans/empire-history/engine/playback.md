@@ -173,9 +173,12 @@ opens it as a sheet.
 - [x] **The barony:** its name, and "first settled by" its first people ([names](../cultures/README.md#names-the-first-build-decided-2026-11-29)).
 - [x] **The realm:** its name; a vassal's line adds "vassal of" its liege, and the top realm when that is another.
   Unheld land says so.
-- [x] **The people:** its name, and how close the barony's speech is to its court's, in words from the culture gap
+- [x] **The people:** first how many live in the barony, to two figures ("~1,200"), then its name, and how close the barony's speech is to its court's, in words from the culture gap
   (`cultureGap`): *the court's own speech* (under ⅓), *a dialect* (under ⅔), *a far dialect* (under 1), *another
   tongue* (another people). Words, not the number: the gap is a placeholder scale.
+  The count rides the film as (POP − b, people) pairs, only when a barony's people have moved by a tenth since the
+  film last showed them, or to or from none (`POP_STEP`, `showPeople` in film.js), so the film stays small (owner,
+  2026-11-29: "the people numbers in a barony, that isnt in the infobox").
 - [x] **Mood:** the people's meter and the lords', each in words (*content*, *uneasy*, *angry*, *in revolt* at ≤ −80,
   where war.js reads revolt; the other bands are placeholders).
 - [x] **Off with the module:** a line whose module is off isn't shown (no people line without culture).

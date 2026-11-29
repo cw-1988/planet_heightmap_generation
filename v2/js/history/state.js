@@ -13,7 +13,7 @@ const F64 = ['people', 'room', 'gPeople', 'gRoom', 'lords', 'shame', 'spoils', '
 const U8 = ['alive', 'dirty'];
 const BAR_F64 = ['people'];
 const BAR_F32 = ['pH', 'lH', 'expTax', 'expFood', 'expSpoils', 'food', 'distH', 'distC', 'lx', 'ly'];
-const BAR_I32 = ['settled', 'holder', 'from', 'next', 'prev', 'cult', 'mood'];   // (mood: the meters as the film last showed them, film.js)
+const BAR_I32 = ['settled', 'holder', 'from', 'next', 'prev', 'cult', 'mood', 'pop'];   // (mood: the meters as the film last showed them; pop: the people, film.js)
 /** Each culture's row in st.cultures (cultures/README.md): the month it was born, its parent (-1: a seeded people) and
  *  the barony it was born at. */
 export const CULTURE_ROW = 3;
@@ -43,7 +43,7 @@ export function makeState(B, pack, seed) {
         bar: {}, R: { n: 0, size: 0 },
         heap: new Heap(1 << 12), src: new List(), dst: new List(), waiting: new List(),
         chronicle: new List(), changed: new List(), mark: new Uint8Array(n), lieged: new List(),
-        cultures: new List(), cultMoved: new List(), moodMoved: new List(),   // (cultMoved / moodMoved: baronies whose culture / shown mood changed this month, for the film)
+        cultures: new List(), cultMoved: new List(), moodMoved: new List(), popMoved: new List(),   // (cultMoved / moodMoved / popMoved: baronies whose culture / shown mood / shown people changed this month, for the film)
         on: Object.fromEntries(Object.entries(pack.modules).map(([k, v]) => [k, v > 0])),
     };
     for (const f of BAR_F64) st.bar[f] = new Float64Array(n);
@@ -184,7 +184,7 @@ export function restore(st, s) {
     put(st.chronicle, s.chronicle); put(st.cultures, s.cultures);
     if (st.heap.k.length < s.heap.k.length) { st.heap.k = new Float64Array(s.heap.k.length); st.heap.v = new Int32Array(s.heap.k.length); }
     st.heap.k.set(s.heap.k); st.heap.v.set(s.heap.v); st.heap.n = s.heap.k.length;
-    st.changed.n = 0; st.mark.fill(0); st.lieged.n = 0; st.cultMoved.n = 0; st.moodMoved.n = 0;
+    st.changed.n = 0; st.mark.fill(0); st.lieged.n = 0; st.cultMoved.n = 0; st.moodMoved.n = 0; st.popMoved.n = 0;
 }
 
 /** A 32-bit hash of the whole state (the determinism checks compare these). */

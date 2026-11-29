@@ -6,6 +6,7 @@
 
 import { PHASES, MODULES } from './registry.js';
 import { what } from './roll.js';
+import { showPeople } from './film.js';
 
 const CHUNK = 4096;
 
@@ -30,10 +31,11 @@ export function chunks(ctx, n, f) {
 export function tick(st, phases, ctx) {
     // the last month's changes (the film has read them) are cleared first, so whatever came before the first month is too
     for (let i = 0; i < st.changed.n; i++) st.mark[st.changed.a[i]] = 0;
-    st.changed.n = 0; st.lieged.n = 0; st.cultMoved.n = 0; st.moodMoved.n = 0;
+    st.changed.n = 0; st.lieged.n = 0; st.cultMoved.n = 0; st.moodMoved.n = 0; st.popMoved.n = 0;
     for (const list of phases) for (const { m, every, offset } of list) {
         if ((st.m + offset) % every) continue;
         m.run(st, ctx, every / 12);
     }
+    showPeople(st);
     st.m++;
 }

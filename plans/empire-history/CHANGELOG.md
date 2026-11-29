@@ -11,6 +11,20 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-29
 
+### The hover shows a barony's people; no line between a people and its daughter; numerals without a cap (the run unchanged)
+
+**What changed.** The film carries each barony's people as (POP − b, people) pairs, shown again only when the count
+moves by a tenth or to or from none (`showPeople`, `POP_STEP` in film.js; the shown count is the state's `bar.pop`, so
+a replay from a keyframe matches). The hover's People line opens with it, to two figures ("~1,200 · Zisfe · the
+court's own speech"). The shader keys the people line on the pattern's pair, so a daughter people draws no line against
+its parent. A realm's numeral counts on past XX ("Varnek XXIV"), where it stopped at "XX+".
+
+**What we saw.** Nothing measured. The owner asked for the people numbers in the hover, and found the line between a
+people and its subculture needless: the pattern's change already shows the small difference.
+
+**What it tells us.** Nothing about realms; a readout and drawing change. The run's choices are untouched (`bar.pop`
+is read by nothing in the sim).
+
 ### Sites: tiers by people, roles on top; the capital at the ruler's best seat (plans only)
 
 **What changed.** In [sites](realms/sites.md#tiers-by-people-roles-on-top-decided-2026-11-29) a settlement's tier is

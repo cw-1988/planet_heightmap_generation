@@ -7,6 +7,8 @@
 // gap's to its holder's court. The meters move every few months in every barony, so a mood goes on the film only when a
 // word changes (meters.js); numbers would cost the film ten times all else (2026-11-29: 9.2 million pairs in 1,500 years
 // at steps of 5, against 0.8 million for holders, lieges and cultures).
+// A barony's people as the readout shows them is (POP − b, people): the count grows a little every month, so it goes on
+// the film only when it has moved by a tenth since the film last showed it (POP_STEP), or to or from none.
 
 import { List, topsOf } from './state.js';
 
@@ -14,6 +16,19 @@ import { List, topsOf } from './state.js';
 export const CULT = -0x40000000;
 /** The film's mood pairs start here (a barony b's is MOOD − b), far below any culture pair. */
 export const MOOD = -0x60000000;
+/** The film's people pairs start here (a barony b's is POP − b), far below any mood pair. */
+export const POP = -0x70000000;
+/** How far a barony's people move before the film shows them again: by a tenth either way. */
+export const POP_STEP = 1.1;
+/** The month's people onto st.bar.pop: each barony whose count moved by POP_STEP since the film last showed it, or to
+ *  or from none, joins st.popMoved. Part of the state (not the film), so a history replayed from a keyframe matches. */
+export function showPeople(st) {
+    const P = st.bar.people, S = st.bar.pop;
+    for (let b = 0; b < P.length; b++) {
+        const p = Math.max(0, Math.round(P[b])), s = S[b];
+        if (p === 0 ? s > 0 : (s <= 0 || p > s * POP_STEP || p * POP_STEP < s)) { S[b] = p; st.popMoved.push(b); }
+    }
+}
 /** A mood as the readout words it (playback.md, "The hover readout"): each meter's band (0 content, 1 uneasy, 2 angry,
  *  3 in revolt, from its revolt band's edge `edge`: angry from half of it) and the speech gap's (0 the court's own speech,
  *  1 a dialect, 2 a far dialect, 3 another tongue; NO_GAP: none, the culture module off). A band moves only once the
@@ -42,19 +57,20 @@ export function makeFilm() { return { off: new List(1 << 14), data: new List(1 <
 /** The month just stepped: its changes onto the film. */
 export function record(film, st) {
     film.off.push(film.data.n);
-    const c = st.changed, H = st.bar.holder, v = st.lieged, L = st.R.liege, u = st.cultMoved, C = st.bar.cult, w = st.moodMoved, M = st.bar.mood;
+    const c = st.changed, H = st.bar.holder, v = st.lieged, L = st.R.liege, u = st.cultMoved, C = st.bar.cult, w = st.moodMoved, M = st.bar.mood, q = st.popMoved, Q = st.bar.pop;
     for (let i = 0; i < c.n; i++) { const b = c.a[i]; film.data.push(b, H[b]); }
     for (let i = 0; i < v.n; i++) { const r = v.a[i]; film.data.push(-1 - r, L[r]); }
     for (let i = 0; i < u.n; i++) { const b = u.a[i]; film.data.push(CULT - b, C[b]); }
     for (let i = 0; i < w.n; i++) { const b = w.a[i]; film.data.push(MOOD - b, M[b]); }
+    for (let i = 0; i < q.n; i++) { const b = q.a[i]; film.data.push(POP - b, Q[b]); }
 }
 
-/** The political map at a keyframe: { holder, liege, cult, mood, n } (copies, played forward by playTo). */
+/** The political map at a keyframe: { holder, liege, cult, mood, pop, n } (copies, played forward by playTo). */
 export function mapOf(key) {
     const liege = new Int32Array(Math.max(1024, key.Rn * 2)).fill(-1);
     liege.set(key.R.liege);
     const none = () => new Int32Array(key.bar.holder.length).fill(-1);
-    return { holder: key.bar.holder.slice(), liege, cult: key.bar.cult ? key.bar.cult.slice() : none(), mood: key.bar.mood ? key.bar.mood.slice() : none(), n: key.Rn };
+    return { holder: key.bar.holder.slice(), liege, cult: key.bar.cult ? key.bar.cult.slice() : none(), mood: key.bar.mood ? key.bar.mood.slice() : none(), pop: key.bar.pop ? key.bar.pop.slice() : none(), n: key.Rn };
 }
 /** The map at the start of month m, from `map` (the map at the start of month `from`), played forward. */
 export function playTo(film, map, from, m) {
@@ -63,6 +79,7 @@ export function playTo(film, map, from, m) {
         for (let i = film.off.a[k]; i < end; i += 2) {
             const a = film.data.a[i], x = film.data.a[i + 1];
             if (a >= 0) { map.holder[a] = x; if (x >= map.n) grow(map, x + 1); }
+            else if (a <= POP) map.pop[POP - a] = x;
             else if (a <= MOOD) map.mood[MOOD - a] = x;
             else if (a <= CULT) map.cult[CULT - a] = x;
             else { const r = -1 - a; grow(map, Math.max(r, x) + 1); map.liege[r] = x; }

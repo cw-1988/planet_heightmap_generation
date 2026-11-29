@@ -14,7 +14,9 @@ const SIMPLE = ['a', 'e', 'i', 'o', 'u', 'a', 'e', 'o'], VOWELS = ['a', 'e', 'i'
 const CODAS = ['n', 'r', 'l', 's', 'm', 'k', 't', 'th', 'nd', 'rk', 'sh', 'x', 'ng', 'rn', 'st', 'z', 'ld', 'ch'];
 const ENDS = ['ia', 'or', 'en', 'heim', 'ar', 'eth', 'avo', 'ul', 'esh', 'mar', 'ost', 'ika', 'and', 'un', 'ir', 'ac',
     'ova', 'gard', 'ium', 'at', 'an', 'ek', 'wy', 'oth'];
-const ROMAN = ['', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XX+'];
+// (n in Roman numerals, with no cap: owner, 2026-11-29, the realms of one seat counted on past XX)
+const RN = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+function roman(n) { let s = ''; for (const [v, r] of RN) while (n >= v) { s += r; n -= v; } return s; }
 const KEEP = { on: 9, v: 2, co: 5 };   // (v: the vowels beyond the plain three every set has)
 
 function hash(a, b, c) {
@@ -96,7 +98,7 @@ export function makeNames(seed, swaps, cults, firstCult, realmHome, realmNth) {
             const b = realmHome(r);
             if (b < 0) return `Realm ${r}`;
             const k = realmNth ? realmNth(r) : 0;
-            return k > 0 ? `${api.barony(b)} ${ROMAN[Math.min(k, ROMAN.length - 1)]}` : api.barony(b);
+            return k > 0 ? `${api.barony(b)} ${roman(k + 1)}` : api.barony(b);
         },
     };
     return api;

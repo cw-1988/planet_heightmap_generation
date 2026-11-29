@@ -3,7 +3,7 @@
 //   - with every module's chunks walked backwards (decide, then join): the same hash;
 //   - with every empty module switched on: the same hash;
 //   - from a keyframe on: the same hash as the straight run;
-//   - the film played from the first keyframe: the same map as the last month's, its cultures and moods too;
+//   - the film played from the first keyframe: the same map as the last month's, its cultures, moods and people too;
 //   - on another seed: a different hash.
 // Silent when clean; prints each failure and exits 1 otherwise.
 //
@@ -48,10 +48,11 @@ if (stateHash(replayTo(B, pack, seed, key, months)) !== h) bad.push('the run fro
 // the film, from the first keyframe to the end
 const played = playTo(base.film, mapOf(base.keys[0]), base.keys[0].m, months), last = mapOf(snapshot(base.st));
 const map = topsOn(played), end = topsOn(last);
-let off = 0, offC = 0, offM = 0;
-for (let b = 0; b < map.length; b++) { if (map[b] !== end[b]) off++; if (played.cult[b] !== last.cult[b]) offC++; if (played.mood[b] !== last.mood[b]) offM++; }
+let off = 0, offC = 0, offM = 0, offP = 0;
+for (let b = 0; b < map.length; b++) { if (map[b] !== end[b]) off++; if (played.cult[b] !== last.cult[b]) offC++; if (played.mood[b] !== last.mood[b]) offM++; if (played.pop[b] !== last.pop[b]) offP++; }
 if (off) bad.push(`the film played to the end differs from the last map in ${off} baronies`);
 if (offC) bad.push(`the film's cultures played to the end differ from the last map's in ${offC} baronies`);
 if (offM) bad.push(`the film's moods played to the end differ from the last map's in ${offM} baronies`);
+if (offP) bad.push(`the film's people played to the end differ from the last map's in ${offP} baronies`);
 
 if (bad.length) { for (const b of bad) console.log(b); process.exit(1); }

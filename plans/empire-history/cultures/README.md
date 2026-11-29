@@ -316,6 +316,11 @@ several colours; one realm over many peoples, as one colour with several pattern
 - **The cost, accepted:** sister peoples look more alike than strangers, so a border between them reads more faintly.
   The touching rule still keeps their patterns apart, and the card names both. When the parent's pair is taken
   nearby, the daughter takes another pair.
+- **No people line inside a pair** (owner, 2026-11-29: "a subculture within a culture probably doesnt need a culture
+  border as it already shows its minor difference in the pattern change"). The shader keys the people line on the
+  pair, not the pattern, so a people and its daughters draw none between them; the pattern's change is the only mark.
+  Unrelated neighbours never share a pair (the rule above), except when every pair is taken round a people, rare,
+  where two strangers in one pair then lose their line too.
 
 ## Names: the first build (decided 2026-11-29)
 
@@ -335,7 +340,7 @@ Names come before the [hover readout](../engine/playback.md#the-hover-readout-co
   (`RENAME` waits for towns founded and seats moved).
 - [x] **A realm takes its seat's name** when it is founded and keeps it for its life, even if the seat later moves or
   falls (built: its first barony, the seat for a seeded realm; a later realm founded on the same barony takes a
-  numeral, "Varnek II"). No rank word yet: "Varnek", not "the Duchy of Varnek". The rank word comes with the title ladder
+  numeral, "Varnek II", with no cap: owner, 2026-11-29, past "XX+" on to "XXIV" and beyond). No rank word yet: "Varnek", not "the Duchy of Varnek". The rank word comes with the title ladder
   ([titles](titles.md), the flavours); a word picked by size alone would claim a rank the history doesn't model.
 - [x] **Names are seeded, not stored rolls:** a name is a function of the history seed, the people's sound set and the
   barony or realm, so the same history always names the same way; nothing is stored, the sets are made on the page

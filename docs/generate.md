@@ -575,7 +575,7 @@ years and then barely changes.
   third of each the second colour; where a cell is under a few pixels the pattern fades into the two colours' mix.
   Under the card's **Layers** (folded), **Cultures** (or **Flags**, with the Culture module off) and **None** pick what
   the pattern shows (None: the colours and lines only), **Size** sets a cell's size (10–300 km) and **Weight** how much
-  of each cell the pattern covers (15–60 %; checks and lozenges are always half); **Realm lines** (0–4 px) and **People lines** (0–10 px) set the widths of the lines between realms of one people and between peoples (both 1.5 px by default); **Line colour** (the ink by default; **Ink** puts it back) draws every line
+  of each cell the pattern covers (15–60 %; checks and lozenges are always half); **Realm lines** (0–4 px) and **People lines** (0–10 px) set the widths of the lines between realms of one people and between peoples (both 1.5 px by default; no line falls between a people and the daughter people that split from it, as the pattern's change already parts them); **Line colour** (the ink by default; **Ink** puts it back) draws every line
   in one colour, never the realm's own, and **Line opacity** (0–100 %, full by default) how strongly; all change the
   map at once, mid-run,
   with no run again.
@@ -592,7 +592,7 @@ years and then barely changes.
     pattern as a swatch and the people it split from. Realms, peoples and baronies have names: each people has its own
     sounds (a people that splits off keeps most of its parent's), a barony is named by its first settlers and keeps the
     name, and a realm takes the name of the barony it was founded on (a later realm founded there gets a numeral,
-    "Varnek II"). The census, the chronicle and the hover use them.
+    "Varnek II", counting on with no cap: "Varnek XXIV"). The census, the chronicle and the hover use them.
   - **Chronicle** (a foldout, open at first): the latest entries, newest first; click one to jump to it. Its chips pick the kinds shown (Founded,
     off at first; Rose up, baronies in revolt breaking away; Conquered, a realm losing its last barony to a conqueror
     or to rebels; Broke free, a vassal winning its freedom, its lords in revolt or grown stronger than its liege; Beaten
@@ -641,8 +641,9 @@ years and then barely changes.
   - **History seed** and **Run again**: the same planet with another history.
   - **Hide the history** turns the switch off (the card stays, offering Show the history).
 - **The hover** (the world readout's first lines while the history shows, at the month drawn; a tap on a phone):
-  the barony's name and its first settlers; its realm, with "vassal of" its liege and the top realm; with the Culture
-  module, its people and how close its speech is to its court's (the court's own speech, a dialect, a far dialect,
+  the barony's name and its first settlers; its realm, with "vassal of" its liege and the top realm; its people: first
+  how many (to two figures, as the film last showed them: it shows a barony's count again when it moves by a tenth),
+  then with the Culture module who they are and how close its speech is to its court's (the court's own speech, a dialect, a far dialect,
   another tongue); and the mood of its people and its lords (content, uneasy, angry, in revolt).
 - **Not yet**: clicking a realm on the planet; export.
 

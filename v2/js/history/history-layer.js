@@ -87,7 +87,7 @@ function append(list, a, add = 0) {
     if (add) for (let i = 0; i < a.length; i++) list.a[list.n + i] = a[i] + add; else list.a.set(a, list.n);
     list.n += a.length;
 }
-const cloneMap = M => ({ holder: M.holder.slice(), liege: M.liege.slice(), cult: M.cult.slice(), mood: M.mood.slice(), n: M.n });
+const cloneMap = M => ({ holder: M.holder.slice(), liege: M.liege.slice(), cult: M.cult.slice(), mood: M.mood.slice(), pop: M.pop.slice(), n: M.n });
 
 async function start(fin, seed) {
     stop();
@@ -584,6 +584,12 @@ const setHTML = (el, h) => { if (el.dataset.html !== h) { el.innerHTML = h; el.d
 // (the film keeps the mood as these words' bands, film.js; a meter is in revolt past its revolt band's edge, revolt.js)
 const GAP_WORDS = ["the court's own speech", "a dialect of the court's", "a far dialect of the court's", "another tongue than the court's"];
 const MOOD_WORDS = ['content', 'uneasy', 'angry', 'in revolt'];
+/** A count of people as the readout gives it: two figures, since the film keeps it only to a tenth (film.js, POP_STEP). */
+function aboutPeople(p) {
+    if (p < 100) return String(p);
+    const f = 10 ** (Math.floor(Math.log10(p)) - 1);
+    return '~' + (Math.round(p / f) * f).toLocaleString('en-US');
+}
 /** The history's lines for a place [u, v] (u from −180° east, v from the north), or [] when the history isn't drawn there. */
 export function historyLinesAt(uv) {
     const r = run;
@@ -599,8 +605,11 @@ export function historyLinesAt(uv) {
     for (let i = 0; i < 64 && map.liege[t] >= 0; i++) t = map.liege[t];
     const lg = map.liege[h];
     out.push(L('Realm', `${esc(N.realm(h))}${lg >= 0 ? `, vassal of ${esc(N.realm(lg))}${t !== lg ? `, under ${esc(N.realm(t))}` : ''}` : ''}`));
-    const md = unpackMood(map.mood[b]), c = map.cult[b];
-    if (r.cultureOn && c >= 0) out.push(L('People', `${esc(N.people(c))}${md && md.gap !== NO_GAP ? ` · ${GAP_WORDS[md.gap]}` : ''}`));
+    const md = unpackMood(map.mood[b]), c = map.cult[b], pp = map.pop[b], folk = [];
+    // (first how many, as the film last showed them, then who they are and how far their speech is from the court's)
+    if (pp >= 0) folk.push(aboutPeople(pp));
+    if (r.cultureOn && c >= 0) folk.push(esc(N.people(c)) + (md && md.gap !== NO_GAP ? ` · ${GAP_WORDS[md.gap]}` : ''));
+    if (folk.length) out.push(L('People', folk.join(' · ')));
     if (md) out.push(L('Mood', `people ${MOOD_WORDS[md.people]} · lords ${MOOD_WORDS[md.lords]}`));
     return out;
 }
