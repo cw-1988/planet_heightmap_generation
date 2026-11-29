@@ -269,6 +269,12 @@ intensive Neolithic plots), so the first techniques' cap is that potential × `F
 about 4 people a km² where the plough era holds about 40, as Linear Pottery regions held about 5–10 and the land
 between much less. Later techniques raise the share. The barony cut still counts the castle-era potential.
 
+**The riverbanks: `BANK_KM` (decided 2026-11-29).** A river's water table and silt water gardens on its banks with no
+technique, so a strip each side of a river (`BANK_KM`, 1.5 km, range 0.5–3, at 100 m³/s, × (q / 100)^0.4 downstream;
+none below `BANK_Q`, 5 m³/s, fading in up to twice that) feeds at the first techniques as the land does watered, its
+castle-era potential. Settlers take these baronies first (the spreading stub sends each source's settlers to its
+richest empty neighbour). Not flood farming, which stays a later technique.
+
 - [ ] Which techniques raise `FIELD_SHARE`, and by how much (the plough, draught oxen, iron axes; the tech tree).
 - [ ] The other half of the early surplus of people: every seed farms from the start. The foragers module (above)
   keeps most land with foragers until farming reaches it.

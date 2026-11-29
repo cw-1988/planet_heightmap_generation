@@ -58,6 +58,22 @@ function around(L, c, f) {
     if (y < h - 1) { const dg = Math.hypot((ew + L.colKm[y + 1]) / 2, ns), u = (y + 1) * w; f(u + x, ns); f(u + xr, dg); f(u + xl, dg); }
 }
 
+/** The people a cell's riverbank adds at the first techniques: a strip each side of a river (BANK_KM wide at 100 m³/s,
+ *  × (q / 100)^0.4 as a valley widens downstream, fading in from BANK_Q to twice it), where the river's water table and
+ *  silt water the gardens with no technique at all, so it feeds as the land does watered (its castle-era potential,
+ *  which has the river's water led onto it). The strip's share of the cell is its width over the cell's side, so it
+ *  is the same land at every grid size. Owner, 2026-11-29: settlers should take the riverbanks first, "because plants
+ *  grow there the best" (not flood farming, a later technique). */
+function riverside(L, c, K) {
+    const q = L.flow[c];
+    if (!(q >= K.BANK_Q) || !L.land[c]) return 0;
+    const gain = L.castle[c] - L.first[c];
+    if (!(gain > 0)) return 0;
+    const fade = Math.min(1, (q - K.BANK_Q) / K.BANK_Q), half = K.BANK_KM * (q / 100) ** 0.4;
+    const share = Math.min(1, 2 * half / Math.sqrt(L.area[(c / L.w) | 0]));
+    return fade * share * gain;
+}
+
 /** The baronies: { n, owner (per cell, −1 none), seat, lat, lon, castle, first, way, area, cells } and the graph
  *  { off, to, days, sea } (CSR: barony b's neighbours are to[off[b]] … to[off[b + 1] − 1]). */
 export function cutBaronies(L, knobs) {
@@ -130,8 +146,10 @@ export function cutBaronies(L, knobs) {
     for (let c = 0; c < n; c++) {
         const b = owner[c];
         if (b < 0) continue;
-        B.castle[b] += castle[c]; B.first[b] += L.first[c]; B.area[b] += L.area[(c / L.w) | 0]; B.cells[b]++;
+        const bank = riverside(L, c, K);
+        B.castle[b] += castle[c]; B.first[b] += L.first[c] + bank; B.area[b] += L.area[(c / L.w) | 0]; B.cells[b]++;
         byWay[4 * b + L.firstWay[c]] += L.first[c] + 1e-9 * castle[c];
+        byWay[4 * b + 1] += bank;
     }
     for (let b = 0; b < nb; b++) {
         const s = seats[b];

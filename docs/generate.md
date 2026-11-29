@@ -633,7 +633,7 @@ years and then barely changes.
     realm, while a vassal of the same people is held a little farther.
     A module with several features (War) folds them under **Features**. Under a module or feature, a folded **Settings** list holds its knobs as sliders (`KNOBS` in
     `v2/js/history/registry.js`), each running over the pack's low–high range with its value beside it (shares in %):
-    Population's growth rates and the land the first farmers work; Spreading's settlers, front speed and how long
+    Population's growth rates, the land the first farmers work and the riverbank their gardens water; Spreading's settlers, front speed and how long
     kinship lasts; Moods' reach, tax and weights; War's army reach (`ARMY_DAYS`, 1 to 5 days), pressure, levy and
     losses, and each war feature's own; Revolt's chance and smallest following; Succession's death chance, its
     doubling and the new ruler's age, and Shared inheritance's chance of each further heir and most heirs; Culture's

@@ -50,7 +50,8 @@ export const WORLD_LAYERS = ['people', 'koppen', 'height', 'ocean', 'lake', 'riv
  *  A knob is listed once, under the module or feature it matters most to. */
 export const KNOBS = {
     population: [['R_FARM', 'Farmers: growth a year', '%'], ['R_HERD', 'Herders: growth a year', '%'], ['R_FORAGE', 'Gatherers: growth a year', '%'],
-        ['FIELD_SHARE', 'Share of the land the first farmers till', '%']],
+        ['FIELD_SHARE', 'Share of the land the first farmers till', '%'],
+        ['BANK_KM', 'Riverbank the first gardens water, km each side']],
     spreading: [['SETTLE_PEOPLE', 'Settlers needed to found a barony'], ['FRONT_KM_PER_YEAR', 'How fast farming spreads, km a year'], ['KIN_YEARS', 'How long family ties last, years']],
     meters: [['ADMIN_DAYS', 'How far a realm can rule, days of travel'], ['ADMIN_REACH', 'Share of that distance it really holds', '%'], ['TAX_RATE', 'Tax taken from the people', '%'],
         ['EXPECT_YEARS', 'How long people take to get used to things, years'], ['W_TAX', 'How much tax upsets people'], ['W_FOOD', 'How much hunger upsets people'],

@@ -11,6 +11,25 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-29
 
+### Settlers take the riverbanks first: a bank strip feeds as watered land, and a source settles its richest neighbour first
+
+**What changed.** A river's banks count at the first techniques. Each river cell of at least `BANK_Q` (5 m³/s,
+fading in up to twice that) adds a strip each side, `BANK_KM` (1.5 km) wide at 100 m³/s and × (q / 100)^0.4 as the
+valley widens, that feeds as the land does watered (its castle-era potential, which leads the river onto it) instead
+of rain-fed (`riverside` in baronies.js; the strip's share of a cell is its width over the cell's side, so it is the
+same land at every Detail). A barony's `first`, and so its cap, gains it. Spreading arms one neighbour at a time, the
+one whose cap is the largest (ties to the lowest barony), and the next once that one is settled; before, a source
+armed every empty neighbour at once and the nearest seat came first.
+
+**What we saw.** Nothing measured. The owner saw the first farmers pass the rivers by and settle dry baronies that
+feed fewer, and asked why they don't take the riverbanks, "because plants grow there the best". Not flood farming:
+that is a later technique.
+
+**What it tells us.** The first farmers sought water before any technique moved it: the LBK's loess by streams, the
+Fertile Crescent's springs and wadi banks, the Nile's and Indus's levees. A river's water table and silt water gardens
+on its banks with no canal, so the banks fed as irrigated land did later. And a front of farmers picks where to go:
+it follows the best land first and fills the rest after.
+
 ### The hover shows a barony's people; no line between a people and its daughter; numerals without a cap (the run unchanged)
 
 **What changed.** The film carries each barony's people as (POP − b, people) pairs, shown again only when the count
