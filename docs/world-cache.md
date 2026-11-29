@@ -33,8 +33,11 @@ the world's settings or the code that makes them change; after a code change the
 - **Finish:** every module reachable from `finish/finish-worker.js` and `planet-file.js`. About 129 files.
 
 The walk follows every quoted relative `.js`/`.json` path in each file. That covers imports and the workers and data
-loaded by `new URL('./x.js', import.meta.url)`; bare specifiers such as `delaunator` are skipped. Each file is fetched
-with `cache: 'no-cache'`, so an edited file counts at once.
+loaded by `new URL('./x.js', import.meta.url)`; bare specifiers such as `delaunator` are skipped, and so are comment
+lines (`//`, `/*`, ` *`): a JSDoc type like `{import('../app/globe-view.js').GlobeView}` is not a dependency. Until
+2026-11-29 it counted, and `detail-view.js`'s one such comment pulled the whole globe renderer, the history's shader with
+it, into Generate's fingerprint. The owner: "why is the world being reegenerated when only the civilization/history code
+has been touched?". Each file is fetched with `cache: 'no-cache'`, so an edited file counts at once.
 
 - **The history fingerprint differs:** the kept world still opens, and is not kept again (it keeps its old stamp). Each
   record stores the code it was made by (both fingerprints, the fast mode and when it was kept), so the page knows it is

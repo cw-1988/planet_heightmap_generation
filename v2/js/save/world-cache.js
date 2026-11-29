@@ -34,6 +34,11 @@ const fileText = u => {
     return fetched.get(u);
 };
 
+/** A module's text without its comment lines (`//`, `/*`, ` *`), walked for paths: a JSDoc type such as
+ *  `{import('../app/globe-view.js').GlobeView}` is no dependency. (Once it pulled the whole globe, and with it the
+ *  history's shader, into Generate's world fingerprint: every civilization change rebuilt the kept worlds.) */
+const codeLines = text => text.split('\n').filter(l => !/^\s*(\/\/|\/\*|\*)/.test(l)).join('\n');
+
 /** The fingerprint of the modules reachable from `entries` (relative to `base`: this module by default): their URLs and
  *  texts, hashed in URL order. */
 export async function codePrint(entries, base = import.meta.url) {
@@ -47,7 +52,7 @@ export async function codePrint(entries, base = import.meta.url) {
             const text = await fileText(u);
             texts.set(u, text);
             if (u.endsWith('.json')) return;
-            for (const m of text.matchAll(PATH)) { const v = new URL(m[1], u).href; if (!texts.has(v)) next.push(v); }
+            for (const m of codeLines(text).matchAll(PATH)) { const v = new URL(m[1], u).href; if (!texts.has(v)) next.push(v); }
         }));
         wave = next;
     }
