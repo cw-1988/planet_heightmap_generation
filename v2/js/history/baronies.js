@@ -194,6 +194,21 @@ export function cutBaronies(L, knobs) {
         for (let c = 0; c < n; c++) if (owner[c] < 0 && holdable[c] && !wall[c] && from[c] >= 0) owner[c] = from[c];
     }
     joinRivers();
+    // 2d. the seats off the banks of rivers with a flood season (L.flood: Regime.FLOOD, the Nile's): the village stands
+    // where the flood does not reach, so a seat beside such a river moves to its barony's richest cell beside none (if
+    // it has one); the floodplain stays its land, farmed. A steady river keeps its villages on the bank. Owner,
+    // 2026-11-29: "not to build villages etc close to rivers that are known to flood"
+    if (L.flood) {
+        const wet = c => { let f = false; around(L, c, d => { if (wall[d] && L.flood[d]) f = true; }); return f; };
+        const moved = new Int32Array(nb).fill(-2);
+        for (let b = 0; b < nb; b++) if (wet(seats[b])) moved[b] = -1;
+        for (let c = 0; c < n; c++) {
+            const b = owner[c];
+            if (b < 0 || moved[b] === -2 || wall[c] || !holdable[c] || wet(c)) continue;
+            if (moved[b] < 0 || dens(c) > dens(moved[b])) moved[b] = c;
+        }
+        for (let b = 0; b < nb; b++) if (moved[b] >= 0) seats[b] = moved[b];
+    }
     // 3. each barony's sums
     const B = {
         n: nb, owner, seat: Int32Array.from(seats), lat: new Float64Array(nb), lon: new Float64Array(nb), castle: new Float64Array(nb),

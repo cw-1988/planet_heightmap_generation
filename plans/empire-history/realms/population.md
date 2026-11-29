@@ -120,6 +120,8 @@ once, before the run:
         what no barony on its own side reaches goes over the river to the nearest one across (stepping onto the
         river is free; only there does a barony hold both banks); no river cell is left bare beside held land
         (owner, 2026-11-29: the land along the rivers fully used)
+    seats: a seat beside a river with a flood season (Regime.FLOOD) moves to its barony's richest cell beside none,
+        if it has one; the floodplain stays its land (owner, 2026-11-29: no villages by rivers known to flood)
     clamp: no barony narrower than BARONY_MIN_DAYS, none wider than BARONY_MAX_DAYS (one lord can only hold so far;
            past that a poor barony is cut anyway)
     cells with capacity ~0 (deep desert, ice, bare high mountains) belong to no barony: wilderness, passable, never held

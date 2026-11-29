@@ -11,6 +11,25 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-29
 
+### Villages off the banks of rivers that flood
+
+**What changed.** A barony's seat (its village, where its travel times start) is no longer beside a river with a
+flood season (the rivers' own regime from their twelve monthly flows, finish-hydro.js `Regime.FLOOD`, the Nile's). A
+seed beside one still grows the barony as before, so the cut is unchanged, cell for cell; then the seat moves to the
+barony's richest holdable cell beside no flooding river, if it has one. The floodplain stays the barony's land, farmed.
+Steady rivers keep their villages on the bank. New villages as peoples spread sit at the same seats.
+
+**What we saw.** The owner: "not to build villages etc close to rivers that are known to flood". Seeds are the
+richest cells, and the riverbank makes a cell rich, so seats sat on floodplains. Seed 2: 13,484 of 34,357 seats beside a
+flooding river before; 5,998 moved (median 25 km, nine in ten under 46 km, to a cell with a median 91 % of the old
+one's people per km²); 7,486 stay, all in baronies with no cell beside no flooding river (an independent check finds
+none that could have moved). Seed 7: 11,968 before, 5,038 moved, 0 that could have moved left. Seats beside steady
+rivers 19,279 → 19,566.
+
+**What it tells us.** People farm the flood's silt but live above its reach: on a terrace, a levee, a mound. A cell
+here is about 20 km wide, so the baronies that stay are those lying wholly within a cell of a flooding river; their
+village would be on the higher ground inside that cell, which the grid doesn't show.
+
 ### The land along the rivers held to the bank
 
 **What changed.** The barony cut's leftovers pass (the land the seeds' grow didn't reach) now runs on plain travel

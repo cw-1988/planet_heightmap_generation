@@ -116,7 +116,8 @@ export function metrics(fin) {
         }
     }
     // the rivers, by their flow (m³/s), drawn onto the grid
-    const flow = new Float32Array(n), V = fin.rivers;
+    // (and whether the biggest river through each cell has a flood season, Regime.FLOOD: the history keeps its villages off those banks)
+    const flow = new Float32Array(n), flood = new Uint8Array(n), V = fin.rivers;
     if (V) {
         const { start, lat, lon, q } = V, starts = [...start, lat.length];
         for (let s = 0; s < starts.length - 1; s++) for (let i = starts[s]; i < starts[s + 1] - 1; i++) {
@@ -125,7 +126,7 @@ export function metrics(fin) {
             const m = Math.ceil(2 * Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))) + 1;
             for (let t = 0; t <= m; t++) {
                 const x = ((Math.floor(x0 + (x1 - x0) * t / m) % w) + w) % w, y = Math.min(h - 1, Math.max(0, Math.floor(y0 + (y1 - y0) * t / m)));
-                if (q[i] > flow[y * w + x]) flow[y * w + x] = q[i];
+                if (q[i] > flow[y * w + x]) { flow[y * w + x] = q[i]; flood[y * w + x] = V.regime?.[i] === 1 ? 1 : 0; }
             }
         }
     }
@@ -154,7 +155,7 @@ export function metrics(fin) {
         const hold = smooth(15, 60, rise[c]) * (1 - 0.6 * smooth(400, 900, rise[c])), high = smooth(2500, 4500, alt[c]);
         ground[c] = flat * (1 - 0.85 * marsh) * (0.55 + 0.45 * hold) * (1 - 0.8 * high);
     }
-    const out = { key, w, h, land, food, water, trade, ground, flow, sea: dSea, nav: dNav, rise, slope, wet, alt, half, lake };
+    const out = { key, w, h, land, food, water, trade, ground, flow, flood, sea: dSea, nav: dNav, rise, slope, wet, alt, half, lake };
     metricCache.set(F, out);
     return out;
 }
