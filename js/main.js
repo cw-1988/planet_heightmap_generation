@@ -34,7 +34,8 @@ import { state } from './state.js';
 import { mountEditTools } from './edit-tools.js';
 import { editHeld, isEditKey } from './edit-key.js';
 import { statesForget, statesBuild, regionsShown, setRegionsShown } from '../v2/js/evolution/states-view.js';
-import { syncHistory, setHistoryOverlay, historyLinesAt } from '../v2/js/history/history-layer.js';
+import { syncHistory, setHistoryOverlay, historyLinesAt, historyArrowsNow } from '../v2/js/history/history-layer.js';
+import { historyArrows } from '../v2/js/history/history-arrows.js';
 import { mountSideTabs } from './side-tabs.js';
 import { statesOverlay, setStatesNames, drawStatesTint, statesOverlayKey, statesLabels, statesOverlayCan, regionUnder } from '../v2/js/evolution/states-overlay.js';
 import { pieceOverlay } from './piece-overlay.js';
@@ -79,6 +80,8 @@ $('chkRegions').checked = regionsShown.on;
 $('chkRegions').addEventListener('change', e => { setRegionsShown(e.target.checked); if (!e.target.checked) statesOverlay.hover = -1; viewChanged('view'); });
 // (the region under the pointer lit, its border and name shining: the names' layer, with no places named)
 const regionGlow = statesLabels(document.querySelector('.graticule-frame') ?? $('mapCanvas'));
+// (the history's vassal arrows, under the names: v2/js/history/history-arrows.js)
+const vassalArrows = historyArrows(document.querySelector('.graticule-frame') ?? $('mapCanvas'));
 const regionsFin = () => (regionsShown.on && pv.pictured && world && !rungs.live && statesOverlayCan(world.fin) ? world.fin : null);
 const onPlanet = (t) => pv.ui.canvas.contains(t) || pv.ui.map.contains(t) || t === pv.globe?.controls?.domElement;
 // (read once a frame from the last move, only with a mouse or pen (a touch has no hover), not mid-drag)
@@ -371,6 +374,8 @@ function tick(now) {
     pv.render(now);
     regionHover();
     regionGlow.show(regionsFin(), pv.globe.frameView(), !!regionsFin(), true);
+    const arrows = historyArrowsNow();
+    vassalArrows.show(arrows, arrows ? pv.globe.frameView() : null);
 }
 requestAnimationFrame(tick);
 

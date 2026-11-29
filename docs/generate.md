@@ -576,9 +576,11 @@ years and then barely changes.
   Under the card's **Layers** (folded), **Cultures** (or **Flags**, with the Culture module off) and **None** pick what
   the pattern shows (None: the colours and lines only), **Size** sets a cell's size (10–300 km) and **Weight** how much
   of each cell the pattern covers (15–60 %; checks and lozenges are always half); **Realm lines** (0–4 px) and **People lines** (0–10 px) set the widths of the lines between realms of one people and between peoples (both 1.5 px by default; no line falls between a people and the daughter people that split from it, as the pattern's change already parts them); **Line colour** (the ink by default; **Ink** puts it back) draws every line
-  in one colour, never the realm's own, and **Line opacity** (0–100 %, full by default) how strongly; all change the
-  map at once, mid-run,
-  with no run again.
+  in one colour, never the realm's own, and **Line opacity** (0–100 %, full by default) how strongly; **Vassal arrows**
+  (on by default) draws a thin arrow from each vassal realm to its liege, from the middle of the vassal's own baronies
+  to the middle of the liege's along the shortest way over the globe, white over a dark halo as the map's names are
+  (a liege that holds no land itself points on to the first realm above it that does); all change the map at once,
+  mid-run, with no run again.
 - **The card** (in the panel's Civilization tab; until the History is on it explains itself and offers **Show the
   history**):
   - **Play / Pause** and **Speed**, a slider from 5 seconds a month to 50 years a second (on a log scale; 50 at first),

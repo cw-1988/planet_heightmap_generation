@@ -199,6 +199,16 @@ opens it as a sheet.
 - Waits: titles and rank words, the ruler's name and dynasty, the barony's people count and food (with the population
   core's readout).
 
+### Vassal arrows (core, built 2026-11-29)
+
+- [x] A thin arrow from each vassal realm to its liege at the month shown, on the globe and on every map: from the
+  area-weighted middle of the vassal's own baronies to the liege's, along the great circle, its head at the liege's
+  end (stopping a tenth short, so it points at the middle). A liege holding no land points on up the chain. Read from
+  the film's holders and lieges alone. White over the map's halo, as the names (`history-arrows.js`); the card's
+  Layers switch **Vassal arrows** hides them (owner, 2026-11-29: "arrow lines from a vassal to liege").
+- Waits: war arrows (red, attacker → defender) need the wars on the film first: today a war is one battle settled
+  within its month.
+
 ## Needs clarifying
 
 - ~~The pop-up's place in the layout and how it looks~~ (decided 2026-11-26: [the event card](#notifications-and-auto-slow-feature-playnotify-default-on), docked above the timeline).
