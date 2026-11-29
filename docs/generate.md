@@ -581,8 +581,9 @@ years and then barely changes.
   module on; on by default) writes each people's name across its land as an atlas letters a country, in white italic
   capitals over a dark halo, laid as the States overlay lays a state's name (along the land's long way, letter-spaced
   to fill it, every letter on the people's own land, the biggest peoples first and none over another), sized in km so
-  it turns and zooms with the land and left out where its letters would be too small to read; while the film plays the
-  names are laid again at most every 1.5 s; all change the map at once,
+  it turns and zooms with the land and left out where its letters would be too small to read; the names lie on the
+  ground beneath the realms' colours and patterns (drawn by the map's own shader from a letter atlas), and are laid
+  off the page in a worker, so the film never stops for them, again at most every 1.5 s while it plays; all change the map at once,
   mid-run, with no run again.
 - **The card** (in the panel's Civilization tab; until the History is on it explains itself and offers **Show the
   history**):

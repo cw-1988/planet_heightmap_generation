@@ -554,9 +554,12 @@ void main() {
      */
     setRegionCells(data, W, H, lines = null) {
         const U = this.patch;
-        for (const [k, d] of [['uRegionId', data], ['uRegionGeo', lines?.geo], ['uRegionLine', lines?.on]]) {
-            U[k].value?.dispose();
-            U[k].value = data ? regionTexture(THREE, d ?? null, W, H) : null;
+        // (the three grids in one texture, stacked: REGION_GLSL regionBytes)
+        U.uRegionCells.value?.dispose(); U.uRegionCells.value = null;
+        if (data) {
+            const n = 4 * W * H, all = new Uint8Array(3 * n);
+            all.set(data); if (lines?.geo) all.set(lines.geo, n); if (lines?.on) all.set(lines.on, 2 * n);
+            U.uRegionCells.value = regionTexture(THREE, all, W, 3 * H);
         }
         if (data) U.uRegionSize.value.setX(W).setY(H);
         U.uRegionOn.value = data ? 1 : 0;
@@ -614,11 +617,13 @@ void main() {
     }
     /** Each barony's realm colour (RGB sRGB, A 255: held) and holder + 1 (RGB), W-wide grids of `rows` rows. */
     setHistoryState(fill, hold, W, rows) {
-        const U = this.patch;
-        for (const [k, bytes] of [['uHistFill', fill], ['uHistHold', hold]]) {
-            const t = U[k].value;
-            if (t && t.image.width === W && t.image.height === rows) { t.image.data.set(bytes); t.needsUpdate = true; }
-            else { t?.dispose(); U[k].value = regionTexture(THREE, bytes, W, rows); }
+        const U = this.patch, t = U.uHistState.value;
+        // (one texture, the fills' rows then the holders': HISTORY_GLSL histAt)
+        if (t && t.image.width === W && t.image.height === 2 * rows) { t.image.data.set(fill); t.image.data.set(hold, fill.length); t.needsUpdate = true; }
+        else {
+            const both = new Uint8Array(fill.length + hold.length);
+            both.set(fill); both.set(hold, fill.length);
+            t?.dispose(); U.uHistState.value = regionTexture(THREE, both, W, 2 * rows);
         }
         U.uHistSize.value.setZ(W).setW(rows);
         this._dirty = true;
@@ -632,9 +637,30 @@ void main() {
     /** The whole overlay's opacity (0…1). */
     setHistoryOpacity(a) { this.patch.uHistAlpha.value = a; this._dirty = true; }
     setHistoryStripes(mode, km, duty) { this.patch.uHistStripe.value.set(+mode || 0, km, duty); this._dirty = true; }
+    /** The peoples' names (HISTORY_GLSL histNames): `data` RGBA bytes `side` wide and `rows` down, the letters' atlas
+     *  first (mipmapped for it), then the buckets (bx × by) from texel d0, the list from lo, the letters from go
+     *  (history-layer.js namesBack); null: none. */
+    setHistoryNames(n) {
+        const U = this.patch, t = U.uHnTex.value;
+        if (n && t && t.image.width === n.side && t.image.height === n.rows) { t.image.data.set(n.data); t.needsUpdate = true; }
+        else {
+            t?.dispose(); U.uHnTex.value = null;
+            if (n) U.uHnTex.value = Object.assign(new THREE.DataTexture(n.data, n.side, n.rows), { magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, needsUpdate: true });
+        }
+        if (n) { U.uHnSize.value.set(n.rows, U.uHnSize.value.y, n.bx, n.by); U.uHnOff.value.set(n.d0, n.lo, n.go); }
+        else U.uHnSize.value.y = 0;
+        this._dirty = true;
+    }
+    /** The names shown or not, and their ink and halo (sRGB 0…1). */
+    setHistoryNamesShown(on, ink, halo) {
+        const U = this.patch, v = on && U.uHnTex.value ? 1 : 0;
+        if (ink) U.uHnInk.value.set(ink[0] ** 2.2, ink[1] ** 2.2, ink[2] ** 2.2);
+        if (halo) U.uHnHalo.value.set(halo[0] ** 2.2, halo[1] ** 2.2, halo[2] ** 2.2);
+        if (U.uHnSize.value.y !== v) { U.uHnSize.value.y = v; this._dirty = true; }
+    }
     /** The overlay shown (once a grid and a state are sent) or not; `ink`: its lines' colour (sRGB 0…1). */
     setHistoryShown(on, ink) {
-        const U = this.patch, v = on && U.uHistId.value && U.uHistFill.value ? 1 : 0;
+        const U = this.patch, v = on && U.uHistId.value && U.uHistState.value ? 1 : 0;
         if (ink) U.uHistInk.value.set(ink[0], ink[1], ink[2]);
         if (U.uHistOn.value !== v) { U.uHistOn.value = v; this._dirty = true; }
     }

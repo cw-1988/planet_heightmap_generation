@@ -1,16 +1,16 @@
 // (fork addition) Generate's History overlay (v2/js/history/history-layer.js, GlobeView.setHistoryGrid): the realms of the
 // month shown, drawn by the shader over the picture and its zoomed-in tiles, as the plate edits are (piece-glsl.js).
 // uHistId: the barony + 1 under each texel of the history's grid (RGB, 0: none; the first row the south) — sent once a
-// history; uHistFill: a texel per barony, RGB its free realm's colour (sRGB), A 255 where it is held (0: no one's);
-// uHistHold: a texel per barony, RGB its holder + 1 — both sent again as the month shown moves, a few hundred KB.
+// history; uHistState's first rows (the fill): a texel per barony, RGB its free realm's colour (sRGB), A 255 where it is held (0: no one's);
+// its next as many (the hold): a texel per barony, RGB its holder + 1 — both sent again as the month shown moves, a few hundred KB.
 // uHistSize: the grid's width and height, the baronies' width and rows. Painted into the picture instead, each new month
 // painted every zoomed tile in view again, a few a frame: the tiles showed different years, a patchwork (owner,
 // 2026-11-28: "weird grid like fragments"). No loops: the four texels round the place, each side of a border taking the
 // place where its texels weigh more (bilinear), so the borders run smooth at any zoom, not in the grid's steps.
-// uHistHold's A: the free realm's flag, 0 none, else 1 + second colour + 10 × pattern (uHistCat, the realms' ten): its
+// the hold's A: the free realm's flag, 0 none, else 1 + second colour + 10 × pattern (uHistCat, the realms' ten): its
 // field the realm's colour, the second colour in one of sixteen patterns (histBand), chosen when the realm first holds
 // land and kept for its life (owner, 2026-11-29: the colours as "official flags", more patterns that feel discernible).
-// In the Cultures layer (the culture module on) uHistHold's A is instead 1 + the pattern of the barony's people
+// In the Cultures layer (the culture module on) the hold's A is instead 1 + the pattern of the barony's people
 // (cultures/README.md, "Seeing cultures"): colour the realm, pattern the people, tone on tone — the pattern a darker
 // shade of the realm's own colour, picked by the corners' majority of peoples, so a culture line inside a realm is as
 // smooth as a border. There the lines change too: each people's land is outlined all round (coasts and unheld land too), thin (1.5 px), and none between a people and its daughter (the two patterns of one pair), and a realm's
@@ -21,20 +21,72 @@
 // uHistAlpha: the whole overlay's opacity (the card's Opacity slider), 1 by default.
 // uHistStripe: x the mode (0 none, 1 flags, 2 cultures), y a pattern cell's size on the ground in km, z the share of
 // each cell in the pattern — the History card's Layers choice and sliders, live, mid-run.
-export const HISTORY_GLSL = `uniform sampler2D uHistId, uHistFill, uHistHold; uniform vec4 uHistSize; uniform float uHistOn; uniform vec3 uHistInk; uniform vec3 uHistCat[10]; uniform vec3 uHistStripe; uniform vec4 uHistLineCol; uniform vec2 uHistLines; uniform float uHistAlpha;
+// The peoples' names (v2/js/history/names-worker.js lays them, history-names-atlas.js draws their letters), written on
+// the land beneath the realms' colours and patterns, which tint them as they tint the land (owner, 2026-11-29: "write the
+// culture text below the barony colors"): uHnTex, one byte texture HN_SIDE wide and uHnSize.x rows (the ground's shader
+// has sixteen textures at most, so the atlas and the tables share one; history-layer.js namesBack): its first rows the
+// letters' atlas, each letter's signed distance to its edge (history-names-atlas.js), mipmapped; from texel uHnOff.x the
+// buckets of the ground (uHnSize.zw across and down, the first row the north), each the first of its letters in the list
+// and how many; from uHnOff.y the list, the letters' numbers; from uHnOff.z the letters, three texels each: u, v (v from
+// the north), its turn, its cell in the atlas, its size in km. uHnSize.y 1 while the names show. uHnInk, uHnHalo: the
+// letters' colour and their halo's (linear), map-label over map-halo, as the map's other names. A letter under
+// HN_MIN_PX on the screen fades out.
+export const HISTORY_GLSL = `uniform sampler2D uHistId, uHistState; uniform vec4 uHistSize; uniform float uHistOn; uniform vec3 uHistInk; uniform vec3 uHistCat[10]; uniform vec3 uHistStripe; uniform vec4 uHistLineCol; uniform vec2 uHistLines; uniform float uHistAlpha;
+uniform sampler2D uHnTex; uniform vec4 uHnSize; uniform vec3 uHnOff; uniform vec3 uHnInk, uHnHalo;
+const float HN_CELL = 64.0, HN_EM = 44.0, HN_SPREAD = 8.0, HN_SIDE = 1024.0, HN_HALO = 0.07, HN_MIN_PX = 7.0;
+vec4 hnBytes(float k) { return floor(texelFetch(uHnTex, ivec2(int(mod(k, HN_SIDE)), int(floor(k / HN_SIDE))), 0) * 255.0 + 0.5); }
+float hn24(vec4 b) { return b.r + 256.0 * b.g + 65536.0 * b.b; }
+// (how much of a name's letter and of its halo lie here: the bucket's letters, each read in its own frame — the map's
+// km east and south of its middle, east squeezed back by its latitude's cosine, turned back by its turn — in its atlas
+// cell; the pixel's size in km worked out first, outside the loop, so the derivative stays in uniform control flow)
+vec2 histNames(vec2 tc) {
+    if (uHnSize.y < 0.5) return vec2(0.0);
+    vec2 dt = fwidth(tc); dt.x = min(dt.x, abs(1.0 - dt.x));
+    float u = fract(tc.x), v = 1.0 - tc.y, lat = (tc.y - 0.5) * 3.14159265;
+    float kmPx = max(max(dt.x * 40030.0 * max(cos(lat), 0.05), dt.y * 20015.0), 1e-4);
+    float bk = clamp(floor(v * uHnSize.w), 0.0, uHnSize.w - 1.0) * uHnSize.z + clamp(floor(u * uHnSize.z), 0.0, uHnSize.z - 1.0);
+    vec4 e = hnBytes(uHnOff.x + bk);
+    float start = hn24(e), cnt = min(e.a, 16.0);
+    vec2 res = vec2(0.0);
+    for (int j = 0; j < 16; j++) {
+        if (float(j) >= cnt) break;
+        float gi = hn24(hnBytes(uHnOff.y + start + float(j)));
+        vec4 b0 = hnBytes(uHnOff.z + 3.0 * gi), b1 = hnBytes(uHnOff.z + 3.0 * gi + 1.0), b2 = hnBytes(uHnOff.z + 3.0 * gi + 2.0);
+        float gu = hn24(b0) / 16777215.0, gv = hn24(b1) / 16777215.0, fs = (b2.r + 256.0 * b2.g) / 16.0;
+        if (fs <= 0.0) continue;
+        float ang = (b0.a * 256.0 + b2.b) / 65535.0 * 6.28318531, cl = max(0.05, cos((0.5 - gv) * 3.14159265));
+        vec4 g0 = vec4(gu, gv, ang, fs), g1 = vec4(b1.a, cl, 0.0, 0.0);
+        float du = u - g0.x; du -= floor(du + 0.5);
+        vec2 m = vec2(du * 40030.0 * g1.y, (v - g0.y) * 20015.0);
+        float ca = cos(g0.z), sa = sin(g0.z);
+        vec2 q = vec2(m.x * ca + m.y * sa, -m.x * sa + m.y * ca) / fs;
+        if (abs(q.x) > 0.72 || abs(q.y) > 0.72) continue;
+        float emPx = fs / kmPx, fade = smoothstep(HN_MIN_PX, HN_MIN_PX * 1.5, emPx);
+        if (fade <= 0.0) continue;
+        vec2 cell = vec2(mod(g1.x, HN_SIDE / HN_CELL), floor(g1.x / (HN_SIDE / HN_CELL))) * HN_CELL + 0.5 * HN_CELL;
+        float tpp = HN_EM / emPx;   // (atlas px a screen px)
+        float d = (0.5 - textureLod(uHnTex, (cell + q * HN_EM) / vec2(HN_SIDE, uHnSize.x), clamp(log2(tpp), 0.0, 5.0)).r) * 2.0 * HN_SPREAD;   // (atlas px, + outside)
+        float aa = max(tpp, 1e-3);
+        float ink = clamp(0.5 - d / aa, 0.0, 1.0), halo = clamp(0.5 - (d - HN_HALO * HN_EM) / aa, 0.0, 1.0);
+        res = max(res, vec2(ink, halo) * fade);
+    }
+    return res;
+}
 float histId(vec2 i) {
     i.x = mod(i.x, uHistSize.x); i.y = clamp(i.y, 0.0, uHistSize.y - 1.0);
     vec3 k = floor(textureLod(uHistId, (i + 0.5) / uHistSize.xy, 0.0).rgb * 255.0 + 0.5);
     return k.r + 256.0 * k.g + 65536.0 * k.b - 1.0;
 }
-vec2 histAt(float id) { return (vec2(mod(id, uHistSize.z), floor(id / uHistSize.z)) + 0.5) / uHistSize.zw; }
-vec4 histFill(float id) { return id < 0.0 ? vec4(0.0) : textureLod(uHistFill, histAt(id), 0.0); }
+// (the fills in the state texture's first uHistSize.w rows, the holders in the next as many: one texture for both,
+// a fragment shader having 16 at most)
+vec2 histAt(float id, float half_) { return (vec2(mod(id, uHistSize.z), floor(id / uHistSize.z) + half_ * uHistSize.w) + 0.5) / vec2(uHistSize.z, 2.0 * uHistSize.w); }
+vec4 histFill(float id) { return id < 0.0 ? vec4(0.0) : textureLod(uHistState, histAt(id, 0.0), 0.0); }
 float histHold(float id) {
     if (id < 0.0) return -1.0;
-    vec3 k = floor(textureLod(uHistHold, histAt(id), 0.0).rgb * 255.0 + 0.5);
+    vec3 k = floor(textureLod(uHistState, histAt(id, 1.0), 0.0).rgb * 255.0 + 0.5);
     return k.r + 256.0 * k.g + 65536.0 * k.b - 1.0;
 }
-float histStripe(float id) { return id < 0.0 ? 0.0 : floor(textureLod(uHistHold, histAt(id), 0.0).a * 255.0 + 0.5); }
+float histStripe(float id) { return id < 0.0 ? 0.0 : floor(textureLod(uHistState, histAt(id, 1.0), 0.0).a * 255.0 + 0.5); }
 // (the flags' patterns: how much of the second colour here, 0 or 1 inside the pattern, smoothed over a pixel; q is the
 // place on the ground in pattern cells (uHistStripe.y km each), w a pixel in cells, worked out once outside any branch,
 // so the derivatives stay in uniform control flow; d the share of the cell in the second colour)
@@ -122,7 +174,10 @@ vec3 withHistory(vec3 base, vec2 tc) {
     float band = histBand(tc, tone ? max(sc, 0.0) : floor(max(sc, 0.0) / 10.0));
     vec3 tint = lin;
     if (uHistStripe.x > 0.5 && sc >= 0.0 && held > 0.5) tint = tone ? mix(lin, lin * 0.45, band) : mix(lin, pow(uHistCat[int(mod(sc, 10.0))], vec3(2.2)), band);
-    vec3 col = mix(base, tint, 0.55 * held);
+    // (the peoples' names, on the land beneath the colours: the colours tint them as they tint the land)
+    vec2 nm = histNames(tc);
+    vec3 under = mix(mix(base, uHnHalo, 0.85 * nm.y), uHnInk, nm.x);
+    vec3 col = mix(under, tint, 0.55 * held);
     // (in the Cultures layer only the peoples are outlined: the colours already part the realms, and a vassal or a
     // realm split from another is no line (owner, 2026-11-29: "only culture outlines"); the one realm line left is
     // where two realms of one colour meet)
@@ -134,5 +189,5 @@ vec3 withHistory(vec3 base, vec2 tc) {
 
 /** The uniforms HISTORY_GLSL reads, before any history is sent. */
 export function historyUniforms(THREE) {
-    return { uHistId: { value: null }, uHistFill: { value: null }, uHistHold: { value: null }, uHistSize: { value: new THREE.Vector4(1, 1, 1, 1) }, uHistOn: { value: 0 }, uHistInk: { value: new THREE.Vector3(0.1, 0.1, 0.1) }, uHistCat: { value: Array.from({ length: 10 }, () => new THREE.Vector3(0.5, 0.5, 0.5)) }, uHistStripe: { value: new THREE.Vector3(1, 40, 0.34) }, uHistLines: { value: new THREE.Vector2(1.5, 1.5) }, uHistLineCol: { value: new THREE.Vector4(0.1, 0.1, 0.1, 1) }, uHistAlpha: { value: 1 } };
+    return { uHistId: { value: null }, uHistState: { value: null }, uHistSize: { value: new THREE.Vector4(1, 1, 1, 1) }, uHistOn: { value: 0 }, uHistInk: { value: new THREE.Vector3(0.1, 0.1, 0.1) }, uHistCat: { value: Array.from({ length: 10 }, () => new THREE.Vector3(0.5, 0.5, 0.5)) }, uHistStripe: { value: new THREE.Vector3(1, 40, 0.34) }, uHistLines: { value: new THREE.Vector2(1.5, 1.5) }, uHistLineCol: { value: new THREE.Vector4(0.1, 0.1, 0.1, 1) }, uHistAlpha: { value: 1 }, uHnTex: { value: null }, uHnSize: { value: new THREE.Vector4(1, 0, 1, 1) }, uHnOff: { value: new THREE.Vector3() }, uHnInk: { value: new THREE.Vector3(1, 1, 1) }, uHnHalo: { value: new THREE.Vector3(0.004, 0.007, 0.017) } };
 }

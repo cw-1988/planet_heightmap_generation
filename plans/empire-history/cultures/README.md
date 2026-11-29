@@ -271,7 +271,8 @@ several colours; one realm over many peoples, as one colour with several pattern
   culture but always"); still none between a people and its daughter.
 - [x] **Each people's name across its land** (owner, 2026-11-29: "write within the main culture border"), laid by the
   States overlay's own layout (`nameLayout`: along the land's spine, letter-spaced, every letter on the people's land,
-  the biggest peoples first, none over another), in italic capitals as an atlas letters a people. The card's
+  the biggest peoples first, none over another), in italic capitals as an atlas letters a people, on the ground beneath
+  the realm colours (owner, 2026-11-29: "write the culture text below the barony colors"), laid in a worker. The card's
   **People names** chip turns them off, and its **Opacity** slider fades the whole overlay.
 - [x] **Pattern = named culture.** Each barony's largest culture draws its pattern over the realm's fill, from twelve
   of the sixteen the flags use (`histBand`), in six pairs; not the waves and zigzags, which read as lines across a

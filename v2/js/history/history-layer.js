@@ -19,8 +19,7 @@ import { List, CHRONICLE } from './state.js';
 import { mapOf, playTo, topsOn, CULT, MOOD, unpackMood, NO_GAP } from './film.js';
 import { makeNames } from './names.js';
 import { words } from './chronicle.js';
-import { labelPoints } from '../evolution/states-view.js';
-import { nameLayout } from '../evolution/states-overlay.js';
+import { namesAtlas, SIDE } from './history-names-atlas.js';
 import { TALLY_KINDS, SIZES, DEPTHS, ROW } from './tally.js';
 
 /** The switch: off at first on every visit (a history is minutes of work in the background, not to start unasked). */
@@ -85,7 +84,7 @@ let run = null;
 let globe = null;
 // (the simulation held: kept for the next run too, a new planet's, until resumed or run again)
 let building = true;
-function stop() { run?.worker?.terminate(); if (run?.sent) globe?.setHistoryGrid(null); run = null; }
+function stop() { run?.worker?.terminate(); run?.nw?.terminate(); if (run?.sent) globe?.setHistoryGrid(null); if (run?.namesSent) globe?.setHistoryNames(null); run = null; }
 function append(list, a, add = 0) {
     if (list.n + a.length > list.a.length) { const A = new Int32Array(Math.max(list.a.length * 2, list.n + a.length)); A.set(list.a.subarray(0, list.n)); list.a = A; }
     if (add) for (let i = 0; i < a.length; i++) list.a[list.n + i] = a[i] + add; else list.a.set(a, list.n);
@@ -121,6 +120,13 @@ async function start(fin, seed) {
         if (run !== r) return;
         if (d.type === 'baronies') {
             r.B = d; r.began = performance.now();
+            // (the peoples' names' own worker, given the baronies' grid once)
+            if (r.cultureOn) {
+                r.nw = new Worker(new URL('./names-worker.js', import.meta.url), { type: 'module' });
+                r.nw.onmessage = ({ data: e }) => { if (run === r) namesBack(r, e); };
+                r.nw.onerror = () => { r.namesBusy = false; };
+                r.nw.postMessage({ type: 'grid', owner: d.owner, w: r.w, h: r.h });
+            }
             // (the barony + 1 under each texel, the first row the south, as the shader reads it)
             const { w, h } = r, own = d.owner, grid = r.grid = new Uint8Array(4 * w * h);
             for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -329,38 +335,68 @@ function drawOverlay(r, m) {
     if (!r.sent) { globe.setHistoryGrid(r.grid, r.w, r.h); globe.setHistoryColours(CAT); sendStripes(); r.sent = true; }
     globe.setHistoryState(fill, hold, SW, fill.length / (4 * SW));
     r.lastMap = map;
+    if (r.cultureOn) r.namesWant = namesSig(r, map);
     r.drawnM = m;
     r.census = censusHTML(r, map, m);
     r.chronicle = chronicleHTML(r, m);
     r.tally = tallyHTML(r, m);
 }
-let namesOn = true;
-// (the peoples' names: laid again when who lives where has changed, at most every NAMES_MS while the film plays —
-// the layout reads the whole grid, tens of ms — and at once when it stops; the look of a people's name, as the States
-// overlay's state names (states-overlay.js SURFACE_NAMES.state), in italics, as an atlas letters a people)
+let namesOn = true, ATLAS = null, HN_INK = null, HN_HALO = null;
+// (the peoples' names: laid in their own worker (names-worker.js) when who lives where has changed, at most every
+// NAMES_MS while the film plays (each new layout moves the names) and at once when it stops; drawn by the ground's shader
+// beneath the realms' colours (history-glsl.js histNames). The look of a people's name, as the States overlay's state
+// names (states-overlay.js SURFACE_NAMES.state), in italics, as an atlas letters a people)
 const NAMES_MS = 1500, PEOPLE_NAME = { breadth: 0.7, maxKm: 260, style: 'italic 600', alpha: 1 };
-/** What the peoples' names' layer draws this frame (history-names.js), or null while they are hidden. */
-export function historyNamesNow() {
-    const r = run;
-    if (!historyOverlay.on || !namesOn || !r || !r.cultureOn || !r.lastMap || r.drawnM < 0 || !globe || !stripeLook.alpha) return null;
-    const map = r.lastMap, Hd = map.holder, cult = map.cult, n = r.B.n;
+/** Which peoples hold which land, as a number: the names are laid again when it changes. */
+function namesSig(r, map) {
+    const Hd = map.holder, cult = map.cult, n = r.B.n;
     let sig = n;
     for (let b = 0; b < n; b++) sig = Math.imul(sig ^ (Hd[b] >= 0 ? cult[b] + 2 : 0), 16777619) >>> 0;
-    const now = performance.now();
-    if (sig !== r.namesSig && (!r.playing || !r.pnames || now - r.namesAt > NAMES_MS)) { r.namesSig = sig; r.namesAt = now; layPeopleNames(r, map); }
-    return r.pnames ? { v: r.pnamesV, alpha: stripeLook.alpha, list: r.pnames } : null;
+    return sig;
 }
-/** Each people's name laid across its land: its label (the land farthest from its edge, and its spine) as the States
- *  view finds a state's, on the history's grid; the biggest peoples first, so they have the room. */
-function layPeopleNames(r, map) {
-    const { w, h } = r, n = w * h, own = r.B.owner, Hd = map.holder, cult = map.cult, C = r.cults.n / 3;
-    const pc = new Int32Array(n), size = new Int32Array(C);
-    for (let c = 0; c < n; c++) { const b = own[c], p = b >= 0 && Hd[b] >= 0 ? cult[b] : -1; pc[c] = p; if (p >= 0) size[p]++; }
-    const items = Array.from({ length: C }, (_, i) => ({ i, label: null }));
-    labelPoints({ w, h, n, land: new Uint8Array(n).fill(1) }, items, pc, new Uint8Array(n), 0);
-    const L = nameLayout(), order = items.filter(it => size[it.i] && it.label).sort((a, b) => size[b.i] - size[a.i]);
-    for (const it of order) L.lay(it.label, r.names.people(it.i).toUpperCase(), PEOPLE_NAME, (u, v) => pc[Math.min(h - 1, Math.floor(v * h)) * w + Math.min(w - 1, Math.floor(u * w))] === it.i);
-    r.pnames = L.out; r.pnamesV = (r.pnamesV ?? 0) + 1;
+/** Each frame: the names shown or hidden, and a new layout asked of the worker when one is due (none waiting on it). */
+function syncNames(r, now) {
+    const show = historyOverlay.on && namesOn && r.cultureOn && !!r.nw;
+    if (ATLAS?.stale && document.fonts?.status === 'loaded') { ATLAS.redraw(); r.namesLaid = -1; }
+    globe.setHistoryNamesShown(show && r.namesSent, HN_INK, HN_HALO);
+    if (!show || !r.lastMap || r.namesBusy || r.namesLaid === r.namesWant) return;
+    if (r.playing && r.namesSent && now - r.namesAt < NAMES_MS) return;
+    ATLAS ??= namesAtlas(PEOPLE_NAME.style);
+    HN_INK ??= rgbOf('--map-label').map(v => v / 255); HN_HALO ??= rgbOf('--map-halo').map(v => v / 255);
+    const map = r.lastMap, Hd = map.holder, cult = map.cult, C = r.cults.n / 3, texts = new Array(C).fill(null), chars = new Set();
+    for (let b = 0; b < r.B.n; b++) {
+        const p = Hd[b] >= 0 ? cult[b] : -1;
+        if (p < 0 || p >= C || texts[p]) continue;
+        texts[p] = r.names.people(p).toUpperCase();
+        for (const ch of texts[p]) chars.add(ch);
+    }
+    r.namesBusy = true; r.namesAt = now; r.namesAsked = r.namesWant;
+    r.nw.postMessage({ id: r.namesAsked, holder: Hd, cult, C, texts, ems: ATLAS.widths(chars), look: PEOPLE_NAME });
+}
+/** A layout back from the worker: its letters and the atlas their shapes are in, one texture for the ground's shader. */
+function namesBack(r, d) {
+    r.namesBusy = false; r.namesLaid = d.id;
+    // (one byte texture SIDE wide (the ground's shader has sixteen textures at most): the atlas's rows, GUARD blank rows
+    // (its smaller mips never reach past them), then from texel d0 the buckets (RGB the first of their letters in the
+    // list, A how many), from lo the list (RGB a letter), from go the letters, three texels each: RGB u, A its turn's
+    // high byte; RGB v, A its cell in the atlas; RG its size (1/16 km), B its turn's low byte)
+    const G = d.glyphs.length / 6, nb = d.bx * d.by, L = d.list.length, GUARD = 64;
+    const d0 = (SIDE + GUARD) * SIDE, lo = d0 + nb, go = lo + L, rows = GUARD * Math.ceil((go + 3 * G) / SIDE / GUARD);
+    const data = new Uint8Array(4 * SIDE * rows);
+    const put = (t, v) => { data[4 * t] = v & 255; data[4 * t + 1] = (v >> 8) & 255; data[4 * t + 2] = (v >> 16) & 255; };
+    for (let k = 0; k < nb; k++) { put(d0 + k, d.bucket[2 * k]); data[4 * (d0 + k) + 3] = Math.min(255, d.bucket[2 * k + 1]); }
+    for (let j = 0; j < L; j++) put(lo + j, d.list[j]);
+    const F = (1 << 24) - 1;
+    for (let i = 0; i < G; i++) {
+        const o = 6 * i, k = ATLAS.slot(String.fromCodePoint(d.glyphs[o])), t = go + 3 * i;
+        const ang = Math.round(((d.glyphs[o + 4] / (2 * Math.PI)) % 1 + 1) % 1 * 65535), fs = k < 0 ? 0 : Math.min(65535, Math.round(d.glyphs[o + 5] * 16));
+        put(t, Math.round(d.glyphs[o + 1] * F)); data[4 * t + 3] = ang >> 8;
+        put(t + 1, Math.round(d.glyphs[o + 2] * F)); data[4 * (t + 1) + 3] = Math.max(0, k);
+        data[4 * (t + 2)] = fs & 255; data[4 * (t + 2) + 1] = fs >> 8; data[4 * (t + 2) + 2] = ang & 255;
+    }
+    data.set(ATLAS.data); ATLAS.sent();
+    globe.setHistoryNames({ data, side: SIDE, rows, bx: d.bx, by: d.by, d0, lo, go });
+    r.namesSent = true;
 }
 const big = p => (p >= 1e9 ? `${(p / 1e9).toFixed(2)} billion` : p >= 1e6 ? `${(p / 1e6).toFixed(1)} million` : fmt.format(Math.round(p)));
 function censusHTML(r, map, m) {
@@ -690,6 +726,7 @@ export function syncHistory(fin, seed, now, g) {
     setText(ui.status, !building && !r.done ? `Simulation paused${r.headM ? ` at ${yearText(r.start + Math.floor(r.headM / 12))}` : ''}` : r.status);
     ui.build.hidden = r.done;
     setText(ui.build, building ? 'Pause simulation' : 'Resume simulation'); ui.build.setAttribute('aria-pressed', String(!building));
+    if (r.nw) syncNames(r, now);
     if (!r.headMap || !r.fill) return;
     if (r.playing) { r.playhead = Math.min(r.headM, r.playhead + dt * 12 * speed); if (r.done && r.playhead >= r.headM) r.playing = false; }
     const m = Math.floor(r.playhead);

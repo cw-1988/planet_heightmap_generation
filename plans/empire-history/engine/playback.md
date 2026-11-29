@@ -210,9 +210,14 @@ opens it as a sheet.
 
 ### Peoples' names and the overlay's opacity (core, built 2026-11-29)
 
-- [x] Each people's name across its land (`history-names.js`, laid by `states-overlay.js nameLayout` on labels from
-  `states-view.js labelPoints` over the history's grid), an SVG over the canvas; laid again when who
-  lives where changes, at most every 1.5 s while the film plays. The card's **People names** chip hides them.
+- [x] Each people's name across its land, laid by `states-overlay.js nameLayout` on labels from
+  `states-view.js labelPoints` over the history's grid, in a worker (`names-worker.js`; on the page the layout held up
+  a frame each time, owner 2026-11-29: the film "lags every couple of seconds"); laid again when who lives where
+  changes, at most every 1.5 s while the film plays. Drawn in the ground's shader beneath the realm colours (owner,
+  2026-11-29: "write the culture text below the barony colors"): each letter from a signed-distance atlas
+  (`history-names-atlas.js`), the letters bucketed every 0.5° so a fragment reads only the few near it, all in one
+  texture with the atlas (`uHnTex`; the map's shader stays under WebGL's 16 textures). The card's **People names**
+  chip hides them.
 - [x] **Opacity** on the card fades the whole overlay (the shader's `uHistAlpha` and the names' layer) over
   the land (owner, 2026-11-29: "set the general transparency of the civilization overlay").
 

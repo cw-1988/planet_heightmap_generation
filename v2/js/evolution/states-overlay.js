@@ -319,13 +319,23 @@ function surfaceNames(T) {
     nameCache.set(T, out);
     return out;
 }
-/** The atlas's name layout, shared (the History's peoples' names too, v2/js/history/history-names.js): lay(label, text,
+/** The atlas's name layout, shared (the History's peoples' names too, in v2/js/history/names-worker.js): lay(label, text,
  *  look, ownAt, reg) lays one name along its label's spine (label = { lat, lon, km, spine }, states-view.js labelPoints)
  *  where every letter lies on its own land (ownAt(u, v): u, v the map's 0…1, v from the north) clear of the names laid
- *  before it; out: the names laid, as surfaceNames gives them. */
-export function nameLayout() {
+ *  before it; out: the names laid, as surfaceNames gives them. emOf(style, ch): a letter's width in ems (default: measured
+ *  on a canvas). */
+export function nameLayout(emOf = null) {
     const out = [];
-    const F = SURFACE_NAMES, mc = document.createElement('canvas').getContext('2d'), fam = nameFamily();
+    const F = SURFACE_NAMES;
+    // (a letter's width in ems: measured on a canvas in the names' own font, or by emOf(style, ch) where there is no
+    //  page — the History's names worker, given the widths measured on the page)
+    let mc = null, font = '';
+    const em = emOf ?? ((style, ch) => {
+        mc ??= document.createElement('canvas').getContext('2d');
+        const f = `${style} 100px ${nameFamily()}`;
+        if (f !== font) mc.font = font = f;
+        return mc.measureText(ch).width / 100;
+    });
     // (the letters laid so far, as circles in km, bucketed by 2° of latitude and longitude)
     const grid = new Map(), B = 2;
     const cells = (lat, lon, rKm, f) => {
@@ -355,14 +365,13 @@ export function nameLayout() {
             const t = (s - cum[i - 1]) / (cum[i] - cum[i - 1] || 1), a = sp[i - 1], b = sp[i];
             return [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
         };
-        mc.font = `${look.style} 100px ${fam}`;
         // (its forms: on one line, or on two split at the space nearest its middle where that lets it stand bigger)
         const forms = [[text]], two = twoLines(text);
         if (two) forms.push(two);
         let best = null;
         const cands = [];
         for (const lines of forms) {
-            const ls = lines.map(t => { const chars = [...t], ems = chars.map(ch => mc.measureText(ch).width / 100); return { chars, ems, sumEm: ems.reduce((x, y) => x + y, 0) }; });
+            const ls = lines.map(t => { const chars = [...t], ems = chars.map(ch => em(look.style, ch)); return { chars, ems, sumEm: ems.reduce((x, y) => x + y, 0) }; });
             const fit = Math.min(...ls.map(l => F.fill * L / (l.sumEm + F.spaceMin * Math.max(0, l.chars.length - 1))));
             const fs0 = Math.min(look.maxKm, look.breadth * lab.km / (1 + (lines.length - 1) * F.lineH), fit);
             cands.push({ ls, fs0: look.km });

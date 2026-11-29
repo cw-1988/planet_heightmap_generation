@@ -1,12 +1,13 @@
 // (fork addition) The region pick's valleys over the picture (js/region-overlay.js, GlobeView.setRegionCells):
-// uRegionId the valley + 1 under each texel (RGB, the first row the south), uRegionState a byte per valley (chosen),
+// uRegionCells three grids stacked (a fragment shader has 16 textures at most): its first rows the valley + 1 under each
+// texel (RGB, the first row the south), then the edge rivers' geometry, then their flags; uRegionState a byte per valley (chosen),
 // uRegionHover the one under the pointer; uRegionSize: the grid's width and height, the bytes' width and rows. Away from
 // the edge rivers a valley's outline is where its cubic B-spline weight over the 4 × 4 land texels round the place passes
 // the others' — a smooth curve at any zoom: the four texels' bilinear shares drew each texel's straight sides and square
 // corners, a valley's edge a staircase of boxes (owner, 2026-11-18: "weird rectangular shapes"). (No line is within the
 // 4 × 4: a texel 3.5 px from one is flagged, and the texel nearest the place is not.) Along an edge river it is the river's drawn line itself
-// (js/region-lines.js): each texel near one keeps its nearest piece of it (uRegionGeo: the ends from the texel's centre,
-// in 1/32 px; uRegionLine R: 1 a line), and only the texels a place reaches without crossing one of the lines round it
+// (js/region-lines.js): each texel near one keeps its nearest piece of it (the second grid: the ends from the texel's centre,
+// in 1/32 px; the third's R: 1 a line), and only the texels a place reaches without crossing one of the lines round it
 // count (js/region-lines.js readAt does the same for the pick). The coast is the one drawn: the zoomed tiles' (patchSea,
 // globe-view.js) where they are, else the picture's sea share of the four ≥ ½, as the map is painted (finish-view.js
 // rasterAt); land drawn past the grid's takes the nearest land texel's valley. A valley's rim: 1.5 px from another valley.
@@ -14,14 +15,14 @@
 // and these nested ones, inlined five times, took 42 s to compile — the GPU process stalled and froze the whole desktop
 // app on the switch to the map (2026-11-20). With bounds it can't know, ~2 s. Reads in them use textureLod (no
 // derivatives), else fxc unrolls them anyway. See docs/view-performance.md.
-export const REGION_GLSL = `uniform sampler2D uRegionId, uRegionState, uRegionGeo, uRegionLine; uniform vec4 uRegionSize; uniform float uRegionHover, uRegionOn; uniform int uRegionN;
-vec4 regionBytes(sampler2D t, vec2 i) {
-    i.x = mod(i.x, uRegionSize.x);
-    return floor(textureLod(t, (i + 0.5) / uRegionSize.xy, 0.0) * 255.0 + 0.5);   // (level 0: no mips, and read in loops)
+export const REGION_GLSL = `uniform sampler2D uRegionCells, uRegionState; uniform vec4 uRegionSize; uniform float uRegionHover, uRegionOn; uniform int uRegionN;
+vec4 regionBytes(float layer, vec2 i) {                               // (layer 0 the valleys, 1 the lines' geometry, 2 their flags)
+    i.x = mod(i.x, uRegionSize.x); i.y = clamp(i.y, 0.0, uRegionSize.y - 1.0) + layer * uRegionSize.y;
+    return floor(textureLod(uRegionCells, (i + 0.5) / vec2(uRegionSize.x, 3.0 * uRegionSize.y), 0.0) * 255.0 + 0.5);   // (level 0: no mips, and read in loops)
 }
 float regionTexel(vec2 i) {
     i.y = clamp(i.y, 0.0, uRegionSize.y - 1.0);
-    vec4 k = regionBytes(uRegionId, i);
+    vec4 k = regionBytes(0.0, i);
     return k.r + 256.0 * k.g + 65536.0 * k.b;
 }
 float regionSide(vec2 o, vec2 a, vec2 b) { return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x); }
@@ -68,13 +69,13 @@ float regionAt(vec2 tc) {
     vec2 ps = patchSea(tc);                                           // (the sea where the map draws it: the tiles' coast where
     if (mix(dot(w, 1.0 - land), ps.x, ps.y) >= 0.5) return -1.0;      // they are, else the picture's sea share ≥ ½ as it is painted)
     vec2 n = floor(p + 0.5);
-    bool lines = n.y >= 0.0 && n.y < uRegionSize.y && regionBytes(uRegionLine, n).r > 0.5;
+    bool lines = n.y >= 0.0 && n.y < uRegionSize.y && regionBytes(2.0, n).r > 0.5;
     if (!lines && dot(land, land) > 0.0) return regionSmooth(i, f) - 1.0;
     vec4 S[9];                                                        // (the lines the 3 × 3 texels round the place keep)
     for (int k = 0; k < 9 * uRegionN; k++) {
         vec2 t = n + vec2(float(k - 3 * (k / 3) - 1), float(k / 3 - 1));
-        vec4 g = regionBytes(uRegionGeo, t);
-        bool on = lines && t.y >= 0.0 && t.y < uRegionSize.y && regionBytes(uRegionLine, t).r > 0.5;
+        vec4 g = regionBytes(1.0, t);
+        bool on = lines && t.y >= 0.0 && t.y < uRegionSize.y && regionBytes(2.0, t).r > 0.5;
         S[k] = on ? t.xyxy + g / 32.0 - 4.0 : vec4(-1e4);
     }
     vec2 q0 = i, q1 = i + vec2(1.0, 0.0), q2 = i + vec2(0.0, 1.0), q3 = i + vec2(1.0, 1.0);
@@ -120,7 +121,7 @@ vec3 withRegion(vec3 base, vec2 tc, vec2 gx, vec2 gy) {
 
 /** The uniforms REGION_GLSL reads, before any valleys are sent. */
 export function regionUniforms(THREE) {
-    return { uRegionId: { value: null }, uRegionState: { value: null }, uRegionGeo: { value: null }, uRegionLine: { value: null },
+    return { uRegionCells: { value: null }, uRegionState: { value: null },
         uRegionSize: { value: new THREE.Vector4(1, 1, 1, 1) }, uRegionHover: { value: -2 }, uRegionOn: { value: 0 }, uRegionN: { value: 1 } };
 }
 
