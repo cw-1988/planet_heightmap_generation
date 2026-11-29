@@ -74,7 +74,7 @@ function riverside(L, c, K) {
     return fade * share * gain;
 }
 
-/** The baronies: { n, owner (per cell, −1 none), seat, lat, lon, castle, first, way, area, cells } and the graph
+/** The baronies: { n, owner (per cell, −1 none), half (a river cell's other bank's barony, −1 none), river, seat, lat, lon, castle, first, way, area, cells } and the graph
  *  { off, to, days, sea } (CSR: barony b's neighbours are to[off[b]] … to[off[b + 1] − 1]). */
 export function cutBaronies(L, knobs) {
     const { n, land, castle } = L, K = knobs, CART = K.CART_KM;
@@ -83,7 +83,7 @@ export function cutBaronies(L, knobs) {
     const holdable = new Uint8Array(n);
     for (let c = 0; c < n; c++) if (land[c] && dens(c) >= K.WILD_DENSITY) holdable[c] = 1;
     // (the rivers cut the land into its two sides: every river with banks (from BANK_Q) is a wall the baronies grow up
-    // to and never over, nor slip across where it runs diagonally between two cells; its own cells join a side after.
+    // to and never over, nor slip across where it runs diagonally between two cells; its own cells are cut down their middle after, half to each bank.
     // Owner, 2026-11-29: "cut the rivers into left and right side")
     const wall = new Uint8Array(n), w = L.w;
     for (let c = 0; c < n; c++) if (land[c] && L.flow[c] >= K.BANK_Q) wall[c] = 1;
@@ -147,21 +147,48 @@ export function cutBaronies(L, knobs) {
         }
         for (let c = 0; c < n; c++) if (owner[c] < 0 && holdable[c] && from[c] >= 0) owner[c] = from[c];
     }
-    // 2b. each river cell to the side that borders it most (its held neighbours off the river; where it has none, as
-    // where two rivers meet, the river cells beside it already given a side)
+    // 2b. each river cell cut down its middle, half to each bank: the held cells round it off the river, walked round
+    // its ring of eight, fall into arcs between the river's own cells (two where it runs straight, one bank each); the
+    // two biggest arcs' baronies take half the cell each (owner, 2026-11-29: "include the rivers in your initial cutting
+    // of the baronies"). A cell with one bank only (a river two cells wide) goes whole to it; one with none (where rivers
+    // meet, or inside a wide one) to the side its river neighbours were given.
+    const half = new Int32Array(n).fill(-1);
     {
-        const count = new Map();
-        const join = (c, onWall) => {
+        const ring = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]], at = new Int32Array(8);
+        const count = new Map(), arcs = [];
+        const most = () => { let best = -1, k = 0; for (const [o, m] of count) if (m > k || (m === k && o < best)) { best = o; k = m; } return [best, k]; };
+        const join = (c) => {
             count.clear();
-            around(L, c, d => { const o = owner[d]; if (o >= 0 && (onWall || !wall[d])) count.set(o, (count.get(o) ?? 0) + 1); });
-            let best = -1, most = 0;
-            for (const [o, k] of count) if (k > most || (k === most && o < best)) { best = o; most = k; }
-            return best;
+            around(L, c, d => { const o = owner[d]; if (o >= 0) count.set(o, (count.get(o) ?? 0) + 1); });
+            return most()[0];
         };
         let left = [];
-        for (let c = 0; c < n; c++) if (wall[c] && holdable[c]) { const o = join(c, false); if (o >= 0) owner[c] = o; else left.push(c); }
+        for (let c = 0; c < n; c++) {
+            if (!wall[c] || !holdable[c]) continue;
+            const y = (c / w) | 0, x = c - y * w;
+            for (let k = 0; k < 8; k++) {
+                const yy = y + ring[k][1];
+                at[k] = yy < 0 || yy >= L.h ? -2 : yy * w + (x + ring[k][0] + w) % w;
+            }
+            // (an arc: a run of the ring's cells off the river, started just past a river cell so none is split by the wrap)
+            const on = k => at[k] >= 0 && !wall[at[k]] && land[at[k]];
+            let k0 = 0;
+            while (k0 < 8 && on(k0)) k0++;
+            arcs.length = 0;
+            if (k0 === 8) { count.clear(); for (const d of at) if (owner[d] >= 0) count.set(owner[d], (count.get(owner[d]) ?? 0) + 1); arcs.push(most()); }
+            else for (let i = 1, run = false; i <= 8; i++) {
+                const k = (k0 + i) % 8;
+                if (on(k)) { if (!run) { count.clear(); run = true; } const o = owner[at[k]]; if (o >= 0) count.set(o, (count.get(o) ?? 0) + 1); }
+                else if (run) { run = false; const a = most(); if (a[0] >= 0) arcs.push(a); }
+            }
+            arcs.sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+            if (!arcs.length) { left.push(c); continue; }
+            owner[c] = arcs[0][0];
+            const other = arcs.find(a => a[0] !== arcs[0][0]);
+            if (other) half[c] = other[0];
+        }
         while (left.length) {
-            const got = left.map(c => join(c, true)), next = [];
+            const got = left.map(join), next = [];
             left.forEach((c, i) => { if (got[i] >= 0) owner[c] = got[i]; else next.push(c); });
             if (next.length === left.length) break;
             left = next;
@@ -169,21 +196,29 @@ export function cutBaronies(L, knobs) {
     }
     // 3. each barony's sums
     const B = {
-        // (river: 1 on the cells the rivers cut along, so the map splits each down the river's middle, its half each
-        // side the barony that bank's; owner, 2026-11-29: "cut those left out baronies just in half along their spine")
-        n: nb, owner, river: wall, seat: Int32Array.from(seats), lat: new Float64Array(nb), lon: new Float64Array(nb), castle: new Float64Array(nb),
-        first: new Float64Array(nb), area: new Float64Array(nb), cells: new Int32Array(nb), way: new Uint8Array(nb),
+        // (half: a river cell's other bank's barony (−1: the cell is owner's whole); river: 1 on the cells the rivers cut
+        // along, so the map draws each split down the river's middle, its half each side the barony that bank's)
+        n: nb, owner, half, river: wall, seat: Int32Array.from(seats), lat: new Float64Array(nb), lon: new Float64Array(nb), castle: new Float64Array(nb),
+        first: new Float64Array(nb), area: new Float64Array(nb), cells: new Float64Array(nb), way: new Uint8Array(nb),
     };
     const byWay = new Float64Array(4 * nb), seen = [];
+    const add = (b, c, f) => {
+        B.castle[b] += f * castle[c]; B.first[b] += f * L.first[c]; B.area[b] += f * L.area[(c / L.w) | 0]; B.cells[b] += f;
+        byWay[4 * b + L.firstWay[c]] += f * (L.first[c] + 1e-9 * castle[c]);
+    };
     for (let c = 0; c < n; c++) {
         const b = owner[c];
         if (b < 0) continue;
-        B.castle[b] += castle[c]; B.first[b] += L.first[c]; B.area[b] += L.area[(c / L.w) | 0]; B.cells[b]++;
-        byWay[4 * b + L.firstWay[c]] += L.first[c] + 1e-9 * castle[c];
-        // (the riverbank, cut into its two sides: the river's own barony takes its bank, and the far bank goes to the
-        // baronies across, the ones owning the cells beside it that are not the river itself; the cut makes rivers
-        // borders, so a river cell is one bank's. Owner, 2026-11-29: the far bank had been left out)
-        const bank = riverside(L, c, K);
+        const bank = riverside(L, c, K), o2 = half[c];
+        // (a river cell cut down its middle: each bank's barony half of it, its own bank's strip with it)
+        if (o2 >= 0) {
+            add(b, c, 0.5); add(o2, c, 0.5);
+            if (bank > 0) { B.first[b] += bank / 2; byWay[4 * b + 1] += bank / 2; B.first[o2] += bank / 2; byWay[4 * o2 + 1] += bank / 2; }
+            continue;
+        }
+        add(b, c, 1);
+        // (a river cell whole to one bank, as where a river is two cells wide: its bank's far half to the baronies across,
+        // the ones owning the cells beside it that are not the river itself)
         if (!(bank > 0)) continue;
         const q = L.flow[c];
         around(L, c, d => {

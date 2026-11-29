@@ -11,6 +11,25 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-29
 
+### River cells cut down their middle, half to each bank
+
+**What changed.** The cut no longer gives a river cell whole to one bank. The held cells round it, walked round its ring
+of eight, fall into arcs between the river's own cells; the two biggest arcs' baronies each take half the cell: half its
+people, land and cell count, and half its bank strip each (`B.half` names the second barony; `B.owner` keeps the first
+for what reads one barony a cell). A cell with only one bank goes whole to it, and its bank's far half still goes to the
+baronies across. The map already drew this split; now the sums match it.
+
+**What we saw.** Seed 2, 160,000 cells, the cut alone (no run): 92,891 held river cells, all whole to one bank before.
+After, 59,799 are split. Of the rest, 19,989 have one bank only: 11,522 sit in a wide stretch or where rivers meet,
+7,224 are a river's head, 1,241 its mouth. Another 7,051 have both banks in one barony (a barony wrapped round a
+river's head), and 4,545 have unheld banks. The barony count is unchanged (34,357), as are the people held (2.978
+billion) and the first techniques' people (2.375 billion). The middle barony's people go from 75,185 to 78,393; the
+10th percentile from 24,925 to 27,732; the 90th from 156,512 to 153,466. Halves even them out a little. The run's
+determinism checks pass.
+
+**What it tells us.** A river cell is the river and both its banks. A border down its middle gives each side its own
+bank, as the owner asked: the drawing alone splitting it had left the people on one side.
+
 ### Rivers cut the land into its two sides
 
 **What changed.** Every river with banks (from `BANK_Q`, 5 m³/s) is a wall in the barony cut: no barony seeds on a
