@@ -164,6 +164,38 @@ never the live state.
 - [ ] **Same world in every browser:** `Math.exp` and friends may differ in the last bit between engines, so the sim's
   closed-form fading uses its own small `exp` in plain arithmetic.
 
+### The hover readout (core, decided 2026-11-29)
+
+Hovering a barony while the history shows tells its story at the playhead's month, as lines at the top of the readout
+the page already has (on Generate, the world readout), not a card of its own: one readout, and a phone's tap already
+opens it as a sheet.
+
+- [x] **The barony:** its name, and "first settled by" its first people ([names](../cultures/README.md#names-the-first-build-decided-2026-11-29)).
+- [x] **The realm:** its name; a vassal's line adds "vassal of" its liege, and the top realm when that is another.
+  Unheld land says so.
+- [x] **The people:** its name, and how close the barony's speech is to its court's, in words from the culture gap
+  (`cultureGap`): *the court's own speech* (under ⅓), *a dialect* (under ⅔), *a far dialect* (under 1), *another
+  tongue* (another people). Words, not the number: the gap is a placeholder scale.
+- [x] **Mood:** the people's meter and the lords', each in words (*content*, *uneasy*, *angry*, *in revolt* at ≤ −80,
+  where war.js reads revolt; the other bands are placeholders).
+- [x] **Off with the module:** a line whose module is off isn't shown (no people line without culture).
+- [x] **It reads only the film**, never the running sim ([the sim never depends on what's watched](#the-sim-never-depends-on-whats-watched-core)).
+  The film has holders, lieges and cultures; it gains each barony's mood **as the readout words it** (built
+  2026-11-29): the band of each meter and of the speech gap, recorded as a month's diff only when a word changes
+  (`meters.js`, `film.js`), so the month shown is exact. A band moves only once its value is `MOOD_MARGIN` (3) or
+  `GAP_MARGIN` (0.03) past the edge it crossed, so a meter idling on an edge doesn't fill the film. Not chosen: the
+  meters as numbers, a diff whenever one moved 5 (measured, seed 2, 1,500 years: 9.2 million pairs against 0.8 million
+  for everything else, 80 MB, about 600 MB for a full run), or a yearly sample in the keyframes (keyframes are spaced
+  by compute and live in the worker, and a sample would be up to a year stale).
+  Measured with words (seed 2, 1,500 years): 2.0 million mood pairs, the film 23 MB, still about 2.6 times the rest;
+  a margin of 8 saves only a fifth (500 years: 133,000 → 103,000), so most of it is real change. Watch it as runs
+  grow; next would be packing the film (`CompressionStream`) or keeping only the newest mood per barony between
+  checkpoints.
+- [x] **Names** come from the film too: a barony's first culture and a realm's first barony (its seat for a seeded
+  realm) are read as the film arrives; a later realm founded on the same barony takes a numeral ("Varnek II").
+- Waits: titles and rank words, the ruler's name and dynasty, the barony's people count and food (with the population
+  core's readout).
+
 ## Needs clarifying
 
 - ~~The pop-up's place in the layout and how it looks~~ (decided 2026-11-26: [the event card](#notifications-and-auto-slow-feature-playnotify-default-on), docked above the timeline).

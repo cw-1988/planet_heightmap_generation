@@ -3,28 +3,58 @@
 // barony shows is found when drawing (topsOf), so a realm swearing homage costs one pair, not one per barony. A
 // barony's new culture is (CULT − b, culture): CULT lies far below any −1 − r, so the two never meet. Showing
 // month m starts from the nearest keyframe at or before it and plays the frames forward from there.
+// A barony's mood as the readout words it is (MOOD − b, packMood(people, lords, gap)): each meter's band and the speech
+// gap's to its holder's court. The meters move every few months in every barony, so a mood goes on the film only when a
+// word changes (meters.js); numbers would cost the film ten times all else (2026-11-29: 9.2 million pairs in 1,500 years
+// at steps of 5, against 0.8 million for holders, lieges and cultures).
 
 import { List, topsOf } from './state.js';
 
 /** The film's culture pairs start here (a barony b's is CULT − b). */
 export const CULT = -0x40000000;
+/** The film's mood pairs start here (a barony b's is MOOD − b), far below any culture pair. */
+export const MOOD = -0x60000000;
+/** A mood as the readout words it (playback.md, "The hover readout"): each meter's band (0 content, 1 uneasy, 2 angry,
+ *  3 in revolt, from its revolt band's edge `edge`: angry from half of it) and the speech gap's (0 the court's own speech,
+ *  1 a dialect, 2 a far dialect, 3 another tongue; NO_GAP: none, the culture module off). A band moves only once the
+ *  value is MOOD_MARGIN (GAP_MARGIN) past the edge it crossed, so a meter idling on an edge doesn't fill the film. */
+export const MOOD_MARGIN = 3, GAP_MARGIN = 0.03, NO_GAP = 4;
+const band = (v, edge) => (v <= edge ? 3 : v <= edge / 2 ? 2 : v < 0 ? 1 : 0);
+const gapBand = g => (g < 1 / 3 ? 0 : g < 2 / 3 ? 1 : g < 1 ? 2 : 3);
+/** The band a meter now shows, from the one shown (`was`, -1: none yet). */
+export function meterBand(v, edge, was) {
+    const b = band(v, edge);
+    if (was < 0 || b === was) return b;
+    return band(v + (b > was ? MOOD_MARGIN : -MOOD_MARGIN), edge) === was ? was : b;
+}
+/** The speech gap's band now shown, from the one shown. */
+export function gapBandOf(g, was) {
+    const b = gapBand(g);
+    if (was < 0 || was === NO_GAP || b === was || b === 3 || was === 3) return b;   // (another people: at once)
+    return gapBand(g + (b > was ? -GAP_MARGIN : GAP_MARGIN)) === was ? was : b;
+}
+export const packMood = (p, l, g) => p | (l << 2) | (g << 4);
+/** { people, lords, gap } bands (gap NO_GAP: none), or null for no mood yet. */
+export function unpackMood(x) { return x < 0 ? null : { people: x & 3, lords: (x >> 2) & 3, gap: (x >> 4) & 7 }; }
 
 export function makeFilm() { return { off: new List(1 << 14), data: new List(1 << 16) }; }
 
 /** The month just stepped: its changes onto the film. */
 export function record(film, st) {
     film.off.push(film.data.n);
-    const c = st.changed, H = st.bar.holder, v = st.lieged, L = st.R.liege, u = st.cultMoved, C = st.bar.cult;
+    const c = st.changed, H = st.bar.holder, v = st.lieged, L = st.R.liege, u = st.cultMoved, C = st.bar.cult, w = st.moodMoved, M = st.bar.mood;
     for (let i = 0; i < c.n; i++) { const b = c.a[i]; film.data.push(b, H[b]); }
     for (let i = 0; i < v.n; i++) { const r = v.a[i]; film.data.push(-1 - r, L[r]); }
     for (let i = 0; i < u.n; i++) { const b = u.a[i]; film.data.push(CULT - b, C[b]); }
+    for (let i = 0; i < w.n; i++) { const b = w.a[i]; film.data.push(MOOD - b, M[b]); }
 }
 
-/** The political map at a keyframe: { holder, liege, cult, n } (copies, played forward by playTo). */
+/** The political map at a keyframe: { holder, liege, cult, mood, n } (copies, played forward by playTo). */
 export function mapOf(key) {
     const liege = new Int32Array(Math.max(1024, key.Rn * 2)).fill(-1);
     liege.set(key.R.liege);
-    return { holder: key.bar.holder.slice(), liege, cult: key.bar.cult ? key.bar.cult.slice() : new Int32Array(key.bar.holder.length).fill(-1), n: key.Rn };
+    const none = () => new Int32Array(key.bar.holder.length).fill(-1);
+    return { holder: key.bar.holder.slice(), liege, cult: key.bar.cult ? key.bar.cult.slice() : none(), mood: key.bar.mood ? key.bar.mood.slice() : none(), n: key.Rn };
 }
 /** The map at the start of month m, from `map` (the map at the start of month `from`), played forward. */
 export function playTo(film, map, from, m) {
@@ -33,6 +63,7 @@ export function playTo(film, map, from, m) {
         for (let i = film.off.a[k]; i < end; i += 2) {
             const a = film.data.a[i], x = film.data.a[i + 1];
             if (a >= 0) { map.holder[a] = x; if (x >= map.n) grow(map, x + 1); }
+            else if (a <= MOOD) map.mood[MOOD - a] = x;
             else if (a <= CULT) map.cult[CULT - a] = x;
             else { const r = -1 - a; grow(map, Math.max(r, x) + 1); map.liege[r] = x; }
         }

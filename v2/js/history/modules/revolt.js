@@ -12,7 +12,7 @@ import { chunks } from '../tick.js';
 import { newRealm, setHolder, chronicle, CHRONICLE, fall } from '../state.js';
 
 const W_REVOLT = what('revolt');
-const PEOPLE_BAND = -80, LORDS_BAND = -50;   // (the band edges, meters.md)
+export const PEOPLE_BAND = -80, LORDS_BAND = -50;   // (the band edges, meters.md)
 
 export default {
     id: 'revolt', phase: 'events', requires: [], world: [],

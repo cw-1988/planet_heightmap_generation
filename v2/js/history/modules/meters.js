@@ -14,6 +14,8 @@ import { chunks } from '../tick.js';
 import { refreshDistances } from '../dist.js';
 import { topsOf } from '../state.js';
 import { cultureGap } from './culture.js';
+import { packMood, unpackMood, meterBand, gapBandOf, NO_GAP } from '../film.js';
+import { PEOPLE_BAND, LORDS_BAND } from './revolt.js';
 
 const LN2 = 0.6931471805599453;
 const mood = (w, gap) => w * gap * (gap < 0 ? 2 : 1);
@@ -44,10 +46,17 @@ export default {
         });
         // join: the realms' sums, in barony order
         for (let r = 0; r < R.n; r++) { R.people[r] = R.room[r] = R.lords[r] = R.gPeople[r] = R.gRoom[r] = 0; }
-        const gl = new Float64Array(R.n);
+        const gl = new Float64Array(R.n), shown = bar.mood, moved = st.moodMoved;
         for (let b = 0; b < st.n; b++) {
             const h = bar.holder[b];
             if (h < 0) continue;
+            {   // the film's mood: shown afresh only when a word of it changes
+                const was = unpackMood(shown[b]);
+                const p = meterBand(bar.pH[b], PEOPLE_BAND, was ? was.people : -1), l = meterBand(bar.lH[b], LORDS_BAND, was ? was.lords : -1);
+                const g = st.on.culture ? gapBandOf(cultureGap(K, bar.cult[b], bar.lx[b], bar.ly[b], R.cult[h], R.clx[h], R.cly[h]), was ? was.gap : -1) : NO_GAP;
+                const x = packMood(p, l, g);
+                if (x !== shown[b]) { shown[b] = x; moved.push(b); }
+            }
             const p = bar.people[b], t = topOf[h];
             R.people[h] += p; R.room[h] += st.cap[b]; R.lords[h] += p * bar.lH[b];
             R.gPeople[t] += p; R.gRoom[t] += st.cap[b]; gl[t] += p * bar.lH[b];

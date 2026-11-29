@@ -67,7 +67,8 @@ export const KNOBS = {
     culture: [['DRIFT', 'How fast speech drifts'], ['PULL', 'How strongly neighbours keep speaking alike'], ['PULL_BORDER', 'That pull across a border', '%'],
         ['SPLIT_DIST', 'How far speech drifts before a new people forms'], ['SPLIT_MIN', 'People needed to form a new people'], ['W_COURT', "Pull of the court's speech"],
         ['NATIVE', "Chance a ruler takes up the subjects' culture", '%'], ['W_CULTURE', 'How much a foreign ruler upsets people'],
-        ['HOMAGE_FOREIGN', 'How much harder a foreign vassal is to take, ×'], ['KIN_REACH', 'How much farther a realm reaches for its own people', '%']],
+        ['HOMAGE_FOREIGN', 'How much harder a foreign vassal is to take, ×'], ['KIN_REACH', 'How much farther a realm reaches for its own people', '%'],
+        ['SOUND_DRIFT', 'Sounds a new people changes in its names']],
     succession: [['DEATH_AT_20', 'Yearly chance a ruler dies at 20', '%'], ['DEATH_DOUBLING', 'Years until that chance doubles'], ['HEIR_AGE', 'Age of a new ruler (± 10)']],
     'succession.split': [['HEIR_MORE', 'Chance of each extra heir', '%'], ['HEIRS_MAX', 'Most heirs']],
 };

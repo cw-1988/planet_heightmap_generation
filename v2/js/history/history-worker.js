@@ -3,7 +3,7 @@
 // sent back first as { type: 'baronies', n, owner, graph: { off, to } }, what the page draws them with). Out, once a year of sim: { type: 'year', from, m, people, dead, tally (tally.js), offsets, frames,
 // chronicle, cultures, keys }: months [from, m) of the film (offsets into frames, one per month), the chronicle's new records
 // (5 ints each, chronicle.js), the new peoples (3 ints each, state.js CULTURE_ROW) and any new keyframes, as maps only
-// ({ m, Rn, R: { liege }, bar: { holder, cult } }, what
+// ({ m, Rn, R: { liege }, bar: { holder, cult, mood } }, what
 // film.js mapOf reads; the full ones are dropped, so a whole run stays small); at the end { type: 'done', m, hash }.
 // The start message may say paused: true; later messages { type: 'pause' } and { type: 'resume' } hold the run between
 // years and let it go on (it works in slices of about 50 ms, reading its messages between them). Phase 1 runs on one worker:
@@ -13,7 +13,7 @@ import { beginHistory, stateHash } from './run.js';
 import { cutBaronies } from './baronies.js';
 import { makeTally, tallyNew } from './tally.js';
 
-const slim = k => (k.bar.people ? { m: k.m, Rn: k.Rn, R: { liege: k.R.liege }, bar: { holder: k.bar.holder, cult: k.bar.cult } } : k);
+const slim = k => (k.bar.people ? { m: k.m, Rn: k.Rn, R: { liege: k.R.liege, seat: k.R.seat }, bar: { holder: k.bar.holder, cult: k.bar.cult, mood: k.bar.mood } } : k);
 
 let paused = false, wake = null;
 const hold = () => new Promise(res => { wake = res; });

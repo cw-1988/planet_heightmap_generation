@@ -232,6 +232,8 @@ on break:
 
 ### Names: places keep their first names (decided 2026-11-26)
 
+The first build, what needs nothing unbuilt: [cultures, names](../cultures/README.md#names-the-first-build-decided-2026-11-29) (decided 2026-11-29).
+
 - [ ] **Each culture speaks its own sounds.** When a culture forms it rolls a sound set (onsets, vowels, endings) in
   its flavour's style, and every name it gives comes from that set. A culture that
   [splits](../cultures/README.md#ethnogenesis-when-a-version-becomes-a-people) hands its set to both halves with a few sounds drifted, so the two

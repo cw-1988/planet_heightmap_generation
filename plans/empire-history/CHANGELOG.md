@@ -11,6 +11,24 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-29
 
+### Names, and the hover reads the mood off the film (page only; the run is unchanged)
+
+- **Changed:** every people, barony and realm has a name (`names.js`). A seeded people rolls a sound set (onsets,
+  vowels, endings, a lean to short or long names); one that splits off keeps its parent's with `SOUND_DRIFT` (3) sounds
+  swapped. A barony is named by its first settlers and keeps it; a realm takes its first barony's name, a later realm
+  there a numeral. Names are functions of the history seed and the film, so nothing is stored. The census, chronicle
+  and a new hover readout use them. The film gains each barony's mood as the readout words it: the band of each meter
+  (content, uneasy, angry, in revolt) and of the speech gap, a diff only when a word changes, with a margin of 3
+  (0.03 for the gap) past the edge before it moves back.
+- **Seen before:** "realm 12" and "people 3" told nothing, and the map had no way to ask a place its story. A first
+  try put the meters on the film as numbers, a diff whenever one moved 5: 9.2 million pairs in 1,500 years against
+  0.8 million for holders, lieges and cultures, an 80 MB film. As words: 2.0 million, 23 MB. A margin of 8 instead of
+  3 saved only a fifth (500 years: 133,000 → 103,000 pairs), so most of what is left is real change.
+- **What it tells us:** names make a history readable, and related peoples sounding alike make the splits visible
+  in words. The film should carry what the viewer reads, not what the sim computes: the meters churn every month, but
+  their words change only every few decades a barony.
+- `check-history` passes (the played film's moods match the last map's).
+
 ### Peoples: cultures drift, split, and colour how realms hold together (the culture module, first build)
 
 - **Changed:** a culture module (`modules/culture.js`) on a drift engine faiths will share (`drift.js`). Each barony

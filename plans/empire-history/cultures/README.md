@@ -233,7 +233,7 @@ What the culture module does before the pieces it leans on exist. Each line says
 
 - [x] **Built with it (decided 2026-11-29):** only the language axis drifts (the slow axes wait for what pulls
   them); mismatch is the language gap between a barony and its court, one flat weight `W_CULTURE` in the people's
-  meter (culture banners come later); peoples are numbered ("people 12") until names come; the ruler's core is the
+  meter (culture banners come later); peoples were numbered ("people 12") until names came ([names](#names-the-first-build-decided-2026-11-29), built the same day); the ruler's core is the
   realm's own baronies. Knobs, all placeholders with ranges in `pack.tsv`: `DRIFT`, `PULL`, `PULL_BORDER`,
   `SPLIT_DIST`, `SPLIT_MIN`, `W_COURT`, `NATIVE`, `W_CULTURE`, `HOMAGE_FOREIGN`, `KIN_REACH`.
 
@@ -243,17 +243,26 @@ One map answers both questions at once (owner, 2026-11-29: "make the pattern a c
 **colour is the realm, pattern is the people.** One people across many realms reads as one pattern running under
 several colours; one realm over many peoples, as one colour with several patterns in it.
 
-- [x] **Colour = realm.** The realms keep their fill from the ten, their outlines (dark between free realms, faint
-  round their vassals) and their colouring so no two touching realms share one. Nothing about the realm changes.
-- [x] **Pattern = named culture.** Each barony's largest culture draws its pattern over the realm's fill, from the
-  sixteen the flags use today (`histBand`). Tone on tone: the pattern is a darker shade of the realm's own colour,
+- [x] **Colour = realm.** The realms keep their fill from the ten and their colouring so no two touching realms share
+  one. Nothing about the realm changes but its lines.
+- [x] **Only the peoples are outlined** (owner, 2026-11-29: "only culture outlines"). Realms and vassals get no line:
+  the colours already part them, and a realm split from another may still be close to it, so a line would claim a
+  break the history may not hold. Where two realms of the same colour touch (all ten taken round one, rare) a
+  hairline still parts them. The lines are thin (1.5 px) with no width control (owner, 2026-11-29: "did i ask for
+  line thickness?"). Every line is one plain colour the card lets a person pick (the ink by default), with
+  its opacity; never the realm's own colour darkened.
+- [x] **Pattern = named culture.** Each barony's largest culture draws its pattern over the realm's fill, from twelve
+  of the sixteen the flags use (`histBand`), in six pairs; not the waves and zigzags, which read as lines across a
+  globe. A new people takes the pair fewest peoples have, so dots, checks, marks and grids are as common as lines
+  (owner, 2026-11-29: "why is every pattern a line in a similar direction"; picking by hash among sixteen, ten of them
+  stripes, with daughters keeping their parent's pair, had made nearly every people a stripe). Tone on tone: the pattern is a darker shade of the realm's own colour,
   not a second colour, so the colour still says the realm at a glance and only the texture says the people. (A
   second colour would read as a second realm.)
 - [x] **Laid on the ground, not on the realm.** The pattern is fixed to the land in km, as the flags are, so where a
   people runs across a border its pattern runs on unbroken; only the shade changes with the colour under it. That
   seam-free run is how a people is read against its rulers.
 - [x] **Coloured among peoples as realms are among realms:** no two touching cultures share a pattern, and none shares
-  one with a culture it touches within the same realm's colour. Sixteen patterns are enough for the handful to few
+  one with a culture it touches within the same realm's colour. Twelve patterns are enough for the handful to few
   dozen named cultures a continent holds (below); further away, patterns repeat.
 - [x] **The realm flags give way.** Today each realm carries a flag (a second colour in a pattern) because there are no
   cultures yet. Once the culture module runs, the pattern belongs to the people and the realms lose their flags: the
@@ -281,15 +290,46 @@ several colours; one realm over many peoples, as one colour with several pattern
 
 ### Kin patterns
 
-- **A people that splits off takes a pattern from its parent's family**: the sixteen fall into nine families, as the
-  flags already group them (`FAMILY` in `history-layer.js`: lines across and down, the two diagonals, the two grids,
-  dots, rings, the two checks, the waves, the zigzags, the marks), and a daughter people takes another member of its
-  parent's: lines across become lines down, waves across become waves down. Dots and rings stand alone, so a daughter
-  of dots takes rings and the other way round. Related peoples look related, as the Romance or Slavic peoples are, and
-  a family's spread on the map shows where an old people went.
+- **A people that splits off takes the other pattern of its parent's pair.** Twelve of the sixteen flag patterns, in
+  six pairs (`PAIRS` in `history-layer.js`): dots and rings, checks and lozenges, marks and saltire marks, the two
+  grids, lines across and down, the two diagonals. The waves and zigzags are left out: across a globe they read as
+  lines. Related peoples look related, as the Romance or Slavic peoples are, and a pair's spread on the map shows
+  where an old people went.
+- **A new people that isn't a daughter takes the pair fewest peoples have** (no neighbour's pair, ties by a seeded
+  hash), so shapes are as common as lines (owner, 2026-11-29: "why is every pattern a line in a similar direction").
+  This replaced an earlier pick by hash among nine families of the sixteen, which made nearly every people a stripe.
 - **The cost, accepted:** sister peoples look more alike than strangers, so a border between them reads more faintly.
-  The touching rule still keeps their patterns apart, and the card names both. When a family's members are all taken
-  nearby, the daughter takes a pattern from another family.
+  The touching rule still keeps their patterns apart, and the card names both. When the parent's pair is taken
+  nearby, the daughter takes another pair.
+
+## Names: the first build (decided 2026-11-29)
+
+The [names decided 2026-11-26](../diplomacy/vassals.md#names-places-keep-their-first-names-decided-2026-11-26), the
+part that needs nothing unbuilt. They live in the culture module, because a name is the language axis made audible.
+Names come before the [hover readout](../engine/playback.md#the-hover-readout-core-decided-2026-11-29), which reads them.
+
+- [x] **A people rolls its sounds when it is born.** A seeded subset of one shared inventory (the onsets, vowels and
+  endings, `names.js`'s own, shaped like `states-view.js`'s), plus a lean towards short or long names, and at most one
+  two-letter vowel a name (two read as a jumble). Seeded peoples roll theirs at
+  the start; a people that splits off keeps its parent's set with a few sounds swapped (`SOUND_DRIFT`, 3, a placeholder read only by the page: the run is unchanged),
+  so related peoples sound related, as Spanish and Italian names do.
+- [x] **The people is named in its own sounds**, replacing "people 12" on the card, in the census and in the chronicle.
+- [x] **A barony is named once, by its first settlers**, in their people's sounds, and keeps the name under every later
+  owner. Its first settlers are the first culture the film shows there (built: the page reads it as the film arrives,
+  so nothing is added to the sim). No renaming yet
+  (`RENAME` waits for towns founded and seats moved).
+- [x] **A realm takes its seat's name** when it is founded and keeps it for its life, even if the seat later moves or
+  falls (built: its first barony, the seat for a seeded realm; a later realm founded on the same barony takes a
+  numeral, "Varnek II"). No rank word yet: "Varnek", not "the Duchy of Varnek". The rank word comes with the title ladder
+  ([titles](titles.md), the flavours); a word picked by size alone would claim a rank the history doesn't model.
+- [x] **Names are seeded, not stored rolls:** a name is a function of the history seed, the people's sound set and the
+  barony or realm, so the same history always names the same way; nothing is stored, the sets are made on the page
+  from the history seed and the peoples' line of descent.
+- [x] **The chronicle and the census use the names** (and the hover readout). Node tools still number them.
+- Waits: dynasties (named for the founder's seat), region names for kingdoms (the states layer), rank words, `RENAME`,
+  the flavours' name styles.
+- **Known clash, accepted for now:** Generate's States overlay names its regions and towns with its own syllables, so
+  its names don't match the history's. Later the States' place names come from the peoples who settled there.
 
 ## Still open
 

@@ -553,14 +553,15 @@ years and then barely changes.
   realm meets unheld land or the sea); faint lines inside a colour are its vassals' borders; bare land is held by no
   one. A realm keeps its colour from one year to the next; when two neighbours clash, the younger one changes.
   **Cultures** (while the Culture module runs, as it does at first): colour is the realm, the pattern is the people
-  who live there, tone on tone: a darker shade of the realm's own colour in one of the sixteen patterns below, laid on
+  who live there, tone on tone: a darker shade of the realm's own colour in one of twelve of the patterns below (not the waves or zigzags, which read as lines across a globe), laid on
   the ground in km, so a people that runs under several realms runs on unbroken and only the shade changes. No two
-  touching peoples share a pattern; a people that splits off takes the other of its parent's pair (lines across and
-  down, the two diagonals, the two grids, dots and rings, checks and lozenges, the waves, the zigzags, the marks), so
-  related peoples look related. Where a people's line crosses a realm, the pattern changes along it as smoothly as a
-  border runs. The lines change with it: a bold line where one people meets another (inside a realm too), and only a
-  hairline where realms meet within a people, since their colours already tell them apart (both widths are set under
-  Layers). With the Culture module off, the realms fly flags instead:
+  touching peoples share a pattern; a new people takes whichever pair fewest peoples have (dots and rings, checks and
+  lozenges, plus and saltire marks, the two grids, lines across and down, the two diagonals), so lines are no commoner
+  than shapes, and a people that splits off takes the other of its parent's pair, so related peoples look related. Where a people's line crosses a realm, the pattern changes along it as smoothly as a
+  border runs. The lines change with it: only the peoples are outlined, a thin line where one people meets another
+  (inside a realm too); realms and their vassals have no line, since their colours already tell them apart, and a
+  realm split from another may still be close to it. Only where two realms of the same colour touch (all ten taken
+  round one, rare) is a hairline drawn between them. With the Culture module off, the realms fly flags instead:
   **Flags**: every free realm flies its own, so neighbours that look alike can be told apart. Its field is the realm's
   colour; a second colour (never the field's) is drawn over it in one of sixteen patterns: lines across, down and on
   both diagonals, a grid, a diagonal grid, dots, rings, checks, lozenges, waves across and down, zigzags across and
@@ -570,9 +571,9 @@ years and then barely changes.
   third of each the second colour; where a cell is under a few pixels the pattern fades into the two colours' mix.
   Under the card's **Layers** (folded), **Cultures** (or **Flags**, with the Culture module off) and **None** pick what
   the pattern shows (None: the colours and lines only), **Size** sets a cell's size (10–300 km) and **Weight** how much
-  of each cell the pattern covers (15–60 %; checks and lozenges are always half); with Cultures, **Realm lines** (0–4 px,
-  1 by default; vassals' lines fainter) and **People lines** (0–10 px, 5 by default) set the two lines' widths, a line
-  under 1 px fading rather than thinning; all change the map at once, mid-run,
+  of each cell the pattern covers (15–60 %; checks and lozenges are always half); with Cultures the peoples' outlines are thin (1.5 px); **Line colour** (the ink by default; **Ink** puts it back) draws every line
+  in one colour, never the realm's own, and **Line opacity** (0–100 %, full by default) how strongly; all change the
+  map at once, mid-run,
   with no run again.
 - **The card** (in the panel's Civilization tab; until the History is on it explains itself and offers **Show the
   history**):
@@ -584,7 +585,10 @@ years and then barely changes.
     filled up to the playhead, then tinted as far as the history is built, so it shows how far the worker has got.
   - **The year and the census**: free realms, vassals, baronies held, the biggest realm, people, and everyone killed
     in war so far; with the Culture module, how many peoples, and the six largest by baronies held, each with its
-    pattern as a swatch and the people it split from. Peoples are numbered for now.
+    pattern as a swatch and the people it split from. Realms, peoples and baronies have names: each people has its own
+    sounds (a people that splits off keeps most of its parent's), a barony is named by its first settlers and keeps the
+    name, and a realm takes the name of the barony it was founded on (a later realm founded there gets a numeral,
+    "Varnek II"). The census, the chronicle and the hover use them.
   - **Chronicle** (a foldout, open at first): the latest entries, newest first; click one to jump to it. Its chips pick the kinds shown (Founded,
     off at first; Rose up, baronies in revolt breaking away; Conquered, a realm losing its last barony to a conqueror
     or to rebels; Broke free, a vassal winning its freedom, its lords in revolt or grown stronger than its liege; Beaten
@@ -632,7 +636,11 @@ years and then barely changes.
     yet are listed below.
   - **History seed** and **Run again**: the same planet with another history.
   - **Hide the history** turns the switch off (the card stays, offering Show the history).
-- **Not yet**: hovering over or clicking a realm on the planet; export.
+- **The hover** (the world readout's first lines while the history shows, at the month drawn; a tap on a phone):
+  the barony's name and its first settlers; its realm, with "vassal of" its liege and the top realm; with the Culture
+  module, its people and how close its speech is to its court's (the court's own speech, a dialect, a far dialect,
+  another tongue); and the mood of its people and its lords (content, uneasy, angry, in revolt).
+- **Not yet**: clicking a realm on the planet; export.
 
 On a phone the card is in the bottom sheet's Civilization tab, and its controls are 44 px.
 

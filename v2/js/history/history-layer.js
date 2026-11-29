@@ -16,7 +16,8 @@ import { loadPack, withOverrides } from './pack.js';
 import { MODULES, ABOUT, KNOBS } from './registry.js';
 import { landOf } from './land.js';
 import { List, CHRONICLE } from './state.js';
-import { mapOf, playTo, topsOn } from './film.js';
+import { mapOf, playTo, topsOn, CULT, MOOD, unpackMood, NO_GAP } from './film.js';
+import { makeNames } from './names.js';
 import { words } from './chronicle.js';
 import { TALLY_KINDS, SIZES, DEPTHS, ROW } from './tally.js';
 
@@ -40,9 +41,13 @@ const speedText = y => {
 // down, zigzags across and down, plus marks and saltire marks. FAMILY: the patterns that read alike, kept apart between
 // neighbours first)
 const NP = 16, FAMILY = [0, 0, 1, 1, 2, 2, 3, 4, 5, 5, 6, 6, 7, 7, 8, 8];
-// (the peoples' patterns: the same sixteen in pairs, dots and rings one pair, so a daughter people takes the other of
-// its parent's pair and related peoples look related)
-const KIN = p => p >> 1;
+// (the peoples' patterns: twelve of the sixteen in six pairs, shapes first, so a daughter people takes the other of its
+// parent's pair and related peoples look related; waves and zigzags left out, as across a globe they read as lines.
+// owner, 2026-11-29: "why is every pattern a line in a similar direction". A new people takes the pair fewest peoples
+// have, so dots, checks, marks and grids are as common as lines; lines run four ways, across, down and both diagonals)
+const PAIRS = [[6, 7], [8, 9], [14, 15], [4, 5], [0, 1], [2, 3]];
+const KIN = new Int8Array(NP).fill(-1);
+PAIRS.forEach((pr, k) => { KIN[pr[0]] = KIN[pr[1]] = k; });
 // (a seeded integer hash, so a realm's flag is the same each time this history is watched)
 function hash(a, b, c) {
     let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x632be5ab, 0xc2b2ae35) ^ Math.imul(c + 1, 0x27d4eb2f);
@@ -82,7 +87,7 @@ function append(list, a, add = 0) {
     if (add) for (let i = 0; i < a.length; i++) list.a[list.n + i] = a[i] + add; else list.a.set(a, list.n);
     list.n += a.length;
 }
-const cloneMap = M => ({ holder: M.holder.slice(), liege: M.liege.slice(), cult: M.cult.slice(), n: M.n });
+const cloneMap = M => ({ holder: M.holder.slice(), liege: M.liege.slice(), cult: M.cult.slice(), mood: M.mood.slice(), n: M.n });
 
 async function start(fin, seed) {
     stop();
@@ -93,6 +98,8 @@ async function start(fin, seed) {
         charge: new Int8Array(0), pattern: new Int8Array(0), lands: null, stripe: null,
         cults: new List(1 << 10), cultureOn: false, cpat: new Int8Array(0), csize: null,
         drawnM: -1, drawnAt: 0, sent: false, census: '', chronicle: '',
+        // (for the names, names.js: each barony's first people, each realm's first barony and how many came before it there)
+        firstCult: null, home: new List(1 << 10), nth: new List(1 << 10), homed: null, names: null,
     };
     let pack;
     try { pack = withOverrides(await packOnce(), choice); applied = JSON.stringify(choice); markChoice(); } catch (e) { r.status = `The history's pack did not load (${e.message})`; return; }
@@ -101,6 +108,8 @@ async function start(fin, seed) {
     let L;
     try { L = landOf(fin); } catch (e) { r.status = `The land could not be read (${e.message})`; return; }
     r.cultureOn = pack.modules.culture > 0;
+    r.names = makeNames(seed, pack.knobs.SOUND_DRIFT ?? 3, r.cultureOn ? r.cults : null,
+        b => (r.firstCult ? r.firstCult[b] : -1), x => (x < r.home.n ? r.home.a[x] : -1), x => (x < r.nth.n ? r.nth.a[x] : 0));
     r.w = L.w; r.h = L.h; r.start = Number(pack.meta.start_year); r.months = (Number(pack.meta.end_year) - r.start) * 12;
     r.status = 'Cutting the land into baronies…';
     r.worker = new Worker(new URL('./history-worker.js', import.meta.url), { type: 'module' });
@@ -123,7 +132,19 @@ async function start(fin, seed) {
     r.worker.postMessage({ L, pack, seed, paused: !building });
 }
 function onYear(r, d) {
-    if (!r.headMap) { r.headMap = mapOf(d.keys[0]); r.checks.push({ m: 0, map: cloneMap(r.headMap) }); }
+    if (!r.headMap) {
+        const k = d.keys[0];
+        r.headMap = mapOf(k); r.checks.push({ m: 0, map: cloneMap(r.headMap) });
+        r.firstCult = k.bar.cult ? k.bar.cult.slice() : new Int32Array(k.bar.holder.length).fill(-1);
+        r.homed = new Int32Array(k.bar.holder.length);
+        for (let x = 0; x < k.Rn; x++) { const s = k.R.seat ? k.R.seat[x] : -1; if (s >= 0) homeAt(r, x, s); }
+    }
+    for (let i = 0; i < d.frames.length; i += 2) {   // (the names' firsts, from the frames as they come)
+        const a = d.frames[i], x = d.frames[i + 1];
+        if (a >= 0) { if (x >= 0 && (x >= r.home.n || r.home.a[x] < 0)) homeAt(r, x, a); }
+        else if (a <= MOOD) continue;
+        else if (a <= CULT) { const b = CULT - a; if (x >= 0 && r.firstCult[b] < 0) r.firstCult[b] = x; }
+    }
     append(r.film.off, d.offsets, r.film.data.n);
     append(r.film.data, d.frames);
     append(r.chron, d.chronicle);
@@ -136,6 +157,10 @@ function onYear(r, d) {
     }
     const s = (performance.now() - r.began) / 1000;
     r.status = `Simulated to ${yearText(r.start + Math.floor(r.headM / 12))} · ${(1000 * s / Math.max(1, r.headM)).toFixed(1)} ms a month`;
+}
+function homeAt(r, x, b) {
+    while (r.home.n <= x) { r.home.push(-1); r.nth.push(0); }
+    r.home.a[x] = b; r.nth.a[x] = r.homed[b]++;
 }
 
 // ── the map at the playhead
@@ -229,8 +254,8 @@ function flags(r, map) {
     }
 }
 /** Each people's pattern (the Cultures layer), kept per people: peoples that have one keep it, the oldest first, unless
- *  an older people it touches has the same; the rest choose, a daughter first the other of its parent's pair, then a
- *  pattern no people it touches has (their pairs first), the first try a seeded hash. r.csize: each people's baronies. */
+ *  an older people it touches has the same; the rest choose, a daughter first the other of its parent's pair, then the
+ *  pair no people it touches has that fewest peoples have so far (ties by a seeded hash), then any pattern no neighbour has. r.csize: each people's baronies. */
 function peoples(r, map) {
     const g = r.B.graph, n = r.B.n, cult = map.cult, C = r.cults.n / 3, rows = r.cults.a, seed = r.seed | 0;
     if (r.cpat.length < C) { const p = new Int8Array(Math.max(C * 2, 64)).fill(-1); p.set(r.cpat); r.cpat = p; }
@@ -247,19 +272,24 @@ function peoples(r, map) {
             let s = touch.get(c); if (!s) touch.set(c, s = new Set()); s.add(u);
         }
     }
-    const done = new Uint8Array(C), used = new Uint8Array(NP), kin = new Uint8Array(NP >> 1);
+    const done = new Uint8Array(C), used = new Uint8Array(NP), kin = new Uint8Array(PAIRS.length), count = new Int32Array(PAIRS.length);
     for (let c = 0; c < C; c++) {
         if (!size[c]) continue;
         used.fill(0); kin.fill(0);
-        for (const u of touch.get(c) || []) if (pat[u] >= 0 && (done[u] || u < c)) { used[pat[u]] = 1; kin[KIN(pat[u])] = 1; }
-        if (pat[c] < 0 || used[pat[c]]) {
+        for (const u of touch.get(c) || []) if (pat[u] >= 0 && KIN[pat[u]] >= 0 && (done[u] || u < c)) { used[pat[u]] = 1; kin[KIN[pat[u]]] = 1; }
+        if (pat[c] < 0 || KIN[pat[c]] < 0 || used[pat[c]]) {
             const h = hash(seed, c, 13), parent = rows[3 * c + 1], pp = parent >= 0 ? pat[parent] : -1;
             let p = -1;
-            if (pp >= 0 && !used[pp ^ 1]) p = pp ^ 1;
-            for (let j = 0; j < NP && p < 0; j++) { const q = (h + j) % NP; if (!kin[KIN(q)]) p = q; }
-            for (let j = 0; j < NP && p < 0; j++) { const q = (h + j) % NP; if (!used[q]) p = q; }
-            pat[c] = p >= 0 ? p : h % NP;
+            if (pp >= 0 && KIN[pp] >= 0 && !used[pp ^ 1]) p = pp ^ 1;
+            // (else the pair no neighbour has that fewest peoples have, ties by the hash; then any pattern no neighbour has)
+            if (p < 0) for (let j = 0, best = Infinity; j < PAIRS.length; j++) {
+                const k = (h + j) % PAIRS.length;
+                if (!kin[k] && count[k] < best) { best = count[k]; p = PAIRS[k][(h >>> 8) & 1]; }
+            }
+            for (let j = 0; j < 2 * PAIRS.length && p < 0; j++) { const q = PAIRS[(h + (j >> 1)) % PAIRS.length][j & 1]; if (!used[q]) p = q; }
+            pat[c] = p >= 0 ? p : PAIRS[h % PAIRS.length][0];
         }
+        count[KIN[pat[c]]]++;
         done[c] = 1;
     }
 }
@@ -277,7 +307,7 @@ function drawOverlay(r, m) {
         const t = tops[b], k = 4 * b;
         if (t < 0) continue;
         const f = CAT[colour[t]], hb = Hd[b] + 1;
-        fill[k] = f[0]; fill[k + 1] = f[1]; fill[k + 2] = f[2]; fill[k + 3] = 255;
+        fill[k] = f[0]; fill[k + 1] = f[1]; fill[k + 2] = f[2]; fill[k + 3] = 129 + t % 126;   // (the shader parts two touching realms of one colour by it)
         hold[k] = hb & 255; hold[k + 1] = (hb >> 8) & 255; hold[k + 2] = hb >> 16; hold[k + 3] = tone ? (cult[b] >= 0 ? 1 + cpat[cult[b]] : 0) : stripe[t];
     }
     if (!r.sent) { globe.setHistoryGrid(r.grid, r.w, r.h); globe.setHistoryColours(CAT); sendStripes(); r.sent = true; }
@@ -299,7 +329,7 @@ function censusHTML(r, map, m) {
     for (const e of r.people) { if (e.m > m) break; p = e.people; dead = e.dead; }
     const rows = [['Free realms', fmt.format(free)], ['Vassals', fmt.format(vassals)],
         ['Baronies', `${fmt.format(held)} held of ${fmt.format(r.B.n)}`],
-        ['Biggest', biggest < 0 ? '—' : `realm ${biggest}, ${fmt.format(sizes[biggest])} baronies`],
+        ['Biggest', biggest < 0 ? '—' : `${esc(r.names.realm(biggest))}, ${fmt.format(sizes[biggest])} baronies`],
         ['People', p == null ? '—' : big(p)], ['Killed in war', dead == null ? '—' : big(dead)]];
     let html = rows.map(([a, b]) => `<div class="states-card__row"><b>${a}</b><span>${b}</span></div>`).join('');
     if (r.cultureOn && r.csize) html += peoplesHTML(r);
@@ -313,7 +343,7 @@ function peoplesHTML(r) {
     list.sort((a, b) => size[b] - size[a] || a - b);
     const rows = list.slice(0, PEOPLE_ROWS).map(c => {
         const parent = r.cults.a[3 * c + 1];
-        return `<li>${swatch(r.cpat[c])}<span><b>People ${c}</b>${parent >= 0 ? `, from people ${parent}` : ''} · ${fmt.format(size[c])} baronies</span></li>`;
+        return `<li>${swatch(r.cpat[c])}<span><b>${esc(r.names.people(c))}</b>${parent >= 0 ? `, from the ${esc(r.names.people(parent))}` : ''} · ${fmt.format(size[c])} baronies</span></li>`;
     }).join('');
     const rest = list.length - PEOPLE_ROWS;
     return `<div class="states-card__row"><b>Peoples</b><span>${fmt.format(list.length)}</span></div>
@@ -366,7 +396,7 @@ function chronicleHTML(r, m) {
     for (let i = r.chron.n - 5; i >= 0 && out.length < CHRONICLE_LINES; i -= 5) {
         if (a[i] >= m || !SHOWN.has(a[i + 1]) || (pickRealm >= 0 && a[i + 2] !== pickRealm && a[i + 3] !== pickRealm)) continue;
         const e = { month: a[i], year: r.start + Math.floor(a[i] / 12), kind: a[i + 1], realm: a[i + 2], other: a[i + 3], size: a[i + 4] };
-        out.push(`<li><button type="button" data-m="${e.month + 1}"><b>${yearText(e.year)}</b> ${esc(words(e).replace(/^[^:]*: /, ''))}</button></li>`);
+        out.push(`<li><button type="button" data-m="${e.month + 1}"><b>${yearText(e.year)}</b> ${esc(words(e, r.names).replace(/^[^:]*: /, ''))}</button></li>`);
     }
     return out.length ? out.join('') : '<li class="history-card__none">Nothing of these yet.</li>';
 }
@@ -436,8 +466,10 @@ function markChoice() { if (ui) { const dirty = JSON.stringify(choice) !== appli
 let card = null, ui = null, lastT = 0, speed = 50;
 // (the Layers choice: the patterns on (the peoples with the culture module, else the flags) or none, a cell's size in km,
 // the share of each cell in the pattern; live, mid-run. The shader's mode: 0 none, 1 flags, 2 cultures)
-const stripeLook = { on: true, km: 40, duty: 0.34, realmPx: 1, peoplePx: 5 };
-const sendStripes = () => { globe?.setHistoryStripes(stripeLook.on ? (run?.cultureOn ? 2 : 1) : 0, stripeLook.km, stripeLook.duty); globe?.setHistoryLines?.(stripeLook.realmPx, stripeLook.peoplePx); };
+// (lineRGB: the lines' one colour, sRGB 0…1, the ink until one is picked; lineOp their opacity, 1 the usual strengths)
+const stripeLook = { on: true, km: 40, duty: 0.34, realmPx: 1.5, peoplePx: 1.5, lineRGB: null, lineOp: 1 };
+const sendStripes = () => { globe?.setHistoryStripes(stripeLook.on ? (run?.cultureOn ? 2 : 1) : 0, stripeLook.km, stripeLook.duty); globe?.setHistoryLines?.(stripeLook.realmPx, stripeLook.peoplePx); const c = stripeLook.lineRGB ?? (INK && INK.map(v => v / 255)); if (c) globe?.setHistoryLineColour?.(c, stripeLook.lineOp); };
+const hexOf = rgb => '#' + rgb.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
 const layerName = () => (run?.cultureOn ? 'Cultures' : 'Flags');
 // (Generate: in the panel's Civilization tab, #panelCiv — js/side-tabs.js — always there, its timeline once the overlay
 // is on; a page without that tab: docked at the right as the States infobox, while the overlay is on)
@@ -481,8 +513,11 @@ function mountCard() {
                 <label>Weight <input type="range" data-h="stripeDuty" min="0.15" max="0.6" step="0.05" value="0.34" aria-label="How much of the land the pattern covers"></label>
             </div>
             <div class="history-card__ctl" data-h="lineCtl">
-                <label>Realm lines <input type="range" data-h="realmPx" min="0" max="4" step="0.25" value="1" aria-label="The width of the lines between realms within a people, px"></label>
-                <label>People lines <input type="range" data-h="peoplePx" min="0" max="10" step="0.5" value="5" aria-label="The width of the lines between peoples, px"></label>
+            </div>
+            <div class="history-card__ctl">
+                <label>Line colour <input type="color" class="history-card__colour" data-h="lineCol" aria-label="The colour of every line between realms and peoples"></label>
+                <label>Line opacity <input type="range" data-h="lineOp" min="0" max="1" step="0.05" value="1" aria-label="How strongly the lines are drawn"></label>
+                <button type="button" class="evo-farm-chip" data-h="lineReset">Ink</button>
             </div></details>
         <p class="history-card__note" data-h="note"></p>
         <details class="history-card__mods-box"><summary>Break-aways, measured</summary>
@@ -512,8 +547,9 @@ function mountCard() {
     };
     ui.stripeKm.oninput = () => { stripeLook.km = Number(ui.stripeKm.value); sendStripes(); };
     ui.stripeDuty.oninput = () => { stripeLook.duty = Number(ui.stripeDuty.value); sendStripes(); };
-    ui.realmPx.oninput = () => { stripeLook.realmPx = Number(ui.realmPx.value); sendStripes(); };
-    ui.peoplePx.oninput = () => { stripeLook.peoplePx = Number(ui.peoplePx.value); sendStripes(); };
+    ui.lineCol.oninput = () => { const h = ui.lineCol.value; stripeLook.lineRGB = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255); sendStripes(); };
+    ui.lineOp.oninput = () => { stripeLook.lineOp = Number(ui.lineOp.value); sendStripes(); };
+    ui.lineReset.onclick = () => { stripeLook.lineRGB = null; if (INK) ui.lineCol.value = hexOf(INK); sendStripes(); };
     ui.scrub.oninput = () => { if (run) { run.playhead = Math.min(run.headM, Number(ui.scrub.value)); run.playing = false; } };
     ui.chron.onclick = e => {
         const b = e.target.closest('button[data-m]');
@@ -535,9 +571,35 @@ function mountCard() {
 }
 const NOTE_COMMON = "Each colour is one free realm with all its vassals. Dark lines: where free realms meet; faint lines: its vassals' borders; land without colour is held by no one.";
 const NOTE_FLAGS = `${NOTE_COMMON} Each free realm flies its own flag: its colour with a second colour in one of sixteen patterns (lines, grids, dots, rings, checks, waves, zigzags, marks), kept for the realm's life. Phase 1: the numbers are placeholders.`;
-const NOTE_CULTURES = `Each colour is one free realm with all its vassals; land without colour is held by no one. Bold lines: where one people meets another; fine lines: where realms and vassals meet within a people. The pattern, a darker shade of the realm's colour, is the people who live there: one of sixteen, no two neighbouring peoples alike, and a people that splits off takes the pattern paired with its parent's. Peoples are numbered for now. Phase 1: the numbers are placeholders.`;
+const NOTE_CULTURES = `Each colour is one free realm with all its vassals; land without colour is held by no one. The lines are the peoples' outlines, where one people meets another; realms are told apart by their colours alone (a hairline only where two realms of one colour touch). The pattern, a darker shade of the realm's colour, is the people who live there: one of twelve (dots, rings, checks, lozenges, marks, saltire marks, grids and lines four ways), no two neighbouring peoples alike, and a people that splits off takes the pattern paired with its parent's. Every name comes from its people's sounds, and a people that splits off keeps most of its parent's. Phase 1: the numbers are placeholders.`;
 const setText = (el, t) => { if (el.textContent !== t) el.textContent = t; };
 const setHTML = (el, h) => { if (el.dataset.html !== h) { el.innerHTML = h; el.dataset.html = h; } };
+
+// ── the hover readout (playback.md, "The hover readout"): the barony under the pointer at the month drawn, read off the
+// film alone, as lines for the top of the page's readout
+// (the film keeps the mood as these words' bands, film.js; a meter is in revolt past its revolt band's edge, revolt.js)
+const GAP_WORDS = ["the court's own speech", "a dialect of the court's", "a far dialect of the court's", "another tongue than the court's"];
+const MOOD_WORDS = ['content', 'uneasy', 'angry', 'in revolt'];
+/** The history's lines for a place [u, v] (u from −180° east, v from the north), or [] when the history isn't drawn there. */
+export function historyLinesAt(uv) {
+    const r = run;
+    if (!historyOverlay.on || !r || !r.B || !r.shown || r.drawnM < 0 || !uv) return [];
+    const x = Math.min(r.w - 1, Math.floor(uv[0] * r.w)), y = Math.min(r.h - 1, Math.floor(uv[1] * r.h));
+    const b = r.B.owner[y * r.w + x];
+    if (b == null || b < 0) return [];
+    const map = r.shown.map, N = r.names, h = map.holder[b], first = r.firstCult ? r.firstCult[b] : -1;
+    const L = (k, t) => `<span class="hi-label">${k}</span> ${t}`, out = [];
+    out.push(L('Barony', `<b>${esc(N.barony(b))}</b>${r.cultureOn && first >= 0 ? `, first settled by the ${esc(N.people(first))}` : ''}`));
+    if (h < 0) { out.push(L('Realm', 'held by no one')); return out; }
+    let t = h;
+    for (let i = 0; i < 64 && map.liege[t] >= 0; i++) t = map.liege[t];
+    const lg = map.liege[h];
+    out.push(L('Realm', `${esc(N.realm(h))}${lg >= 0 ? `, vassal of ${esc(N.realm(lg))}${t !== lg ? `, under ${esc(N.realm(t))}` : ''}` : ''}`));
+    const md = unpackMood(map.mood[b]), c = map.cult[b];
+    if (r.cultureOn && c >= 0) out.push(L('People', `${esc(N.people(c))}${md && md.gap !== NO_GAP ? ` · ${GAP_WORDS[md.gap]}` : ''}`));
+    if (md) out.push(L('Mood', `people ${MOOD_WORDS[md.people]} · lords ${MOOD_WORDS[md.lords]}`));
+    return out;
+}
 
 /** Each frame (the page's tick): fin the planet shown (null while none is finished), seed the world's, g the GlobeView
  *  the shader draws it on. Starts the history the first time the switch is on over a planet, stops it when the planet
@@ -551,6 +613,7 @@ export function syncHistory(fin, seed, now, g) {
     else { ui.off.hidden = historyOverlay.on; ui.wait.hidden = !historyOverlay.on || !!fin; ui.body.hidden = !on; }
     const dt = lastT ? Math.min(0.1, (now - lastT) / 1000) : 0; lastT = now;
     globe.setHistoryShown(on && !!run?.sent, INK && INK.map(v => v / 255));
+    if (INK && !ui.lineCol.dataset.set) { ui.lineCol.dataset.set = '1'; ui.lineCol.value = hexOf(INK); sendStripes(); }
     if (!on) return;
     if (!run) { start(fin, seed >>> 0); ui.seed.value = String(seed >>> 0); }
     const r = run;

@@ -34,7 +34,7 @@ import { state } from './state.js';
 import { mountEditTools } from './edit-tools.js';
 import { editHeld, isEditKey } from './edit-key.js';
 import { statesForget, statesBuild, regionsShown, setRegionsShown } from '../v2/js/evolution/states-view.js';
-import { syncHistory, setHistoryOverlay } from '../v2/js/history/history-layer.js';
+import { syncHistory, setHistoryOverlay, historyLinesAt } from '../v2/js/history/history-layer.js';
 import { mountSideTabs } from './side-tabs.js';
 import { statesOverlay, setStatesNames, drawStatesTint, statesOverlayKey, statesLabels, statesOverlayCan, regionUnder } from '../v2/js/evolution/states-overlay.js';
 import { pieceOverlay } from './piece-overlay.js';
@@ -390,6 +390,8 @@ function readout(e) {
     // (the paint layer here, while it shows: js/edit-tools.js)
     const paint = piecesShown.paintAt(pointAt(p));
     if (paint && CHARACTERS[paint.c]) head.push(`<span class="hi-label">Paint</span> ${CHARACTERS[paint.c].name}${paint.waiting ? ' (waiting for Apply)' : ''}`);
+    // (the history under the pointer at the month shown, while its overlay is on: v2/js/history/history-layer.js)
+    head.unshift(...historyLinesAt(p));
     const pr = w.present, pl = pr?.plates[pr.regionPlate[r]];
     if (pl) {
         // (its speed here: the plate's rotation at this place, in Generate's frame)

@@ -1,7 +1,7 @@
 // The chronicle, minimal (build.md): founded, rose and broke away, conquered or overthrown, a vassal broke free or was
 // beaten back, shared among heirs, a new people, a court that took up its subjects' culture, as structured records { month, year, kind, realm, other,
-// size }; a line of words for each. Realms and peoples have no names yet (a later
-// phase): they are numbered.
+// size }; a line of words for each. Realms and peoples are named by a namer ({ realm(r), people(c) }, names.js on the
+// page); without one they are numbered ("realm 12", "people 3"), as the node tools print them.
 
 import { CHRONICLE } from './state.js';
 
@@ -14,17 +14,19 @@ export function entries(st) {
     return out;
 }
 const yearText = y => (y < 0 ? `${-y} BCE` : `${y + 1} CE`);
-export function words(e) {
-    const r = `Realm ${e.realm}`;
-    if (e.kind === CHRONICLE.FOUNDED) return `${yearText(e.year)}: ${r} founded${e.other >= 0 ? ` by settlers from realm ${e.other}` : ''}`;
-    if (e.kind === CHRONICLE.PEOPLE) return `${yearText(e.year)}: A new people, people ${e.realm}, split from people ${e.other}`;
-    if (e.kind === CHRONICLE.ADOPTED) return `${yearText(e.year)}: The court of ${r.toLowerCase()} took up its subjects' culture, people ${e.size}, leaving people ${e.other}`;
+const NUMBERED = { realm: r => `realm ${r}`, people: c => `people ${c}` };
+const cap = w => w.charAt(0).toUpperCase() + w.slice(1);
+export function words(e, names = NUMBERED) {
+    const R = x => names.realm(x), P = x => names.people(x), y = yearText(e.year), r = R(e.realm);
+    if (e.kind === CHRONICLE.FOUNDED) return `${y}: ${cap(r)} founded${e.other >= 0 ? ` by settlers from ${R(e.other)}` : ''}`;
+    if (e.kind === CHRONICLE.PEOPLE) return `${y}: A new people, ${P(e.realm)}, split from ${P(e.other)}`;
+    if (e.kind === CHRONICLE.ADOPTED) return `${y}: The court of ${r} took up its subjects' culture, ${P(e.size)}, leaving ${P(e.other)}`;
     const n = `${e.size} ${e.size === 1 ? 'barony' : 'baronies'}`;
-    if (e.kind === CHRONICLE.SPLIT) return `${yearText(e.year)}: ${r} rose against realm ${e.other} and broke away with ${n}`;
-    if (e.kind === CHRONICLE.LEFT_ANGRY) return `${yearText(e.year)}: ${r}, its lords in revolt, broke free of realm ${e.other} with ${n}`;
-    if (e.kind === CHRONICLE.LEFT_STRONG) return `${yearText(e.year)}: ${r}, grown stronger than realm ${e.other}, broke free with ${n}`;
-    if (e.kind === CHRONICLE.PARTED) return `${yearText(e.year)}: ${r} went to a younger heir of realm ${e.other}'s ruler, with ${n}`;
-    if (e.kind === CHRONICLE.CRUSHED) return `${yearText(e.year)}: ${r} tried to break free of realm ${e.other} and was beaten back`;
-    if (e.other >= 0) return `${yearText(e.year)}: Realm ${e.other} ${e.size === 1 ? 'overthrew' : 'conquered'} realm ${e.realm}`;
-    return `${yearText(e.year)}: ${r} fell`;
+    if (e.kind === CHRONICLE.SPLIT) return `${y}: ${cap(r)} rose against ${R(e.other)} and broke away with ${n}`;
+    if (e.kind === CHRONICLE.LEFT_ANGRY) return `${y}: ${cap(r)}, its lords in revolt, broke free of ${R(e.other)} with ${n}`;
+    if (e.kind === CHRONICLE.LEFT_STRONG) return `${y}: ${cap(r)}, grown stronger than ${R(e.other)}, broke free with ${n}`;
+    if (e.kind === CHRONICLE.PARTED) return `${y}: ${cap(r)} went to a younger heir of ${R(e.other)}'s ruler, with ${n}`;
+    if (e.kind === CHRONICLE.CRUSHED) return `${y}: ${cap(r)} tried to break free of ${R(e.other)} and was beaten back`;
+    if (e.other >= 0) return `${y}: ${cap(R(e.other))} ${e.size === 1 ? 'overthrew' : 'conquered'} ${r}`;
+    return `${y}: ${cap(r)} fell`;
 }

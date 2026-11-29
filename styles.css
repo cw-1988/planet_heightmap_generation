@@ -845,6 +845,7 @@ body:has(#helpBtn) { --bar-help: 64px; }
 .history-card__ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 8px; font-weight: 600; color: var(--ink); }
 .history-card__ctl label { display: inline-flex; align-items: center; gap: 6px; }
 .history-card__ctl[hidden] { display: none; }
+.history-card__colour { inline-size: 36px; block-size: 28px; padding: 2px; border: 1px solid var(--rule); border-radius: var(--radius-sm); background: none; cursor: pointer; }
 .history-card select, .history-card input[type=number] { font: 600 12.5px/1 var(--font-ui); color: var(--ink); background: var(--surface);
     border: var(--line-hair) solid var(--rule); border-radius: var(--radius-input); padding: 4px 6px; min-height: 28px; }
 .history-card input[type=number] { width: 7em; }
@@ -917,7 +918,8 @@ body:has(#helpBtn) { --bar-help: 64px; }
     /* (a pick in the top half: the card drops to the bottom, above the sheet and its round buttons, so the ring stays in sight) */
     .states-card--low { top: auto; bottom: 128px; }
     .states-card__close { width: 44px; height: 44px; margin: -8px -10px 0 0; }
-    .history-card select, .history-card input[type=number], .history-card__track input[type=range], .history-card__speed input[type=range] { min-height: 44px; }
+    .history-card select, .history-card input[type=number], .history-card__track input[type=range], .history-card__speed input[type=range], .history-card__ctl input[type=range], .history-card__colour { min-height: 44px; }
+    .history-card__colour { min-width: 44px; }
     .history-card__chron button { min-height: 44px; }
     .history-card__mod { min-height: 44px; align-items: center; }
     .history-card__mods-box summary { min-height: 44px; display: flex; align-items: center; }

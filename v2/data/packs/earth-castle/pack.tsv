@@ -97,4 +97,5 @@ knob	NATIVE	0.3	0	1	culture: chance a new ruler takes up the culture of most of 
 knob	W_CULTURE	20	0	60	people's meter per unit of culture gap to their holder's court (mismatch; placeholder)
 knob	HOMAGE_FOREIGN	1	0	2	homage across a culture line needs this much more strength, × (vassals.md; placeholder)
 knob	KIN_REACH	0.5	0	1	a realm of the same people reaches this much farther for homage, × (vassals.md; placeholder)
+knob	SOUND_DRIFT	3	1	6	culture: sounds a people that splits off trades from its parent's set, so its names sound related (names.js; the page only, the run is unchanged)
 knob	KEY_SECONDS	2	1	5	compute seconds between keyframes
