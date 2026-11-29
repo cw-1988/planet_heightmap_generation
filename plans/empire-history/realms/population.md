@@ -112,8 +112,9 @@ once, before the run:
     capacity(cell) = the Food tab's People at castle-era potential (farm and herd land; all techniques on)
     seeds: the best farm and herd land first, each next seed the richest cell at least a barony's reach from the others
     grow baronies from seeds by travel time until Σ capacity >= BARONY_PEOPLE
-        // the States regions' grow (states-view.js regionsOf): crests and big rivers carry a toll, so borders run
-        // along them; small rivers don't, so a valley stays one barony with both banks
+        // the States regions' grow (states-view.js regionsOf): crests carry a toll, so borders run along them;
+        // every river with banks (from BANK_Q) is a wall no barony grows over, so each bank is another barony's,
+        // and each river cell joins the side that borders it most (owner, 2026-11-29)
     clamp: no barony narrower than BARONY_MIN_DAYS, none wider than BARONY_MAX_DAYS (one lord can only hold so far;
            past that a poor barony is cut anyway)
     cells with capacity ~0 (deep desert, ice, bare high mountains) belong to no barony: wilderness, passable, never held

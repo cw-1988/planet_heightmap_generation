@@ -1,8 +1,8 @@
 // The barony cut (population.md, "Baronies: sized by people"), once before the run and fixed for it: seeds on the best
 // land first, each grown by travel time until it holds BARONY_PEOPLE at castle-era potential, no narrower than
-// BARONY_MIN_DAYS and no wider than BARONY_MAX_DAYS. Crests and big rivers carry the States regions' tolls
-// (states-view.js regionLay: REG_Q, REG_RIVER_KM, CREST_KM), so borders run along them and a valley stays one barony with
-// both banks. Land below WILD_DENSITY is wilderness: passable, never held. Then the travel graph between baronies, in
+// BARONY_MIN_DAYS and no wider than BARONY_MAX_DAYS. Every river with banks (from BANK_Q) cuts the land
+// into its two sides: no barony grows over it, so a river is always a border, each bank another barony's. Crests carry
+// the States regions' tolls too (states-view.js regionLay: REG_Q, REG_RIVER_KM, CREST_KM), so borders run along them. Land below WILD_DENSITY is wilderness: passable, never held. Then the travel graph between baronies, in
 // days: over land at CART_KM a day, and over open water up to SEA_HOP_KM at SEA_KM a day. Lakes block (crossing them
 // needs the Dugout canoe, a later phase). Everything is in km, days and people, so the cut is the same at every Detail.
 //
@@ -82,6 +82,16 @@ export function cutBaronies(L, knobs) {
     const dens = c => castle[c] / L.area[(c / L.w) | 0];
     const holdable = new Uint8Array(n);
     for (let c = 0; c < n; c++) if (land[c] && dens(c) >= K.WILD_DENSITY) holdable[c] = 1;
+    // (the rivers cut the land into its two sides: every river with banks (from BANK_Q) is a wall the baronies grow up
+    // to and never over, nor slip across where it runs diagonally between two cells; its own cells join a side after.
+    // Owner, 2026-11-29: "cut the rivers into left and right side")
+    const wall = new Uint8Array(n), w = L.w;
+    for (let c = 0; c < n; c++) if (land[c] && L.flow[c] >= K.BANK_Q) wall[c] = 1;
+    const shut = (c, d) => {
+        if (wall[d]) return true;
+        const yc = (c / w) | 0, yd = (d / w) | 0;
+        return yc !== yd && d - yd * w !== c - yc * w && wall[yc * w + d - yd * w] && wall[yd * w + c - yc * w];
+    };
     // (a step in days: the ground both ends, the climb, and in the cut the toll half on and half off)
     const step = (c, d, km, tolls) => {
         let e = km * 0.5 * (cost[c] + cost[d]);
@@ -91,7 +101,7 @@ export function cutBaronies(L, knobs) {
     };
     // 1. seeds, richest first; each grows over unclaimed land until it holds enough
     const order = [];
-    for (let c = 0; c < n; c++) if (holdable[c]) order.push(c);
+    for (let c = 0; c < n; c++) if (holdable[c] && !wall[c]) order.push(c);
     order.sort((a, b) => dens(b) - dens(a) || a - b);
     const owner = new Int32Array(n).fill(-1), stamp = new Int32Array(n).fill(-1), key = new Float64Array(n), H = new Heap(1 << 12);
     const seats = [], got = [];
@@ -108,7 +118,7 @@ export function cutBaronies(L, knobs) {
             if (k > K.BARONY_MAX_DAYS || (sum >= K.BARONY_PEOPLE && k >= K.BARONY_MIN_DAYS)) { open = false; break; }
             if (holdable[c]) { cells.push(c); sum += castle[c]; }
             around(L, c, (d, km) => {
-                if (!land[d]) return;
+                if (!land[d] || shut(c, d)) return;
                 if (owner[d] >= 0) { blocked = true; return; }
                 const e = k + step(c, d, km, true);
                 if (stamp[d] !== t || e < key[d]) { stamp[d] = t; key[d] = e; H.push(e, d); }
@@ -130,12 +140,32 @@ export function cutBaronies(L, knobs) {
             const k = H.k[0], c = H.pop();
             if (k > dist[c]) continue;
             around(L, c, (d, km) => {
-                if (!land[d]) return;
+                if (!land[d] || shut(c, d)) return;
                 const e = k + step(c, d, km, true);
                 if (e < dist[d] && e <= K.BARONY_MAX_DAYS) { dist[d] = e; from[d] = from[c]; H.push(e, d); }
             });
         }
         for (let c = 0; c < n; c++) if (owner[c] < 0 && holdable[c] && from[c] >= 0) owner[c] = from[c];
+    }
+    // 2b. each river cell to the side that borders it most (its held neighbours off the river; where it has none, as
+    // where two rivers meet, the river cells beside it already given a side)
+    {
+        const count = new Map();
+        const join = (c, onWall) => {
+            count.clear();
+            around(L, c, d => { const o = owner[d]; if (o >= 0 && (onWall || !wall[d])) count.set(o, (count.get(o) ?? 0) + 1); });
+            let best = -1, most = 0;
+            for (const [o, k] of count) if (k > most || (k === most && o < best)) { best = o; most = k; }
+            return best;
+        };
+        let left = [];
+        for (let c = 0; c < n; c++) if (wall[c] && holdable[c]) { const o = join(c, false); if (o >= 0) owner[c] = o; else left.push(c); }
+        while (left.length) {
+            const got = left.map(c => join(c, true)), next = [];
+            left.forEach((c, i) => { if (got[i] >= 0) owner[c] = got[i]; else next.push(c); });
+            if (next.length === left.length) break;
+            left = next;
+        }
     }
     // 3. each barony's sums
     const B = {

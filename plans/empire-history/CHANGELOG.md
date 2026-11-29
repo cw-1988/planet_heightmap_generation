@@ -11,11 +11,28 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-29
 
+### Rivers cut the land into its two sides
+
+**What changed.** Every river with banks (from `BANK_Q`, 5 m³/s) is a wall in the barony cut: no barony seeds on a
+river cell or grows over one, nor slips across where a river runs diagonally between two cells. Afterwards each river
+cell joins the barony that borders it most (where it touches none, as where rivers meet, the river cells beside it
+already joined). So a river is always a border, and the riverbank split below now does what it says.
+
+**What we saw.** The split below had changed nothing: it claimed the cut made rivers borders, but only rivers over
+150 m³/s carried a toll, and a soft one, so a barony usually held both banks and there was no far-bank barony to give
+half to. The owner saw the river still uncut. Seed 2, 160,000 cells, the cut alone (no run): before, rivers ran through
+baronies' middles, and the richest seeds sat on river cells and grew along them into one-cell strips. The banks either
+side of a river cell were different baronies for 84 % of cells on 5–20 m³/s rivers and 97 % on 1,000 m³/s and more,
+mostly because baronies are small. After: 96 % and 99.7 % (the rest where a barony wraps round a river's source). With the strips gone there are 34,357 baronies instead of 52,006, each larger.
+
+**What it tells us.** A river parts the land as a ridge does: the people on each bank answer to the lord on their
+side, and crossing it is what joins them. Check a claim about the cut on the cut itself.
+
 ### The riverbank cut into its two sides
 
 **What changed.** A river cell's bank strip is split: half to the barony that owns the river cell, half shared among
-the baronies owning the cells beside it that are not the river itself (none: the owner keeps both). The cut makes
-rivers barony borders, so a river cell is one bank's.
+the baronies owning the cells beside it that are not the river itself (none: the owner keeps both). (It assumed the
+cut made rivers borders; it didn't until the entry above.)
 
 **What we saw.** Nothing measured. The owner saw that the far bank got nothing: the whole strip, both sides, went to
 whichever barony held the river cell.
