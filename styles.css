@@ -137,15 +137,10 @@ body { background: var(--ui-page); overflow: hidden; font-family: var(--font-ui)
 /* the States overlay's names (v2/js/evolution/states-overlay.js): over the map, in client pixels, haloed as the map's
    other labels — the capitals' and towns' names beside their pins (the states' and regions' are engraved into the land) */
 .states-labels { position: fixed; left: 0; top: 0; pointer-events: none; overflow: visible; }
-/* the history's vassal arrows (v2/js/history/history-arrows.js): as the map's names, white over the dark halo, so they
+/* the history's peoples' names (v2/js/history/history-names.js): as the map's names, white over the dark halo, so they
    read on any land and any realm's colour */
 .history-names { position: fixed; left: 0; top: 0; pointer-events: none; overflow: visible; }
 .history-names text { fill: var(--map-label); stroke: var(--map-halo); stroke-width: 0.14em; paint-order: stroke; stroke-linejoin: round; font-family: var(--font-text); font-style: italic; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
-.history-arrows { position: fixed; left: 0; top: 0; pointer-events: none; overflow: visible; }
-.history-arrows path { stroke-linecap: round; stroke-linejoin: round; }
-.history-arrows .ha-halo { fill: none; stroke: var(--map-halo); stroke-width: 4px; }
-.history-arrows .ha-line { fill: none; stroke: var(--map-label); stroke-width: 1.6px; }
-.history-arrows .ha-head { fill: var(--map-label); stroke: var(--map-halo); stroke-width: 1.2px; }
 .states-labels text { fill: var(--map-label); stroke: var(--map-halo); stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; }
 .states-labels .sl-cap-name { font: 600 17px var(--font-text); }
 .states-labels .sl-city-name { font: 600 16px var(--font-text); }

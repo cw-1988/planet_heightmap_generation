@@ -573,13 +573,10 @@ years and then barely changes.
   the realm, avoiding its neighbours' patterns (the look-alike pairs first) and their second colours, and kept for the
   realm's life; a realm that loses all its land and comes back chooses again. The pattern cells are 40 km by default, a
   third of each the second colour; where a cell is under a few pixels the pattern fades into the two colours' mix.
-  Under the card's **Layers** (folded), **Opacity** (0–100 %, full by default) sets how strongly the whole overlay (its colours, patterns, lines, arrows and names) shows over the land; **Cultures** (or **Flags**, with the Culture module off) and **None** pick what
+  Under the card's **Layers** (folded), **Opacity** (0–100 %, full by default) sets how strongly the whole overlay (its colours, patterns, lines and names) shows over the land; **Cultures** (or **Flags**, with the Culture module off) and **None** pick what
   the pattern shows (None: the colours and lines only), **Size** sets a cell's size (10–300 km) and **Weight** how much
   of each cell the pattern covers (15–60 %; checks and lozenges are always half); **Realm lines** (0–4 px) and **People lines** (0–10 px) set the widths of the lines between realms of one people and round each people (both 1.5 px by default; a people's line runs all round its land, along the coast and unheld land too, so every people reads as one outlined shape; no line falls between a people and the daughter people that split from it, as the pattern's change already parts them); **Line colour** (the ink by default; **Ink** puts it back) draws every line
-  in one colour, never the realm's own, and **Line opacity** (0–100 %, full by default) how strongly; **Vassal arrows**
-  (on by default) draws a thin arrow from each vassal realm to its liege, from the middle of the vassal's own baronies
-  to the middle of the liege's along the shortest way over the globe, white over a dark halo as the map's names are
-  (a liege that holds no land itself points on to the first realm above it that does); **People names** (with the Culture
+  in one colour, never the realm's own, and **Line opacity** (0–100 %, full by default) how strongly; **People names** (with the Culture
   module on; on by default) writes each people's name across its land as an atlas letters a country, in white italic
   capitals over a dark halo, laid as the States overlay lays a state's name (along the land's long way, letter-spaced
   to fill it, every letter on the people's own land, the biggest peoples first and none over another), sized in km so

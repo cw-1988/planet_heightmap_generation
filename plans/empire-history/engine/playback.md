@@ -199,22 +199,21 @@ opens it as a sheet.
 - Waits: titles and rank words, the ruler's name and dynasty, the barony's people count and food (with the population
   core's readout).
 
-### Vassal arrows (core, built 2026-11-29)
+### Vassal arrows (core, built 2026-11-29, removed the same day)
 
-- [x] A thin arrow from each vassal realm to its liege at the month shown, on the globe and on every map: from the
+- Removed (owner, 2026-11-29: "remove the vassal arrows they were a bad idea"). They were: a thin arrow from each vassal realm to its liege at the month shown, on the globe and on every map: from the
   area-weighted middle of the vassal's own baronies to the liege's, along the great circle, its head at the liege's
   end (stopping a tenth short, so it points at the middle). A liege holding no land points on up the chain. Read from
   the film's holders and lieges alone. White over the map's halo, as the names (`history-arrows.js`); the card's
   Layers switch **Vassal arrows** hides them (owner, 2026-11-29: "arrow lines from a vassal to liege").
-- Waits: war arrows (red, attacker → defender) need the wars on the film first: today a war is one battle settled
-  within its month.
+- War arrows, which were to follow them, are dropped with them.
 
 ### Peoples' names and the overlay's opacity (core, built 2026-11-29)
 
 - [x] Each people's name across its land (`history-names.js`, laid by `states-overlay.js nameLayout` on labels from
-  `states-view.js labelPoints` over the history's grid), an SVG over the canvas as the arrows are; laid again when who
+  `states-view.js labelPoints` over the history's grid), an SVG over the canvas; laid again when who
   lives where changes, at most every 1.5 s while the film plays. The card's **People names** chip hides them.
-- [x] **Opacity** on the card fades the whole overlay (the shader's `uHistAlpha`, the arrows' and names' layers) over
+- [x] **Opacity** on the card fades the whole overlay (the shader's `uHistAlpha` and the names' layer) over
   the land (owner, 2026-11-29: "set the general transparency of the civilization overlay").
 
 ## Needs clarifying

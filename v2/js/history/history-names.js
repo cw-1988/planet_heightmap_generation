@@ -1,7 +1,7 @@
 // The history's peoples' names (cultures/README.md, "Seeing cultures"): each people's name written across its land as an
 // atlas letters a country, laid by the States overlay's own layout (states-overlay.js nameLayout: along the land's spine,
 // letter-spaced to fill it, every letter on the people's own land, clear of the names laid before it) and sized in km, so
-// they turn and zoom with the land. An SVG over the canvas, as the vassal arrows are (history-arrows.js), each letter
+// they turn and zoom with the land. An SVG over the canvas, each letter
 // placed again only when the view, the month or the look changes (owner, 2026-11-29: "write within the main culture
 // border").
 

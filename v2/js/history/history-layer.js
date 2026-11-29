@@ -125,18 +125,6 @@ async function start(fin, seed) {
                 const b = own[y * w + x] + 1, k = 4 * ((h - 1 - y) * w + x);
                 grid[k] = b & 255; grid[k + 1] = (b >> 8) & 255; grid[k + 2] = b >> 16;
             }
-            // (each barony's middle, for the vassal arrows: its texels' unit vectors summed, each weighted by its area;
-            // the first row the north, longitude 0 facing +x, 90°E −z, as frameView's local)
-            const bv = r.bv = new Float64Array(3 * d.n);
-            for (let y = 0; y < h; y++) {
-                const lat = (90 - (y + 0.5) / h * 180) * Math.PI / 180, cl = Math.cos(lat), sl = Math.sin(lat);
-                for (let x = 0; x < w; x++) {
-                    const b = own[y * w + x];
-                    if (b < 0) continue;
-                    const lon = (-180 + (x + 0.5) / w * 360) * Math.PI / 180;
-                    bv[3 * b] += cl * cl * Math.cos(lon); bv[3 * b + 1] += cl * sl; bv[3 * b + 2] -= cl * cl * Math.sin(lon);
-                }
-            }
             const rows = Math.max(1, Math.ceil(d.n / SW));
             r.fill = new Uint8Array(4 * SW * rows); r.hold = new Uint8Array(4 * SW * rows);
         } else if (d.type === 'year') onYear(r, d);
@@ -334,39 +322,13 @@ function drawOverlay(r, m) {
     }
     if (!r.sent) { globe.setHistoryGrid(r.grid, r.w, r.h); globe.setHistoryColours(CAT); sendStripes(); r.sent = true; }
     globe.setHistoryState(fill, hold, SW, fill.length / (4 * SW));
-    vassalArrows(r, map);
     r.lastMap = map;
     r.drawnM = m;
     r.census = censusHTML(r, map, m);
     r.chronicle = chronicleHTML(r, m);
     r.tally = tallyHTML(r, m);
 }
-/** The vassal arrows at the map shown: one from each vassal that holds land to its liege (or, where the liege holds
- *  none itself, the first above it that does), from the middle of its own baronies to the middle of the liege's. */
-function vassalArrows(r, map) {
-    const Hd = map.holder, bv = r.bv, n = r.B.n, S = new Float64Array(3 * map.n), out = [];
-    for (let b = 0; b < n; b++) { const h = Hd[b]; if (h >= 0) { S[3 * h] += bv[3 * b]; S[3 * h + 1] += bv[3 * b + 1]; S[3 * h + 2] += bv[3 * b + 2]; } }
-    const len = i => Math.hypot(S[3 * i], S[3 * i + 1], S[3 * i + 2]);
-    for (let h = 0; h < map.n; h++) {
-        if (map.liege[h] < 0) continue;
-        const a = len(h);
-        if (!(a > 0)) continue;
-        let l = map.liege[h];
-        for (let k = 0; k < 64 && l >= 0 && !(len(l) > 0); k++) l = map.liege[l];
-        if (l < 0) continue;
-        const c = len(l);
-        if (!(c > 0)) continue;
-        out.push(S[3 * h] / a, S[3 * h + 1] / a, S[3 * h + 2] / a, S[3 * l] / c, S[3 * l + 1] / c, S[3 * l + 2] / c);
-    }
-    r.arrows = Float32Array.from(out); r.arrowsV = (r.arrowsV ?? 0) + 1;
-}
-/** What the vassal arrows' layer draws this frame (history-arrows.js), or null while they are hidden. */
-export function historyArrowsNow() {
-    const r = run;
-    if (!historyOverlay.on || !arrowsOn || !r || !r.arrows || r.drawnM < 0 || !globe) return null;
-    return { v: r.arrowsV, a: r.arrows, alpha: stripeLook.alpha };
-}
-let arrowsOn = true, namesOn = true;
+let namesOn = true;
 // (the peoples' names: laid again when who lives where has changed, at most every NAMES_MS while the film plays —
 // the layout reads the whole grid, tens of ms — and at once when it stops; the look of a people's name, as the States
 // overlay's state names (states-overlay.js SURFACE_NAMES.state), in italics, as an atlas letters a people)
@@ -602,7 +564,6 @@ function mountCard() {
                 <button type="button" class="evo-farm-chip" data-h="lineReset">Ink</button>
             </div>
             <div class="evo-farm-chips" role="group" aria-label="What is drawn over the realms">
-                <button type="button" class="evo-farm-chip on" data-h="arrows" aria-pressed="true">Vassal arrows</button>
                 <button type="button" class="evo-farm-chip on" data-h="names" aria-pressed="true">People names</button>
             </div></details>
         <p class="history-card__note" data-h="note"></p>
@@ -639,7 +600,6 @@ function mountCard() {
     ui.peoplePx.oninput = () => { stripeLook.peoplePx = Number(ui.peoplePx.value); sendStripes(); };
     ui.lineOp.oninput = () => { stripeLook.lineOp = Number(ui.lineOp.value); sendStripes(); };
     ui.lineReset.onclick = () => { stripeLook.lineRGB = null; if (INK) ui.lineCol.value = hexOf(INK); sendStripes(); };
-    ui.arrows.onclick = () => { arrowsOn = !arrowsOn; ui.arrows.classList.toggle('on', arrowsOn); ui.arrows.setAttribute('aria-pressed', String(arrowsOn)); };
     ui.names.onclick = () => { namesOn = !namesOn; ui.names.classList.toggle('on', namesOn); ui.names.setAttribute('aria-pressed', String(namesOn)); };
     ui.scrub.oninput = () => { if (run) { run.playhead = Math.min(run.headM, Number(ui.scrub.value)); run.playing = false; } };
     ui.chron.onclick = e => {
