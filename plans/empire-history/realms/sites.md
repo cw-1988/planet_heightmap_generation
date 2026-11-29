@@ -22,8 +22,10 @@ own. It also keeps the line between the layers clear: the sites layer says *wher
 they do.
 
 ```
-site = { barony, cell, kind, owner, founded, cause, size, fate }
-    kind:    village | town | city | seat | capital | temple | monastery | mission | shrine | castle | fort | tower | wall
+site = { barony, cell, kind, tier, roles, owner, founded, cause, size, fate }
+    kind:    settlement | temple | monastery | mission | shrine | castle | fort | tower | wall
+    tier:    a settlement's size, by its people: market town | city | great city (villages are a count, below)
+    roles:   any of seat | capital | port | mining town | shrine town | garrison: what the place does, on top of its tier
     owner:   the realm (settlements, works) or the clergy (houses); a seat's owner is its holder
     founded: the year it appeared; cause: why here (the WHY reasons below)
     fate:    standing | taken | ruined | closed | abandoned, with the year
@@ -43,17 +45,48 @@ site = { barony, cell, kind, owner, founded, cause, size, fate }
 Even a world of chieftains has places: every barony already has a **seat** (`baronies.js` picks one per barony). So the
 map can show settlements from the first year.
 
-- [ ] **The seat** is the barony's chief place: a hill fort or the chief's village in the chiefdom phase, a castle or
-  manor later. It is the barony's marker on the world map.
-- [ ] **Capitals** are the seats of the top realms' holders (the higher titles' seats in
-  [population](population.md#seats-of-the-higher-titles)). When a realm falls or moves its court, the old capital stays
-  a city or a town, as Babylon, Aachen and Kaifeng did.
-- [ ] **Market towns and cities** follow the ladder in [population](population.md#places-the-layer-under-the-barony):
-  about one market town per barony, a city every few baronies where routes meet or a court sits. They appear when the
-  barony's people pass a threshold (and with the right techs: no town before farming has a surplus) and shrink or empty
-  after a plague, a sack or a famine.
-- [ ] **Mining towns and ports** come from the land: a rich deposit or a good harbour inside the barony (the States
-  siting below).
+### Tiers by people, roles on top (decided 2026-11-29)
+
+A settlement's **tier is its size**, set by the people living in it; what it **does** is a set of **roles**, separate
+from the tier. A seat or a capital is not a size: a chief's hill fort sits in a village, and a capital can be a market
+town (Aachen) or a great city (Chang'an).
+
+| Tier | People | What it is |
+|---|---|---|
+| Village | under `TOWN_PEOPLE` (~1,000) | The countryside: a count per barony, not a site |
+| Market town | `TOWN_PEOPLE` to `CITY_PEOPLE` (~1,000–10,000) | The barony's market, about one per farming barony |
+| City | `CITY_PEOPLE` to `GREAT_PEOPLE` (~10,000–100,000) | A town that draws on several baronies: a court, a crossroads, a port |
+| Great city | over `GREAT_PEOPLE` (~100,000) | The largest of their age: Babylon, Rome, Chang'an, Baghdad |
+
+- [ ] **The numbers are round placeholders** (the usual cut-offs for pre-industrial towns, cities and great cities),
+  pack knobs judged by the [scorecard](../engine/scorecard.md) (rank–size of cities, largest city per era). The same
+  words and numbers hold in every era: a chiefdom world simply has few places past the village.
+- [ ] **The Christaller spacings are what comes out**, not what places them: the thresholds decide the tiers, and the
+  spacings in [population](population.md#places-the-layer-under-the-barony) are what the result is checked against.
+  The States `TIERS` live on only as the least gap between two cities, so two don't share one hinterland.
+- [ ] **Which places the map shows** at a zoom is the pin placement's (by importance, below), not the tier's.
+
+The roles:
+
+- [ ] **Seat**: the barony's chief place, its marker on the world map: a hill fort or the chief's village in the
+  chiefdom phase, a castle or manor later.
+- [ ] **Capital**: the top realm's court, at the ruler's best seat by population's
+  [seat score](population.md#seats-of-the-higher-titles) (wealth + defence + reach + the home barony's lineage), moved
+  only by its capital-move roll. Wealth weighs most, so the capital leans to the biggest, richest city the ruler holds,
+  as Paris and Constantinople became theirs. When a realm falls or moves its court, the old capital keeps its tier, as
+  Babylon, Aachen and Kaifeng did.
+- [ ] **Port, mining town**: from the land, a good harbour or a rich deposit inside the barony (the States siting below).
+- [ ] **Shrine town**: a [holy site](../religion/README.md#holy-sites) that pilgrims grew into a town.
+- [ ] **Garrison**: a long-held fort that grew a town (the works below).
+
+**Wealth is people for now**, the only thing the history tracks. When they are built, the seat score's wealth term
+fills from the money chain the plans already have: [workshops](../economy/production.md) gather in towns,
+[trade](../economy/trade.md) runs through their hubs and pays tolls, the [treasury](treasury.md) turns taxes and tolls
+into paid troops, and paid troops outfight a farm levy ([army](../war/army.md)). So the big cities are the rich ones,
+and the realms that hold them can field the stronger armies, with no new rule.
+
+- [ ] **Towns appear** when the barony's people pass the threshold (and only in farming or herding baronies: no town
+  before farming has a surplus), and shrink or empty after a plague, a sack or a famine.
 
 ## The clergy's houses
 
@@ -140,10 +173,12 @@ already writes and changes nothing in the simulation, and the film carries no ne
 
 - [ ] **Seats**: every barony's seat cell from `baronies.js` (`B.seat`), the barony's marker. In the chiefdom phase a
   held seat is drawn as a small hill fort.
-- [ ] **Capitals**: for each top realm, its holder (from the film's holders and lieges), and that holder's own
-  barony's seat is the capital. It is the **current holder's** barony, not the founding barony, so the capital moves
-  when the court changes hands, as Aachen gave way to Paris. The old capital stays a seat. (The founding barony was
-  weighed and not chosen: it would leave a capital in a barony the court no longer holds.)
+- [ ] **Capitals**: for each top realm, its holder (from the film's holders and lieges), and the capital is that
+  holder's best seat by the [seat score](#tiers-by-people-roles-on-top-decided-2026-11-29), wealth read as people. It
+  belongs to the **current holder**, not the founding barony, so the capital moves when the court changes hands, as
+  Aachen gave way to Paris. The old capital stays a seat. (The founding barony was weighed and not chosen: it would
+  leave a capital in a barony the court no longer holds. The holder's own home barony alone was replaced by the seat
+  score, so the capital leans to the biggest place he holds.)
 - [ ] **Pins by importance**, after `states-overlay.js`: capitals always, with a larger mark and the realm's name; seats
   as you zoom in (all of them at once, tens of thousands, would be noise).
 - [ ] **Names** from `names.js`; the hover card adds "the seat of X" or "capital of Y".
@@ -152,7 +187,7 @@ What waits, and why:
 
 | Kind | Waits for |
 |---|---|
-| Market towns and cities | A town threshold and the people in each place ([population's](population.md#places-the-layer-under-the-barony) towns rules are proposed only) |
+| Market towns and cities | The people in each place (the [tiers](#tiers-by-people-roles-on-top-decided-2026-11-29) are decided; how a town's people come out of its barony's is not) |
 | The clergy's houses | The [religion](../religion/README.md) module |
 | Castles, forts, towers, walls | [Fortifications](fortifications.md) |
 | Roads | Towns to join; then `roadsOf` from the States code |
@@ -160,11 +195,12 @@ What waits, and why:
 
 ## Needs clarifying
 
-- Thresholds for a town and a city, the spacing per kind, the founding rates: pack knobs.
+- The tier thresholds' values, the spacing per kind, the founding rates: pack knobs.
+- How the town's people come out of the barony's: a share of them, or the population plan's towns rules.
 - How much of the site list each film frame carries, against the keyframes.
 
 ## Data
 
 | File | Columns |
 |---|---|
-| `pack.tsv` | Town and city thresholds, spacing per kind, house founding rates, ruin years |
+| `pack.tsv` | `TOWN_PEOPLE`, `CITY_PEOPLE`, `GREAT_PEOPLE` (the tier thresholds), spacing per kind, house founding rates, ruin years |

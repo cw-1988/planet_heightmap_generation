@@ -11,6 +11,22 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-29
 
+### Sites: tiers by people, roles on top; the capital at the ruler's best seat (plans only)
+
+**What changed.** In [sites](realms/sites.md#tiers-by-people-roles-on-top-decided-2026-11-29) a settlement's tier is
+its size by people (village a count, then market town, city, great city at `TOWN_PEOPLE`, `CITY_PEOPLE`,
+`GREAT_PEOPLE`, ~1,000 / 10,000 / 100,000), and seat, capital, port, mining town, shrine town and garrison are roles on
+top of it. The capital, in the first build too, is the ruler's best seat by population's seat score (wealth read as
+people for now) instead of his own barony. The seat score's wealth later fills from the money chain already planned
+(workshops, trade, the treasury, paid troops).
+
+**What we saw.** Nothing measured. Three ladders disagreed: the States tiers by spacing, Christaller's spacings in
+population, and seat and capital listed as sizes beside town and city.
+
+**What it tells us.** Size and function are two things: Aachen was a capital and a small town. Capitals still drift to
+the big, rich cities (Paris, Constantinople), because wealth draws the court, and a rich city's taxes and tolls are
+what pay the stronger armies.
+
 ### Sites, the first build: seats and capitals, drawn by the map (plans only)
 
 **What changed.** [Sites](realms/sites.md#first-build-seats-and-capitals-decided-2026-11-29) gets its first build:
