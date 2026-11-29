@@ -19,7 +19,7 @@ A box is ticked when the rule is built and tested. Each group is a feature
 ```
 every place (village, town, seat) and every fort site has fort_level 0..N
 levels open with techs, for example: palisade and rampart (a ditch, its earth bank and a fence on top) → stone wall → castle → concentric castle
-fort sites: passes, river crossings, narrows, borders (today's forts at narrows)
+fort sites: passes, river crossings, narrows, borders (today's forts at narrows; where they stand: sites.md)
 
 yearly, per place or fort site:
     threat = raids suffered nearby over LOOT_YEARS + hostile realms within army_reach

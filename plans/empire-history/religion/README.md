@@ -259,7 +259,7 @@ preach_f(b)   = W_PREACH × (1 + W_MISSION × missionary_f) × presence_f(b) × 
   its own realms (along trade routes); without it, houses are founded only where a ruler of the faith holds the land.
 - **A hostile ruler can close houses**, an action for later: Tang China against the Buddhist monasteries (845), the
   Dissolution in England (1536–1541).
-- Knobs: `W_PREACH`, `W_MISSION`, `W_PATRON`. Where the houses go (which barony, why there) is still open.
+- Knobs: `W_PREACH`, `W_MISSION`, `W_PATRON`. Where the houses go (which barony, why there): [sites](../realms/sites.md#the-clergys-houses).
 
 ## The clergy: an empire across empires, fighting on three fronts
 

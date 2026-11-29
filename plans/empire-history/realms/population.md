@@ -49,6 +49,8 @@ place → barony → realm
 - The States places are version 1, a placeholder: not a benchmark. Where towns end up is judged by the
   [scorecard](../engine/scorecard.md) (rank–size of cities, largest city per era).
 - Places and fort sites carry walls: see [fortifications](fortifications.md).
+- Every place, house and work is a **site** on the map, with its founding and fate in the film, and the States code is
+  reused to place them: see [sites](sites.md).
 
 ### Villages: a count per barony (decided 2026-11-26)
 

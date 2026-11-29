@@ -11,6 +11,22 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-29
 
+### Sites: one layer of places on the map, the States code to reuse (plans only)
+
+**What changed.** A new plan, [sites](realms/sites.md): every place the history stands on the land is a site in a
+barony, with a kind, an owner, a founding year, a cause and a fate. Settlements (seats, capitals, market towns, cities;
+villages still a count) are drawn from the chiefdom phase on; the clergy's houses (temples, monasteries, mission posts,
+shrines) and the military's works (castles, forts, watchtowers, walls) join them, and roads join them all. It answers
+where the clergy's houses go, left open in religion.
+
+**What we saw.** Nothing measured. The map shows realms but no places, though every barony already has a seat, and the
+clergy's pull now counts houses that had nowhere to stand. The removed States tab already sites towns, mines, forts,
+marches, castles and roads, and that code works.
+
+**What it tells us.** Towns, temples and castles are one thing to the map: a point with a cause and a story. One layer
+keeps one way to place, store and draw them. The States code is the starting point when it is built, not copied yet.
+
+
 ### The court's prestige reaches a barony through every ruler above it, by grip (culture; the run changes a little)
 
 - **Changed:** in the culture drift, a barony's weight was `people × (1 + W_COURT)` when its own holder kept its
