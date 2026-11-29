@@ -317,25 +317,20 @@ several colours; one realm over many peoples, as one colour with several pattern
   grids, lines across and down, the two diagonals. The waves and zigzags are left out: across a globe they read as
   lines. Related peoples look related, as the Romance or Slavic peoples are, and a pair's spread on the map shows
   where an old people went.
-- **A new people that isn't a daughter takes the pair fewest peoples have** (no neighbour's pair, ties by a seeded
-  hash), so shapes are as common as lines (owner, 2026-11-29: "why is every pattern a line in a similar direction").
-  This replaced an earlier pick by hash among nine families of the sixteen, which made nearly every people a stripe.
-- **The cost, accepted:** sister peoples look more alike than strangers, so a border between them reads more faintly.
-  The touching rule still keeps their patterns apart, and the card names both. When the parent's pair is taken
-  nearby, the daughter takes another pair.
+- **Chosen once, at birth, and kept** (owner, 2026-11-29: "just seed a people with their own unique pattern that isnt
+  similar to another one next to it"). When a people first holds land it takes, of the six pairs, the one whose nearest
+  living people (between the middles of their lands) is farthest off; when every pair's nearest is beyond `FAR_KM`
+  (1,500 km), the pair fewest peoples have, ties by a seeded hash, so shapes are as common as lines (owner,
+  2026-11-29: "why is every pattern a line in a similar direction"). A daughter takes the other of its parent's pair
+  unless another people of that pair lives within `FAR_KM`; then it chooses as any new people does. Older peoples
+  choose first. A pattern never changes afterwards, so a people is always known by it.
+- **Replaced, the same day:** patterns re-chosen as the map moved, by who touched whom and, later, who lived within
+  8 days' travel (`NEAR_DAYS`); a people's pattern could change under it, which defeats the point of a pattern.
+- **The cost, accepted:** sister peoples look more alike than strangers, so a border between them reads more faintly;
+  the card names both. Peoples that drift together after they are born can end up side by side in one pair.
 - **No people line inside a pair** (owner, 2026-11-29: "a subculture within a culture probably doesnt need a culture
   border as it already shows its minor difference in the pattern change"). The shader keys the people line on the
   pair, not the pattern, so a people and its daughters draw none between them; the pattern's change is the only mark.
-  Unrelated neighbours never share a pair, except when every pair is taken round a people, rare, where two strangers
-  in one pair then lose their line too. Built 2026-11-29 after the owner saw two peoples of different origins in one
-  pair with no line between them ("falsely regarded as a same culture"): a people kept its pattern unless a neighbour
-  had the very same one, so a stranger in the same pair could stay. Now it keeps it only while no touching people but
-  its mother or a daughter is in its pair, and a daughter takes its parent's pair only when no stranger round it has it.
-- **Near counts as touching** (owner, 2026-11-29: Tritrus and Tamern, of different origins, near but not touching,
-  both drew "+"). A people's neighbours for its pattern are the peoples it touches and those within `NEAR_DAYS` (8)
-  of travel: each people's held land grown over the barony graph (unheld land and sea hops too), two growths that
-  meet within 8 days of both peoples' land making them neighbours. A few days' walk, a couple of baronies: close
-  enough to be read side by side, so they must look apart.
 
 ## Names: the first build (decided 2026-11-29)
 

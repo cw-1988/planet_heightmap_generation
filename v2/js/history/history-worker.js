@@ -1,6 +1,6 @@
 // The history on a worker thread (playback.md: the sim runs ahead of the playhead). In: { B, pack, seed } (the baronies
 // cut on the page, baronies.js, and the loaded pack), or { L, pack, seed } (the land, land.js: the baronies cut here, and
-// sent back first as { type: 'baronies', n, owner, graph: { off, to, days } }, what the page draws them with). Out, once a year of sim: { type: 'year', from, m, people, dead, tally (tally.js), offsets, frames,
+// sent back first as { type: 'baronies', n, owner, lat, lon, graph: { off, to, days } }, what the page draws them with). Out, once a year of sim: { type: 'year', from, m, people, dead, tally (tally.js), offsets, frames,
 // chronicle, cultures, keys }: months [from, m) of the film (offsets into frames, one per month), the chronicle's new records
 // (5 ints each, chronicle.js), the new peoples (3 ints each, state.js CULTURE_ROW) and any new keyframes, as maps only
 // ({ m, Rn, R: { liege }, bar: { holder, cult, mood, pop } }, what
@@ -30,7 +30,7 @@ self.onmessage = ({ data }) => {
 async function go({ B, L, pack, seed }) {
     if (!B) {
         B = cutBaronies(L, pack.knobs);
-        self.postMessage({ type: 'baronies', n: B.n, owner: B.owner, graph: { off: B.graph.off, to: B.graph.to, days: B.graph.days } });
+        self.postMessage({ type: 'baronies', n: B.n, owner: B.owner, lat: B.lat, lon: B.lon, graph: { off: B.graph.off, to: B.graph.to, days: B.graph.days } });
     }
     let fromM = 0, fromC = 0, fromK = 0, fromP = 0;
     const tally = makeTally();

@@ -15,7 +15,6 @@
 import { loadPack, withOverrides } from './pack.js';
 import { MODULES, ABOUT, KNOBS } from './registry.js';
 import { landOf } from './land.js';
-import { Heap } from './heap.js';
 import { List, CHRONICLE } from './state.js';
 import { mapOf, playTo, topsOn, CULT, MOOD, unpackMood, NO_GAP } from './film.js';
 import { makeNames } from './names.js';
@@ -48,9 +47,8 @@ const NP = 16, FAMILY = [0, 0, 1, 1, 2, 2, 3, 4, 5, 5, 6, 6, 7, 7, 8, 8];
 // parent's pair and related peoples look related; waves and zigzags left out, as across a globe they read as lines.
 // owner, 2026-11-29: "why is every pattern a line in a similar direction". A new people takes the pair fewest peoples
 // have, so dots, checks, marks and grids are as common as lines; lines run four ways, across, down and both diagonals)
-// (two peoples within this many travel days of each other's land count as neighbours for their patterns: a few days'
-// walk, a couple of baronies, so peoples near but not touching never look alike)
-const NEAR_DAYS = 8;
+// (a new people's pattern looks like none whose land's middle lies within this many km of its own)
+const FAR_KM = 1500;
 const PAIRS = [[6, 7], [8, 9], [14, 15], [4, 5], [0, 1], [2, 3]];
 const KIN = new Int8Array(NP).fill(-1);
 PAIRS.forEach((pr, k) => { KIN[pr[0]] = KIN[pr[1]] = k; });
@@ -259,90 +257,56 @@ function flags(r, map) {
         out[t] = 1 + charge[t] + NC * pattern[t];
     }
 }
-/** The pairs of peoples (flat, c, u, …) whose held land lies within NEAR_DAYS of each other's over the barony graph:
- *  every people's land grown at once, each barony to the nearest, and two growths that meet within NEAR_DAYS in all. */
-function nearPeoples(r, map) {
-    const g = r.B.graph, n = r.B.n, cult = map.cult, out = [], seen = new Set();
-    const dist = r.nearD ??= new Float64Array(n), lab = r.nearL ??= new Int32Array(n), H = r.nearH ??= new Heap(256);
-    dist.fill(Infinity); lab.fill(-1); H.clear();
-    for (let b = 0; b < n; b++) if (cult[b] >= 0 && map.holder[b] >= 0) { dist[b] = 0; lab[b] = cult[b]; H.push(0, b); }
-    while (H.n) {
-        const d = H.k[0], b = H.pop();
-        if (d > dist[b]) continue;
-        for (let e = g.off[b]; e < g.off[b + 1]; e++) {
-            const a = g.to[e], x = d + g.days[e];
-            if (x <= NEAR_DAYS && x < dist[a]) { dist[a] = x; lab[a] = lab[b]; H.push(x, a); }
-        }
-    }
-    for (let b = 0; b < n; b++) {
-        const c = lab[b];
-        if (c < 0) continue;
-        for (let e = g.off[b]; e < g.off[b + 1]; e++) {
-            const a = g.to[e], u = lab[a];
-            if (u <= c || dist[b] + g.days[e] + dist[a] > NEAR_DAYS) continue;
-            const key = c * 1e6 + u;
-            if (!seen.has(key)) { seen.add(key); out.push(c, u); }
-        }
-    }
-    return out;
-}
-/** Each people's pattern (the Cultures layer), kept per people: peoples that have one keep it, the oldest first, unless
- *  an older people it touches or lives near (within NEAR_DAYS) has the same, or one of the same pair that is neither its mother nor its daughter; the rest choose, a daughter first the other of its parent's pair, then the
- *  pair no people it touches has that fewest peoples have so far (ties by a seeded hash), then any pattern no neighbour has. r.csize: each people's baronies. */
-function peoples(r, map, m) {
-    const g = r.B.graph, n = r.B.n, cult = map.cult, C = r.cults.n / 3, rows = r.cults.a, seed = r.seed | 0;
+/** Each people's pattern (the Cultures layer), chosen once, when it first holds land, and kept for good: of the six
+ *  pairs, the one whose nearest living people (by the middle of its land) is farthest off, so it looks like none next
+ *  to it, ties (all beyond FAR_KM) to the pair fewest peoples have, then by a seeded hash; one of the pair by the hash.
+ *  A people that splits off takes the other pattern of its parent's pair, unless another people of that pair lives
+ *  within FAR_KM. Older peoples choose first. Owner, 2026-11-29: "just seed a people with their own unique pattern that
+ *  isnt similar to another one next to it". r.csize: each people's baronies. */
+function peoples(r, map) {
+    const B = r.B, n = B.n, cult = map.cult, C = r.cults.n / 3, rows = r.cults.a, seed = r.seed | 0;
     if (r.cpat.length < C) { const p = new Int8Array(Math.max(C * 2, 64)).fill(-1); p.set(r.cpat); r.cpat = p; }
     const pat = r.cpat, size = r.csize = new Int32Array(C);
+    let fresh = false;
     for (let b = 0; b < n; b++) if (cult[b] >= 0 && map.holder[b] >= 0) size[cult[b]]++;
-    // (who touches whom: pairs of peoples across a barony edge, only where both are held — the pattern shows only there)
-    const touch = new Map();
+    for (let c = 0; c < C; c++) if (size[c] && pat[c] < 0) { fresh = true; break; }
+    if (!fresh) return;
+    // (the middle of each living people's land, a unit vector: its baronies' seats summed)
+    const xyz = new Float64Array(3 * C), D = Math.PI / 180;
     for (let b = 0; b < n; b++) {
         const c = cult[b];
         if (c < 0 || map.holder[b] < 0) continue;
-        for (let e = g.off[b]; e < g.off[b + 1]; e++) {
-            const a = g.to[e], u = cult[a];
-            if (u < 0 || u === c || map.holder[a] < 0) continue;
-            let s = touch.get(c); if (!s) touch.set(c, s = new Set()); s.add(u);
-        }
+        const cl = Math.cos(B.lat[b] * D);
+        xyz[3 * c] += cl * Math.cos(B.lon[b] * D); xyz[3 * c + 1] += cl * Math.sin(B.lon[b] * D); xyz[3 * c + 2] += Math.sin(B.lat[b] * D);
     }
-    // (and who lives near whom: each people's land grown by travel days over the barony graph, held or not, sea hops
-    // too, up to NEAR_DAYS; two peoples whose growths meet within NEAR_DAYS of each other's land are neighbours as well.
-    // Owner, 2026-11-29: Tritrus and Tamern, of different origins, near but not touching, both drew "+". The grow takes
-    // ~15 ms over a large world's baronies, so it is done again only once the month shown is a year from the last;
-    // peoples' land moves far slower than that)
-    if (!r.near || Math.abs(m - r.nearM) >= 12) { r.near = nearPeoples(r, map); r.nearM = m; }
-    for (let i = 0; i < r.near.length; i += 2) {
-        const c = r.near[i], u = r.near[i + 1];
-        let s = touch.get(c); if (!s) touch.set(c, s = new Set()); s.add(u);
-        let t = touch.get(u); if (!t) touch.set(u, t = new Set()); t.add(c);
-    }
-    const done = new Uint8Array(C), used = new Uint8Array(NP), kin = new Uint8Array(PAIRS.length), count = new Int32Array(PAIRS.length);
+    const count = new Int32Array(PAIRS.length), near = new Float64Array(PAIRS.length), far = FAR_KM / 6371;
+    for (let c = 0; c < C; c++) if (size[c] && pat[c] >= 0) count[KIN[pat[c]]]++;
+    const apart = (c, u) => {
+        const a = 3 * c, b = 3 * u, dot = xyz[a] * xyz[b] + xyz[a + 1] * xyz[b + 1] + xyz[a + 2] * xyz[b + 2];
+        const la = Math.hypot(xyz[a], xyz[a + 1], xyz[a + 2]), lb = Math.hypot(xyz[b], xyz[b + 1], xyz[b + 2]);
+        return Math.acos(Math.max(-1, Math.min(1, dot / (la * lb))));
+    };
     for (let c = 0; c < C; c++) {
-        if (!size[c]) continue;
-        used.fill(0); kin.fill(0);
-        // (a pair is a family's: no people may share one with a people it touches unless one is the other's mother, as
-        // the line between them is keyed on the pair. Owner, 2026-11-29: two peoples of different origins in one pair
-        // drew no line and "are falsely regarded as a same culture")
-        const parent = rows[3 * c + 1];
-        for (const u of touch.get(c) || []) if (pat[u] >= 0 && KIN[pat[u]] >= 0 && (done[u] || u < c)) {
-            used[pat[u]] = 1;
-            if (u !== parent && rows[3 * u + 1] !== c) kin[KIN[pat[u]]] = 1;
+        if (!size[c] || pat[c] >= 0) continue;
+        // (how near each pair's nearest living people is, capped at FAR_KM)
+        near.fill(far);
+        for (let u = 0; u < C; u++) if (u !== c && size[u] && pat[u] >= 0) { const k = KIN[pat[u]], d = apart(c, u); if (d < near[k]) near[k] = d; }
+        const h = hash(seed, c, 13), parent = rows[3 * c + 1], pp = parent >= 0 ? pat[parent] : -1;
+        let p = -1;
+        if (pp >= 0 && KIN[pp] >= 0) {
+            let ok = true;
+            for (let u = 0; u < C && ok; u++) if (u !== c && u !== parent && size[u] && pat[u] >= 0 && KIN[pat[u]] === KIN[pp] && apart(c, u) < far) ok = false;
+            if (ok) p = pp ^ 1;
         }
-        if (pat[c] < 0 || KIN[pat[c]] < 0 || used[pat[c]] || kin[KIN[pat[c]]]) {
-            const h = hash(seed, c, 13), pp = parent >= 0 ? pat[parent] : -1;
-            let p = -1;
-            if (pp >= 0 && KIN[pp] >= 0 && !used[pp ^ 1] && !kin[KIN[pp]]) p = pp ^ 1;
-            // (else the pair no neighbour has that fewest peoples have, ties by the hash; then any pattern no neighbour has)
-            if (p < 0) for (let j = 0, best = Infinity; j < PAIRS.length; j++) {
+        if (p < 0) {
+            let best = -1;
+            for (let j = 0; j < PAIRS.length; j++) {
                 const k = (h + j) % PAIRS.length;
-                if (!kin[k] && count[k] < best) { best = count[k]; p = PAIRS[k][(h >>> 8) & 1]; }
+                if (best < 0 || near[k] > near[best] || (near[k] === near[best] && count[k] < count[best])) best = k;
             }
-            for (let j = 0; j < 2 * PAIRS.length && p < 0; j++) { const q = PAIRS[(h + (j >> 1)) % PAIRS.length][j & 1]; if (!used[q] && !kin[KIN[q]]) p = q; }
-            for (let j = 0; j < 2 * PAIRS.length && p < 0; j++) { const q = PAIRS[(h + (j >> 1)) % PAIRS.length][j & 1]; if (!used[q]) p = q; }
-            pat[c] = p >= 0 ? p : PAIRS[h % PAIRS.length][0];
+            p = PAIRS[best][(h >>> 8) & 1];
         }
-        count[KIN[pat[c]]]++;
-        done[c] = 1;
+        pat[c] = p; count[KIN[p]]++;
     }
 }
 /** The overlay at month m, sent to the shader: each barony's free realm's colour (none where no one holds it) and its
@@ -352,7 +316,7 @@ function drawOverlay(r, m) {
     CAT ??= REALM_TOKENS.map(rgbOf); INK ??= rgbOf('--pin-ink');
     const map = mapAt(r, m), Hd = map.holder, n = r.B.n, fill = r.fill, hold = r.hold;
     recolour(r, map);
-    if (r.cultureOn) peoples(r, map, m); else flags(r, map);
+    if (r.cultureOn) peoples(r, map); else flags(r, map);
     const tops = r.tops, colour = r.colour, stripe = r.stripe, cult = map.cult, cpat = r.cpat, tone = r.cultureOn;
     fill.fill(0); hold.fill(0);
     for (let b = 0; b < n; b++) {
@@ -664,7 +628,7 @@ function mountCard() {
 }
 const NOTE_COMMON = "Each colour is one free realm with all its vassals. Dark lines: where free realms meet; faint lines: its vassals' borders; land without colour is held by no one.";
 const NOTE_FLAGS = `${NOTE_COMMON} Each free realm flies its own flag: its colour with a second colour in one of sixteen patterns (lines, grids, dots, rings, checks, waves, zigzags, marks), kept for the realm's life. Phase 1: the numbers are placeholders.`;
-const NOTE_CULTURES = `Each colour is one free realm with all its vassals; land without colour is held by no one. The lines are the peoples' outlines, all round each people's land; realms are told apart by their colours alone (a hairline only where two realms of one colour touch). The pattern, a darker shade of the realm's colour, is the people who live there: one of twelve (dots, rings, checks, lozenges, marks, saltire marks, grids and lines four ways), no two peoples alike that touch or live within a few days' travel of each other, and a people that splits off takes the pattern paired with its parent's, with no line between them; peoples of different origins that are near each other never share a pair. Every name comes from its people's sounds, and a people that splits off keeps most of its parent's. Phase 1: the numbers are placeholders.`;
+const NOTE_CULTURES = `Each colour is one free realm with all its vassals; land without colour is held by no one. The lines are the peoples' outlines, all round each people's land; realms are told apart by their colours alone (a hairline only where two realms of one colour touch). The pattern, a darker shade of the realm's colour, is the people who live there: one of twelve (dots, rings, checks, lozenges, marks, saltire marks, grids and lines four ways), each people's chosen once, when it first appears, unlike those of the peoples next to it, and kept for good; a people that splits off takes the pattern paired with its parent's, with no line between them. Every name comes from its people's sounds, and a people that splits off keeps most of its parent's. Phase 1: the numbers are placeholders.`;
 const setText = (el, t) => { if (el.textContent !== t) el.textContent = t; };
 const setHTML = (el, h) => { if (el.dataset.html !== h) { el.innerHTML = h; el.dataset.html = h; } };
 
