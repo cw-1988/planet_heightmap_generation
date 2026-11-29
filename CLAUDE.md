@@ -31,6 +31,11 @@ Everything a person sees follows the style guide, `docs/style-guide/` (the brand
 
 ## Key Rules
 
+**Commit when a change is done, without asking.** Once a change is finished and its checks pass, commit it on the
+current branch. Commit only that change's files (and hunks): leave anything else in the tree alone, since another
+session may be working in the same folder. One commit per coherent change, with a message in the repository's style.
+Pushing, opening a pull request or rewriting history still waits for the owner.
+
 After any code change, check whether the docs need updating. The README is the Studio's front door: the vision in short, the tools, quick start, project structure and dependencies. Each tool's guide in `docs/` (`generate.md`, `import.md`, `evolution.md`) documents its controls, interactions, pipeline and algorithms; `docs/shared.md` covers what every tool shares (the navigation, the view, the climate, the export panel, previous versions); `v2/README.md` documents Evolution's engine for developers. If a change adds, removes, or modifies any of the following, update the matching file:
 
 - Sliders, dropdowns, toggles, or other UI controls (names, ranges, defaults): the tool's guide
