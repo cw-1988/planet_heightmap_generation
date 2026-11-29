@@ -13,14 +13,15 @@
 // In the Cultures layer (the culture module on) uHistHold's A is instead 1 + the pattern of the barony's people
 // (cultures/README.md, "Seeing cultures"): colour the realm, pattern the people, tone on tone — the pattern a darker
 // shade of the realm's own colour, picked by the corners' majority of peoples, so a culture line inside a realm is as
-// smooth as a border. There the lines change too: only a people's border is drawn, thin (1.5 px), and none between a people and its daughter (the two patterns of one pair), and a realm's
+// smooth as a border. There the lines change too: each people's land is outlined all round (coasts and unheld land too), thin (1.5 px), and none between a people and its daughter (the two patterns of one pair), and a realm's
 // only where two realms of one colour meet, as the colours already part realms and only the pattern parts peoples (owner, 2026-11-29).
 // uHistLines: the Cultures layer's line widths in px, x where two realms of one colour meet, y a people's, both 1.5
 // (owner, 2026-11-29: no width control); under 1 px a line fades rather than thins. uHistLineCol: every line's one colour (sRGB) and opacity,
 // the card's Line colour and Line opacity, the ink by default (owner, 2026-11-29: not a border in the realm's colour).
+// uHistAlpha: the whole overlay's opacity (the card's Opacity slider), 1 by default.
 // uHistStripe: x the mode (0 none, 1 flags, 2 cultures), y a pattern cell's size on the ground in km, z the share of
 // each cell in the pattern — the History card's Layers choice and sliders, live, mid-run.
-export const HISTORY_GLSL = `uniform sampler2D uHistId, uHistFill, uHistHold; uniform vec4 uHistSize; uniform float uHistOn; uniform vec3 uHistInk; uniform vec3 uHistCat[10]; uniform vec3 uHistStripe; uniform vec4 uHistLineCol; uniform vec2 uHistLines;
+export const HISTORY_GLSL = `uniform sampler2D uHistId, uHistFill, uHistHold; uniform vec4 uHistSize; uniform float uHistOn; uniform vec3 uHistInk; uniform vec3 uHistCat[10]; uniform vec3 uHistStripe; uniform vec4 uHistLineCol; uniform vec2 uHistLines; uniform float uHistAlpha;
 float histId(vec2 i) {
     i.x = mod(i.x, uHistSize.x); i.y = clamp(i.y, 0.0, uHistSize.y - 1.0);
     vec3 k = floor(textureLod(uHistId, (i + 0.5) / uHistSize.xy, 0.0).rgb * 255.0 + 0.5);
@@ -106,10 +107,11 @@ vec3 withHistory(vec3 base, vec2 tc) {
     bool tone = uHistStripe.x > 1.5;
     vec4 pk = vec4(histStripe(a), histStripe(b), histStripe(c), histStripe(d));
     vec2 P = histMajority(pk, w);
-    // (the peoples' line: the majority among the held corners only, so a coast or unheld land draws no culture line;
-    // keyed on the pattern's pair (1 + pattern: 1 and 2 one pair, 3 and 4 the next), so a people and its daughter, the
-    // other pattern of one pair, draw no line: the pattern's change already parts them (owner, 2026-11-29))
-    vec2 Pc = histMajority(floor((pk + 1.0) * 0.5), w * vec4(step(0.5, fa.a), step(0.5, fb.a), step(0.5, fc.a), step(0.5, fd.a)));
+    // (the peoples' line: all round each people's land, along the coast and unheld land too (0: no people there), so
+    // every people reads as one outlined shape (owner, 2026-11-29: "not only ... when the border another culture but
+    // always"); keyed on the pattern's pair (1 + pattern: 1 and 2 one pair, 3 and 4 the next), so a people and its
+    // daughter, the other pattern of one pair, draw no line: the pattern's change already parts them)
+    vec2 Pc = histMajority(floor((pk + 1.0) * 0.5), w);
     float lineR = histLine(R.y), lineC = histLinePx(Pc.y, uHistLines.y);
     // (fill's A: 129 + the free realm mod 126, so two realms of one colour that touch (all ten round one: rare) still
     // part: a hairline where the realm changes but the colour doesn't)
@@ -124,12 +126,13 @@ vec3 withHistory(vec3 base, vec2 tc) {
     // (in the Cultures layer only the peoples are outlined: the colours already part the realms, and a vassal or a
     // realm split from another is no line (owner, 2026-11-29: "only culture outlines"); the one realm line left is
     // where two realms of one colour meet)
-    if (tone) return mix(mix(col, lc, lo * 0.9 * held * lineC), lc, lo * 0.6 * held * lineSame);
-    col = mix(col, lc, lo * 0.45 * histLine(H.y) * held);
-    return mix(col, lc, lo * 0.85 * lineR);
+    if (tone) col = mix(mix(col, lc, lo * 0.9 * lineC), lc, lo * 0.6 * held * lineSame);
+    else col = mix(mix(col, lc, lo * 0.45 * histLine(H.y) * held), lc, lo * 0.85 * lineR);
+    // (the whole overlay's opacity, the card's Opacity slider: 0 the land alone)
+    return mix(base, col, uHistAlpha);
 }`;
 
 /** The uniforms HISTORY_GLSL reads, before any history is sent. */
 export function historyUniforms(THREE) {
-    return { uHistId: { value: null }, uHistFill: { value: null }, uHistHold: { value: null }, uHistSize: { value: new THREE.Vector4(1, 1, 1, 1) }, uHistOn: { value: 0 }, uHistInk: { value: new THREE.Vector3(0.1, 0.1, 0.1) }, uHistCat: { value: Array.from({ length: 10 }, () => new THREE.Vector3(0.5, 0.5, 0.5)) }, uHistStripe: { value: new THREE.Vector3(1, 40, 0.34) }, uHistLines: { value: new THREE.Vector2(1.5, 1.5) }, uHistLineCol: { value: new THREE.Vector4(0.1, 0.1, 0.1, 1) } };
+    return { uHistId: { value: null }, uHistFill: { value: null }, uHistHold: { value: null }, uHistSize: { value: new THREE.Vector4(1, 1, 1, 1) }, uHistOn: { value: 0 }, uHistInk: { value: new THREE.Vector3(0.1, 0.1, 0.1) }, uHistCat: { value: Array.from({ length: 10 }, () => new THREE.Vector3(0.5, 0.5, 0.5)) }, uHistStripe: { value: new THREE.Vector3(1, 40, 0.34) }, uHistLines: { value: new THREE.Vector2(1.5, 1.5) }, uHistLineCol: { value: new THREE.Vector4(0.1, 0.1, 0.1, 1) }, uHistAlpha: { value: 1 } };
 }

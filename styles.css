@@ -139,6 +139,8 @@ body { background: var(--ui-page); overflow: hidden; font-family: var(--font-ui)
 .states-labels { position: fixed; left: 0; top: 0; pointer-events: none; overflow: visible; }
 /* the history's vassal arrows (v2/js/history/history-arrows.js): as the map's names, white over the dark halo, so they
    read on any land and any realm's colour */
+.history-names { position: fixed; left: 0; top: 0; pointer-events: none; overflow: visible; }
+.history-names text { fill: var(--map-label); stroke: var(--map-halo); stroke-width: 0.14em; paint-order: stroke; stroke-linejoin: round; font-family: var(--font-text); font-style: italic; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
 .history-arrows { position: fixed; left: 0; top: 0; pointer-events: none; overflow: visible; }
 .history-arrows path { stroke-linecap: round; stroke-linejoin: round; }
 .history-arrows .ha-halo { fill: none; stroke: var(--map-halo); stroke-width: 4px; }

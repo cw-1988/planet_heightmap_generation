@@ -266,6 +266,13 @@ several colours; one realm over many peoples, as one colour with several pattern
   hairline still parts them. The lines are thin (1.5 px) with no width control (owner, 2026-11-29: "did i ask for
   line thickness?"). Every line is one plain colour the card lets a person pick (the ink by default), with
   its opacity; never the realm's own colour darkened.
+  Each people's line runs all round its land, along the coast and unheld land too, not only where it meets another
+  people, so every people reads as one outlined shape (owner, 2026-11-29: "not only drawing them when the border another
+  culture but always"); still none between a people and its daughter.
+- [x] **Each people's name across its land** (owner, 2026-11-29: "write within the main culture border"), laid by the
+  States overlay's own layout (`nameLayout`: along the land's spine, letter-spaced, every letter on the people's land,
+  the biggest peoples first, none over another), in italic capitals as an atlas letters a people. The card's
+  **People names** chip turns them off, and its **Opacity** slider fades the whole overlay.
 - [x] **Pattern = named culture.** Each barony's largest culture draws its pattern over the realm's fill, from twelve
   of the sixteen the flags use (`histBand`), in six pairs; not the waves and zigzags, which read as lines across a
   globe. A new people takes the pair fewest peoples have, so dots, checks, marks and grids are as common as lines

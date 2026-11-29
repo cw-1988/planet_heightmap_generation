@@ -78,6 +78,7 @@ export function historyArrows(after) {
             if (!A || !A.a.length) { if (drawn) { halo.removeAttribute('d'); line.removeAttribute('d'); heads.removeAttribute('d'); drawn = ''; } return; }
             const sz = `${innerWidth}x${innerHeight}`;
             if (sz !== size) { size = sz; svg.setAttribute('width', String(innerWidth)); svg.setAttribute('height', String(innerHeight)); }
+            svg.style.opacity = String(A.alpha ?? 1);
             const k = `${A.v}|${keyOf(fv)}`;
             if (k === drawn) return;
             drawn = k;

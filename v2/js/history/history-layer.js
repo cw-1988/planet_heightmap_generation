@@ -19,6 +19,8 @@ import { List, CHRONICLE } from './state.js';
 import { mapOf, playTo, topsOn, CULT, MOOD, unpackMood, NO_GAP } from './film.js';
 import { makeNames } from './names.js';
 import { words } from './chronicle.js';
+import { labelPoints } from '../evolution/states-view.js';
+import { nameLayout } from '../evolution/states-overlay.js';
 import { TALLY_KINDS, SIZES, DEPTHS, ROW } from './tally.js';
 
 /** The switch: off at first on every visit (a history is minutes of work in the background, not to start unasked). */
@@ -325,6 +327,7 @@ function drawOverlay(r, m) {
     if (!r.sent) { globe.setHistoryGrid(r.grid, r.w, r.h); globe.setHistoryColours(CAT); sendStripes(); r.sent = true; }
     globe.setHistoryState(fill, hold, SW, fill.length / (4 * SW));
     vassalArrows(r, map);
+    r.lastMap = map;
     r.drawnM = m;
     r.census = censusHTML(r, map, m);
     r.chronicle = chronicleHTML(r, m);
@@ -353,9 +356,36 @@ function vassalArrows(r, map) {
 export function historyArrowsNow() {
     const r = run;
     if (!historyOverlay.on || !arrowsOn || !r || !r.arrows || r.drawnM < 0 || !globe) return null;
-    return { v: r.arrowsV, a: r.arrows };
+    return { v: r.arrowsV, a: r.arrows, alpha: stripeLook.alpha };
 }
-let arrowsOn = true;
+let arrowsOn = true, namesOn = true;
+// (the peoples' names: laid again when who lives where has changed, at most every NAMES_MS while the film plays —
+// the layout reads the whole grid, tens of ms — and at once when it stops; the look of a people's name, as the States
+// overlay's state names (states-overlay.js SURFACE_NAMES.state), in italics, as an atlas letters a people)
+const NAMES_MS = 1500, PEOPLE_NAME = { breadth: 0.7, maxKm: 260, style: 'italic 600', alpha: 1 };
+/** What the peoples' names' layer draws this frame (history-names.js), or null while they are hidden. */
+export function historyNamesNow() {
+    const r = run;
+    if (!historyOverlay.on || !namesOn || !r || !r.cultureOn || !r.lastMap || r.drawnM < 0 || !globe || !stripeLook.alpha) return null;
+    const map = r.lastMap, Hd = map.holder, cult = map.cult, n = r.B.n;
+    let sig = n;
+    for (let b = 0; b < n; b++) sig = Math.imul(sig ^ (Hd[b] >= 0 ? cult[b] + 2 : 0), 16777619) >>> 0;
+    const now = performance.now();
+    if (sig !== r.namesSig && (!r.playing || !r.pnames || now - r.namesAt > NAMES_MS)) { r.namesSig = sig; r.namesAt = now; layPeopleNames(r, map); }
+    return r.pnames ? { v: r.pnamesV, alpha: stripeLook.alpha, list: r.pnames } : null;
+}
+/** Each people's name laid across its land: its label (the land farthest from its edge, and its spine) as the States
+ *  view finds a state's, on the history's grid; the biggest peoples first, so they have the room. */
+function layPeopleNames(r, map) {
+    const { w, h } = r, n = w * h, own = r.B.owner, Hd = map.holder, cult = map.cult, C = r.cults.n / 3;
+    const pc = new Int32Array(n), size = new Int32Array(C);
+    for (let c = 0; c < n; c++) { const b = own[c], p = b >= 0 && Hd[b] >= 0 ? cult[b] : -1; pc[c] = p; if (p >= 0) size[p]++; }
+    const items = Array.from({ length: C }, (_, i) => ({ i, label: null }));
+    labelPoints({ w, h, n, land: new Uint8Array(n).fill(1) }, items, pc, new Uint8Array(n), 0);
+    const L = nameLayout(), order = items.filter(it => size[it.i] && it.label).sort((a, b) => size[b.i] - size[a.i]);
+    for (const it of order) L.lay(it.label, r.names.people(it.i).toUpperCase(), PEOPLE_NAME, (u, v) => pc[Math.min(h - 1, Math.floor(v * h)) * w + Math.min(w - 1, Math.floor(u * w))] === it.i);
+    r.pnames = L.out; r.pnamesV = (r.pnamesV ?? 0) + 1;
+}
 const big = p => (p >= 1e9 ? `${(p / 1e9).toFixed(2)} billion` : p >= 1e6 ? `${(p / 1e6).toFixed(1)} million` : fmt.format(Math.round(p)));
 function censusHTML(r, map, m) {
     let free = 0, vassals = 0, held = 0, biggest = -1;
@@ -506,8 +536,8 @@ let card = null, ui = null, lastT = 0, speed = 50;
 // (the Layers choice: the patterns on (the peoples with the culture module, else the flags) or none, a cell's size in km,
 // the share of each cell in the pattern; live, mid-run. The shader's mode: 0 none, 1 flags, 2 cultures)
 // (lineRGB: the lines' one colour, sRGB 0…1, the ink until one is picked; lineOp their opacity, 1 the usual strengths)
-const stripeLook = { on: true, km: 40, duty: 0.34, realmPx: 1.5, peoplePx: 1.5, lineRGB: null, lineOp: 1 };
-const sendStripes = () => { globe?.setHistoryStripes(stripeLook.on ? (run?.cultureOn ? 2 : 1) : 0, stripeLook.km, stripeLook.duty); globe?.setHistoryLines?.(stripeLook.realmPx, stripeLook.peoplePx); const c = stripeLook.lineRGB ?? (INK && INK.map(v => v / 255)); if (c) globe?.setHistoryLineColour?.(c, stripeLook.lineOp); };
+const stripeLook = { on: true, km: 40, duty: 0.34, realmPx: 1.5, peoplePx: 1.5, lineRGB: null, lineOp: 1, alpha: 1 };
+const sendStripes = () => { globe?.setHistoryStripes(stripeLook.on ? (run?.cultureOn ? 2 : 1) : 0, stripeLook.km, stripeLook.duty); globe?.setHistoryLines?.(stripeLook.realmPx, stripeLook.peoplePx); globe?.setHistoryOpacity?.(stripeLook.alpha); const c = stripeLook.lineRGB ?? (INK && INK.map(v => v / 255)); if (c) globe?.setHistoryLineColour?.(c, stripeLook.lineOp); };
 const hexOf = rgb => '#' + rgb.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
 const layerName = () => (run?.cultureOn ? 'Cultures' : 'Flags');
 // (Generate: in the panel's Civilization tab, #panelCiv — js/side-tabs.js — always there, its timeline once the overlay
@@ -548,20 +578,24 @@ function mountCard() {
                 <button type="button" class="evo-farm-chip" data-l="0" aria-pressed="false">None</button>
             </div>
             <div class="history-card__ctl">
+                <label>Opacity <input type="range" data-h="alpha" min="0" max="1" step="0.05" value="1" aria-label="How strongly the whole overlay is drawn over the land"></label>
+            </div>
+            <div class="history-card__ctl">
                 <label>Size <input type="range" data-h="stripeKm" min="10" max="300" step="10" value="40" aria-label="The pattern's size, km"></label>
                 <label>Weight <input type="range" data-h="stripeDuty" min="0.15" max="0.6" step="0.05" value="0.34" aria-label="How much of the land the pattern covers"></label>
             </div>
             <div class="history-card__ctl" data-h="lineCtl">
                 <label>Realm lines <input type="range" data-h="realmPx" min="0" max="4" step="0.25" value="1.5" aria-label="The width of the lines between realms within a people, px"></label>
-                <label>People lines <input type="range" data-h="peoplePx" min="0" max="10" step="0.5" value="1.5" aria-label="The width of the lines between peoples, px"></label>
+                <label>People lines <input type="range" data-h="peoplePx" min="0" max="10" step="0.5" value="1.5" aria-label="The width of the line round each people, px"></label>
             </div>
             <div class="history-card__ctl">
                 <label>Line colour <input type="color" class="history-card__colour" data-h="lineCol" aria-label="The colour of every line between realms and peoples"></label>
                 <label>Line opacity <input type="range" data-h="lineOp" min="0" max="1" step="0.05" value="1" aria-label="How strongly the lines are drawn"></label>
                 <button type="button" class="evo-farm-chip" data-h="lineReset">Ink</button>
             </div>
-            <div class="evo-farm-chips" role="group" aria-label="Lines over the realms">
+            <div class="evo-farm-chips" role="group" aria-label="What is drawn over the realms">
                 <button type="button" class="evo-farm-chip on" data-h="arrows" aria-pressed="true">Vassal arrows</button>
+                <button type="button" class="evo-farm-chip on" data-h="names" aria-pressed="true">People names</button>
             </div></details>
         <p class="history-card__note" data-h="note"></p>
         <details class="history-card__mods-box"><summary>Break-aways, measured</summary>
@@ -589,6 +623,7 @@ function mountCard() {
         for (const x of ui.layers.children) { const on = (x.dataset.l === '1') === stripeLook.on; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }
         sendStripes();
     };
+    ui.alpha.oninput = () => { stripeLook.alpha = Number(ui.alpha.value); sendStripes(); };
     ui.stripeKm.oninput = () => { stripeLook.km = Number(ui.stripeKm.value); sendStripes(); };
     ui.stripeDuty.oninput = () => { stripeLook.duty = Number(ui.stripeDuty.value); sendStripes(); };
     ui.lineCol.oninput = () => { const h = ui.lineCol.value; stripeLook.lineRGB = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255); sendStripes(); };
@@ -597,6 +632,7 @@ function mountCard() {
     ui.lineOp.oninput = () => { stripeLook.lineOp = Number(ui.lineOp.value); sendStripes(); };
     ui.lineReset.onclick = () => { stripeLook.lineRGB = null; if (INK) ui.lineCol.value = hexOf(INK); sendStripes(); };
     ui.arrows.onclick = () => { arrowsOn = !arrowsOn; ui.arrows.classList.toggle('on', arrowsOn); ui.arrows.setAttribute('aria-pressed', String(arrowsOn)); };
+    ui.names.onclick = () => { namesOn = !namesOn; ui.names.classList.toggle('on', namesOn); ui.names.setAttribute('aria-pressed', String(namesOn)); };
     ui.scrub.oninput = () => { if (run) { run.playhead = Math.min(run.headM, Number(ui.scrub.value)); run.playing = false; } };
     ui.chron.onclick = e => {
         const b = e.target.closest('button[data-m]');
@@ -675,6 +711,7 @@ export function syncHistory(fin, seed, now, g) {
     const r = run;
     setText(ui.layers.firstElementChild, layerName());
     ui.lineCtl.hidden = !(r.cultureOn && stripeLook.on);
+    ui.names.hidden = !r.cultureOn;
     setText(ui.note, r.cultureOn ? NOTE_CULTURES : NOTE_FLAGS);
     setText(ui.status, !building && !r.done ? `Simulation paused${r.headM ? ` at ${yearText(r.start + Math.floor(r.headM / 12))}` : ''}` : r.status);
     ui.build.hidden = r.done;

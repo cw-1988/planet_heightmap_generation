@@ -495,7 +495,7 @@ const lonOfCell = (S, c) => { const i = S.at[c]; return i >= 0 ? (i % S.Mw + 0.5
 
 /** Where each state's name goes (the overlay's labels): the land it holds farthest from its edge (a chamfer distance in
  *  km, round the world east–west), and how far that is — s.label = { lat, lon, km }. */
-function labelPoints(S, states, own1, key1, L) {
+export function labelPoints(S, states, own1, key1, L) {
     const { w, h, n, land } = S, ns = Math.PI * R / h, d = new Float32Array(n);
     const held = c => (land[c] && own1[c] >= 0 && key1[c] <= L ? own1[c] : -1);
     for (let c = 0; c < n; c++) {

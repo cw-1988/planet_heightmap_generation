@@ -209,6 +209,14 @@ opens it as a sheet.
 - Waits: war arrows (red, attacker → defender) need the wars on the film first: today a war is one battle settled
   within its month.
 
+### Peoples' names and the overlay's opacity (core, built 2026-11-29)
+
+- [x] Each people's name across its land (`history-names.js`, laid by `states-overlay.js nameLayout` on labels from
+  `states-view.js labelPoints` over the history's grid), an SVG over the canvas as the arrows are; laid again when who
+  lives where changes, at most every 1.5 s while the film plays. The card's **People names** chip hides them.
+- [x] **Opacity** on the card fades the whole overlay (the shader's `uHistAlpha`, the arrows' and names' layers) over
+  the land (owner, 2026-11-29: "set the general transparency of the civilization overlay").
+
 ## Needs clarifying
 
 - ~~The pop-up's place in the layout and how it looks~~ (decided 2026-11-26: [the event card](#notifications-and-auto-slow-feature-playnotify-default-on), docked above the timeline).

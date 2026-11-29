@@ -629,6 +629,8 @@ void main() {
     setHistoryLines(realm, people) { this.patch.uHistLines.value.set(realm, people); this._dirty = true; }
     /** The lines' one colour (sRGB 0…1) and their opacity (0…1, 1 the usual strengths). */
     setHistoryLineColour(rgb, opacity) { this.patch.uHistLineCol.value.set(rgb[0], rgb[1], rgb[2], opacity); this._dirty = true; }
+    /** The whole overlay's opacity (0…1). */
+    setHistoryOpacity(a) { this.patch.uHistAlpha.value = a; this._dirty = true; }
     setHistoryStripes(mode, km, duty) { this.patch.uHistStripe.value.set(+mode || 0, km, duty); this._dirty = true; }
     /** The overlay shown (once a grid and a state are sent) or not; `ink`: its lines' colour (sRGB 0…1). */
     setHistoryShown(on, ink) {

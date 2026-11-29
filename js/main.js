@@ -34,8 +34,9 @@ import { state } from './state.js';
 import { mountEditTools } from './edit-tools.js';
 import { editHeld, isEditKey } from './edit-key.js';
 import { statesForget, statesBuild, regionsShown, setRegionsShown } from '../v2/js/evolution/states-view.js';
-import { syncHistory, setHistoryOverlay, historyLinesAt, historyArrowsNow } from '../v2/js/history/history-layer.js';
+import { syncHistory, setHistoryOverlay, historyLinesAt, historyArrowsNow, historyNamesNow } from '../v2/js/history/history-layer.js';
 import { historyArrows } from '../v2/js/history/history-arrows.js';
+import { historyNames } from '../v2/js/history/history-names.js';
 import { mountSideTabs } from './side-tabs.js';
 import { statesOverlay, setStatesNames, drawStatesTint, statesOverlayKey, statesLabels, statesOverlayCan, regionUnder } from '../v2/js/evolution/states-overlay.js';
 import { pieceOverlay } from './piece-overlay.js';
@@ -82,6 +83,7 @@ $('chkRegions').addEventListener('change', e => { setRegionsShown(e.target.check
 const regionGlow = statesLabels(document.querySelector('.graticule-frame') ?? $('mapCanvas'));
 // (the history's vassal arrows, under the names: v2/js/history/history-arrows.js)
 const vassalArrows = historyArrows(document.querySelector('.graticule-frame') ?? $('mapCanvas'));
+const peopleNames = historyNames(document.querySelector('.graticule-frame') ?? $('mapCanvas'));   // (under the arrows)
 const regionsFin = () => (regionsShown.on && pv.pictured && world && !rungs.live && statesOverlayCan(world.fin) ? world.fin : null);
 const onPlanet = (t) => pv.ui.canvas.contains(t) || pv.ui.map.contains(t) || t === pv.globe?.controls?.domElement;
 // (read once a frame from the last move, only with a mouse or pen (a touch has no hover), not mid-drag)
@@ -376,6 +378,7 @@ function tick(now) {
     regionGlow.show(regionsFin(), pv.globe.frameView(), !!regionsFin(), true);
     const arrows = historyArrowsNow();
     vassalArrows.show(arrows, arrows ? pv.globe.frameView() : null);
+    const pnames = historyNamesNow(); peopleNames.show(pnames, pnames ? pv.globe.frameView() : null);
 }
 requestAnimationFrame(tick);
 

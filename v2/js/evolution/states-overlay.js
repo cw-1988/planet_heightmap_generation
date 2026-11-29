@@ -311,8 +311,21 @@ const nameCache = new WeakMap();
 function surfaceNames(T) {
     let out = nameCache.get(T);
     if (out) return out;
-    out = [];
-    const F = SURFACE_NAMES, mc = document.createElement('canvas').getContext('2d'), fam = nameFamily(), q = {}, qg = {};
+    const L = nameLayout(), q = {}, qg = {}, F = SURFACE_NAMES;
+    for (const s of T.states) L.lay(s.label, s.name.toUpperCase(), F.state, (u, v) => { const c = ownerCode(T, u, v, q, qg); return c >= 0 && stateOf(c) === s.i; });
+    // (a region's name may run across a state's border, as the region does)
+    for (const g of T.regions) if (g.name) L.lay(g.label, g.name, F.region, (u, v) => { const c = ownerCode(T, u, v, q, qg); return c >= 0 && (c & RM) === g.i + 1; }, g.i);
+    out = L.out;
+    nameCache.set(T, out);
+    return out;
+}
+/** The atlas's name layout, shared (the History's peoples' names too, v2/js/history/history-names.js): lay(label, text,
+ *  look, ownAt, reg) lays one name along its label's spine (label = { lat, lon, km, spine }, states-view.js labelPoints)
+ *  where every letter lies on its own land (ownAt(u, v): u, v the map's 0…1, v from the north) clear of the names laid
+ *  before it; out: the names laid, as surfaceNames gives them. */
+export function nameLayout() {
+    const out = [];
+    const F = SURFACE_NAMES, mc = document.createElement('canvas').getContext('2d'), fam = nameFamily();
     // (the letters laid so far, as circles in km, bucketed by 2° of latitude and longitude)
     const grid = new Map(), B = 2;
     const cells = (lat, lon, rKm, f) => {
@@ -386,7 +399,7 @@ function surfaceNames(T) {
         // (every letter on its own land: its middle and the four points half an em out, north, south, east and west)
         const inside = (letters) => letters.every(([la, lo, r]) => {
             const dLa = 0.9 * r / KM_DEG, dLo = 0.9 * r / (KM_DEG * Math.max(0.05, Math.cos(la * D)));
-            return [[la, lo], [la + dLa, lo], [la - dLa, lo], [la, lo + dLo], [la, lo - dLo]].every(([a, o]) => own(ownerCode(T, (o + 180) / 360 - Math.floor((o + 180) / 360), (90 - a) / 180, q, qg)));
+            return [[la, lo], [la + dLa, lo], [la - dLa, lo], [la, lo + dLo], [la, lo - dLo]].every(([a, o]) => own((o + 180) / 360 - Math.floor((o + 180) / 360), Math.min(1, Math.max(0, (90 - a) / 180))));
         });
         const put = (fs, { glyphs, circles }) => {
             circles.forEach(keep);
@@ -416,11 +429,7 @@ function surfaceNames(T) {
                     if (ok(g)) { put(fs, g); return; }
                 }
     };
-    for (const s of T.states) lay(s.label, s.name.toUpperCase(), F.state, c => c >= 0 && stateOf(c) === s.i);
-    // (a region's name may run across a state's border, as the region does)
-    for (const g of T.regions) if (g.name) lay(g.label, g.name, F.region, c => c >= 0 && (c & RM) === g.i + 1, g.i);
-    nameCache.set(T, out);
-    return out;
+    return { lay, out };
 }
 /** The names over the picture (the whole planet's or a tile's), each letter where it was laid, stretched east–west as
  *  the map stretches the land there, so it stands true on the globe. */
