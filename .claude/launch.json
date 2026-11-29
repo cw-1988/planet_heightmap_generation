@@ -30,6 +30,12 @@
       "runtimeExecutable": "node",
       "runtimeArgs": ["tuning/dev-server.mjs", "8025"],
       "port": 8025
+    },
+    {
+      "name": "world-orogen-6",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["tuning/dev-server.mjs", "8029"],
+      "port": 8029
     }
   ]
 }
