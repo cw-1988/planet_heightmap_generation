@@ -15,6 +15,7 @@
 import { loadPack, withOverrides } from './pack.js';
 import { MODULES, ABOUT, KNOBS } from './registry.js';
 import { landOf } from './land.js';
+import { Heap } from './heap.js';
 import { List, CHRONICLE } from './state.js';
 import { mapOf, playTo, topsOn, CULT, MOOD, unpackMood, NO_GAP } from './film.js';
 import { makeNames } from './names.js';
@@ -47,6 +48,9 @@ const NP = 16, FAMILY = [0, 0, 1, 1, 2, 2, 3, 4, 5, 5, 6, 6, 7, 7, 8, 8];
 // parent's pair and related peoples look related; waves and zigzags left out, as across a globe they read as lines.
 // owner, 2026-11-29: "why is every pattern a line in a similar direction". A new people takes the pair fewest peoples
 // have, so dots, checks, marks and grids are as common as lines; lines run four ways, across, down and both diagonals)
+// (two peoples within this many travel days of each other's land count as neighbours for their patterns: a few days'
+// walk, a couple of baronies, so peoples near but not touching never look alike)
+const NEAR_DAYS = 8;
 const PAIRS = [[6, 7], [8, 9], [14, 15], [4, 5], [0, 1], [2, 3]];
 const KIN = new Int8Array(NP).fill(-1);
 PAIRS.forEach((pr, k) => { KIN[pr[0]] = KIN[pr[1]] = k; });
@@ -255,10 +259,37 @@ function flags(r, map) {
         out[t] = 1 + charge[t] + NC * pattern[t];
     }
 }
+/** The pairs of peoples (flat, c, u, …) whose held land lies within NEAR_DAYS of each other's over the barony graph:
+ *  every people's land grown at once, each barony to the nearest, and two growths that meet within NEAR_DAYS in all. */
+function nearPeoples(r, map) {
+    const g = r.B.graph, n = r.B.n, cult = map.cult, out = [], seen = new Set();
+    const dist = r.nearD ??= new Float64Array(n), lab = r.nearL ??= new Int32Array(n), H = r.nearH ??= new Heap(256);
+    dist.fill(Infinity); lab.fill(-1); H.clear();
+    for (let b = 0; b < n; b++) if (cult[b] >= 0 && map.holder[b] >= 0) { dist[b] = 0; lab[b] = cult[b]; H.push(0, b); }
+    while (H.n) {
+        const d = H.k[0], b = H.pop();
+        if (d > dist[b]) continue;
+        for (let e = g.off[b]; e < g.off[b + 1]; e++) {
+            const a = g.to[e], x = d + g.days[e];
+            if (x <= NEAR_DAYS && x < dist[a]) { dist[a] = x; lab[a] = lab[b]; H.push(x, a); }
+        }
+    }
+    for (let b = 0; b < n; b++) {
+        const c = lab[b];
+        if (c < 0) continue;
+        for (let e = g.off[b]; e < g.off[b + 1]; e++) {
+            const a = g.to[e], u = lab[a];
+            if (u <= c || dist[b] + g.days[e] + dist[a] > NEAR_DAYS) continue;
+            const key = c * 1e6 + u;
+            if (!seen.has(key)) { seen.add(key); out.push(c, u); }
+        }
+    }
+    return out;
+}
 /** Each people's pattern (the Cultures layer), kept per people: peoples that have one keep it, the oldest first, unless
- *  an older people it touches has the same, or one of the same pair that is neither its mother nor its daughter; the rest choose, a daughter first the other of its parent's pair, then the
+ *  an older people it touches or lives near (within NEAR_DAYS) has the same, or one of the same pair that is neither its mother nor its daughter; the rest choose, a daughter first the other of its parent's pair, then the
  *  pair no people it touches has that fewest peoples have so far (ties by a seeded hash), then any pattern no neighbour has. r.csize: each people's baronies. */
-function peoples(r, map) {
+function peoples(r, map, m) {
     const g = r.B.graph, n = r.B.n, cult = map.cult, C = r.cults.n / 3, rows = r.cults.a, seed = r.seed | 0;
     if (r.cpat.length < C) { const p = new Int8Array(Math.max(C * 2, 64)).fill(-1); p.set(r.cpat); r.cpat = p; }
     const pat = r.cpat, size = r.csize = new Int32Array(C);
@@ -273,6 +304,17 @@ function peoples(r, map) {
             if (u < 0 || u === c || map.holder[a] < 0) continue;
             let s = touch.get(c); if (!s) touch.set(c, s = new Set()); s.add(u);
         }
+    }
+    // (and who lives near whom: each people's land grown by travel days over the barony graph, held or not, sea hops
+    // too, up to NEAR_DAYS; two peoples whose growths meet within NEAR_DAYS of each other's land are neighbours as well.
+    // Owner, 2026-11-29: Tritrus and Tamern, of different origins, near but not touching, both drew "+". The grow takes
+    // ~15 ms over a large world's baronies, so it is done again only once the month shown is a year from the last;
+    // peoples' land moves far slower than that)
+    if (!r.near || Math.abs(m - r.nearM) >= 12) { r.near = nearPeoples(r, map); r.nearM = m; }
+    for (let i = 0; i < r.near.length; i += 2) {
+        const c = r.near[i], u = r.near[i + 1];
+        let s = touch.get(c); if (!s) touch.set(c, s = new Set()); s.add(u);
+        let t = touch.get(u); if (!t) touch.set(u, t = new Set()); t.add(c);
     }
     const done = new Uint8Array(C), used = new Uint8Array(NP), kin = new Uint8Array(PAIRS.length), count = new Int32Array(PAIRS.length);
     for (let c = 0; c < C; c++) {
@@ -310,7 +352,7 @@ function drawOverlay(r, m) {
     CAT ??= REALM_TOKENS.map(rgbOf); INK ??= rgbOf('--pin-ink');
     const map = mapAt(r, m), Hd = map.holder, n = r.B.n, fill = r.fill, hold = r.hold;
     recolour(r, map);
-    if (r.cultureOn) peoples(r, map); else flags(r, map);
+    if (r.cultureOn) peoples(r, map, m); else flags(r, map);
     const tops = r.tops, colour = r.colour, stripe = r.stripe, cult = map.cult, cpat = r.cpat, tone = r.cultureOn;
     fill.fill(0); hold.fill(0);
     for (let b = 0; b < n; b++) {
@@ -622,7 +664,7 @@ function mountCard() {
 }
 const NOTE_COMMON = "Each colour is one free realm with all its vassals. Dark lines: where free realms meet; faint lines: its vassals' borders; land without colour is held by no one.";
 const NOTE_FLAGS = `${NOTE_COMMON} Each free realm flies its own flag: its colour with a second colour in one of sixteen patterns (lines, grids, dots, rings, checks, waves, zigzags, marks), kept for the realm's life. Phase 1: the numbers are placeholders.`;
-const NOTE_CULTURES = `Each colour is one free realm with all its vassals; land without colour is held by no one. The lines are the peoples' outlines, all round each people's land; realms are told apart by their colours alone (a hairline only where two realms of one colour touch). The pattern, a darker shade of the realm's colour, is the people who live there: one of twelve (dots, rings, checks, lozenges, marks, saltire marks, grids and lines four ways), no two neighbouring peoples alike, and a people that splits off takes the pattern paired with its parent's, with no line between them; peoples of different origins that touch never share a pair. Every name comes from its people's sounds, and a people that splits off keeps most of its parent's. Phase 1: the numbers are placeholders.`;
+const NOTE_CULTURES = `Each colour is one free realm with all its vassals; land without colour is held by no one. The lines are the peoples' outlines, all round each people's land; realms are told apart by their colours alone (a hairline only where two realms of one colour touch). The pattern, a darker shade of the realm's colour, is the people who live there: one of twelve (dots, rings, checks, lozenges, marks, saltire marks, grids and lines four ways), no two peoples alike that touch or live within a few days' travel of each other, and a people that splits off takes the pattern paired with its parent's, with no line between them; peoples of different origins that are near each other never share a pair. Every name comes from its people's sounds, and a people that splits off keeps most of its parent's. Phase 1: the numbers are placeholders.`;
 const setText = (el, t) => { if (el.textContent !== t) el.textContent = t; };
 const setHTML = (el, h) => { if (el.dataset.html !== h) { el.innerHTML = h; el.dataset.html = h; } };
 

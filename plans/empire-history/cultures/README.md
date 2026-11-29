@@ -331,6 +331,11 @@ several colours; one realm over many peoples, as one colour with several pattern
   pair with no line between them ("falsely regarded as a same culture"): a people kept its pattern unless a neighbour
   had the very same one, so a stranger in the same pair could stay. Now it keeps it only while no touching people but
   its mother or a daughter is in its pair, and a daughter takes its parent's pair only when no stranger round it has it.
+- **Near counts as touching** (owner, 2026-11-29: Tritrus and Tamern, of different origins, near but not touching,
+  both drew "+"). A people's neighbours for its pattern are the peoples it touches and those within `NEAR_DAYS` (8)
+  of travel: each people's held land grown over the barony graph (unheld land and sea hops too), two growths that
+  meet within 8 days of both peoples' land making them neighbours. A few days' walk, a couple of baronies: close
+  enough to be read side by side, so they must look apart.
 
 ## Names: the first build (decided 2026-11-29)
 

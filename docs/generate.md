@@ -559,7 +559,8 @@ years and then barely changes.
   **Cultures** (while the Culture module runs, as it does at first): colour is the realm, the pattern is the people
   who live there, tone on tone: a darker shade of the realm's own colour in one of twelve of the patterns below (not the waves or zigzags, which read as lines across a globe), laid on
   the ground in km, so a people that runs under several realms runs on unbroken and only the shade changes. No two
-  touching peoples share a pattern, and only a people and its daughter share a pair; a new people takes whichever pair fewest peoples have (dots and rings, checks and
+  peoples that touch, or live within 8 days' travel of each other (over land or a short sea hop), share a pattern, and
+  among them only a people and its daughter share a pair; a new people takes whichever pair fewest peoples have (dots and rings, checks and
   lozenges, plus and saltire marks, the two grids, lines across and down, the two diagonals), so lines are no commoner
   than shapes, and a people that splits off takes the other of its parent's pair, so related peoples look related. Where a people's line crosses a realm, the pattern changes along it as smoothly as a
   border runs. The lines change with it: only the peoples are outlined, a thin line all round each people's land (inside a realm too, along
