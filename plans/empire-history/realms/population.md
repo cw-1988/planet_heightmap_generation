@@ -113,7 +113,7 @@ once, before the run:
     seeds: the best farm and herd land first, each next seed the richest cell at least a barony's reach from the others
     grow baronies from seeds by travel time until Σ capacity >= BARONY_PEOPLE
         // the States regions' grow (states-view.js regionsOf): crests carry a toll, so borders run along them;
-        // every river with banks (from BANK_Q) is a wall no barony grows over, so each bank is another barony's,
+        // every river the map draws (from LOOK.riverQ, 8 m³/s: every traced river) is a wall no barony grows over, so each bank is another barony's,
         // and each river cell joins the side that borders it most (owner, 2026-11-29)
     leftovers: each unheld cell to the nearest barony within BARONY_MAX_DAYS of its land by plain travel time
         (no crest tolls, never over a river), so the strip between a river and a ridge is held too;

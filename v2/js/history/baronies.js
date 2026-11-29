@@ -1,6 +1,6 @@
 // The barony cut (population.md, "Baronies: sized by people"), once before the run and fixed for it: seeds on the best
 // land first, each grown by travel time until it holds BARONY_PEOPLE at castle-era potential, no narrower than
-// BARONY_MIN_DAYS and no wider than BARONY_MAX_DAYS. Every river with banks (from BANK_Q) cuts the land
+// BARONY_MIN_DAYS and no wider than BARONY_MAX_DAYS. Every river the map draws (from LOOK.riverQ) cuts the land
 // into its two sides: no barony grows over it, so a river is a border, each bank another barony's, save where a bank
 // no barony on its own side reaches within BARONY_MAX_DAYS goes to the one across (no held land is left bare). Crests carry
 // the States regions' tolls too (states-view.js regionLay: REG_Q, REG_RIVER_KM, CREST_KM), so borders run along them. Land below WILD_DENSITY is wilderness: passable, never held. Then the travel graph between baronies, in
@@ -11,6 +11,7 @@
 
 import { Heap } from './heap.js';
 import { ln } from './math.js';
+import { LOOK } from '../view/look-config.js';
 
 const REG_Q = [150, 3000], REG_RIVER_KM = 900, REG_RIVER_LEAST = 0.4, CREST_KM = 1200, CLIMB_KM = 80;   // (states-view.js)
 const DIVIDE = { km: 80, rise: [120, 700] };                                                            // (states-view.js)
@@ -83,11 +84,12 @@ export function cutBaronies(L, knobs) {
     const dens = c => castle[c] / L.area[(c / L.w) | 0];
     const holdable = new Uint8Array(n);
     for (let c = 0; c < n; c++) if (land[c] && dens(c) >= K.WILD_DENSITY) holdable[c] = 1;
-    // (the rivers cut the land into its two sides: every river with banks (from BANK_Q) is a wall the baronies grow up
-    // to and never over, nor slip across where it runs diagonally between two cells; its own cells join a side after.
-    // Owner, 2026-11-29: "cut the rivers into left and right side")
+    // (the rivers cut the land into its two sides: every river the map draws (from LOOK.riverQ, look-config.js) is a wall
+    // the baronies grow up to and never over, nor slip across where it runs diagonally between two cells; its own cells
+    // join a side after. Owner, 2026-11-29: "cut the rivers into left and right side"; "only align baronies to rivers
+    // that are visible")
     const wall = new Uint8Array(n), w = L.w;
-    for (let c = 0; c < n; c++) if (land[c] && L.flow[c] >= K.BANK_Q) wall[c] = 1;
+    for (let c = 0; c < n; c++) if (land[c] && L.flow[c] >= LOOK.riverQ) wall[c] = 1;
     const shut = (c, d) => {
         if (wall[d]) return true;
         const yc = (c / w) | 0, yd = (d / w) | 0;

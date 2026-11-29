@@ -36,6 +36,11 @@ once.
 farm it, and where only the far side's lord is near, they answer across the water. Floods, which would keep people off
 a bank, aren't modelled yet.
 
+The walls now read their threshold from the map's (`LOOK.riverQ` in look-config.js, 8 m³/s) instead of `BANK_Q`
+(5 m³/s), so a barony border follows only a river the map draws (owner: "only align baronies to rivers that are
+visible"). This changes nothing today: the land's rivers are the traced ones, and tracing starts at 8 m³/s
+(finish-config.js `riverMinM3s`), so no 5–8 m³/s river was ever a wall. Seed 2: the same cut, cell for cell.
+
 ### Rivers cut the land into its two sides
 
 **What changed.** Every river with banks (from `BANK_Q`, 5 m³/s) is a wall in the barony cut: no barony seeds on a
