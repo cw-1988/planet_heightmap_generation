@@ -268,7 +268,7 @@ function flags(r, map) {
     }
 }
 /** Each people's pattern (the Cultures layer), kept per people: peoples that have one keep it, the oldest first, unless
- *  an older people it touches has the same; the rest choose, a daughter first the other of its parent's pair, then the
+ *  an older people it touches has the same, or one of the same pair that is neither its mother nor its daughter; the rest choose, a daughter first the other of its parent's pair, then the
  *  pair no people it touches has that fewest peoples have so far (ties by a seeded hash), then any pattern no neighbour has. r.csize: each people's baronies. */
 function peoples(r, map) {
     const g = r.B.graph, n = r.B.n, cult = map.cult, C = r.cults.n / 3, rows = r.cults.a, seed = r.seed | 0;
@@ -290,16 +290,24 @@ function peoples(r, map) {
     for (let c = 0; c < C; c++) {
         if (!size[c]) continue;
         used.fill(0); kin.fill(0);
-        for (const u of touch.get(c) || []) if (pat[u] >= 0 && KIN[pat[u]] >= 0 && (done[u] || u < c)) { used[pat[u]] = 1; kin[KIN[pat[u]]] = 1; }
-        if (pat[c] < 0 || KIN[pat[c]] < 0 || used[pat[c]]) {
-            const h = hash(seed, c, 13), parent = rows[3 * c + 1], pp = parent >= 0 ? pat[parent] : -1;
+        // (a pair is a family's: no people may share one with a people it touches unless one is the other's mother, as
+        // the line between them is keyed on the pair. Owner, 2026-11-29: two peoples of different origins in one pair
+        // drew no line and "are falsely regarded as a same culture")
+        const parent = rows[3 * c + 1];
+        for (const u of touch.get(c) || []) if (pat[u] >= 0 && KIN[pat[u]] >= 0 && (done[u] || u < c)) {
+            used[pat[u]] = 1;
+            if (u !== parent && rows[3 * u + 1] !== c) kin[KIN[pat[u]]] = 1;
+        }
+        if (pat[c] < 0 || KIN[pat[c]] < 0 || used[pat[c]] || kin[KIN[pat[c]]]) {
+            const h = hash(seed, c, 13), pp = parent >= 0 ? pat[parent] : -1;
             let p = -1;
-            if (pp >= 0 && KIN[pp] >= 0 && !used[pp ^ 1]) p = pp ^ 1;
+            if (pp >= 0 && KIN[pp] >= 0 && !used[pp ^ 1] && !kin[KIN[pp]]) p = pp ^ 1;
             // (else the pair no neighbour has that fewest peoples have, ties by the hash; then any pattern no neighbour has)
             if (p < 0) for (let j = 0, best = Infinity; j < PAIRS.length; j++) {
                 const k = (h + j) % PAIRS.length;
                 if (!kin[k] && count[k] < best) { best = count[k]; p = PAIRS[k][(h >>> 8) & 1]; }
             }
+            for (let j = 0; j < 2 * PAIRS.length && p < 0; j++) { const q = PAIRS[(h + (j >> 1)) % PAIRS.length][j & 1]; if (!used[q] && !kin[KIN[q]]) p = q; }
             for (let j = 0; j < 2 * PAIRS.length && p < 0; j++) { const q = PAIRS[(h + (j >> 1)) % PAIRS.length][j & 1]; if (!used[q]) p = q; }
             pat[c] = p >= 0 ? p : PAIRS[h % PAIRS.length][0];
         }
@@ -654,7 +662,7 @@ function mountCard() {
 }
 const NOTE_COMMON = "Each colour is one free realm with all its vassals. Dark lines: where free realms meet; faint lines: its vassals' borders; land without colour is held by no one.";
 const NOTE_FLAGS = `${NOTE_COMMON} Each free realm flies its own flag: its colour with a second colour in one of sixteen patterns (lines, grids, dots, rings, checks, waves, zigzags, marks), kept for the realm's life. Phase 1: the numbers are placeholders.`;
-const NOTE_CULTURES = `Each colour is one free realm with all its vassals; land without colour is held by no one. The lines are the peoples' outlines, where one people meets another; realms are told apart by their colours alone (a hairline only where two realms of one colour touch). The pattern, a darker shade of the realm's colour, is the people who live there: one of twelve (dots, rings, checks, lozenges, marks, saltire marks, grids and lines four ways), no two neighbouring peoples alike, and a people that splits off takes the pattern paired with its parent's. Every name comes from its people's sounds, and a people that splits off keeps most of its parent's. Phase 1: the numbers are placeholders.`;
+const NOTE_CULTURES = `Each colour is one free realm with all its vassals; land without colour is held by no one. The lines are the peoples' outlines, all round each people's land; realms are told apart by their colours alone (a hairline only where two realms of one colour touch). The pattern, a darker shade of the realm's colour, is the people who live there: one of twelve (dots, rings, checks, lozenges, marks, saltire marks, grids and lines four ways), no two neighbouring peoples alike, and a people that splits off takes the pattern paired with its parent's, with no line between them; peoples of different origins that touch never share a pair. Every name comes from its people's sounds, and a people that splits off keeps most of its parent's. Phase 1: the numbers are placeholders.`;
 const setText = (el, t) => { if (el.textContent !== t) el.textContent = t; };
 const setHTML = (el, h) => { if (el.dataset.html !== h) { el.innerHTML = h; el.dataset.html = h; } };
 

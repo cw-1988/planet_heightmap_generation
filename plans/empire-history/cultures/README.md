@@ -326,8 +326,11 @@ several colours; one realm over many peoples, as one colour with several pattern
 - **No people line inside a pair** (owner, 2026-11-29: "a subculture within a culture probably doesnt need a culture
   border as it already shows its minor difference in the pattern change"). The shader keys the people line on the
   pair, not the pattern, so a people and its daughters draw none between them; the pattern's change is the only mark.
-  Unrelated neighbours never share a pair (the rule above), except when every pair is taken round a people, rare,
-  where two strangers in one pair then lose their line too.
+  Unrelated neighbours never share a pair, except when every pair is taken round a people, rare, where two strangers
+  in one pair then lose their line too. Built 2026-11-29 after the owner saw two peoples of different origins in one
+  pair with no line between them ("falsely regarded as a same culture"): a people kept its pattern unless a neighbour
+  had the very same one, so a stranger in the same pair could stay. Now it keeps it only while no touching people but
+  its mother or a daughter is in its pair, and a daughter takes its parent's pair only when no stranger round it has it.
 
 ## Names: the first build (decided 2026-11-29)
 
