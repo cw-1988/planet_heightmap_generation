@@ -142,14 +142,27 @@ export function cutBaronies(L, knobs) {
         n: nb, owner, seat: Int32Array.from(seats), lat: new Float64Array(nb), lon: new Float64Array(nb), castle: new Float64Array(nb),
         first: new Float64Array(nb), area: new Float64Array(nb), cells: new Int32Array(nb), way: new Uint8Array(nb),
     };
-    const byWay = new Float64Array(4 * nb);
+    const byWay = new Float64Array(4 * nb), seen = [];
     for (let c = 0; c < n; c++) {
         const b = owner[c];
         if (b < 0) continue;
-        const bank = riverside(L, c, K);
-        B.castle[b] += castle[c]; B.first[b] += L.first[c] + bank; B.area[b] += L.area[(c / L.w) | 0]; B.cells[b]++;
+        B.castle[b] += castle[c]; B.first[b] += L.first[c]; B.area[b] += L.area[(c / L.w) | 0]; B.cells[b]++;
         byWay[4 * b + L.firstWay[c]] += L.first[c] + 1e-9 * castle[c];
-        byWay[4 * b + 1] += bank;
+        // (the riverbank, cut into its two sides: the river's own barony takes its bank, and the far bank goes to the
+        // baronies across, the ones owning the cells beside it that are not the river itself; the cut makes rivers
+        // borders, so a river cell is one bank's. Owner, 2026-11-29: the far bank had been left out)
+        const bank = riverside(L, c, K);
+        if (!(bank > 0)) continue;
+        const q = L.flow[c];
+        around(L, c, d => {
+            const o = owner[d];
+            if (o < 0 || o === b || !L.land[d] || L.flow[d] >= 0.5 * q) return;   // (not the river's own cells up and down it)
+            if (!seen.includes(o)) seen.push(o);
+        });
+        const side = bank / 2, other = seen.length ? side / seen.length : 0;
+        B.first[b] += seen.length ? side : bank; byWay[4 * b + 1] += seen.length ? side : bank;
+        for (const o of seen) { B.first[o] += other; byWay[4 * o + 1] += other; }
+        seen.length = 0;
     }
     for (let b = 0; b < nb; b++) {
         const s = seats[b];

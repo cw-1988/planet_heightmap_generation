@@ -11,6 +11,17 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-29
 
+### The riverbank cut into its two sides
+
+**What changed.** A river cell's bank strip is split: half to the barony that owns the river cell, half shared among
+the baronies owning the cells beside it that are not the river itself (none: the owner keeps both). The cut makes
+rivers barony borders, so a river cell is one bank's.
+
+**What we saw.** Nothing measured. The owner saw that the far bank got nothing: the whole strip, both sides, went to
+whichever barony held the river cell.
+
+**What it tells us.** A river feeds both its banks; where it is a border, each side's farmers garden their own.
+
 ### Settlers take the riverbanks first: a bank strip feeds as watered land, and a source settles its richest neighbour first
 
 **What changed.** A river's banks count at the first techniques. Each river cell of at least `BANK_Q` (5 m³/s,
