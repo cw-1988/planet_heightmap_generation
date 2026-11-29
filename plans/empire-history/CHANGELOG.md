@@ -11,6 +11,31 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-29
 
+### The land along the rivers held to the bank
+
+**What changed.** The barony cut's leftovers pass (the land the seeds' grow didn't reach) now runs on plain travel
+time, without the crests' tolls, and still never over a river. What no barony on its own side reaches within
+`BARONY_MAX_DAYS` then goes over the river to the nearest barony across: stepping onto the river line is free, so a
+bank can join the barony on the other side (only there does a barony hold both banks). A river cell joins a barony
+whenever held land borders it, and chains along the river only through river cells with no other land beside them, so
+a river can no longer carry a barony through unheld land.
+
+**What we saw.** After the walls went in the owner saw baronies stop short of the rivers, leaving bare strips along
+them. Seed 2, the cut alone: 18,754 holdable cells within 3 days of a barony's land were left bare, and 2,299 river
+cells sat bare beside held land; 31,295 holdable cells beside a river were free. The cause was three things: the
+leftovers pass kept the crests' tolls, so a strip between a river and a ridge cost more than 3 days to reach; a river
+cell joined only if it was holdable itself; and land on a bank whose own side had no barony within reach was left out.
+After: 0 and 0 (seed 7 too: 14,521 and 1,145 before, 0 and 0 after); 15,585 riverside cells free, all beyond 3 days
+of any barony (steep land where one step takes days, and high-latitude frontier); free people 117 M → 51 M; held
+1.779 B → 1.845 B; 34,357 baronies as before, median 75,185 → 76,966 people, largest 319 → 518 cells (a high-latitude
+one, whose cells are small). A river is now a border for 88 % of its cells, against 96 % before. A first try that ran
+the crossing again and again let baronies creep along river after river (the largest reached 1,045 cells), so it runs
+once.
+
+**What it tells us.** A border can follow a river without the river being a no-man's-land: the people on its bank
+farm it, and where only the far side's lord is near, they answer across the water. Floods, which would keep people off
+a bank, aren't modelled yet.
+
 ### Rivers cut the land into its two sides
 
 **What changed.** Every river with banks (from `BANK_Q`, 5 m³/s) is a wall in the barony cut: no barony seeds on a
