@@ -593,11 +593,14 @@ years and then barely changes.
   third of each the second colour; where a cell is under a few pixels the pattern fades into the two colours' mix.
   Under the card's **Layers** (folded), **Opacity** (0–100 %, full by default) sets how strongly the whole overlay (its colours, patterns, lines and names) shows over the land; **Cultures** (or **Flags**, with the Culture module off) and **None** pick what
   the pattern shows (None: the colours and lines only), **Size** sets a cell's size (10–300 km) and **Weight** how much
-  of each cell the pattern covers (15–60 %; checks and lozenges are always half); each kind of line has its own foldout, **Realm lines**, **People lines** (with the Culture module on) and
-  **Barony lines**, each with a **Width** (realms 0–6 px, 3.5 by default; peoples 0–10 px, 1.5; baronies 0–4 px, 0,
-  none, by default; under 1 px a line fades rather than thins), an **Opacity** (realms 85 %, peoples 90 %, baronies
-  70 % by default; a realm's line where it is only a vassal's is drawn at about half) and a **Colour** (the ink by
-  default, never the realm's own; **Ink** puts it back). A people's line runs all round its land, along the coast and
+  of each cell the pattern covers (15–60 %; checks and lozenges are always half); each kind of line has its own foldout, each with a **Width** (under 1 px a line fades rather than thins), an
+  **Opacity** and a **Colour** (the ink by default, never the realm's own; **Ink** puts it back). The realms have two
+  sets, as the two layers draw them differently: **Realm borders** with Flags or None (0–6 px, 3.5 by default, 85 %; a
+  border that is only a vassal's is drawn at about half) and **Realm lines over cultures** with the Cultures pattern
+  (0–6 px, 0 by default, 60 %: only the peoples are outlined, as the colours already part the realms, but where two
+  realms of one colour meet a line of at least 1.5 px still parts them); only the set for the layer shown is listed.
+  **People lines** (with the Culture module on; 0–10 px, 1.5, 90 %) and **Barony lines** (0–4 px, 0, none, by
+  default, 70 %). A people's line runs all round its land, along the coast and
   unheld land too, so every people reads as one outlined shape; no line falls between a people and the daughter people
   that split from it, as the pattern's change already parts them. A barony's border on a river keeps to the drawn line;
   on dry land it meanders (the meander fades out near the rivers and the coast), and the edges between the history's

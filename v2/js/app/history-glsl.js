@@ -16,9 +16,12 @@
 // shade of the realm's own colour, picked by the corners' majority of peoples, so a culture line inside a realm is as
 // smooth as a border. There the lines change too: each people's land is outlined all round (coasts and unheld land too), thin (1.5 px), and none between a people and its daughter (the two patterns of one pair), and a realm's
 // only where two realms of one colour meet, as the colours already part realms and only the pattern parts peoples (owner, 2026-11-29).
-// uHistLines: the line widths in px: x where two realms of one colour meet and y a people's (the Cultures layer's, both
-// 1.5), z between baronies (any layer, 0 by default: none; owner, 2026-11-30, "so i can figure out the shapes"); under
-// 1 px a line fades rather than thins. uHistLineR, uHistLineP, uHistLineB: the realms', the peoples' and the baronies'
+// uHistLines: the line widths in px: x the realms' borders (Flags and None, 3.5), w the realms' lines over the peoples'
+// patterns (the Cultures layer: 0, so only the peoples are outlined, but where two realms of one colour meet a line of at
+// least 1.5 px still parts them; owner, 2026-11-30: "two sets, one for the pattern style and one for its border style"),
+// y a people's (1.5), z between baronies (any layer, 0 by default: none; owner, 2026-11-30, "so i can figure out the shapes"); under
+// 1 px a line fades rather than thins. uHistLineR, uHistLineS, uHistLineP, uHistLineB: the realms' borders', the realms'
+// lines over the patterns, the peoples' and the baronies'
 // lines' colours (sRGB) and opacities, each kind's own foldout on the card (owner, 2026-11-30: "2 sliders. one for width
 // and the other for opacity, and also add a color picker"), the ink by default (owner, 2026-11-29: not a border in the
 // realm's colour). A realm's line where it is only a vassal's (the holder's) is drawn at about half its opacity.
@@ -35,7 +38,7 @@
 // the north), its turn, its cell in the atlas, its size in km. uHnSize.y 1 while the names show. uHnInk, uHnHalo: the
 // letters' colour and their halo's (linear), map-label over map-halo, as the map's other names. A letter under
 // HN_MIN_PX on the screen fades out.
-export const HISTORY_GLSL = `uniform sampler2D uHistId, uHistState; uniform vec4 uHistSize; uniform float uHistOn; uniform vec3 uHistInk; uniform vec3 uHistCat[10]; uniform vec3 uHistStripe; uniform vec4 uHistLineR, uHistLineP, uHistLineB; uniform vec3 uHistLines; uniform float uHistAlpha;
+export const HISTORY_GLSL = `uniform sampler2D uHistId, uHistState; uniform vec4 uHistSize; uniform float uHistOn; uniform vec3 uHistInk; uniform vec3 uHistCat[10]; uniform vec3 uHistStripe; uniform vec4 uHistLineR, uHistLineS, uHistLineP, uHistLineB; uniform vec4 uHistLines; uniform float uHistAlpha;
 uniform sampler2D uHnTex; uniform vec4 uHnSize; uniform vec3 uHnOff; uniform vec3 uHnInk, uHnHalo;
 const float HN_CELL = 64.0, HN_EM = 44.0, HN_SPREAD = 8.0, HN_SIDE = 1024.0, HN_HALO = 0.07, HN_MIN_PX = 7.0;
 vec4 hnBytes(float k) { return floor(texelFetch(uHnTex, ivec2(int(mod(k, HN_SIDE)), int(floor(k / HN_SIDE))), 0) * 255.0 + 0.5); }
@@ -326,14 +329,19 @@ vec3 withHistory(vec3 base, vec2 tc) {
     vec4 fill = R.x < 0.5 ? fa : R.x < 1.5 ? fb : R.x < 2.5 ? fc : fd;
     vec3 lin = pow(fill.rgb, vec3(2.2));   // (linear light: the colours are sRGB)
     // (each kind of line in its own colour and opacity, the History card's, never the realm's own darkened)
-    vec3 lcR = pow(uHistLineR.rgb, vec3(2.2)), lcP = pow(uHistLineP.rgb, vec3(2.2)), lcB = pow(uHistLineB.rgb, vec3(2.2));
+    vec3 lcR = pow(uHistLineR.rgb, vec3(2.2)), lcS = pow(uHistLineS.rgb, vec3(2.2)), lcP = pow(uHistLineP.rgb, vec3(2.2)), lcB = pow(uHistLineB.rgb, vec3(2.2));
     float held = step(0.5, fill.a);
     bool tone = uHistStripe.x > 1.5;
     float hc = 0.5 * max(uHistLines.y, 1.0) - 1.0, ht = 0.5 * max(uHistLines.x, 1.0) - 1.0;
     float lineR = min(uHistLines.x, 1.0) * max(histLineS(R.y, sR, ht), histLineS(mp.x, 1.0, ht));
     float lineH = min(uHistLines.x, 1.0) * max(histLineS(H.y, sH, ht), histLineS(mp.y, 1.0, ht));
     float lineC = min(uHistLines.y, 1.0) * max(histLineS(Pc.y, sC, hc), histLineS(mp.z, 1.0, hc));
-    float lineSame = min(uHistLines.x, 1.0) * max(histLineS(T.y, sT, ht), histLineS(mp.w, 1.0, ht)) * (1.0 - lineR);
+    // (over the peoples' patterns: the realms' own set, any realm border at its width, and where two realms of one colour
+    // meet at 1.5 px or more, as the colours cannot part them there; the colours' change, whatever the width, masks it)
+    float wS = uHistLines.w, hs = 0.5 * max(wS, 1.0) - 1.0, hsame = 0.5 * max(wS, 1.5) - 1.0;
+    float lineRS = min(wS, 1.0) * max(histLineS(R.y, sR, hs), histLineS(mp.x, 1.0, hs));
+    float maskR = max(histLineS(R.y, sR, hsame), histLineS(mp.x, 1.0, hsame));
+    float lineSame = max(lineRS, max(histLineS(T.y, sT, hsame), histLineS(mp.w, 1.0, hsame)) * (1.0 - maskR));
     float px = tone ? P.x : R.x;
     float sc = histStripe(px < 0.5 ? a : px < 1.5 ? b : px < 2.5 ? c : d) - 1.0;
     float band = histBand(tc, tone ? max(sc, 0.0) : floor(max(sc, 0.0) / 10.0));
@@ -347,7 +355,7 @@ vec3 withHistory(vec3 base, vec2 tc) {
     // realm split from another is no line (owner, 2026-11-29: "only culture outlines"); the one realm line left is
     // where two realms of one colour meet)
     col = mix(col, lcB, uHistLineB.a * lineB);
-    if (tone) col = mix(mix(col, lcP, uHistLineP.a * lineC), lcR, uHistLineR.a * held * lineSame);
+    if (tone) col = mix(mix(col, lcP, uHistLineP.a * lineC), lcS, uHistLineS.a * held * lineSame);
     else col = mix(mix(col, lcR, 0.53 * uHistLineR.a * lineH * held), lcR, uHistLineR.a * lineR);
     // (the whole overlay's opacity, the card's Opacity slider: 0 the land alone)
     return mix(base, col, uHistAlpha);
@@ -355,5 +363,5 @@ vec3 withHistory(vec3 base, vec2 tc) {
 
 /** The uniforms HISTORY_GLSL reads, before any history is sent. */
 export function historyUniforms(THREE) {
-    return { uHistId: { value: null }, uHistState: { value: null }, uHistSize: { value: new THREE.Vector4(1, 1, 1, 1) }, uHistOn: { value: 0 }, uHistInk: { value: new THREE.Vector3(0.1, 0.1, 0.1) }, uHistCat: { value: Array.from({ length: 10 }, () => new THREE.Vector3(0.5, 0.5, 0.5)) }, uHistStripe: { value: new THREE.Vector3(1, 40, 0.34) }, uHistLines: { value: new THREE.Vector3(3.5, 1.5, 0) }, uHistLineR: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.85) }, uHistLineP: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.9) }, uHistLineB: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.7) }, uHistAlpha: { value: 1 }, uHnTex: { value: null }, uHnSize: { value: new THREE.Vector4(1, 0, 1, 1) }, uHnOff: { value: new THREE.Vector3() }, uHnInk: { value: new THREE.Vector3(1, 1, 1) }, uHnHalo: { value: new THREE.Vector3(0.004, 0.007, 0.017) } };
+    return { uHistId: { value: null }, uHistState: { value: null }, uHistSize: { value: new THREE.Vector4(1, 1, 1, 1) }, uHistOn: { value: 0 }, uHistInk: { value: new THREE.Vector3(0.1, 0.1, 0.1) }, uHistCat: { value: Array.from({ length: 10 }, () => new THREE.Vector3(0.5, 0.5, 0.5)) }, uHistStripe: { value: new THREE.Vector3(1, 40, 0.34) }, uHistLines: { value: new THREE.Vector4(3.5, 1.5, 0, 0) }, uHistLineR: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.85) }, uHistLineS: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.6) }, uHistLineP: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.9) }, uHistLineB: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.7) }, uHistAlpha: { value: 1 }, uHnTex: { value: null }, uHnSize: { value: new THREE.Vector4(1, 0, 1, 1) }, uHnOff: { value: new THREE.Vector3() }, uHnInk: { value: new THREE.Vector3(1, 1, 1) }, uHnHalo: { value: new THREE.Vector3(0.004, 0.007, 0.017) } };
 }
