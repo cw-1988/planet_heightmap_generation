@@ -658,7 +658,8 @@ function mountCard() {
             </div>
         </div>
         <label class="history-card__ctl history-card__speed">Speed <select data-h="speed" aria-label="Playback speed">${SPEEDS.map(([y, t]) => `<option value="${y}"${y === speed ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
-        <div data-h="census"></div>
+        <details class="history-card__mods-box"><summary>Info</summary>
+            <div data-h="census"></div></details>
         <details class="history-card__mods-box" open><summary>Chronicle</summary>
             <div class="evo-farm-chips" data-h="filter" role="group" aria-label="Which entries the chronicle shows">${filterHTML()}</div>
             <label class="history-card__ctl">Only realm <input type="number" data-h="realm" min="0" step="1" placeholder="all"></label>
