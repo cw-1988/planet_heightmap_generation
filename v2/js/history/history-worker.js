@@ -34,7 +34,7 @@ async function go({ B, L, pack, seed }) {
     if (!B) {
         L.semi = semiCells(L.riverXY ?? new Float32Array(0), L.w, L.h);
         B = cutBaronies(L, pack.knobs);
-        const T = semiTexture(L.semi, B.nodeOwner);
+        const T = semiTexture(L.semi, B.nodeOwner, L.land);
         self.postMessage({ type: 'baronies', n: B.n, owner: B.owner, lat: B.lat, lon: B.lon, graph: { off: B.graph.off, to: B.graph.to, days: B.graph.days }, grid: T.data, gridRows: T.rows }, [T.data.buffer]);
     }
     let fromM = 0, fromC = 0, fromK = 0, fromP = 0;

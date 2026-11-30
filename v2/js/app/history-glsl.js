@@ -82,17 +82,18 @@ vec2 histNames(vec2 tc) {
     return res;
 }
 vec4 histBytes(vec2 t) { return floor(texelFetch(uHistId, ivec2(t), 0) * 255.0 + 0.5); }
+float hist24(vec4 b) { return b.r + 256.0 * b.g + 65536.0 * b.b; }
+// (a stored barony + 1 as the barony: 0 the sea (-1), 0xFFFFFF wilderness, land no barony holds (-2))
+float histCode(float v) { return v > 16777214.5 ? -2.0 : v - 1.0; }
 float histId(vec2 i) {
     i.x = mod(i.x, uHistSize.x); i.y = clamp(i.y, 0.0, uHistSize.y - 1.0);
-    vec4 k = histBytes(i);
-    return k.r + 256.0 * k.g + 65536.0 * k.b - 1.0;
+    return histCode(hist24(histBytes(i)));
 }
 // (the cells the drawn rivers slice, semi-cells.js: a cell's A its faces, 1 uncut; for a cut cell the row uHistSize.y
 // above holds its record's first texel (RGB) and its river pieces (A); the records from row 2 × uHistSize.y on, each
 // its pieces (u0, v0, u1, v1 bytes, the cell's own coordinates), HIST_LABELS texels of its 16 × 16 samples' faces (two
 // a byte, the low half first), and a texel a face, its barony + 1)
 const int HIST_SEGS = 24; const float HIST_SIDE = 16.0, HIST_LABELS = 32.0;
-float hist24(vec4 b) { return b.r + 256.0 * b.g + 65536.0 * b.b; }
 vec4 histRec(float t) { return histBytes(vec2(mod(t, uHistSize.x), 2.0 * uHistSize.y + floor(t / uHistSize.x))); }
 // (whether the line a–b, in the cell's coordinates, crosses none of the river's pieces in it)
 bool histClear(float start, float cnt, vec2 a, vec2 b) {
@@ -119,7 +120,7 @@ float histLabel(float at, vec2 s) {
 float histFace(vec2 ci, vec2 f) {
     ci.x = mod(ci.x, uHistSize.x); ci.y = clamp(ci.y, 0.0, uHistSize.y - 1.0);
     vec4 m = histBytes(ci);
-    if (m.a < 1.5) return hist24(m) - 1.0;
+    if (m.a < 1.5) return histCode(hist24(m));
     vec4 rb = histBytes(vec2(ci.x, ci.y + uHistSize.y));
     float start = hist24(rb), cnt = rb.a, lab = -1.0;
     vec2 g = clamp(floor(f * HIST_SIDE), 0.0, HIST_SIDE - 1.0);
@@ -130,7 +131,7 @@ float histFace(vec2 ci, vec2 f) {
         if (histClear(start, cnt, f, (s + 0.5) / HIST_SIDE)) { lab = histLabel(start + cnt, s); break; }
     }
     if (lab < 0.0) lab = histLabel(start + cnt, g);
-    return hist24(histRec(start + cnt + HIST_LABELS + lab)) - 1.0;
+    return histCode(hist24(histRec(start + cnt + HIST_LABELS + lab)));
 }
 // (in a cut cell: f's distance to the nearest river piece and the barony across it)
 float histAcrossRiver(vec2 ci, vec2 f, out float across) {
@@ -341,7 +342,9 @@ vec3 withHistory(vec3 base, vec2 tc) {
     // (the peoples' line where it meets land no realm holds yet: its own set; found by a second key, unheld land against
     // all else, whose border, as wide as either line, marks where the people's line is this one)
     float wU = uHistLines2.x, hu = 0.5 * max(wU, 1.0) - 1.0;
-    vec4 kU = land * (1.0 - step(0.5, pk));
+    // (wilderness, -2, is unheld land too: never held, but land, not sea. Owner, 2026-11-30: the wild had the people's
+    // line of a coast)
+    vec4 kU = step(vec4(-1.5), kB) * (1.0 - step(0.5, pk));
     float sU = fwidth(histMajority(kU, w).y);
     float maskU = histLineS(histMajority(kU, wc).y, sU, max(hc, hu));
     float lineCU = maskU * min(wU, 1.0) * max(histLineS(Pc.y, sC, hu), histLineS(mp.z, 1.0, hu));

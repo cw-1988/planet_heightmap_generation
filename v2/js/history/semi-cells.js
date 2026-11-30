@@ -237,17 +237,19 @@ export function eachAcross(S, f) {
  * cell's face 0, A its faces (1: uncut). Rows h…2h−1: for a cut cell, RGB its record's first texel, A its river pieces.
  * From row 2h, the records one after another, each its pieces (a texel each: u0, v0, u1, v1), LABEL_TEXELS texels of
  * its samples' faces (two a byte, the low half first), and a texel a face, RGB that face's barony + 1.
- * `owner` per node (−1 none). Returns { data, rows }.
+ * `owner` per node (−1 none); with `land` (per cell), a node on land no barony holds — wilderness, never held — is
+ * written 0xFFFFFF, so the shader tells it from the sea. Returns { data, rows }.
  */
-export function semiTexture(S, owner) {
+export function semiTexture(S, owner, land = null) {
     const { w, h, n, nCut } = S;
     let total = 0;
     for (let r = 0; r < nCut; r++) total += S.segN[r] + LABEL_TEXELS + S.faces[r];
     const rows = 2 * h + Math.max(1, Math.ceil(total / w)), data = new Uint8Array(4 * w * rows);
     const put24 = (t, v) => { data[4 * t] = v & 255; data[4 * t + 1] = (v >> 8) & 255; data[4 * t + 2] = (v >> 16) & 255; };
+    const code = k => (owner[k] >= 0 ? owner[k] + 1 : land && land[cellOfNode(S, k)] ? 0xFFFFFF : 0);
     for (let c = 0; c < n; c++) {
         const y = (c / w) | 0, q = (h - 1 - y) * w + (c - y * w), r = S.cut[c];
-        put24(q, owner[c] + 1); data[4 * q + 3] = r < 0 ? 1 : S.faces[r];
+        put24(q, code(c)); data[4 * q + 3] = r < 0 ? 1 : S.faces[r];
     }
     let at = 0;
     const base = 2 * w * h;
@@ -259,7 +261,7 @@ export function semiTexture(S, owner) {
         const L = S.label.subarray(r * SIDE * SIDE, (r + 1) * SIDE * SIDE);
         for (let b = 0; b < SIDE * SIDE / 2; b++) data[4 * (base + at) + b] = L[2 * b] | (L[2 * b + 1] << 4);
         at += LABEL_TEXELS;
-        for (let f = 0; f < S.faces[r]; f++) put24(base + at + f, owner[nodeOf(S, c, f)] + 1);
+        for (let f = 0; f < S.faces[r]; f++) put24(base + at + f, code(nodeOf(S, c, f)));
         at += S.faces[r];
     }
     return { data, rows };
