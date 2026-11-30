@@ -1,8 +1,9 @@
 // The peoples, seeded once at month 0 (realms/seeding.md): all equal, each a random barony weighted by what its land
 // feeds with the first techniques (st.cap), at least PEOPLE_GAP_DAYS of travel from every seed already placed, until no
-// candidate is left. The first is the cradle, and only land the ice-age foragers reached from it is seeded: the cradle's
-// landmass in the last ice age (baronies.js iceAgeLands, the peopling pass). Each is START_PEOPLE people and an independent village polity, farming from the start,
-// and a culture of its own (cultures/README.md, "Where cultures start"), its language at the origin of its own space.
+// candidate is left. Only land the ice-age foragers reached is seeded (baronies.js iceAgeLands, the peopling pass): the
+// landmass of the first seed, the cradle, and every ice-age landmass of PEOPLING_CRADLE_KM2 or more, each reached from a
+// cradle of its own in a crossing no one recorded. Each seed is START_PEOPLE people and an independent village polity,
+// farming from the start, and a culture of its own (cultures/README.md, "Where cultures start"), its language at the origin of its own space.
 
 import { Heap } from './heap.js';
 import { roll, what } from './roll.js';
@@ -21,8 +22,13 @@ export function seedPeoples(st) {
         let u = roll(st.seed, 0, W, k) * sum, s = -1;
         for (let b = 0; b < n; b++) if (open[b]) { s = b; u -= st.cap[b]; if (u < 0) break; }
         seeds.push(s);
-        // (the first seed is the cradle: only its ice-age landmass is peopled, the rest waits for boats; seeding.md)
-        if (k === 0 && B.iceAge) for (let b = 0; b < n; b++) if (B.iceAge[b] !== B.iceAge[s]) open[b] = 0;
+        // (the first seed is the cradle: its ice-age landmass is peopled, and so is every one of PEOPLING_CRADLE_KM2 or
+        // more; the rest waits for boats; seeding.md)
+        if (k === 0 && B.iceAge) {
+            const km2 = new Map();
+            for (let b = 0; b < n; b++) km2.set(B.iceAge[b], (km2.get(B.iceAge[b]) || 0) + B.area[b]);
+            for (let b = 0; b < n; b++) if (B.iceAge[b] !== B.iceAge[s] && !(km2.get(B.iceAge[b]) >= K.PEOPLING_CRADLE_KM2)) open[b] = 0;
+        }
         // close every candidate within the gap
         H.clear(); near[s] = 0; H.push(0, s);
         while (H.n) {

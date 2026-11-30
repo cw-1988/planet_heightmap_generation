@@ -11,6 +11,21 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-30
 
+### Seeding: a cradle for each continent the peopling pass misses
+
+**What changed.** An ice-age landmass of `PEOPLING_CRADLE_KM2` (1 million km² of baronies' land, range 0.5–3 million;
+a new knob) or more is seeded even when the cradle's foragers couldn't reach it, as if reached from a cradle of its
+own. Smaller ones still start empty.
+
+**What we saw.** Not measured with a history run. A count on seed 2's world: with one cradle, three of its four
+continents (31, 25, 23 and 15 million km²) started empty and, with no seafaring yet, stayed so for the whole run. With a
+cradle each, history seeds 0–3 place 64–67 founders, 10–20 on each continent. That is ~3× the ~12–20 estimated: a day of
+land travel on the graph covers ~15 km on average (median 20 km), not the 25 km the estimate assumed. Open.
+
+**What it tells us.** On Earth every continent was joined to Africa at the ice-age coasts, so the rule and history
+agree there; on a rolled world they can part, and a political map with empty continents tells less than one where a
+crossing went unrecorded.
+
 ### Seeding: fewer founders, and only on land the ice-age foragers reached
 
 **What changed.** `PEOPLE_GAP_DAYS` goes from 40 to 100 travel days (range 40–150, was 25–60). And a peopling pass now

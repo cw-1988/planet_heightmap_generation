@@ -13,8 +13,8 @@ the peopling pass decided and built 2026-11-30; numbers to tune.** Moved out of 
 | Piece | Status | Missing |
 |---|---|---|
 | One seeding, everyone equal | **Decided 2026-11-28** (below) | — |
-| Few founders that branch | **Built 2026-11-30:** `PEOPLE_GAP_DAYS` 100, about Earth's hearth count (below) | A run to check the count (seed 2's world: 19–20 founders) |
-| The peopling pass | **Built 2026-11-30:** only the cradle's ice-age landmass is seeded (below) | What the continents it misses get ([open](#open-the-continents-the-pass-misses)) |
+| Few founders that branch | **Built 2026-11-30:** `PEOPLE_GAP_DAYS` 100, about Earth's hearth count (below) | The count: ~65 on seed 2's world, ~3× the estimate ([open](#open-a-travel-day-is-shorter-than-the-estimate)) |
+| The peopling pass | **Built 2026-11-30:** only land ice-age foragers reached is seeded: the cradle's landmass and every continent-sized one, each from a cradle of its own (below) | — |
 | Where it lives | **Decided 2026-11-30:** a core part with its own doc and knob block, not a module (below) | The pack row (the pack's cadences have no "once" yet) |
 
 ## One seeding at the start (core)
@@ -31,7 +31,8 @@ at month 0, once:
                  from every seed already placed, until no candidate is left    // a minimum-distance scatter, like the
                                                                                // barony seeds; travel time keeps seas,
                                                                                // mountains and deserts between them
-    cradle     = the first seed; only candidates on the cradle's ice-age landmass stay (the peopling pass, below)
+    reached    = only candidates on the cradle's ice-age landmass, or on one of PEOPLING_CRADLE_KM2 or more, stay
+                 (the peopling pass, below)
     each seed  = one barony switched on: START_PEOPLE people in a handful of villages, a founder's flavour,
                  an independent village polity, a culture of its own
     every seed farms from the start, at the first farming techniques' potential × FIELD_SHARE (herds where the Food tab
@@ -94,7 +95,8 @@ before month 0, once (in the barony cut, baronies.js iceAgeLands):
     each barony  = the number of its landmass
 at month 0 (seed-peoples.js):
     cradle       = the first seed (the scatter's first roll, weighted by potential)
-    candidates   = only those on the cradle's landmass
+    candidates   = only those on the cradle's landmass, or on a landmass of PEOPLING_CRADLE_KM2 or more of baronies' land
+                   (each reached from a cradle of its own)
 ```
 
 - [x] **The sea ~120 m lower.** With it Earth's land bridges open: Beringia (Asia to the Americas), Sunda (the Malay
@@ -106,21 +108,28 @@ at month 0 (seed-peoples.js):
   was ~90 km; nothing much wider was crossed before the Neolithic. With it Earth's peopled land at 10,000 BCE comes out
   right: Afro-Eurasia, the Americas, Australia and New Guinea, Japan, Britain; not Madagascar (~400 km), New Zealand,
   Iceland, Hawaii or remote Oceania, all reached between ~1000 BCE and 1300 CE.
-- [x] **One cradle, rolled.** The first seed is the cradle, and its landmass is the peopled world. In Africa on Earth;
+- [x] **One cradle, rolled.** The first seed is the cradle, and its landmass is the peopled world (with the continents below). In Africa on Earth;
   on a rolled world anywhere, weighted by the land's potential, so most often on the biggest, richest landmass.
 - [x] **The floor on landmass size is gone.** It was a stand-in for this: a size rule that gave Madagascar and New
   Zealand founders they never had. The pass leaves them empty for the right reason.
 - [x] **In km and metres**, so the same at every grid size; keyed by the seed like the scatter.
-- [ ] Cost: one cradle on a world whose continents lie farther apart than a hop leaves them empty
-  ([open](#open-the-continents-the-pass-misses)).
+- [x] **A cradle for each continent the pass misses** (decided by the owner 2026-11-30). A rolled world's continents
+  can lie farther apart than any hop: seed 2's world is four continents even at the ice-age coasts (31, 25, 23 and
+  15 million km² of baronies' land), plus ~26 islands. With one cradle, two-thirds of its land started empty and, with
+  no seafaring in Phase 1, stayed so for the whole run: true to the rule (a continent across 1,000 km of ocean waited
+  for the Polynesians or Columbus), but a thin political map. So an ice-age landmass of `PEOPLING_CRADLE_KM2` (1 million
+  km²) or more of baronies' land is peopled anyway, as if reached in a crossing no one recorded. Smaller ones still
+  wait: Madagascar (~590,000 km²), New Zealand, Iceland, Hawaii. On Earth it changes nothing, since every continent is
+  joined to Africa at the ice-age coasts.
+- [ ] Cost: on a far continent the "cause" is an unrecorded crossing, not a traced one.
 
-### Open: the continents the pass misses
+### Open: a travel day is shorter than the estimate
 
-Seen on seed 2's world (2026-11-30, a count, not a history run): even with the shelves and 100 km hops it is four
-continents of ~17,000, ~16,000, ~11,000 and ~6,000 baronies, plus ~26 islands. The cradle's one is peopled (19–20
-founders); the other two-thirds or so of the land start empty, and with no seafaring in Phase 1 they stay empty for
-the whole run. On Earth that would be true too (a continent across 1,000 km of ocean waited for the Polynesians or
-Columbus), but it makes a thin political map. Waiting on the owner's call.
+The founder count came out ~3× the estimate: ~65 on seed 2's world (history seeds 0–3: 64–67, 10–20 a continent), where
+~12–20 were expected. The estimate took a travel day as 25 km; on the travel graph a day of land travel covers ~15 km on
+average (median 20 km, a tenth of the edges under 8 km), slowed by grades, rough ground and river crossings, and paths
+wind. So 100 days is ~1,400 km, not 2,500. Raising `PEOPLE_GAP_DAYS` toward 150 or more, or measuring the gap in km
+instead of days, is the owner's call (2026-11-30, a count, not a history run).
 
 ## Where it lives: a core part, not a module
 
@@ -160,10 +169,10 @@ are already `module` rows marked "core:", so it gets one: `module seeding once c
 | `START_PEOPLE` | 500, as ~5 villages of ~100 | 150–1,500: one Dunbar-sized village up to a few dialect tribes | The classic size of a dialect tribe (Birdsell), about the smallest group that stays viable over centuries; it matches "a handful of villages". After a few centuries of growth it barely matters |
 | `PEOPLING_SEA_DROP` | 120 m | 60–130 m: from a milder glacial to the Last Glacial Maximum's low stand | Opens the shelves: Earth's land bridges (Beringia, Sunda, Sahul, Doggerland) |
 | `PEOPLING_HOP_KM` | 100 km | 60–150 km: from the raft's 60 km leg to the longest Palaeolithic crossings argued for | Sahul's ~90 km gap is crossed; Madagascar's ~400 km and remote Oceania aren't |
+| `PEOPLING_CRADLE_KM2` | 1,000,000 km² of baronies' land | 500,000–3,000,000 km² | Continents the pass misses get a cradle of their own; Madagascar (~590,000 km²) and smaller still wait |
 
 These are starting points for the [tuner](../engine/scorecard.md#the-tuner-core), which moves each inside its range.
 
 ## Needs clarifying
 
-- The founder count needs one run on Earth to check the ~12–20 estimate (measure only when asked).
-- What the continents the pass misses get ([open](#open-the-continents-the-pass-misses)).
+- The founder count is ~3× the estimate ([open](#open-a-travel-day-is-shorter-than-the-estimate)).

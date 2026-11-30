@@ -49,6 +49,7 @@ knob	SEA_KM	30	20	60	km a day by boat
 knob	PEOPLE_GAP_DAYS	100	40	150	travel days between seeded peoples (~12–20 founders on an Earth-sized world, about Earth's farming hearths)
 knob	PEOPLING_SEA_DROP	120	60	130	how far the sea stood lower in the last ice age, m: its shelves are land the first foragers walked (the land bridges)
 knob	PEOPLING_HOP_KM	100	60	150	longest open-water crossing the ice-age foragers made, km (~90 km to Sahul)
+knob	PEOPLING_CRADLE_KM2	1000000	500000	3000000	baronies' land (km²) an ice-age landmass the cradle's foragers can't reach needs to be peopled anyway, from a cradle of its own (Madagascar ~590,000 stays empty)
 knob	START_PEOPLE	500	150	1500	people in each seed; never below SETTLE_PEOPLE
 knob	SETTLE_PEOPLE	100	50	300	settlers who found a barony
 knob	FRONT_KM_PER_YEAR	1	0.6	1.5	speed of the farming front (Ammerman and Cavalli-Sforza)
