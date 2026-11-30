@@ -126,6 +126,11 @@ once, before the run:
     no crossings: where both banks of a river are one barony and both meet a second barony at that point (a border
         running straight over the river), the second takes the one bank's piece, again until none is left; so along
         a river only one bank changes barony at a time, and the river is the border between
+    no four-way corners: borders meet three at a point; where four cells around a corner each border the next (four
+        baronies, or two crosswise), a cell of the four goes to a barony beside it in the square, the one with the
+        fewest people first, to the smaller barony first, kept only if fewer such corners are left around it; never
+        a seat or a cell a river slices. Then the river crossings again. Left: where every cell is its own barony
+        (owner, 2026-11-30: "normally we wouldn't have a 4 corner border like this")
         (owner, 2026-11-30: "ignore the river first when making the baronies then extend or reduce the baronies when
         adjusting for the rivers ... make sure that the baronies dont grow out of proportions")
     seats: a seat beside a river with a flood season (Regime.FLOOD) moves to its barony's richest cell beside none,

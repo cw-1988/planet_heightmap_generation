@@ -11,6 +11,22 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-30
 
+### No four baronies meeting at one corner
+
+**What changed.** After the river snap, wherever four cells around a grid corner each border the next (four
+baronies meeting at a point, or two crosswise like a checkerboard), one of them goes to a barony beside it in the
+square: the cells with the fewest people first, to the smaller barony first, and only if fewer such corners are
+left around the cell. Seats and cells a river slices never move. Then the river-crossing repair runs again.
+
+**What we saw.** The owner saw a two-colour checker corner on the close-up. Seed 2, away from rivers: 4,853 four-way
+corners (866 crosswise) → 1,633 (2 crosswise); seed 7 → 2,050 (5). A first try, moving the cell with the fewest
+same-barony neighbours, made one barony 7.2 times the mean people; a move then only shifted the corner along, so 4,000
+cells flipped back and forth each pass. People cv 0.48, the largest barony 3.9 times the mean (3.8 before); river
+crossings 347 (308).
+
+**What it tells us.** Borders on a square grid meet four at a point unless something breaks the tie. The corners left
+sit where the land is so rich that each cell is a barony of its own, and four of them must meet.
+
 ### Barony borders on the rivers' exact lines: the cells sliced by the rivers
 
 **What changed.** The cells a drawn river runs through are sliced by its line (meanders in) into their pieces, their

@@ -74,6 +74,26 @@ function riverside(L, c, K) {
     return fade * share * gain;
 }
 
+/** No border straight over a river (cutBaronies 2b): where both banks of a piece pair are one barony and both meet a
+ *  second barony right there, the second takes the one bank's piece, again until none is left. */
+function unCross(S, nodeOwner) {
+    const pa = [], pb = [];
+    eachAcross(S, (a, b) => { pa.push(a); pb.push(b); });
+    for (let round = 0, moved = 1; moved && round < 32; round++) {
+        moved = 0;
+        for (let i = 0; i < pa.length; i++) {
+            const p = pa[i], q = pb[i], A = nodeOwner[p];
+            if (A < 0 || nodeOwner[q] !== A) continue;
+            let onQ = -1;
+            eachLink(S, q, v => { const B = nodeOwner[v]; if (B >= 0 && B !== A) onQ = B; });
+            if (onQ < 0) continue;
+            let meet = false;
+            eachLink(S, p, v => { if (nodeOwner[v] === onQ) meet = true; });
+            if (meet) { nodeOwner[p] = onQ; moved++; }
+        }
+    }
+}
+
 /** The baronies: { n, owner (per cell, −1 none), seat, lat, lon, castle, first, way, area, cells } and the graph
  *  { off, to, days, sea } (CSR: barony b's neighbours are to[off[b]] … to[off[b + 1] − 1]). */
 export function cutBaronies(L, knobs) {
@@ -211,22 +231,52 @@ export function cutBaronies(L, knobs) {
         // (no border across a river: where both banks of a piece pair are one barony and both meet a second barony right
         // there, the border would run straight over the river; the second takes one bank's piece, again until none is
         // left, so along a river only one bank changes barony at a time, and the river is the border between)
-        const pa = [], pb = [];
-        eachAcross(S, (a, b) => { pa.push(a); pb.push(b); });
-        for (let round = 0, moved = 1; moved && round < 32; round++) {
+        unCross(S, nodeOwner);
+        for (let c = 0; c < n; c++) owner[c] = nodeOwner[c];
+    }
+    // 2b'. no four baronies (or two, crosswise) meeting at one corner: borders meet three at a point, never four, so
+    // where four cells around a corner each border the next, one of them goes to a barony beside it there: the one
+    // with the fewest people, to the smaller barony, never a seat or a cell a river slices. Owner, 2026-11-30: "normally we wouldn't have a 4 corner border like this ... either grow or shrink a
+    // barony after the cut"
+    {
+        const isSeat = new Uint8Array(n);
+        for (const c of seats) isSeat[c] = 1;
+        const { w, h } = L, at = (x, y) => y * w + ((x % w) + w) % w;
+        const free = c => !isSeat[c] && !(S && S.cut[c] >= 0);
+        const fourAt = (x, y) => {
+            if (y < 0 || y + 1 >= h) return 0;
+            const q0 = owner[at(x, y)], q1 = owner[at(x + 1, y)], q2 = owner[at(x + 1, y + 1)], q3 = owner[at(x, y + 1)];
+            return q0 >= 0 && q1 >= 0 && q2 >= 0 && q3 >= 0 && q0 !== q1 && q1 !== q2 && q2 !== q3 && q3 !== q0 ? 1 : 0;
+        };
+        const foursAround = (x, y) => fourAt(x - 1, y - 1) + fourAt(x, y - 1) + fourAt(x - 1, y) + fourAt(x, y);
+        const pop = new Float64Array(seats.length);
+        for (let c = 0; c < n; c++) if (owner[c] >= 0) pop[owner[c]] += castle[c];
+        for (let round = 0, moved = 1; moved && round < 8; round++) {
             moved = 0;
-            for (let i = 0; i < pa.length; i++) {
-                const p = pa[i], q = pb[i], A = nodeOwner[p];
-                if (A < 0 || nodeOwner[q] !== A) continue;
-                let onQ = -1;
-                eachLink(S, q, v => { const B = nodeOwner[v]; if (B >= 0 && B !== A) onQ = B; });
-                if (onQ < 0) continue;
-                let meet = false;
-                eachLink(S, p, v => { if (nodeOwner[v] === onQ) meet = true; });
-                if (meet) { nodeOwner[p] = onQ; moved++; }
+            for (let y = 0; y + 1 < h; y++) for (let x = 0; x < w; x++) {
+                const q = [at(x, y), at(x + 1, y), at(x + 1, y + 1), at(x, y + 1)];
+                if (!fourAt(x, y)) continue;
+                // (a cell of the four goes to a barony beside it in the square: the cells with the fewest people
+                // first, to the smaller barony first, kept only if the four corners around the cell are left with
+                // fewer such meetings, so no move just shifts one along; never a seat or a cell a river slices)
+                const order = [0, 1, 2, 3].filter(i => free(q[i])).sort((i, j) => castle[q[i]] - castle[q[j]]);
+                let c = -1;
+                for (const i of order) {
+                    const cc = q[i], oa = owner[q[(i + 1) & 3]], ob = owner[q[(i + 3) & 3]], was = owner[cc];
+                    const cx = x + (i === 1 || i === 2 ? 1 : 0), cy = y + (i >= 2 ? 1 : 0), before = foursAround(cx, cy);
+                    for (const o of pop[oa] <= pop[ob] ? [oa, ob] : [ob, oa]) {
+                        owner[cc] = o;
+                        if (foursAround(cx, cy) < before) { pop[was] -= castle[cc]; pop[o] += castle[cc]; c = cc; break; }
+                    }
+                    if (c >= 0) break;
+                    owner[cc] = was;
+                }
+                if (c < 0) continue;
+                if (S) nodeOwner[c] = owner[c];
+                moved++;
             }
         }
-        for (let c = 0; c < n; c++) owner[c] = nodeOwner[c];
+        if (S) { unCross(S, nodeOwner); for (let c = 0; c < n; c++) owner[c] = nodeOwner[c]; }
     }
     // 2c. the seats off the banks of rivers with a flood season (L.flood: Regime.FLOOD, the Nile's): the village stands
     // where the flood does not reach, so a seat beside such a river moves to its barony's richest cell beside none (if
