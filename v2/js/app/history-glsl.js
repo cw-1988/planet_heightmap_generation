@@ -306,6 +306,11 @@ vec3 withHistory(vec3 base, vec2 tc) {
         // (the river's own line: where the bank across is another barony's, at its true distance from the line)
         float id = histFace(own, fo), across, rd = histAcrossRiver(own, fo, across);
         if (rd < 3.0 * pxc) { histEdge(id, across, rd, me); if (across != id && across >= 0.0 && id >= 0.0) mb = rd; }
+        // (the corners kept, weighed to one again: left as they were, one weak corner alone outweighed nothing, so a
+        // margin fell near 0 with one key all round and drew a line, thin straight lines along the grid and dots by the
+        // rivers. Owner, 2026-11-30: "sometimes the grid slicers still show"; none kept: all four, as off the rivers)
+        float ws = dot(wc, vec4(1.0));
+        wc = ws > 1e-4 ? wc / ws : w;
     }
     vec4 mp = me / pxc;
     vec4 fa = histFill(a), fb = histFill(b), fc = histFill(c), fd = histFill(d);
@@ -325,7 +330,8 @@ vec3 withHistory(vec3 base, vec2 tc) {
     // (the baronies' line: between any two baronies, never along the coast — the sea's corners weigh nothing here)
     vec4 kB = vec4(a, b, c, d), land = step(vec4(0.0), kB);
     float sB = fwidth(histMajority(kB, w * land).y);
-    vec2 Bm = histMajority(kB, wc * land);
+    vec4 wl = wc * land;
+    vec2 Bm = histMajority(kB, wl / max(dot(wl, vec4(1.0)), 1e-6));   // (weighed to one too: no line where the sea's corners drop out)
     float hb = 0.5 * max(uHistLines.z, 1.0) - 1.0;
     float lineB = min(uHistLines.z, 1.0) * step(1e-4, dot(wc, land)) * max(histLineS(Bm.y, sB, hb), histLineS(mb / pxc, 1.0, hb));
     vec2 R = histMajority(kR, wc), H = histMajority(kH, wc), P = histMajority(pk, wc), Pc = histMajority(kPc, wc), T = histMajority(kT, wc);
