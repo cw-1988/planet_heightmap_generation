@@ -205,8 +205,7 @@ world tab"):
 
 - **World**: every section the panel had: Shape your world, Terrain sculpting, Climate, Inspect, Stats.
 - **Civilization**: the History card (below). Opening the tab shows the history over the map, and the World tab hides it
-  (the owner, 2026-11-28: the tab is the switch; the view strip has no Civilizations switch). **Hide the history** at the
-  card's foot turns it off while the tab is open and **Show the history** brings it back. Its hover card leaves out the
+  (the owner, 2026-11-28: the tab is the switch; the view strip has no Civilizations switch; the card has no Hide button). Its hover card leaves out the
   plate lines (the piece, its plate and its crust) and the rain, gives the temperature a year, in winter and in summer
   (January in the north, July in the south, from the climate's months laid on the place's own height), and adds
   **Food**: how many people a km² the land could feed, by the Food tab's options (the owner, 2026-11-29). Plate edits are off there too: Ctrl-click (and a tap in
@@ -641,7 +640,7 @@ years and then barely changes.
     sounds (a people that splits off keeps most of its parent's), a barony is named by its first settlers and keeps the
     name, and a realm takes the name of the barony it was founded on (a later realm founded there gets a numeral,
     "Varnek II", counting on with no cap: "Varnek XXIV"). The census, the chronicle and the hover use them.
-  - **Chronicle** (a foldout, open at first): the latest entries, newest first; click one to jump to it. Its chips pick the kinds shown (Founded,
+  - **Chronicle** (a foldout, closed at first): the latest entries, newest first; click one to jump to it. Its chips pick the kinds shown (Founded,
     off at first; Rose up, baronies in revolt breaking away; Conquered, a realm losing its last barony to a conqueror
     or to rebels; Broke free, a vassal winning its freedom, its lords in revolt or grown stronger than its liege; Beaten
     back, a vassal's failed bid; Heirs, a younger heir taking a share of the realm at its ruler's death; New peoples, a people splitting from
@@ -687,7 +686,6 @@ years and then barely changes.
     these**. A module off greys its features, and a module or feature off greys its settings. The modules not built
     yet are listed below.
   - **History seed** and **Run again**: the same planet with another history.
-  - **Hide the history** turns the switch off (the card stays, offering Show the history).
 - **The hover** (the world readout's first lines while the history shows, at the month drawn; a tap on a phone):
   the barony's name and its first settlers; its realm, with "vassal of" its liege and the top realm; its people: first
   how many (to two figures, as the film last showed them: it shows a barony's count again when it moves by a tenth),

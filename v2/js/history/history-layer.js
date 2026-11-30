@@ -660,7 +660,7 @@ function mountCard() {
         <label class="history-card__ctl history-card__speed">Speed <select data-h="speed" aria-label="Playback speed">${SPEEDS.map(([y, t]) => `<option value="${y}"${y === speed ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
         <details class="history-card__mods-box"><summary>Info</summary>
             <div data-h="census"></div></details>
-        <details class="history-card__mods-box" open><summary>Chronicle</summary>
+        <details class="history-card__mods-box"><summary>Chronicle</summary>
             <div class="evo-farm-chips" data-h="filter" role="group" aria-label="Which entries the chronicle shows">${filterHTML()}</div>
             <label class="history-card__ctl">Only realm <input type="number" data-h="realm" min="0" step="1" placeholder="all"></label>
             <ol class="history-card__chron" data-h="chron"></ol></details>
@@ -686,7 +686,6 @@ function mountCard() {
             <label>History seed <input type="number" data-h="seed" min="0" step="1"></label>
             <button type="button" class="evo-farm-chip" data-h="run">Run again</button>
         </div>
-        ${host ? '<button type="button" class="og-btn" data-h="hide">Hide the history</button>' : ''}
         </div>`;
     (host ?? document.body).append(card);
     ui = Object.fromEntries([...card.querySelectorAll('[data-h]')].map(e => [e.dataset.h, e]));
