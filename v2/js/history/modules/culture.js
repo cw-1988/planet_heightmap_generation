@@ -37,7 +37,8 @@ export default {
 /** Each living realm's court version follows its seat while the seat keeps the court's culture. */
 function courts(st) {
     const { bar, R } = st;
-    for (let r = 0; r < R.n; r++) {
+    for (let i = 0; i < st.live.n; i++) {
+        const r = st.live.a[i];
         if (!R.alive[r]) continue;
         const s = R.seat[r];
         if (bar.cult[s] === R.cult[r]) { R.clx[r] = bar.lx[s]; R.cly[r] = bar.ly[s]; }
@@ -82,8 +83,8 @@ function split(st) {
         mx /= people; my /= people;
         members.sort((u, v) => u - v);
         for (const b of members) { bar.cult[b] = k; bar.lx[b] -= mx; bar.ly[b] -= my; st.cultMoved.push(b); }
-        for (let r = 0; r < R.n; r++) {
-            const s = R.seat[r];
+        for (let i = 0; i < st.live.n; i++) {
+            const r = st.live.a[i], s = R.seat[r];
             if (R.alive[r] && bar.cult[s] === k && R.cult[r] === c) { R.cult[r] = k; R.clx[r] = bar.lx[s]; R.cly[r] = bar.ly[s]; }
         }
         chronicle(st, CHRONICLE.PEOPLE, k, c, home);

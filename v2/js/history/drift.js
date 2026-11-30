@@ -13,10 +13,11 @@
 import { exp } from './math.js';
 import { chunks } from './tick.js';
 import { roll } from './roll.js';
-import { topsOf } from './state.js';
+import { topsOf, topsLive } from './state.js';
 
 const SQRT3 = 1.7320508075688772;
 const scratch = new WeakMap();
+let tops = null;   // (each realm's top, by id: topsLive's)
 
 /** Steps the versions of `id` (bar arrays id, x, y) one run of dt years.
  *  o: { id, x, y, court (barony → 0–1, its rulers' share keeping its group), w (a what()), pull, pullBorder, wCourt,
@@ -26,7 +27,7 @@ export function drift(st, ctx, dt, o) {
     const { id, x, y, court, w } = o;
     let S = scratch.get(st);
     if (!S || S.x.length !== n) scratch.set(st, S = { x: new Float32Array(n), y: new Float32Array(n) });
-    const topOf = topsOf(R.liege, R.n);
+    const topOf = tops = topsLive(st, tops);
     const f = 1 - exp(-dt * o.pull), step = o.rate * Math.sqrt(dt) * SQRT3;
     const weight = b => bar.people[b] * (1 + o.wCourt * court[b]);
     chunks(ctx, n, (lo, hi) => {

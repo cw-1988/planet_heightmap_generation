@@ -68,18 +68,21 @@ export default {
         { id: 'split', name: 'Shared inheritance', desc: 'When a ruler dies, the land can be divided among several children, each becoming a realm of its own. Off: the eldest gets everything.' },
     ],
     run(st, ctx, dt) {
-        const { K, R } = st, n0 = R.n;
+        // (the living realms as the month began: the heirs' new realms join st.live behind them)
+        const { K, R } = st, live = st.live, n0 = live.n;
         // decide: each living realm's ruler may die
-        const dies = new Uint8Array(n0);
+        const dies = new Uint8Array(R.n);
         chunks(ctx, n0, (lo, hi) => {
-            for (let r = lo; r < hi; r++) {
+            for (let i = lo; i < hi; i++) {
+                const r = live.a[i];
                 if (!R.alive[r] || R.count[r] <= 0) continue;
                 const yearly = deathChance(K, rulerAge(st, r)), p = yearly >= 1 ? 1 : 1 - exp(dt * ln(1 - yearly));
                 if (roll(st.seed, st.m, W_DEATH, r) < p) dies[r] = 1;
             }
         });
         // join: in realm order, each death crowns the heirs
-        for (let h = 0; h < n0; h++) {
+        for (let i = 0; i < n0; i++) {
+            const h = live.a[i];
             if (!dies[h]) continue;
             let heirs = 1;
             if (st.F['succession.split']) while (heirs < K.HEIRS_MAX && heirs < R.count[h] && roll(st.seed, st.m, W_HEIRS, h, heirs) < K.HEIR_MORE) heirs++;

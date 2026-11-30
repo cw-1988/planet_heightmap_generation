@@ -34,13 +34,14 @@ import { exp, ln } from '../math.js';
 import { roll, what } from '../roll.js';
 import { chunks } from '../tick.js';
 import { refreshDistances } from '../dist.js';
-import { top, topsOf, group, setHolder, setLiege, fall, chronicle, CHRONICLE } from '../state.js';
+import { top, topsOf, topsLive, group, setHolder, setLiege, fall, chronicle, CHRONICLE } from '../state.js';
 import { cultureGap } from './culture.js';
 
 const W_WAR = what('war'), W_BATTLE = what('battle');
 const W_LEAVE = what('leave');
 const TITLE = 1, HOMAGE = 2, LORDS_REVOLT = -80;   // (the revolt band, meters.md)
 const LN2 = Math.LN2;
+let topsScratch = null;   // (each realm's top, by id: topsLive's)
 
 /** The war pressure of r, over its own people (a vassal) or its group's (a top realm). */
 function pressure(st, r) {
@@ -87,8 +88,10 @@ export default {
         const { K, R, bar, B } = st, g = B.graph;
         // decide: each top realm steps its own hazard; those come due name a target and a demand
         const due = [];
-        chunks(ctx, R.n, (lo, hi) => {
-            for (let r = lo; r < hi; r++) {
+        const live = st.live;
+        chunks(ctx, live.n, (lo, hi) => {
+            for (let i = lo; i < hi; i++) {
+                const r = live.a[i];
                 if (!R.alive[r] || R.liege[r] >= 0 || R.count[r] <= 0) continue;
                 if (R.threshold[r] < 0) R.threshold[r] = -ln(1 - roll(st.seed, R.lastWar[r], W_WAR, r));
                 const { W } = pressure(st, r);
@@ -96,14 +99,14 @@ export default {
                 if (R.hazard[r] >= R.threshold[r]) due.push(r);
             }
         });
-        if (st.F['war.weariness']) { const f = exp(-dt * LN2 / K.WEARY_YEARS); for (let r = 0; r < R.n; r++) R.weary[r] *= f; }
+        if (st.F['war.weariness']) { const f = exp(-dt * LN2 / K.WEARY_YEARS); for (let i = 0; i < live.n; i++) R.weary[live.a[i]] *= f; }
         if (st.F['war.leave'] && Math.floor(st.m / 12) !== Math.floor((st.m - Math.max(1, Math.round(dt * 12))) / 12)) leave(st);
         if (!due.length) return;
         refreshDistances(st);
         const busy = new Set(), cache = new Map();
         const armyOf = r => { let v = cache.get(r); if (!v) { const list = inRange(st, r); v = { list, S: levy(st, list) }; cache.set(r, v); } return v; };
         due.sort((a, b) => a - b);
-        const tops = topsOf(R.liege, R.n);
+        const tops = topsScratch = topsLive(st, topsScratch);
         let stale = false;   // (after a homage moves a group, tops are walked one by one)
         for (const r of due) {
             if (!R.alive[r] || R.liege[r] >= 0 || busy.has(r)) continue;
@@ -162,7 +165,7 @@ export default {
 function leave(st) {
     const { K, R, bar } = st;
     const list = [];
-    for (let v = 0; v < R.n; v++) if (R.alive[v] && R.liege[v] >= 0 && R.count[v] > 0) list.push(v);
+    for (let i = 0; i < st.live.n; i++) { const v = st.live.a[i]; if (R.alive[v] && R.liege[v] >= 0 && R.count[v] > 0) list.push(v); }
     for (const v of list) {
         const o = R.liege[v];
         if (o < 0 || !R.alive[o]) continue;

@@ -1,6 +1,9 @@
 // The history's whole state: typed arrays only, so a keyframe is a copy and a restore is a copy back. Baronies are fixed
 // for the run (baronies.js); realms are born and fall, in arrays that grow. Each realm keeps its baronies in a linked
-// list and its vassals in another, so a barony or a vassal changes hands in O(1).
+// list and its vassals in another, so a barony or a vassal changes hands in O(1). Realm ids are never reused (the film
+// and the chronicle name them), so the modules walk st.live, the living realms in id order, not every realm ever made: by
+// 2,000 years nine in ten have fallen (2026-11-30: the loops over all of them were most of a month's time, and grew
+// without end).
 
 import { Heap } from './heap.js';
 import { arcKm } from './math.js';
@@ -42,7 +45,7 @@ export function makeState(B, pack, seed) {
         startYear: Number(pack.meta.start_year),
         bar: {}, R: { n: 0, size: 0 },
         heap: new Heap(1 << 12), src: new List(), dst: new List(), waiting: new List(),
-        chronicle: new List(), changed: new List(), mark: new Uint8Array(n), lieged: new List(),
+        chronicle: new List(), changed: new List(), mark: new Uint8Array(n), lieged: new List(), live: new List(),
         cultures: new List(), cultMoved: new List(), moodMoved: new List(), popMoved: new List(),   // (cultMoved / moodMoved / popMoved: baronies whose culture / shown mood / shown people changed this month, for the film)
         on: Object.fromEntries(Object.entries(pack.modules).map(([k, v]) => [k, v > 0])),
     };
@@ -78,6 +81,7 @@ export function newRealm(st, seat) {
     const R = st.R;
     if (R.n === R.size) growRealms(st, R.size * 2);
     const r = R.n++;
+    st.live.push(r);
     R.seat[r] = seat; R.liege[r] = -1; R.born[r] = st.m; R.lastWar[r] = st.m; R.kin[r] = -1; R.kinUntil[r] = -1;
     R.head[r] = -1; R.count[r] = 0; R.vHead[r] = -1; R.vNext[r] = -1; R.vPrev[r] = -1; R.alive[r] = 1; R.dirty[r] = 1;
     R.people[r] = R.room[r] = R.gPeople[r] = R.gRoom[r] = R.lords[r] = R.shame[r] = R.spoils[r] = R.hazard[r] = R.weary[r] = 0;
@@ -127,6 +131,14 @@ export function setLiege(st, v, l) {
 /** The age in years of realm r's ruler. */
 export const rulerAge = (st, r) => (st.m - st.R.rulerBorn[r]) / 12;
 
+/** Drop the fallen from st.live (at each month's start, so a run gone on from a keyframe walks the same list). A fallen
+ *  realm's numbers stay as they were when it was dropped: nothing reads them. */
+export function pruneLive(st) {
+    const L = st.live, A = st.R.alive;
+    let k = 0;
+    for (let i = 0; i < L.n; i++) if (A[L.a[i]]) L.a[k++] = L.a[i];
+    L.n = k;
+}
 export const top = (st, r) => { const L = st.R.liege; while (L[r] >= 0) r = L[r]; return r; };
 /** Every realm's top realm at once (n realms, their lieges): each chain walked once. */
 export function topsOf(liege, n, out = new Int32Array(n)) {
@@ -135,6 +147,22 @@ export function topsOf(liege, n, out = new Int32Array(n)) {
     for (let r = 0; r < n; r++) {
         let x = r;
         while (out[x] < 0 && x < n && liege[x] >= 0) { path.push(x); x = liege[x]; }
+        const t = out[x] >= 0 ? out[x] : x;
+        out[x] = t;
+        while (path.length) out[path.pop()] = t;
+    }
+    return out;
+}
+/** topsOf for the living realms only (st.live), into out (grown when short; the array returned). Other realms' entries
+ *  are left as they were: a holder and every liege above it are alive. */
+export function topsLive(st, out) {
+    const { R, live } = st, liege = R.liege, a = live.a, n = live.n;
+    if (!out || out.length < R.n) out = new Int32Array(Math.max(1024, R.size));
+    for (let i = 0; i < n; i++) out[a[i]] = -1;
+    const path = [];
+    for (let i = 0; i < n; i++) {
+        let x = a[i];
+        while (out[x] < 0 && liege[x] >= 0) { path.push(x); x = liege[x]; }
         const t = out[x] >= 0 ? out[x] : x;
         out[x] = t;
         while (path.length) out[path.pop()] = t;
@@ -185,6 +213,8 @@ export function restore(st, s) {
     if (st.heap.k.length < s.heap.k.length) { st.heap.k = new Float64Array(s.heap.k.length); st.heap.v = new Int32Array(s.heap.k.length); }
     st.heap.k.set(s.heap.k); st.heap.v.set(s.heap.v); st.heap.n = s.heap.k.length;
     st.changed.n = 0; st.mark.fill(0); st.lieged.n = 0; st.cultMoved.n = 0; st.moodMoved.n = 0; st.popMoved.n = 0;
+    st.live.n = 0;
+    for (let r = 0; r < s.Rn; r++) if (st.R.alive[r]) st.live.push(r);
 }
 
 /** A 32-bit hash of the whole state (the determinism checks compare these). */

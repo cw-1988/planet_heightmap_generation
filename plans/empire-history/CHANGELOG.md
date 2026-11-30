@@ -11,6 +11,34 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-30
 
+### Speed: the modules walk only the living realms
+
+**What changed.** No rule changed; only how fast the history runs. Realm ids are never reused, since the film and the
+chronicle name them. Every loop over realms used to walk every realm ever made: the meters, the war hazard and
+weariness, leaving a liege, the distances' dirty scan, the grips, the courts, the culture split, succession and each
+realm's top. Now they walk `st.live`, the living realms in id order. `newRealm` adds to it, each month's start drops
+the fallen, and a run gone on from a keyframe rebuilds it from `alive`. A fallen realm's numbers (spoils, shame,
+weariness) now stay as they were when it fell; nothing reads them.
+
+**What we saw.** Seed 2, 160K cells, 50,022 baronies, profiled per module. By year 2,000, 100,007 realms had been made
+and 10,073 were alive, so nine loops in ten were over the dead. A month cost:
+
+| Years | Before (ms) | After (ms) |
+|---|---|---|
+| 0–500 | 0.8 | 0.8 |
+| 500–1,000 | 2.6 | 2.3 |
+| 1,000–1,500 | 7.3 | 4.8 |
+| 1,500–2,000 | 18.1 | 8.7 |
+| 2,000–2,500 | 32.0 | 13.7 |
+
+Before, the cost grew with every realm ever made; now it grows with the living. The film, the chronicle, the cultures,
+every barony array and every living realm's numbers are identical to the old code's at each 500 years up to 2,000.
+`check-history.mjs` passes at 300 and at 1,500 years. The film record and the keyframes are under 0.5% of the time; the
+meters (46%) and war (32%) are still most of it.
+
+**What it tells us.** Realms come and go about ten times over in 2,000 years, so the ruler of a long history is its dead.
+Anything walked every month has to be walked over what is alive now, never over everything there has ever been.
+
 ### Spreading: the front no longer waits for the source to grow
 
 **What changed.** The spreading stub settles an empty neighbour `distance ÷ FRONT_KM_PER_YEAR` years after its source

@@ -15,8 +15,9 @@ export function grips(st) {
     let S = scratch.get(st);
     if (!S || S.up.length < R.n) scratch.set(st, S = { up: new Float32Array(Math.max(R.n, 1024) * 2), share: null });
     refreshDistances(st);
-    for (let r = 0; r < R.n; r++) {
-        const l = R.liege[r];
+    // (the living realms only: courtShare reads up[] along a holder's liege chain, every realm on it alive)
+    for (let i = 0; i < st.live.n; i++) {
+        const r = st.live.a[i], l = R.liege[r];
         if (l < 0 || !R.alive[r]) { S.up[r] = 0; continue; }
         const s = R.seat[r], ls = R.seat[l];
         // seat to seat: over the group's land when the liege is the top (distC), else the straight line at cart speed

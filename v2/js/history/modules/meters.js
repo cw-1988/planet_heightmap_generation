@@ -12,12 +12,13 @@
 import { exp, tanh } from '../math.js';
 import { chunks } from '../tick.js';
 import { refreshDistances } from '../dist.js';
-import { topsOf } from '../state.js';
+import { topsLive } from '../state.js';
 import { cultureGap } from './culture.js';
 import { packMood, unpackMood, meterBand, gapBandOf, NO_GAP } from '../film.js';
 import { PEOPLE_BAND, LORDS_BAND } from './revolt.js';
 
 const LN2 = 0.6931471805599453;
+let tops = null, gl = new Float64Array(1024);   // (scratch, by realm id)
 const mood = (w, gap) => w * gap * (gap < 0 ? 2 : 1);
 
 export default {
@@ -25,7 +26,7 @@ export default {
     run(st, ctx, dt) {
         refreshDistances(st);
         const { K, bar, R } = st, reach = K.ADMIN_DAYS * K.ADMIN_REACH;
-        const topOf = topsOf(R.liege, R.n);
+        const topOf = tops = topsLive(st, tops), live = st.live;
         const f = 1 - exp(-dt * LN2 / K.EXPECT_YEARS);
         chunks(ctx, st.n, (lo, hi) => {
             for (let b = lo; b < hi; b++) {
@@ -45,8 +46,9 @@ export default {
             }
         });
         // join: the realms' sums, in barony order
-        for (let r = 0; r < R.n; r++) { R.people[r] = R.room[r] = R.lords[r] = R.gPeople[r] = R.gRoom[r] = 0; }
-        const gl = new Float64Array(R.n), shown = bar.mood, moved = st.moodMoved;
+        if (gl.length < R.n) gl = new Float64Array(R.size);
+        for (let i = 0; i < live.n; i++) { const r = live.a[i]; R.people[r] = R.room[r] = R.lords[r] = R.gPeople[r] = R.gRoom[r] = gl[r] = 0; }
+        const shown = bar.mood, moved = st.moodMoved;
         for (let b = 0; b < st.n; b++) {
             const h = bar.holder[b];
             if (h < 0) continue;
@@ -62,7 +64,8 @@ export default {
             R.gPeople[t] += p; R.gRoom[t] += st.cap[b]; gl[t] += p * bar.lH[b];
         }
         const fade = exp(-dt * LN2 / K.SPOILS_YEARS);
-        for (let r = 0; r < R.n; r++) {
+        for (let i = 0; i < live.n; i++) {
+            const r = live.a[i];
             if (R.people[r] > 0) R.lords[r] /= R.people[r];
             if (R.liege[r] < 0 && R.gPeople[r] > 0) R.lords[r] = gl[r] / R.gPeople[r];   // (a top realm: its whole group's)
             R.spoils[r] *= fade; R.shame[r] *= 1 - f;

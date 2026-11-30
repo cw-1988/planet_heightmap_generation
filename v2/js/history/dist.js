@@ -32,8 +32,9 @@ function walk(st, r, members, out) {
 
 /** Bring every dirty realm's distances up to date. */
 export function refreshDistances(st) {
-    const R = st.R, bar = st.bar;
-    for (let r = 0; r < R.n; r++) {
+    const R = st.R, bar = st.bar, live = st.live;
+    for (let i = 0; i < live.n; i++) {
+        const r = live.a[i];
         if (!R.dirty[r]) continue;
         R.dirty[r] = 0;
         if (!R.alive[r] || R.count[r] <= 0 && R.vHead[r] < 0) continue;
