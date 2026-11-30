@@ -11,7 +11,7 @@
 // Not yet (Phase 1): the States regions' warp of the borders, and a closer watershed cut (owner's reminder, 2026-11-26).
 
 import { Heap } from './heap.js';
-import { eachAcross, eachLink } from './semi-cells.js';
+import { eachAcross, eachLink, nodeAtCorner } from './semi-cells.js';
 
 const CREST_KM = 1200, CLIMB_KM = 80;   // (states-view.js)
 const DIVIDE = { km: 80, rise: [120, 700] };                                                            // (states-view.js)
@@ -235,45 +235,49 @@ export function cutBaronies(L, knobs) {
         for (let c = 0; c < n; c++) owner[c] = nodeOwner[c];
     }
     // 2b'. no four baronies (or two, crosswise) meeting at one corner: borders meet three at a point, never four, so
-    // where four cells around a corner each border the next, one of them goes to a barony beside it there: the one
-    // with the fewest people, to the smaller barony, never a seat or a cell a river slices. Owner, 2026-11-30: "normally we wouldn't have a 4 corner border like this ... either grow or shrink a
-    // barony after the cut"
+    // where the four pieces of land at a grid corner (a whole cell, or the piece of a cell a river slices that holds
+    // the corner) each border the next, one of them goes to a barony beside it there: the one with the fewest people,
+    // to the smaller barony, never a seat. Owner, 2026-11-30: "normally we wouldn't have a 4 corner border like
+    // this ... either grow or shrink a barony after the cut"
     {
         const isSeat = new Uint8Array(n);
         for (const c of seats) isSeat[c] = 1;
         const { w, h } = L, at = (x, y) => y * w + ((x % w) + w) % w;
-        const free = c => !isSeat[c] && !(S && S.cut[c] >= 0);
+        const own = S ? nodeOwner : owner;
+        // (the four corners of the square west/north of grid corner (x, y): the cells NW, NE, SE, SW of it, each at
+        // its corner that touches the point; v counted north, so the NW cell's is its south-east one)
+        const CU = [1, 0, 0, 1], CV = [0, 0, 1, 1];
+        const nodesAt = (x, y) => [at(x, y), at(x + 1, y), at(x + 1, y + 1), at(x, y + 1)].map((c, i) => (S ? nodeAtCorner(S, c, CU[i], CV[i]) : c));
         const fourAt = (x, y) => {
             if (y < 0 || y + 1 >= h) return 0;
-            const q0 = owner[at(x, y)], q1 = owner[at(x + 1, y)], q2 = owner[at(x + 1, y + 1)], q3 = owner[at(x, y + 1)];
+            const k = nodesAt(x, y), q0 = own[k[0]], q1 = own[k[1]], q2 = own[k[2]], q3 = own[k[3]];
             return q0 >= 0 && q1 >= 0 && q2 >= 0 && q3 >= 0 && q0 !== q1 && q1 !== q2 && q2 !== q3 && q3 !== q0 ? 1 : 0;
         };
         const foursAround = (x, y) => fourAt(x - 1, y - 1) + fourAt(x, y - 1) + fourAt(x - 1, y) + fourAt(x, y);
+        const cellOf = k => (k < n ? k : S.extCell[k - n]), people = k => castle[cellOf(k)] * (S ? S.share[k] : 1);
         const pop = new Float64Array(seats.length);
-        for (let c = 0; c < n; c++) if (owner[c] >= 0) pop[owner[c]] += castle[c];
+        for (let k = 0; k < own.length; k++) if (own[k] >= 0) pop[own[k]] += people(k);
         for (let round = 0, moved = 1; moved && round < 8; round++) {
             moved = 0;
             for (let y = 0; y + 1 < h; y++) for (let x = 0; x < w; x++) {
-                const q = [at(x, y), at(x + 1, y), at(x + 1, y + 1), at(x, y + 1)];
                 if (!fourAt(x, y)) continue;
-                // (a cell of the four goes to a barony beside it in the square: the cells with the fewest people
-                // first, to the smaller barony first, kept only if the four corners around the cell are left with
-                // fewer such meetings, so no move just shifts one along; never a seat or a cell a river slices)
-                const order = [0, 1, 2, 3].filter(i => free(q[i])).sort((i, j) => castle[q[i]] - castle[q[j]]);
-                let c = -1;
+                // (a piece of the four goes to a barony beside it in the square: the pieces with the fewest people
+                // first, to the smaller barony first, kept only if the four corners around its cell are left with
+                // fewer such meetings, so no move just shifts one along; never a seat's own piece)
+                const k = nodesAt(x, y);
+                const order = [0, 1, 2, 3].filter(i => !(k[i] < n && isSeat[k[i]])).sort((i, j) => people(k[i]) - people(k[j]));
+                let done = false;
                 for (const i of order) {
-                    const cc = q[i], oa = owner[q[(i + 1) & 3]], ob = owner[q[(i + 3) & 3]], was = owner[cc];
+                    const kk = k[i], oa = own[k[(i + 1) & 3]], ob = own[k[(i + 3) & 3]], was = own[kk];
                     const cx = x + (i === 1 || i === 2 ? 1 : 0), cy = y + (i >= 2 ? 1 : 0), before = foursAround(cx, cy);
                     for (const o of pop[oa] <= pop[ob] ? [oa, ob] : [ob, oa]) {
-                        owner[cc] = o;
-                        if (foursAround(cx, cy) < before) { pop[was] -= castle[cc]; pop[o] += castle[cc]; c = cc; break; }
+                        own[kk] = o;
+                        if (foursAround(cx, cy) < before) { pop[was] -= people(kk); pop[o] += people(kk); done = true; break; }
                     }
-                    if (c >= 0) break;
-                    owner[cc] = was;
+                    if (done) break;
+                    own[kk] = was;
                 }
-                if (c < 0) continue;
-                if (S) nodeOwner[c] = owner[c];
-                moved++;
+                if (done) moved++;
             }
         }
         if (S) { unCross(S, nodeOwner); for (let c = 0; c < n; c++) owner[c] = nodeOwner[c]; }

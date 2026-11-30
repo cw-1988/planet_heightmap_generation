@@ -11,6 +11,18 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-30
 
+### Four-way corners on the river-sliced cells too
+
+**What changed.** The four-way corner pass now looks at the land that holds each grid corner: a whole cell, or the
+piece of a river-sliced cell at that corner. That piece can move to a barony beside it, as a whole cell can; before,
+cells a river slices never moved.
+
+**What we saw.** The owner's close-up still had two checker corners after the first pass. One was beside a sliced cell.
+On seed 2 both are gone, and the inspector found no others in the window. Four-way corners counted by whole cells
+1,633 → 1,525; river crossings 347 → 324; people cv 0.48, the largest barony 3.9 times the mean (unchanged).
+
+**What it tells us.** A rule that skips the sliced cells leaves its faults exactly where the eye looks: by the rivers.
+
 ### No four baronies meeting at one corner
 
 **What changed.** After the river snap, wherever four cells around a grid corner each border the next (four

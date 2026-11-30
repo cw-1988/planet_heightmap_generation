@@ -162,6 +162,8 @@ export const cellOfNode = (S, k) => (k < S.n ? k : S.extCell[k - S.n]);
 const nodeOf = (S, c, f) => (f === 0 ? c : S.extBase[S.cut[c]] + f - 1);
 /** The face of cell c at sample (i, j). */
 const labelAt = (S, c, i, j) => { const r = S.cut[c]; return r < 0 ? 0 : S.label[r * SIDE * SIDE + j * SIDE + i]; };
+/** The node of cell c at its corner (cu, cv: 0 west or south, 1 east or north): the face of its sample there. */
+export const nodeAtCorner = (S, c, cu, cv) => nodeOf(S, c, labelAt(S, c, cu ? SIDE - 1 : 0, cv ? SIDE - 1 : 0));
 /** Whether the line a–b (in cell c's own coordinates) crosses none of the river's pieces in c. */
 function clearIn(S, c, ax, ay, bx, by) {
     const r = S.cut[c];
