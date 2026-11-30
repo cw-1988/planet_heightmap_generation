@@ -22,7 +22,7 @@ const REGIME_TIP = ['permanent', "permanent with a yearly flood season (the Nile
 export const CLIMATE_SUB = new Set([...CLIMATE_LAYERS].filter(l => !FINISHED_ONLY_LAYERS.has(l)));
 /** The Civilizations tab's views (the owner, 2026-11-20: City size moved there from Food) — drawn from the food's
  *  pictures, so still farming layers to the painter; the Food tab's are the rest. */
-export const CIV_LAYERS = new Set(['farmCity', 'farmEmpire', 'farmStates']);
+export const CIV_LAYERS = new Set(['farmCity', 'farmEmpire']);
 const FOOD_TAB = new Set([...FARMING_LAYERS].filter(l => !CIV_LAYERS.has(l)));
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -76,7 +76,7 @@ function depositChecklist() {
  * #legendCard. `o.comes`: how the detailed layers come (Evolution: "Comes with Add detail"); `o.platesTip`: the Plates tab's
  * title.
  */
-export function mountLayerBar({ comes = 'Comes with Add detail', platesTip = '', without = [], empire = false, regions = false, history = false } = {}) {
+export function mountLayerBar({ comes = 'Comes with Add detail', platesTip = '', without = [], empire = false, history = false } = {}) {
     const $ = id => document.getElementById(id);
     $('layerBar').innerHTML = `
         <div id="viewStrip" class="view-strip" role="toolbar" aria-label="View">
@@ -97,10 +97,7 @@ export function mountLayerBar({ comes = 'Comes with Add detail', platesTip = '',
                 <option value="5">5&deg;</option>
                 <option value="2.5">2.5&deg;</option>
             </select></span>
-            <label class="toggle-label" id="statesOverlayRow" title="The States view's map over this one: each state's border in its colour and its regions' finer, the state's and its regions' names across their land, its capital's and towns' names beside them (the States view's knobs set them)"><input type="checkbox" id="chkStates"><span class="toggle-track"><span class="toggle-thumb"></span></span>States</label>
-            <label class="toggle-label" id="statesRegionsRow" title="The land's regions: their borders, along rivers and crests, and their names across their land"><input type="checkbox" id="chkRegions"><span class="toggle-track"><span class="toggle-thumb"></span></span>Regions</label>
             <label class="toggle-label" id="historyOverlayRow" title="The civilizations on this planet: their realms' history, 10,000 BCE to 1450 CE, run month by month as you watch, over whichever view is shown: each colour one free realm with its vassals. Its card has the timeline. Phase 1: placeholder numbers"><input type="checkbox" id="chkHistory"><span class="toggle-track"><span class="toggle-thumb"></span></span>Civilizations</label>
-            <label class="vs-item" id="statesNamesGroup" title="How strongly the names painted on the land show, from none to full"><span>Names</span> <input type="range" id="sStatesNames" min="0" max="1" value="1" step="0.05" aria-label="Names opacity"><span class="v" id="vStatesNames">100%</span></label>
             <span class="vs-item" id="paletteGroup" title="How heights are coloured on the Terrain view"><label for="palette">Colours</label> <select id="palette">
             <optgroup label="Maps">
             <option value="relief" selected>Relief</option>
@@ -177,7 +174,6 @@ Hover a river for its flood months">?</span></label>
             <div class="map-tabs" id="civTabs" hidden>
                 <button class="map-tab" data-layer="farmCity" title="How big a city each place could feed: the people the land within the reach could feed, summed — set the reach with its slider or Shift+scroll over the planet">City size</button>
                 <button class="map-tab" data-layer="farmEmpire" title="Where to found cities: a heat map of the sites, weighing the food within reach, fresh water, trade and the ground, and the best spots ranked — click valleys on the planet to focus on a region">Empire</button>
-                <button class="map-tab" data-layer="farmStates" title="States drawn for the whole planet as it is now: capitals at the best-fed sites, each holding the land cheapest to hold from it — mountains, marsh, desert and open sea dear — with the bottlenecks and contested riches between them; click to place or drop a capital">States</button>
                 <span class="evo-beta">Beta</span>
             </div>
             <label id="cityReach" class="city-reach" title="The City size view's reach: how many days by cart its food may cost to bring — far further by river, lake or sea, as cheaper; Shift+scroll over the planet sets it too" hidden>Reach
@@ -197,7 +193,7 @@ Hover a river for its flood months">?</span></label>
         <optgroup label="Climate">${[['koppen', 'Köppen'], ['temperature', 'Temperature'], ['rain', 'Rain'], ['wind', 'Wind'], ['currents', 'Currents']].map(([v, l]) => opt(v, l)).join('')}</optgroup>
         <optgroup id="mobileGeology" label="Geology">${[['geoRocks', 'Rocks'], ['geoDeposits', 'Deposits'], ['geoAges', 'Ages']].map(([v, l]) => opt(v, l)).join('')}</optgroup>
         <optgroup id="mobileFarming" label="Food">${[['farmLand', 'Farmland'], ['farmStaple', 'Staple food'], ['farmLife', 'Lifestyle'], ['farmPeople', 'People'], ['farmSoil', 'Soil'], ['farmSeason', 'Growing season']].map(([v, l]) => opt(v, l)).join('')}</optgroup>
-        <optgroup id="mobileCiv" label="Civilizations">${opt('farmCity', 'City size')}${opt('farmEmpire', 'Empire')}${opt('farmStates', 'States')}</optgroup>
+        <optgroup id="mobileCiv" label="Civilizations">${opt('farmCity', 'City size')}${opt('farmEmpire', 'Empire')}</optgroup>
         <optgroup label="Climate: more">${CLIMATE_MORE.flatMap(([, list]) => list).map(([v, l]) => opt(v, l)).join('')}</optgroup>`;
     $('legendCard').innerHTML = '<div id="climateLegend" class="viz-legend"></div><div id="regimeLegend" class="evo-koppen evo-regime-legend" hidden></div>';
     // (the tabs say which is shown: aria-pressed, kept by LayerBar.setLayer)
@@ -205,12 +201,10 @@ Hover a river for its flood months">?</span></label>
     // (the layers a page has nothing for — an imported heightmap has no plates and no history for its rocks: `without`)
     // (Empire focuses on valleys chosen with the Region pick, which only Generate has: `empire`; the History switch is wired
     // on Generate alone too, for now)
-    // (`regions`: the Regions switch and the Names slider, drawn without the States switch; `history`: the History switch —
-    // Generate's, 2026-11-28, its States switch and Empire and States views gone)
-    if (!empire) $('statesOverlayRow')?.remove();
-    if (!empire && !regions) { $('statesRegionsRow')?.remove(); $('statesNamesGroup')?.remove(); }
+    // (`history`: the History switch — Generate's, 2026-11-28, its Empire view gone; the States, their regions and
+    // the Names slider removed everywhere, 2026-11-30)
     if (!empire && !history) $('historyOverlayRow')?.remove();
-    if (!empire) for (const id of ['farmEmpire', 'farmStates']) { document.querySelector(`#civTabs [data-layer="${id}"]`)?.remove(); $('mobileViewSwitch').querySelector(`option[value="${id}"]`)?.remove(); }
+    if (!empire) for (const id of ['farmEmpire']) { document.querySelector(`#civTabs [data-layer="${id}"]`)?.remove(); $('mobileViewSwitch').querySelector(`option[value="${id}"]`)?.remove(); }
     for (const id of without) {
         document.querySelector(`#mapTabs [data-layer="${id}"]`)?.remove();
         $('mobileViewSwitch').querySelector(`option[value="${id}"]`)?.remove();

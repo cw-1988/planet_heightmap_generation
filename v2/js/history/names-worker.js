@@ -1,6 +1,6 @@
 // The History's peoples' names, laid off the page (history-layer.js; cultures/README.md, "Seeing cultures"): each
-// people's label on the history's grid (states-view.js labelPoints: the land farthest from its edge, and its spine) and
-// its name along it (states-overlay.js nameLayout), the biggest peoples first; then each letter put in the buckets
+// people's label on the history's grid (name-layout.js labelPoints: the land farthest from its edge, and its spine) and
+// its name along it (name-layout.js nameLayout), the biggest peoples first; then each letter put in the buckets
 // (BUCKET_DEG of latitude and longitude) its box touches, so the ground's shader finds the few letters near a place
 // (history-glsl.js). Laying them reads the whole grid, tens of ms: on the page it held up a frame every time who lived
 // where changed (owner, 2026-11-29: the film "lags every couple of seconds").
@@ -11,8 +11,7 @@
 // ang, fs] per letter (Float32Array, ch its code point), bucket: start and count per bucket, list: the letters in
 // each bucket in turn, bx, by: the buckets across and down }.
 
-import { labelPoints } from '../evolution/states-view.js';
-import { nameLayout } from '../evolution/states-overlay.js';
+import { labelPoints, nameLayout } from './name-layout.js';
 
 const BUCKET_DEG = 0.5, BX = 360 / BUCKET_DEG, BY = 180 / BUCKET_DEG;
 // (a letter's reach from its middle, in ems: its cell in the atlas is 64 / 44 ems across, history-names-atlas.js)

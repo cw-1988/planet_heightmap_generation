@@ -369,10 +369,10 @@ export class PlanetView {
         this.glint(s.glinting);
         if (this.glinting && pic.glint) { this.seaMask.ctx.putImageData(pic.glint, 0, 0); this.globe.seaMaskChanged(); }
         t.ctx.putImageData(pic.image, 0, 0);
-        // (the rivers' lines on the Terrain view — and on States (the rivers its places stand on), on Farmland, the water its canals and floods come from — and on
+        // (the rivers' lines on the Terrain view — and on Farmland, the water its canals and floods come from — and on
         // Satellite as wide, in water's colour (the owner, 2026-11-20: "the same river size scaling treatment as terrain
         // view"): drawn at a 2048-wide texture's scale, as thick on the sharper one)
-        const rivers = view.water && (view.layer === 'terrain' || view.layer === 'farmLand' || view.layer === 'farmStates' || view.layer === 'satellite') && fin.rivers, q = view.riverQ;
+        const rivers = view.water && (view.layer === 'terrain' || view.layer === 'farmLand' || view.layer === 'satellite') && fin.rivers, q = view.riverQ;
         const drawRiversOn = () => { const k = t.width / this.MAP_WIDTH * (this.MAP_WIDTH / 2048); t.ctx.save(); t.ctx.scale(k, k); drawRivers(t.ctx, riverPaths(fin, q), view.byRegime && view.layer === 'terrain', view.riverWidth, view.layer === 'satellite'); t.ctx.restore(); };
         // (a moment's rivers not yet traced — the first paint of a world landing, ~110 ms — are drawn a frame later, so the
         // picture shows first and the page doesn't stall for both)
@@ -525,7 +525,7 @@ export class PlanetView {
      *  a river is ground's water there as a lake is (owner, 2026-11-20: "why is the satellite view not showing any rivers?"). */
     riversDrawn(fin) {
         const v = this.view;
-        return v.water && (v.layer === 'terrain' || v.layer === 'farmLand' || v.layer === 'farmStates' || v.layer === 'satellite') && fin.rivers ? v.riverQ : Infinity;
+        return v.water && (v.layer === 'terrain' || v.layer === 'farmLand' || v.layer === 'satellite') && fin.rivers ? v.riverQ : Infinity;
     }
     /** A tile painted for the layer shown (as paintFinished paints the planet), once per look: a SLOT-px canvas — the tile
      *  and a pixel of its neighbours' all round — with the rivers' lines and the grid over it; and the page's own lines

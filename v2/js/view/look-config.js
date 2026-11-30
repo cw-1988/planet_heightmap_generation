@@ -12,7 +12,4 @@ export const LOOK = {
     riverWidth: 0.6,      // × how thick they are drawn (×1 as made)
     riverQ: 8,            // which rivers are drawn: those carrying this much and more, m³/s (once the view strip's
                           // Few 150 / Normal 40 / Many 8; the owner, 2026-11-29: "many should be the standard")
-    // The States overlay's tint over the other views (evolution/states-overlay.js):
-    statesTint: 1,        // each state's colour on a border between states, 0 … 1
-    statesFadeKm: 20,     // how far inland that fades to none, km (the owner, 2026-11-25: "20km and 100% tint it is")
 };

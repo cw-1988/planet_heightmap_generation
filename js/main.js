@@ -33,11 +33,9 @@ import { plateColors, platesLegendHTML, INSPECT, inspectColors, drawPlateLines, 
 import { state } from './state.js';
 import { mountEditTools } from './edit-tools.js';
 import { editHeld, isEditKey } from './edit-key.js';
-import { statesForget, statesBuild, regionsShown, setRegionsShown } from '../v2/js/evolution/states-view.js';
 import { syncHistory, setHistoryOverlay, historyLinesAt, historyYearAt } from '../v2/js/history/history-layer.js';
 import { mountSideTabs } from './side-tabs.js';
 import { mountLookPanel } from './look-panel.js';
-import { statesOverlay, setStatesNames, drawStatesTint, statesOverlayKey, statesLabels, statesOverlayCan, regionUnder } from '../v2/js/evolution/states-overlay.js';
 import { pieceOverlay } from './piece-overlay.js';
 import { store, sliderTooltip, detailWarning, progressiveSwitch, redrawFoldedSliders, sidePanel, buildOverlay, tutorial } from './page-chrome.js';
 import { findWorld, keepWorld, worldKey } from './world-keep.js';
@@ -51,56 +49,27 @@ const IS_TOUCH = state.isTouchDevice;
 // ── the page: the map's frame beside the globe's canvas, the canvas the window's, the bar over it ──
 if (!$('mapCanvas')) { const m = document.createElement('canvas'); m.id = 'mapCanvas'; m.hidden = true; $('canvas').after(m); }
 Object.assign($('canvas').style, { position: 'fixed', inset: '0', width: '100vw', height: '100vh' });
-// (the regions and the History, no States switch and no Civilizations views: the owner, 2026-11-28 — the History in the
-// sidebar's Civilization tab instead)
-mountLayerBar({ comes: 'Comes a few seconds after the planet', regions: true, without: ['civ'],
+// (no Civilizations views: the owner, 2026-11-28 — the History in the sidebar's Civilization tab instead; the States
+// and their regions gone too, 2026-11-30: the realms' history replaced them)
+mountLayerBar({ comes: 'Comes a few seconds after the planet', without: ['civ'],
     platesTip: 'The plates in their colours, each piece a shade of its own, the boundaries by kind and the motion as arrows — Ctrl-click (⌘-click on a Mac) a piece to raise or sink it, in any view' });
 // (the Inspect list: the world's past, per region)
 const inspectEl = $('debugLayer');
 
 const pv = new PlanetView({ isTouch: IS_TOUCH, gpu: new URLSearchParams(location.search).get('gpu') !== '0', paletteKey: 'orogen.generate.palette',
     onChange: viewChanged, alive: (fin) => fin === world?.fin,
-    // (the regions only over the world they were worked out for: not over a new build's steps while it is under way)
-    extraLines: (ctx, W, view) => { drawStatesTint(ctx, W, shownFin(), view.layer); drawPlateLines(ctx, W, view, world); },
-    extraLinesKey: (view) => `${world?.version ?? 0}|${view.layer === 'plates'}|${statesOverlayKey(shownFin(), view.layer)}` });
+    extraLines: (ctx, W, view) => { drawPlateLines(ctx, W, view, world); },
+    extraLinesKey: (view) => `${world?.version ?? 0}|${view.layer === 'plates'}` });
 /** The shown world's finish, or none while a new build's steps are shown in its place (rung-view.js). */
 function shownFin() { return world && !rungs.live ? world.fin : null; }
 const view = pv.view;
 const piecesShown = pieceOverlay(pv.globe);
-// (no States overlay here: the regions draw alone, states-overlay.js's 'rt' key — whatever a past visit saved)
-statesOverlay.on = false;
 // (the panel's World and Civilization tabs: the Civilization tab shows the history over the map, World hides it — no
 // switch for it in the view strip: the owner, 2026-11-28)
 // (the Civilization tab: its hover has no plate lines and no rain, the temperature by season and the food; no plate
 // edits there: the owner, 2026-11-29)
 let civTab = false;
 mountSideTabs({ onTab: civ => { civTab = civ; setHistoryOverlay(civ); } });
-// (the Regions switch: the regions' borders and names over every view; off, none of them)
-$('chkRegions').checked = regionsShown.on;
-$('chkRegions').addEventListener('change', e => { setRegionsShown(e.target.checked); if (!e.target.checked) statesOverlay.hover = -1; viewChanged('view'); });
-// (the region under the pointer lit, its border and name shining: the names' layer, with no places named)
-const regionGlow = statesLabels(document.querySelector('.graticule-frame') ?? $('mapCanvas'));
-const regionsFin = () => (regionsShown.on && pv.pictured && world && !rungs.live && statesOverlayCan(world.fin) ? world.fin : null);
-const onPlanet = (t) => pv.ui.canvas.contains(t) || pv.ui.map.contains(t) || t === pv.globe?.controls?.domElement;
-// (read once a frame from the last move, only with a mouse or pen (a touch has no hover), not mid-drag)
-let hoverMove = null;
-addEventListener('pointermove', (e) => { hoverMove = e; }, { passive: true });
-document.documentElement.addEventListener('pointerleave', () => { hoverMove = { gone: true }; });
-function regionHover() {
-    const e = hoverMove;
-    if (!e) return;
-    hoverMove = null;
-    const fin = !e.gone && e.pointerType !== 'touch' && !e.buttons && onPlanet(e.target) ? regionsFin() : null;
-    const p = fin && pv.placeUnder(e);
-    statesOverlay.hover = p ? regionUnder(fin, p[0], p[1]) : -1;
-}
-// (the Names slider: the opacity of the regions' names painted on the land)
-{
-    const sl = $('sStatesNames'), out = $('vStatesNames');
-    const show = () => { out.textContent = `${Math.round(statesOverlay.names * 100)}%`; };
-    sl.value = statesOverlay.names; show();
-    sl.addEventListener('input', () => { setStatesNames(parseFloat(sl.value)); show(); viewChanged('view'); });
-}
 // (the World tab's Look foldout: the rivers' width and the beach, from look-config.js, live)
 mountLookPanel({ view, changed: () => viewChanged('view') });
 // (a touch screen wider than a phone — a tablet — keeps the edit button too: styles.css body.touch)
@@ -115,9 +84,8 @@ const shapes = new Map();    // the pieces' characters (js/piece-shapes.js): the
 const shapeList = () => [...shapes].map(([i, s]) => ({ i, c: s.c, lv: s.lv }));
 let hoveredPiece = -1;
 let selectionChanged = () => {};                        // (the edit tools', once mounted: paint keeps to the selection)
-const finisher = new FinishService(), progressive = progressiveSwitch(), bar = buildProgress(3);   // (Progressive off: Detail N alone, no ladder; bar: the progress card)
+const finisher = new FinishService(), progressive = progressiveSwitch(), bar = buildProgress();   // (Progressive off: Detail N alone, no ladder; bar: the progress card)
 
-let statesTintKey;                                       // (the regions' key the picture was last painted with)
 function viewChanged(what) {
     dirty = true;
     if (what === 'layer' && !view.layer.startsWith('inspect:') && inspectEl) inspectEl.value = '';
@@ -254,7 +222,7 @@ function received(msg, kept = null) {
     reapplyBtn.classList.remove('spinning');
     stats(msg);
     $('generate').dispatchEvent(new CustomEvent('generate-done'));
-    if (kept) { updateChip(); console.info('[generate] opened from the world cache'); foundStates(w).then(() => { if (world === w) bar.done(null); }); }
+    if (kept) { updateChip(); console.info('[generate] opened from the world cache'); bar.done(null); }
     else finish(w);
 }
 
@@ -287,8 +255,6 @@ async function finish(w) {
         // (a world built from its planet code, its ground's sliders as it was built: kept in this browser, in the background)
         if (w.ground && w.ground === groundNow()) {
             // (its own name, kept with it: its zoomed-in tiles kept on disk under it, found again when a reload opens it — tile-store.js)
-            // (kept once the states are worked out, not beside them: saving a large world is heavy on the page's memory,
-            // and the two at once can take a tab down)
             w.fin.keptId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
             const at = worldKey(codeOf(w.seed, toggledIndices(), shapeList()), IS_TOUCH);
             keep = () => keepWorld(at, { seed: w.seed, meshArrays: w.meshArrays, heightKm: w.heightKm, shade: w.shade, story: w.story,
@@ -303,22 +269,10 @@ async function finish(w) {
     } finally {
         clock.stop();
         if (world === w) { w.finishing = null; if (!quiet || rungs.live) dirty = true; if (!building) rungs.clear(); updateChip(); }
-        if (world === w && !building && !w.problem) await foundStates(w);
         if (world === w && !building) bar.done(w.problem);
         if (world === w && !building) buildEnded('generate');
         if (keep && world === w) keep();
     }
-}
-
-/** The build's third step: the states and their regions (v2/js/evolution/states-view.js), worked out once the world is
- *  finished, in a worker (states-worker.js) that reports each step, so the card can say how far along they are while the
- *  page stays live; the Regions switch shows them once done. */
-async function foundStates(w) {
-    if (!w.fin?.raster?.farming) return;
-    const t0 = performance.now();
-    try { await statesBuild(w.fin, (words, share) => { if (world === w) bar.states(share, `${words}…`); }, () => world === w); }
-    catch (err) { console.error('[generate] the states could not be worked out', err); }
-    if (world === w) { dirty = true; console.info(`[generate] states worked out in ${((performance.now() - t0) / 1000).toFixed(1)} s`); }
 }
 
 /** The chip over the planet: the finish under way (on the layers it brings), or what went wrong. */
@@ -364,16 +318,10 @@ function tick(now) {
     requestAnimationFrame(tick);
     if (dirty && (world || rungs.live || sketch)) { dirty = false; paint(); }   // (mid-build too: the tabs stay live)
     pv.updatePatch(now, world && !rungs.live ? pv.shows(world.fin) : null, world?.fin, world?.seed);
-    if (statesWorld !== world) { statesWorld = world; statesForget(); }   // (a new planet: the last one's states forgotten)
-    // (the regions: drawn again once the states they divide are worked out, or their options change)
-    const stKey = statesOverlayKey(shownFin(), view.layer);
-    if (stKey !== statesTintKey) { const was = statesTintKey; statesTintKey = stKey; if (was !== undefined) viewChanged('view'); }
     // (the History overlay: its run, card and playhead; the realms sent to the globe's shader as the month shown moves)
     syncHistory(shownFin(), world?.seed ?? 0, now, pv.globe, view.riverQ);
     piecesShown.sync(world, pending, hoveredPiece, tools.choosing ? tools.area : null);   // (the plate edits' tint: the shader's too)
     pv.render(now);
-    regionHover();
-    regionGlow.show(regionsFin(), pv.globe.frameView(), !!regionsFin(), true);
 }
 requestAnimationFrame(tick);
 
@@ -480,7 +428,6 @@ const tools = mountEditTools(pv, {
     selected: () => pending,                          // (the plates selected for Rebuild: paint keeps to them too)
 });
 selectionChanged = () => tools.selectionChanged();
-let statesWorld = null;   // (the world the states were last worked out for)
 $('editToggle')?.addEventListener('click', () => { state.editMode = !state.editMode; $('editToggle').classList.toggle('active', state.editMode); $('editToggle').setAttribute('aria-pressed', String(state.editMode)); if (!state.editMode) setHovered(-1); });
 
 // ── the sliders: their values, the stale build button, Reapply, the climate ──
