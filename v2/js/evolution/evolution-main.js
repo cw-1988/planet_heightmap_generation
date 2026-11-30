@@ -38,6 +38,7 @@ import { PackedFrame } from '../tectonics/frame-pack.js';
 import { SMALL_DEVICE } from '../core/device.js';
 import { seedOf, randomSeed, isWordSeed } from '../core/seed.js';
 import { fileName } from '../view/export-raster.js';
+import { liveBusy, liveView, whenReady } from '../../../js/live-hooks.js';
 import { fillTip } from '../../../js/tip-text.js';
 
 setDelaunator(Delaunator);
@@ -1045,6 +1046,15 @@ function tick(now) {
     pv.render(now);
 }
 requestAnimationFrame(tick);
+
+// (dev only, js/live-hooks.js: a live reload waits while the history builds, is kept going or replayed, and comes back
+// to the moment shown once the world has opened again)
+liveBusy(() => !!(B?.live || B?.replay));
+liveView('timeline', () => (B?.frames.length ? { t: playTime } : null), (s) => whenReady(() => {
+    if (!B?.frames.length || B.live || B.replay) return false;
+    playTime = Math.min(s.t, builtTo()); ui.time.value = playTime; setPlaying(false); dirty = true; rail();
+    return true;
+}));
 
 // ── the timeline ──
 /** The play button: the line icon and the name of what a press does (Pause while playing, else Play). */

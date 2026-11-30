@@ -22,6 +22,7 @@ import { makeNames } from './names.js';
 import { words } from './chronicle.js';
 import { namesAtlas, SIDE } from './history-names-atlas.js';
 import { TALLY_KINDS, SIZES, DEPTHS, ROW } from './tally.js';
+import { liveView } from '../../../js/live-hooks.js';
 
 /** The switch: off at first on every visit (a history is minutes of work in the background, not to start unasked). */
 export const historyOverlay = { on: false };
@@ -81,6 +82,10 @@ function rgbOf(name) {
 
 // ── the run
 let run = null;
+// (dev only: the month shown kept through a live reload, js/live-hooks.js — sought again once the history, simulated
+// anew, gets there; until then the film is held at the newest month)
+let seek = null;
+liveView('history', () => (run ? { m: run.playhead, playing: run.playing && !run.back } : null), (s) => { seek = s; });
 let globe = null;
 // (the simulation held: kept for the next run too, a new planet's, until resumed or run again)
 let building = true;
@@ -839,6 +844,10 @@ export function syncHistory(fin, seed, now, g, riverQ = Infinity) {
     setText(ui.build, building ? 'Pause simulation' : 'Resume simulation'); ui.build.setAttribute('aria-pressed', String(!building));
     if (r.nw) syncNames(r, now);
     if (!r.headMap || !r.fill) return;
+    if (seek) {
+        if (r.headM >= seek.m || r.done) { r.playhead = Math.min(seek.m, r.headM); r.playing = seek.playing; r.back = false; seek = null; }
+        else { r.playhead = r.headM; r.playing = false; }
+    }
     if (r.playing && r.back) { r.playhead = Math.max(0, Math.min(r.headM, r.playhead) - dt * 12 * speed); if (r.playhead <= 0) r.playing = false; }
     else if (r.playing) { r.playhead = Math.min(r.headM, r.playhead + dt * 12 * speed); if (r.done && r.playhead >= r.headM) r.playing = false; }
     const m = Math.floor(r.playhead);

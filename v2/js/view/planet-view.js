@@ -14,6 +14,7 @@ import { GpuPainter } from './gpu-paint.js';
 import { locate } from '../core/mesh-locate.js';
 import { paintRelief } from './terrain-shade.js';
 import { GlobeView } from '../app/globe-view.js';
+import { liveView, whenReady } from '../../../js/live-hooks.js';
 import { drawGraticule } from '../app/overlays.js';
 import { paintPalette, heightLutOf, PALETTES } from '../evolution/looks.js';
 import { CLIMATE_LAYERS, FINISHED_ONLY_LAYERS, ARROW_LAYERS, paintClimate, paintUnavailable, drawArrows, drawItcz, drawLegend, finishedClimateColor, finishedClimateLines } from '../evolution/climate-view.js';
@@ -85,6 +86,18 @@ export class PlanetView {
         this.globe = new GlobeView(this.ui.canvas, this.tex.lo.canvas, { space: true });
         this.globe.setSmooth(true);
         this.globe.controls.autoRotateSpeed = 0.6;
+        // (dev only: the camera kept through a live reload — the globe's, and the map's zoom and pan: js/live-hooks.js)
+        liveView('camera', () => {
+            const g = this.globe, p = g.camera.position, v = g.mapView;
+            return { pos: [p.x, p.y, p.z], map: g.map && v ? { zoom: v.zoomTo, panX: v.panX, panY: v.panY } : null };
+        }, (s) => whenReady(() => {
+            const g = this.globe;
+            if (!this.pictured || (s.map && !g.map)) return false;
+            g.camera.position.set(...s.pos); g.zoomTo = g.camera.position.length(); g.controls.update();
+            if (s.map && g.mapView) Object.assign(g.mapView, { zoom: s.map.zoom, zoomTo: s.map.zoom, panX: s.map.panX, panY: s.map.panY, anchor: null });
+            g._dirty = true;
+            return true;
+        }));
         // (the globe and the map placed beside the panel: centred on the window with room to spare, on the open area when
         // room is short, js/open-area.js)
         this.globe.setOpenArea(openLeft(), openShift());

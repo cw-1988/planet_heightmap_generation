@@ -65,7 +65,7 @@ Serve the project with a local HTTP server (ES modules need one). There is nothi
 
 ```bash
 # Node.js, with clean URLs as on orogen.studio (/generate, /import, /evolution)
-node tuning/dev-server.mjs 8000
+node tuning/dev-server.mjs 8000   # also reloads open pages when you save (docs/live-reload.md; ?live=0 turns it off)
 
 # Or any static server, opening the pages by file name (/generate.html, …)
 python3 -m http.server 8000
@@ -122,6 +122,8 @@ v2/                     World Orogen V2 — the Evolution page (/evolution) and 
                         v2/data/packs/ are the empire history in the making (plans/empire-history/),
                         shown on Generate by the History switch
 tuning/
+  dev-server.mjs        The local server (clean URLs), with the live reload (live-reload.mjs; js/live-reload.js and
+                        js/live-hooks.js in the page; see docs/live-reload.md)
   climate/              Automated climate tuning suite — scores the simulated Köppen
                         map of an imported Earth heightmap against the observed
                         Köppen-Geiger classification and optimizes v2/js/climate/config.js

@@ -5,6 +5,7 @@
 // Each build under way holds a Web Lock named for its tab and its modelled peak; the browser lets a lock go when its tab
 // ends, closed or crashed, so the locks held are the builds truly running.
 import { peakGb, budgetGb } from './detail-stops.js';
+import { liveBusy } from './live-hooks.js';
 
 const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined;
 const TAB = Math.random().toString(36).slice(2, 10);
@@ -17,6 +18,7 @@ try { for (const k of Object.keys(localStorage)) if (/^detail(Cap|Building):/.te
 /** What a page shows while its build waits. */
 export const WAIT_WORDS = 'Waiting for another tab’s build — both at once wouldn’t fit in memory…';
 const slots = new Map();   // page → { stop() }: the build this tab has under way or waiting there
+liveBusy(() => slots.size > 0);   // (dev only: a live reload waits for this tab's build to end, js/live-hooks.js)
 /** The memory the builds under way in all the tabs take at their peaks, in GB, and how many there are. */
 async function running() {
     const held = (await locks.query()).held.filter(l => l.name?.startsWith(PREFIX));

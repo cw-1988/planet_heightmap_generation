@@ -796,6 +796,8 @@ js/
                         (the paint layer's; also an old link's plate-wide characters and Level)
   detail-stops.js       The Detail stops every page shares and each page's machine-dependent top stop
   build-gate.js         Every tab's builds share the memory budget (a build waits for room)
+  live-hooks.js         What the pages tell the dev server's live reload: a build under way, the view to keep
+  live-reload.js        The live reload's client, put into the pages by the dev server only (docs/live-reload.md)
   world-keep.js         The world cache: a finished world kept in this browser by its planet code, opened again in a second
                         instead of built (docs/world-cache.md, Generate)
   world-keep-worker.js  Saves a world for the cache: deflates the bytes world-keep.js hands it, puts the ZIP in IndexedDB
