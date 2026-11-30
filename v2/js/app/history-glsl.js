@@ -403,6 +403,11 @@ vec3 withHistory(vec3 base, vec2 tc) {
     float lineRS = min(wS, 1.0) * max(histLineS(R.y, sR, hs), histLineS(mp.x, 1.0, hs));
     float maskR = max(histLineS(R.y, sR, hsame), histLineS(mp.x, 1.0, hsame));
     float lineSame = max(lineRS, max(histLineS(T.y, sT, hsame), histLineS(mp.w, 1.0, hsame)) * (1.0 - maskR));
+    // (where a people's line meets the unheld or the wild, their line wins over the realm's: drawn last on the held side,
+    // the realm line covered the unheld one along a held realm's edge, a river too. Where no people's line runs there, the
+    // realm line stays. Owner, 2026-11-30: "the orange line here that covers the green line (which shouldnt happen)")
+    float peopleS = max(histLineS(Pc.y, sC, hsame), histLineS(mp.z, 1.0, hsame));
+    lineSame *= 1.0 - max(maskU * step(0.01, uHistLineU.a * wU), maskW * step(0.01, uHistLineW.a * wW)) * peopleS;
     float px = tone ? P.x : R.x;
     float sc = histStripe(px < 0.5 ? a : px < 1.5 ? b : px < 2.5 ? c : d) - 1.0;
     float band = histBand(tc, tone ? max(sc, 0.0) : floor(max(sc, 0.0) / 10.0));

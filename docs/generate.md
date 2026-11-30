@@ -617,7 +617,8 @@ years and then barely changes.
   **People lines** (with the Culture module on; 0–10 px, 1.5, 90 %), with their own set, **People lines on unheld
   land**, where a people's line meets or runs through baronies no realm holds yet (whether or not a people lives there,
   along a river too), and **People lines on wild land**, where it meets the
-  wilderness, land too poor for any barony (both with the same defaults), and **Barony lines** (0–4 px, 0,
+  wilderness, land too poor for any barony (both with the same defaults; where either runs along a realm's edge it is
+  drawn instead of the realm line, which stays wherever no people's line runs), and **Barony lines** (0–4 px, 0,
   none, by default, 70 %). A people's line runs all round its land, along the coast and
   unheld land too, so every people reads as one outlined shape; no line falls between a people and the daughter people
   that split from it, as the pattern's change already parts them. A barony's border on a river keeps to the drawn line;
