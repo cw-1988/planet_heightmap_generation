@@ -38,6 +38,6 @@ export function tick(st, phases, ctx) {
         if ((st.m + offset) % every) continue;
         m.run(st, ctx, every / 12);
     }
-    showPeople(st);
+    showPeople(st, ctx);
     st.m++;
 }

@@ -11,6 +11,21 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-30
 
+### Speed: the people the film shows are checked on every core
+
+**What changed.** No rule changed. At the end of each month one thread walked every barony to see whether its people
+had moved far enough (a tenth, or to or from none) for the film to show them again. Timed on its own, that walk was
+nearly all of a month's time outside the modules: 0.35 ms of a 2.8 ms month at 1,500–2,000 years (dropping the fallen
+realms took 0.01 ms, clearing last month's marks less). It is now a decide pass: each thread checks its chunks and flags
+the baronies that moved, and the history's thread lists the flagged ones in barony order, as before.
+
+**What we saw.** Seed 2, 160K cells, 2,000 years, 7 helpers, run side by side with the last commit at the same load:
+37 s before, 35 s after. The film, the chronicle, the cultures, the baronies and the living realms are identical at
+every 500 years to 2,000; `check-history.mjs` passes at 300 and 1,500 years.
+
+**What it tells us.** The month's own work outside the modules is now small; what stays on one thread is the joins
+(war's wars above all) and the modules not yet split (culture, spreading).
+
 ### Speed: war's join does less
 
 **What changed.** No rule changed. War's join, on one thread, did a lot of small work: it worked out the odds against

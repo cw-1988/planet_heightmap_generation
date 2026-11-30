@@ -42,7 +42,8 @@ and up to 7 helpers (`v2/js/history/pool.js`, `pool-worker.js`; one fewer than t
 of 1,024, and each thread takes the next chunk not yet taken, so a fast thread takes more and none sits idle while work
 is left. The state's arrays are shared memory, so nothing is copied; the threads meet through `Atomics`, with no
 message per pass. The passes that can run this way register as jobs (`v2/js/history/jobs.js`): food, population, the
-meters, the war hazard, revolt, culture drift, the court share and succession. The joins stay on the history's worker,
+meters, the war hazard, revolt, culture drift, the court share and succession, and at each month's end the check of
+which baronies' people the film shows again. The joins stay on the history's worker,
 in their fixed order, except the meters' realm sums: each thread adds its chunks into a slot of its own and the slots
 are added up per realm, with every term rounded to a multiple of 1/4,096 first, so that the sums are exact and come out
 the same in any order. Where the page cannot share memory (not cross-origin isolated) there are no helpers and every

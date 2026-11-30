@@ -11,6 +11,7 @@
 // the film only when it has moved by a tenth since the film last showed it (POP_STEP), or to or from none.
 
 import { List, topsOf } from './state.js';
+import { job, par, scratch } from './jobs.js';
 
 /** The film's culture pairs start here (a barony b's is CULT − b). */
 export const CULT = -0x40000000;
@@ -22,13 +23,21 @@ export const POP = -0x70000000;
 export const POP_STEP = 1.1;
 /** The month's people onto st.bar.pop: each barony whose count moved by POP_STEP since the film last showed it, or to
  *  or from none, joins st.popMoved. Part of the state (not the film), so a history replayed from a keyframe matches. */
-export function showPeople(st) {
-    const P = st.bar.people, S = st.bar.pop;
-    for (let b = 0; b < P.length; b++) {
-        const p = Math.max(0, Math.round(P[b])), s = S[b];
-        if (p === 0 ? s > 0 : (s <= 0 || p > s * POP_STEP || p * POP_STEP < s)) { S[b] = p; st.popMoved.push(b); }
-    }
+export function showPeople(st, ctx = { reverse: false }) {
+    const moved = scratch(st, 'popShown', Uint8Array, st.n);
+    par(st, ctx, SHOW_PEOPLE, st.n);
+    // (on every thread, 2026-11-30: one thread walking every barony was most of a month's own time; then the moved, here,
+    // in barony order)
+    const list = st.popMoved;
+    for (let b = 0; b < st.n; b++) if (moved[b]) list.push(b);
 }
+const SHOW_PEOPLE = job('show-people', (st, a, lo, hi) => {
+    const P = st.bar.people, S = st.bar.pop, moved = st.scratch.popShown;
+    for (let b = lo; b < hi; b++) {
+        const p = Math.max(0, Math.round(P[b])), s = S[b];
+        if (p === 0 ? s > 0 : (s <= 0 || p > s * POP_STEP || p * POP_STEP < s)) { S[b] = p; moved[b] = 1; } else moved[b] = 0;
+    }
+});
 /** A mood as the readout words it (playback.md, "The hover readout"): each meter's band (0 content, 1 uneasy, 2 angry,
  *  3 in revolt, from its revolt band's edge `edge`: angry from half of it) and the speech gap's (0 the court's own speech,
  *  1 a dialect, 2 a far dialect, 3 another tongue; NO_GAP: none, the culture module off). A band moves only once the
