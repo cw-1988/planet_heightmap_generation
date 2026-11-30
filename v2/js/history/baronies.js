@@ -5,7 +5,8 @@
 // piece to the seat that reaches it first, a river's crossing a toll by its flow (at least RIVER_MIN_DAYS, RIVER_DAYS
 // a tenfold above RIVER_FORD_Q), within SNAP_DAYS of where it was and no barony gaining more than GROW − 1 of its
 // people, so a border near a river keeps to its line, land cut off by one goes to the nearer seat, and a river deep in a barony
-// stays in it. Crests carry the States regions' toll too (states-view.js regionLay: CREST_KM), so borders run along them. Land below WILD_DENSITY is wilderness: passable, never held. Then the travel graph between baronies, in
+// stays in it. Travel is slowed by Tobler's hiking function on the grade between cells, and a grade over STEEPEST_GRADE is
+// a wall, walked round. Crests carry the States regions' toll too (states-view.js regionLay: CREST_KM), so borders run along them. Land below WILD_DENSITY is wilderness: passable, never held. Then the travel graph between baronies, in
 // days: over land at CART_KM a day, and over open water up to SEA_HOP_KM at SEA_KM a day. Lakes block (crossing them
 // needs the Dugout canoe, a later phase). Everything is in km, days and people, so the cut is the same at every Detail.
 //
@@ -105,9 +106,16 @@ export function cutBaronies(L, knobs) {
     const dens = c => castle[c] / L.area[(c / L.w) | 0];
     const holdable = new Uint8Array(n);
     for (let c = 0; c < n; c++) if (land[c] && dens(c) >= K.WILD_DENSITY) holdable[c] = 1;
-    // (a step in days: the ground both ends, the climb, and in the cut the toll half on and half off)
+    // (a step in days: the ground both ends, Tobler's hiking function on the grade between them (6 km/h ×
+    // exp(−3.5 |grade + 0.05|), as a factor on flat ground's pace, so a steep descent is slow too), the climb, and in the
+    // cut the toll half on and half off. A grade steeper than STEEPEST_GRADE (%) between two cells is a wall: an
+    // escarpment or mountain front no barony climbs straight up or down, only walks round. Owner, 2026-11-30: "a certain
+    // jump of elevation should be inaccesible to a zone unless it is able to walk around that jump")
+    const STEEP = K.STEEPEST_GRADE / 100;
     const step = (c, d, km, tolls) => {
-        let e = km * 0.5 * (cost[c] + cost[d]);
+        const grade = (L.alt[d] - L.alt[c]) / (km * 1000);
+        if (Math.abs(grade) > STEEP) return Infinity;
+        let e = km * 0.5 * (cost[c] + cost[d]) * Math.exp(3.5 * (Math.abs(grade + 0.05) - 0.05));
         if (L.alt[d] > L.alt[c] && L.alt[c] > 0) e += CLIMB_KM * (L.alt[d] - L.alt[c]) / 1000;
         if (tolls) e += 0.5 * Math.abs(X[d] - X[c]);
         return e / CART;
@@ -134,6 +142,7 @@ export function cutBaronies(L, knobs) {
                 if (!land[d]) return;
                 if (owner[d] >= 0) { held = true; return; }
                 const e = k + step(c, d, km, true);
+                if (e === Infinity) return;
                 if (stamp[d] !== t || e < key[d]) { stamp[d] = t; key[d] = e; H.push(e, d); }
             });
         }
@@ -244,7 +253,8 @@ export function cutBaronies(L, knobs) {
                 around(L, c, (d, km, dir) => { kmOf[dir] = km; });
                 eachLink(S, u, (v, dir, d) => {
                     if (to[v] >= 0 || owner[d] < 0) return;
-                    push(k + step(c, d, kmOf[dir], false), v, o);
+                    const e = step(c, d, kmOf[dir], false);
+                    if (e < Infinity) push(k + e, v, o);
                 });
                 for (let j = xOff[u]; j < xOff[u + 1]; j++) if (to[xTo[j]] < 0) push(k + xDays[j], xTo[j], o);
             }
@@ -393,6 +403,7 @@ function graphOf(L, B, cost, step, K) {
                 e = d[c] + km / K.SEA_KM + d[q];
             } else if (land[c] && land[q]) e = d[c] + step(c, q, km, false) + d[q];
             else return;
+            if (e === Infinity) return;
             const id = a * nb + b, was = best.get(id);
             if (was === undefined || e < was) { best.set(id, e); seaEdge.set(id, over ? 1 : 0); }
         });

@@ -112,6 +112,11 @@ once, before the run:
     capacity(cell) = the Food tab's People at castle-era potential (farm and herd land; all techniques on)
     seeds: the best farm and herd land first, each next seed the richest cell at least a barony's reach from the others
     grow baronies from seeds by travel time until Σ capacity >= BARONY_PEOPLE
+        // each step's time: the ground, times Tobler's hiking function on the grade between the two cells (a steep
+        // descent is slow too), plus the climb; a grade over STEEPEST_GRADE (4 %, between cells about 20 km apart: an
+        // escarpment, a mountain front) is a wall, walked round, never climbed straight. The same step everywhere the
+        // cut measures travel (the leftovers, the river regrow, the graph between baronies). Owner, 2026-11-30: "a
+        // certain jump of elevation should be inaccesible to a zone unless it is able to walk around that jump"
         // the States regions' grow (states-view.js regionsOf): crests carry a toll, so borders run along them;
         // the rivers are ignored here
     leftovers: each unheld cell to the nearest barony within BARONY_MAX_DAYS of its land by plain travel time

@@ -11,6 +11,24 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-30
 
+### Elevation: Tobler's hiking function, and steep steps are walls
+
+**What changed.** Each step of a barony's reach is now slowed by Tobler's hiking function on the grade between the
+two cells (6 km/h × exp(−3.5 |grade + 0.05|), against flat ground's pace), so a steep descent is slow too, not only a
+climb. A grade over `STEEPEST_GRADE` (4 %, a new pack knob) between neighbouring cells is a wall: the barony walks
+round it or stops. It is one step, used in the grow, the leftovers, the river regrow and the graph between baronies.
+
+**What we saw.** The cells are about 20 km apart, so their grades are gentle: the median step is 0.15 %, 1 in 1,000
+is over 4.4 %, and the steepest on seed 2 is 22 %. Only escarpments and mountain fronts reach the wall, and most of
+them are wilderness no barony holds. Steep steps (over 4 %) inside one barony: seed 2 34 → 16, seed 7 40 → 22.
+Baronies with a spread over 4: seed 2 44 → 38, seed 7 36 → 32, nearly all from Tobler's function (with the wall off,
+the same). River crossings seed 2 59 → 55, seed 7 72 → 73. People cv 0.46, 0.48 unchanged; seed 7's largest barony
+4.0 → 4.3 times the mean.
+
+**What it tells us.** At this grid, the cells average the land, so a jump in elevation shows up only as a few steep
+steps. The wall matters at the mountain fronts; the everyday effect is Tobler's function making hills cost time both
+ways, which keeps baronies rounder about their seats.
+
 ### A river is a toll by its flow: the land beside it goes to the nearer seat
 
 **What changed.** The regrow after the river slice no longer treats every river as a wall, and no longer grows from
