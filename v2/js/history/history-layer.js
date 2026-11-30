@@ -36,6 +36,8 @@ const ICON = {
     rewind: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M12 3v10L3 8z" fill="currentColor"/></svg>',
     play: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 3v10l9-5z" fill="currentColor"/></svg>',
     pause: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor"/></svg>',
+    // (run again: a reload mark flipped, turning back; owner, 2026-11-30)
+    rerun: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><g transform="matrix(-1 0 0 1 16 0)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8a5 5 0 1 1-1.5-3.6"/><path d="M12.5 1.8v3.4H9.1"/></g></svg>',
 };
 // (each realm's flag: its field the realm colour, a second colour and one of NP patterns drawn in it, kept for the
 // realm's life; owner, 2026-11-29: "official flags", more patterns that feel discernible. The shader's histBand draws
@@ -546,7 +548,7 @@ function mountMods() {
         };
     }, () => {});
 }
-function markChoice() { if (ui) { const dirty = JSON.stringify(choice) !== applied; ui.dirty.hidden = !dirty; setText(ui.run, dirty ? 'Run again with these' : 'Run again'); } }
+function markChoice() { if (ui) { const dirty = JSON.stringify(choice) !== applied; ui.dirty.hidden = !dirty; const t = dirty ? 'Run again with these' : 'Run again'; if (ui.run.title !== t) { ui.run.title = t; ui.run.setAttribute('aria-label', t); } } }
 
 // ── the card
 let card = null, ui = null, lastT = 0, speed = 50, keysOn = false;
@@ -644,7 +646,13 @@ function mountCard() {
         <p class="history-card__wait" data-h="wait" hidden>Comes once the planet is finished.</p>
         <div data-h="body">
         <p class="states-card__sub" data-h="status"></p>
-        <button type="button" class="evo-farm-chip history-card__build" data-h="build" aria-pressed="false">Pause simulation</button>
+        <div class="history-card__ctl history-card__sim">
+            <div class="og-seg history-card__transport" role="group" aria-label="The simulation">
+                <button type="button" class="og-seg__opt" data-h="run" aria-label="Run again" title="Run again">${ICON.rerun}</button>
+                <button type="button" class="og-seg__opt" data-h="build" aria-label="Pause simulation" title="Pause simulation">${ICON.pause}</button>
+            </div>
+            <label>History seed <input type="number" data-h="seed" min="0" step="1"></label>
+        </div>
         <div class="history-card__year" data-h="year">—</div>
         <div class="history-card__time">
             <div class="og-seg history-card__transport" role="group" aria-label="Playback">
@@ -682,10 +690,6 @@ function mountCard() {
         <details class="history-card__mods-box"><summary>Modules and features</summary>
             <div data-h="mods"></div></details>
         <p class="history-card__dirty" data-h="dirty" hidden>Changed: run again to see it.</p>
-        <div class="history-card__ctl">
-            <label>History seed <input type="number" data-h="seed" min="0" step="1"></label>
-            <button type="button" class="evo-farm-chip" data-h="run">Run again</button>
-        </div>
         </div>`;
     (host ?? document.body).append(card);
     ui = Object.fromEntries([...card.querySelectorAll('[data-h]')].map(e => [e.dataset.h, e]));
@@ -836,7 +840,8 @@ export function syncHistory(fin, seed, now, g, riverQ = Infinity) {
     ui.names.hidden = !r.cultureOn;
     setText(ui.status, !building && !r.done ? `Simulation paused${r.headM ? ` at ${yearText(r.start + Math.floor(r.headM / 12))}` : ''}` : r.status);
     ui.build.hidden = r.done;
-    setText(ui.build, building ? 'Pause simulation' : 'Resume simulation'); ui.build.setAttribute('aria-pressed', String(!building));
+    const bt = building ? 'Pause simulation' : 'Resume simulation';
+    if (ui.build.title !== bt) { ui.build.title = bt; ui.build.setAttribute('aria-label', bt); ui.build.innerHTML = building ? ICON.pause : ICON.play; }
     if (r.nw) syncNames(r, now);
     if (!r.headMap || !r.fill) return;
     if (seek) {

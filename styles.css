@@ -843,9 +843,13 @@ body:has(#helpBtn) { --bar-help: 64px; }
 /* (the playback pill: back to the start, play, pause, one segmented control with a hairline between the three;
    the one in force raised) */
 .history-card__transport { flex: none; flex-wrap: nowrap; gap: 0; padding: 2px; border-radius: var(--radius-full); }
-.history-card__transport .og-seg__opt { display: inline-flex; align-items: center; justify-content: center; height: 30px; min-width: 44px; padding: 0 var(--space-2); border-radius: var(--radius-full); }
+.history-card__transport .og-seg__opt { display: inline-flex; align-items: center; justify-content: center; height: 24px; min-width: 32px; padding: 0 var(--space-2); border-radius: var(--radius-full); }
+.history-card__transport .og-seg__opt[hidden] { display: none; }
+.history-card__transport svg { width: 12px; height: 12px; }
+/* (the simulation pill: run again and pause or resume the simulation, with the history seed beside it) */
+.history-card__sim { margin: 0 0 6px; }
 .history-card__transport .og-seg__opt + .og-seg__opt { box-shadow: inset var(--line-hair) 0 0 var(--rule); border-top-left-radius: 0; border-bottom-left-radius: 0; }
-.history-card__transport .og-seg__opt:has(+ .og-seg__opt) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.history-card__transport .og-seg__opt:has(+ .og-seg__opt:not([hidden])) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .history-card__transport .og-seg__opt[aria-pressed="true"] { box-shadow: inset var(--line-hair) 0 0 var(--rule), var(--shadow-chip); }
 .history-card__ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 8px; font-weight: 600; color: var(--ink); }
 .history-card__ctl label { display: inline-flex; align-items: center; gap: 6px; }
@@ -928,6 +932,7 @@ body:has(#helpBtn) { --bar-help: 64px; }
     .states-card--low { top: auto; bottom: 128px; }
     .states-card__close { width: 44px; height: 44px; margin: -8px -10px 0 0; }
     .history-card select, .history-card input[type=number], .history-card__track input[type=range], .history-card__ctl input[type=range], .history-card__transport .og-seg__opt, .history-card__colour { min-height: 44px; }
+    .history-card__transport .og-seg__opt { min-width: 44px; }
     .history-card__colour { min-width: 44px; }
     .history-card__chron button { min-height: 44px; }
     .history-card__mod { min-height: 44px; align-items: center; }

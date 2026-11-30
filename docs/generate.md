@@ -630,8 +630,10 @@ years and then barely changes.
     **Play**, the one in force raised; and **Speed**, a dropdown from 1 month a second to 50 years a second (50 at first).
     While the card is on screen, **Space** plays or pauses, and **Left** and **Right** step the playhead a year back or
     forward (ten with **Shift**), pausing it; not while typing in a field or with a control focused.
-  - **Pause simulation** holds the simulation itself (the pill only holds the playback): nothing more is worked out
-    until **Resume simulation**. It stays held for a new planet too, until resumed or **Run again**; it hides once the run is done.
+  - The simulation pill, at the top under the status: **Run again** (a reload mark flipped: the same planet with the
+    history seed beside it) and **Pause simulation**, which holds the simulation itself (the playback pill only holds the
+    playback): nothing more is worked out until **Resume simulation** (play's mark). It stays held for a new planet too,
+    until resumed or Run again; it hides once the run is done. **History seed** sits beside the pill.
   - **The scrub bar**: any month already simulated; the playhead never runs past the simulation. Its track is
     filled up to the playhead, then tinted as far as the history is built, so it shows how far the worker has got.
   - **The year and the census** (the census in the Info foldout, closed by default): free realms, vassals, baronies held, the biggest realm, people, and everyone killed
@@ -682,10 +684,9 @@ years and then barely changes.
     drift, pull (and across a border), split distance and size, the court's weight, a new ruler's chance to take up
     the realm's culture, and its weights on mood, homage and reach.
     They start as
-    the pack sets them (`pack.tsv`); a change shows "Changed: run again to see it" and applies on **Run again with
-    these**. A module off greys its features, and a module or feature off greys its settings. The modules not built
+    the pack sets them (`pack.tsv`); a change shows "Changed: run again to see it" and applies on **Run again** (its tip
+    then reads "Run again with these"). A module off greys its features, and a module or feature off greys its settings. The modules not built
     yet are listed below.
-  - **History seed** and **Run again**: the same planet with another history.
 - **The hover** (the world readout's first lines while the history shows, at the month drawn; a tap on a phone):
   the barony's name and its first settlers; its realm, with "vassal of" its liege and the top realm; its people: first
   how many (to two figures, as the film last showed them: it shows a barony's count again when it moves by a tenth),
