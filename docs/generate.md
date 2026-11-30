@@ -576,7 +576,9 @@ years and then barely changes.
   page; the baronies are cut and the history run in a worker (`v2/js/history/history-worker.js`), so the page stays
   live. A new planet stops it. The same planet and history seed always give the same history. While the planet is still
   being finished the History card shows all its foldouts; only the simulation and playback controls wait, behind
-  "Waiting for the world to finish".
+  "Waiting for the world to finish". The baronies and the history are kept in this browser as it runs, so a reload goes
+  on from where it had got to (within 15 s), unless the land, the pack or the history's code changed
+  ([world cache](world-cache.md#the-history)); **Run again** starts afresh.
 - **The map**: each free realm and all its vassals in one of ten colours (the eight categorical colours and two more, `realm-9` orchid and `realm-10` indigo), laid over whichever view is
   shown (Terrain, Satellite, Köppen…), so the globe, every map projection and zoom show it. The globe's shader draws it
   (`v2/js/app/history-glsl.js`), so every zoomed-in tile shows the same year, and borders run smooth at any zoom. Dark lines are where free realms meet (or a

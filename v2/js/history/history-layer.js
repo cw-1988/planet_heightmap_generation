@@ -22,7 +22,8 @@ import { makeNames } from './names.js';
 import { words } from './chronicle.js';
 import { namesAtlas, SIDE } from './history-names-atlas.js';
 import { TALLY_KINDS, SIZES, DEPTHS, ROW } from './tally.js';
-import { liveView } from '../../../js/live-hooks.js';
+import { liveView, liveBusy } from '../../../js/live-hooks.js';
+import { OFF as KEEP_OFF } from '../save/world-cache.js';
 
 /** The switch: off at first on every visit (a history is minutes of work in the background, not to start unasked). */
 export const historyOverlay = { on: false };
@@ -93,9 +94,13 @@ let globe = null;
 let building = true;
 // (the history's first steps, reading the land and cutting it into baronies, show in the page's build card when it
 // has one, js/build-progress.js via js/main.js, not in the History card; owner, 2026-11-30)
+// (own: the step under way's own share, 0 … 1, or null: words alone)
 let prepHook = null;
 export function onHistoryPrep(fn) { prepHook = fn; }
-const prep = (r, t, share = 0) => { r.prep = t; prepHook?.(t, share); };
+const prep = (r, t, share = 0, own = null) => { r.prep = t; prepHook?.(t, share, own); };
+// (dev only: a live reload waits while the land is cut into baronies; once cut they are kept, history-keep.js, and the
+// history after them is kept as it runs, so a reload goes on from there)
+liveBusy(() => !!run?.prep);
 function stop() { if (run?.prep) prepHook?.(null); run?.worker?.terminate(); run?.nw?.terminate(); if (run?.sent) globe?.setHistoryGrid(null); if (run?.namesSent) globe?.setHistoryNames(null); run = null; }
 function append(list, a, add = 0) {
     if (list.n + a.length > list.a.length) { const A = new Int32Array(Math.max(list.a.length * 2, list.n + a.length)); A.set(list.a.subarray(0, list.n)); list.a = A; }
@@ -104,7 +109,8 @@ function append(list, a, add = 0) {
 }
 const cloneMap = M => ({ holder: M.holder.slice(), liege: M.liege.slice(), cult: M.cult.slice(), mood: M.mood.slice(), pop: M.pop.slice(), n: M.n });
 
-async function start(fin, seed, riverQ) {
+// (fresh: Run again — the history simulated anew, not gone on from where a kept one got to)
+async function start(fin, seed, riverQ, fresh = false) {
     stop();
     const r = run = {
         fin, seed, riverQ, gridRows: 0, worker: null, B: null, w: 0, h: 0, film: { off: new List(1 << 14), data: new List(1 << 16) }, chron: new List(1 << 14),
@@ -134,7 +140,7 @@ async function start(fin, seed, riverQ) {
     r.worker = new Worker(new URL('./history-worker.js', import.meta.url), { type: 'module' });
     r.worker.onmessage = ({ data: d }) => {
         if (run !== r) return;
-        if (d.type === 'prep') prep(r, `${d.text}…`, d.share);
+        if (d.type === 'prep') prep(r, `${d.text}…`, d.share, d.own ?? null);
         else if (d.type === 'baronies') {
             r.B = d; r.began = performance.now(); prep(r, null);
             // (the peoples' names' own worker, given the baronies' grid once)
@@ -153,7 +159,7 @@ async function start(fin, seed, riverQ) {
         else if (d.type === 'done') { r.done = true; r.status = `Done: ${yearText(r.start + Math.floor(r.months / 12) - 1)} reached in ${fmt.format(Math.round((performance.now() - r.began) / 1000))} s`; }
     };
     r.worker.onerror = e => { if (run === r) { r.status = `The history stopped: ${e.message}`; if (r.prep) prep(r, null); } };
-    r.worker.postMessage({ L, pack, seed, paused: !building });
+    r.worker.postMessage({ L, pack, seed, paused: !building, keep: !KEEP_OFF, fresh });
 }
 function onYear(r, d) {
     if (!r.headMap) {
@@ -173,6 +179,7 @@ function onYear(r, d) {
     append(r.film.data, d.frames);
     append(r.chron, d.chronicle);
     if (d.cultures) append(r.cults, d.cultures);
+    if (d.past) for (const y of d.past) r.people.push(y);   // (a kept history gone on from: each year's count before)
     r.people.push({ m: d.m, people: d.people, dead: d.dead, tally: d.tally });
     while (r.headM < d.m) {
         const to = Math.min(d.m, (Math.floor(r.headM / CHECK) + 1) * CHECK);
@@ -776,7 +783,7 @@ function mountCard() {
     };
     ui.realm.oninput = () => { const v = ui.realm.value.trim(); pickRealm = v === '' ? -1 : Number(v) | 0; refilter(); };
     mountMods();
-    ui.run.onclick = () => { if (run?.fin) { building = true; start(run.fin, Number(ui.seed.value) | 0); } };
+    ui.run.onclick = () => { if (run?.fin) { building = true; start(run.fin, Number(ui.seed.value) | 0, run.riverQ, true); } };
     ui.build.onclick = () => { building = !building; run?.worker?.postMessage({ type: building ? 'resume' : 'pause' }); };
 }
 const setText = (el, t) => { if (el.textContent !== t) el.textContent = t; };

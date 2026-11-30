@@ -22,7 +22,10 @@ removed on 2026-11-30.)
   along the rivers, weighing the ground, growing the baronies, handing out the land left over, moving the borders onto
   the rivers, tidying the corners, counting each barony, drawing them), each given its share of the cut from its time
   on an Earth-sized land (`PREP` in `v2/js/history/history-worker.js`); the card goes once the baronies are cut and the film begins (owner,
-  2026-11-30: that line belonged with the other loading words, not in the History card).
+  2026-11-30: that line belonged with the other loading words, not in the History card). The three long steps
+  (growing the baronies, moving the borders onto the rivers, tidying the corners) also show their own thin bar and %,
+  as the finish's stages do; the others are words alone. A land cut before in this browser skips all of it (the
+  [world cache](world-cache.md#the-history)).
 
 The legend card moves up while it shows; on a phone it spans the bottom.
 

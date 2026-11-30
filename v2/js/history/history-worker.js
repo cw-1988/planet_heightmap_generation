@@ -10,11 +10,21 @@
 // The start message may say paused: true; later messages { type: 'pause' } and { type: 'resume' } hold the run between
 // years and let it go on (it works in slices of about 50 ms, reading its messages between them). Phase 1 runs on one worker:
 // decide-then-join is in place for more (tick.js), the split comes later.
+// With keep: true (and the land, L) the history is kept in this browser as it runs (history-keep.js, docs/world-cache.md):
+// a kept cut of the same land and pack is used instead of cutting again, and a kept run of the same seed goes on from
+// its last checkpoint (every KEEP_MS, each keeping only what was added since the last), its first 'year' message carrying
+// everything to there (months 0 … m, past: each year's count before the last). fresh: true (Run again) forgets the kept
+// run and starts anew, the cut still kept.
 
 import { beginHistory, stateHash } from './run.js';
 import { cutBaronies } from './baronies.js';
 import { semiCells, semiTexture } from './semi-cells.js';
 import { makeTally, tallyNew } from './tally.js';
+import { snapshot } from './state.js';
+import { historyId, findHistory, keepCut, keepRun, dropRun } from './history-keep.js';
+
+// (how often the run is kept as it goes, wall-clock: a reload loses at most this much)
+const KEEP_MS = 15000;
 
 const slim = k => (k.bar.people ? { m: k.m, Rn: k.Rn, R: { liege: k.R.liege, seat: k.R.seat }, bar: { holder: k.bar.holder, cult: k.bar.cult, mood: k.bar.mood, pop: k.bar.pop } } : k);
 
@@ -39,44 +49,76 @@ const PREP = {
     corners: [0.64, 'Tidying the corners'], sums: [0.97, 'Counting each barony'], grid: [0.99, 'Drawing the baronies'], end: [1, ''],
 };
 const NEXT = { rivers: 'ground', ground: 'grow', grow: 'leftover', leftover: 'banks', banks: 'corners', corners: 'sums', sums: 'grid', grid: 'end' };
+// (own: the step's own share, 0 … 1, for the card's thin bar and its %; only the steps that say how far along they are
+// have one — growing the baronies, moving the borders onto the rivers, tidying the corners — the rest are words alone)
+const INNER = new Set(['grow', 'banks', 'corners']);
 const tellPrep = (k, own = 0) => {
     const [a, text] = PREP[k], b = PREP[NEXT[k]][0];
-    self.postMessage({ type: 'prep', share: a + (b - a) * own, text });
+    self.postMessage({ type: 'prep', share: a + (b - a) * own, own: INNER.has(k) ? own : null, text });
 };
 
-async function go({ B, L, pack, seed }) {
-    if (!B) {
+async function go({ B, L, pack, seed, keep, fresh }) {
+    let id = null, kept = null;
+    if (keep && L && typeof indexedDB !== 'undefined') {
+        try { id = await historyId(L, pack, seed); kept = await findHistory(id); } catch (err) { console.warn('[history cache] off for this run', err); id = null; }
+        if (id && fresh) { await dropRun(id); if (kept) kept.run = null; }
+        if (kept?.cut || kept?.run) console.info(`[history cache] ${kept.cut ? `the baronies kept ${new Date(kept.cut.savedAt).toLocaleString()}` : 'the baronies cut again'}${kept.run ? `, the history to month ${kept.run.snap.m}` : ''}: going on from there`);
+    }
+    if (kept?.cut) { B = kept.cut.B; self.postMessage({ type: 'baronies', ...kept.cut.view }); }
+    else if (!B) {
         tellPrep('rivers');
         L.semi = semiCells(L.riverXY ?? new Float32Array(0), L.w, L.h);
         B = cutBaronies(L, pack.knobs, tellPrep);
         tellPrep('grid');
         const T = semiTexture(L.semi, B.nodeOwner, L.land);
-        self.postMessage({ type: 'baronies', n: B.n, owner: B.owner, lat: B.lat, lon: B.lon, graph: { off: B.graph.off, to: B.graph.to, days: B.graph.days }, grid: T.data, gridRows: T.rows }, [T.data.buffer]);
+        const view = { n: B.n, owner: B.owner, lat: B.lat, lon: B.lon, graph: { off: B.graph.off, to: B.graph.to, days: B.graph.days }, grid: T.data, gridRows: T.rows };
+        if (id) keepCut(id, B, { ...view, grid: T.data.slice() });
+        self.postMessage({ type: 'baronies', ...view }, [T.data.buffer]);
     }
-    let fromM = 0, fromC = 0, fromK = 0, fromP = 0;
-    const tally = makeTally();
-    const send = (st, film, keys) => {
+    const R = kept?.run ?? null;
+    let fromM = 0, fromC = 0, fromK = 0, fromP = 0, tallyC = R ? R.snap.chronicle.length : 0, lastKeep = performance.now();
+    const tally = R ? Int32Array.from(R.tally) : makeTally(), years = R ? R.years.slice() : [];
+    // (each checkpoint keeps the state and what was added since the last kept part: `at` is how far the kept parts reach)
+    const at = R ? { off: R.film.off.length, data: R.film.data.length, keys: R.keys.length, years: R.years.length, part: R.parts } : { off: 0, data: 0, keys: 0, years: 0, part: 0 };
+    let keeping = null;
+    const checkpoint = (st, film, keys) => {
+        if (keeping) return keeping;
+        lastKeep = performance.now();
+        const n = { off: film.off.n, data: film.data.n, keys: keys.length, years: years.length, part: at.part + 1 };
+        const part = { off: film.off.a.slice(at.off, n.off), data: film.data.a.slice(at.data, n.data), keys: keys.slice(at.keys, n.keys), years: years.slice(at.years, n.years) };
+        return (keeping = keepRun(id, { snap: snapshot(st), dead: st.dead, tally: tally.slice() }, part, at.part)
+            .then(ok => { if (ok) Object.assign(at, n); keeping = null; }));
+    };
+    // (resumed: the first message is everything kept, no year stepped; its count the last kept, the ones before as past)
+    const send = (st, film, keys, resumed = false) => {
         const base = film.off.a[fromM];
-        let people = 0;
-        for (let b = 0; b < st.n; b++) people += st.bar.people[b];
-        tallyNew(st, tally, fromC);
+        if (!resumed) {
+            let people = 0;
+            for (let b = 0; b < st.n; b++) people += st.bar.people[b];
+            tallyNew(st, tally, tallyC);
+            years.push({ m: st.m, people, dead: st.dead, tally: tally.slice() });
+        }
+        const y = years[years.length - 1];
         self.postMessage({
-            type: 'year', from: fromM, m: st.m, people, dead: st.dead, tally: tally.slice(),
+            type: 'year', from: fromM, m: st.m, people: y.people, dead: y.dead, tally: y.tally, past: resumed ? years.slice(0, -1) : undefined,
             offsets: film.off.a.slice(fromM, st.m).map(o => o - base),
             frames: film.data.a.slice(base, film.data.n),
             chronicle: st.chronicle.a.slice(fromC, st.chronicle.n),
             cultures: st.cultures.a.slice(fromP, st.cultures.n),
             keys: keys.slice(fromK).map((k, i) => (keys[fromK + i] = slim(k))),
         });
-        fromM = st.m; fromC = st.chronicle.n; fromK = keys.length; fromP = st.cultures.n;
+        fromM = st.m; fromC = st.chronicle.n; fromK = keys.length; fromP = st.cultures.n; tallyC = st.chronicle.n;
+        if (id && !resumed && performance.now() - lastKeep > KEEP_MS) checkpoint(st, film, keys);
     };
-    while (paused) await hold();
-    const h = beginHistory(B, pack, { seed, onYear: send });
+    if (!R) while (paused) await hold();
+    const h = beginHistory(B, pack, { seed, onYear: send, resume: R });
+    if (R) { send(h.st, h.film, h.keys, true); while (paused) await hold(); }
     for (let t = performance.now(); !h.done();) {
         h.year();
         if (performance.now() - t > 50) { await breathe(); while (paused) await hold(); t = performance.now(); }
     }
     const { st, film, keys } = h;
     if (fromM < st.m) send(st, film, keys);
+    if (id && st.m !== R?.snap.m) { await keeping; await checkpoint(st, film, keys); }
     self.postMessage({ type: 'done', m: st.m, hash: stateHash(st) });
 }

@@ -44,9 +44,10 @@ export function buildProgress(steps = 2) {
          *  kept for when it comes back): how far along (0 … 1) and what it is doing. */
         states(share, text) { show(`Step 3 of ${steps} · Drawing the regions`, share, text); },
         /** The realms' history getting ready (the Civilization tab: reading the land, cutting it into baronies), its
-         *  words and how far along (0 … 1); null: ready, the card goes (if it still shows the history). */
-        history(text, share = 0) {
-            if (text) show('Starting the history', share, text, 'history');
+         *  words, how far along (0 … 1) and the step's own share (0 … 1: the thin bar and its %; null: none); text
+         *  null: ready, the card goes (if it still shows the history). */
+        history(text, share = 0, own = null) {
+            if (text) show('Starting the history', share, text, 'history', own);
             else if (el.dataset.kind === 'history') { clearTimeout(timer); el.hidden = true; }
         },
         /** The finish's fine detail drawn: zooming in now adds it. */

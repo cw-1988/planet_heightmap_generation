@@ -81,6 +81,28 @@ a rebuild, never a wrong world passed off as today's.
 - Data fetched at run time from a path built in code (not a quoted relative path) is outside the fingerprint. The
   history and finish workers load none today.
 
+## The history
+
+Generate's Civilization tab keeps its empire history in this browser too, in its own database (`orogen-history`;
+`v2/js/history/history-keep.js`, run on the history's worker), so a reload (a live reload above all) goes on from where
+the history had got to instead of cutting the land and simulating from the first year again. The owner, 2026-11-30:
+"is it possible to also save the progress of the civilization history so that hot reloading doesnt constantly restart
+it?"
+
+- **What:** for the last two lands, the cut (the baronies, as the worker and the page use them) and the run: its head,
+  the sim's whole state at the last checkpoint, and its parts, each what one checkpoint added since the one before
+  (the film's months, the slim keyframes, each year's count). A checkpoint writes the state and its part, not the whole
+  history again (by 2,800 years that would be ~130 MB every time); head and part go in one transaction.
+- **When:** the cut once it is made; the run every 15 s of simulating (`KEEP_MS`) and at its end. A reload loses at
+  most those 15 s.
+- **Found by:** the land's fingerprint (every array on it, its rivers too), the pack's (its overrides too) and the
+  history's code (every module reachable from `history-worker.js`, walked as `codePrint` walks a page's); the run adds
+  the history seed. Change any and the history starts again. A change to the page's own code (the card, the drawing)
+  goes on from where it was. A run kept without its cut is gone on from once the land is cut again.
+- **Run again** forgets the land's run and simulates afresh; the cut stays kept. `?cache=0` turns this off too.
+- `node v2/tools/check-history.mjs` checks that a history gone on from a checkpoint ends as the straight run does, its
+  film too.
+
 ## Generate
 
 Generate keeps its finished worlds the same way, in its own database (`orogen-generate-worlds`), so its worlds and

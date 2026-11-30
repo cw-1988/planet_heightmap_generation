@@ -14,7 +14,7 @@ import { generateWorld } from './lib/generate-world.mjs';
 import { landOf } from '../js/history/land.js';
 import { cutBaronies } from '../js/history/baronies.js';
 import { loadPack, withOverrides } from '../js/history/pack.js';
-import { runHistory, replayTo, step } from '../js/history/run.js';
+import { runHistory, replayTo, step, beginHistory } from '../js/history/run.js';
 import { makeState, snapshot, stateHash } from '../js/history/state.js';
 import { seedPeoples } from '../js/history/seed-peoples.js';
 import { plan } from '../js/history/tick.js';
@@ -44,6 +44,18 @@ seedPeoples(st);
 while (st.m < mid) step(st, phases, ctx, null);
 const key = snapshot(st);
 if (stateHash(replayTo(B, pack, seed, key, months)) !== h) bad.push('the run from a keyframe on differs from the straight run');
+
+// a kept history gone on from (history-keep.js: its state, film and keyframes at a checkpoint): the same hash and film
+{
+    const a = beginHistory(B, pack, { seed, months, now: () => 0 });
+    while (a.st.m < mid) a.year();
+    const kept = { snap: snapshot(a.st), dead: a.st.dead, film: { off: a.film.off.a.slice(0, a.film.off.n), data: a.film.data.a.slice(0, a.film.data.n) }, keys: a.keys.slice() };
+    const b = beginHistory(B, pack, { seed, months, resume: kept, now: () => 0 });
+    while (!b.done()) b.year();
+    if (stateHash(b.st) !== h) bad.push('the history gone on from a kept checkpoint differs from the straight run');
+    const fa = base.film, fb = b.film;
+    if (fa.off.n !== fb.off.n || fa.data.n !== fb.data.n || fa.data.a.subarray(0, fa.data.n).some((v, i) => v !== fb.data.a[i])) bad.push('the film of a history gone on from a kept checkpoint differs from the straight run\'s');
+}
 
 // the film, from the first keyframe to the end
 const played = playTo(base.film, mapOf(base.keys[0]), base.keys[0].m, months), last = mapOf(snapshot(base.st));

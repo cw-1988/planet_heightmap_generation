@@ -23,8 +23,16 @@ export function beginHistory(B, pack, opts = {}) {
     const ctx = { reverse: !!opts.reverse };
     const phases = plan(pack), film = makeFilm(), keys = [];
     const now = opts.now || (() => performance.now()), every = 1000 * st.K.KEY_SECONDS;
-    seedPeoples(st);
-    keys.push(snapshot(st));
+    if (opts.resume) {
+        // (on from a kept checkpoint, history-keep.js: its state, its film to there and its keyframes so far)
+        const R = opts.resume, put = (l, a) => { l.a = new Int32Array(Math.max(l.a.length, a.length * 2)); l.a.set(a); l.n = a.length; };
+        restore(st, R.snap); st.dead = R.dead ?? 0;
+        put(film.off, R.film.off); put(film.data, R.film.data);
+        keys.push(...R.keys);
+    } else {
+        seedPeoples(st);
+        keys.push(snapshot(st));
+    }
     let last = now();
     const months = Math.min(opts.months ?? st.months, st.months);
     const done = () => st.m >= months;
