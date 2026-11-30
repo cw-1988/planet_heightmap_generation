@@ -42,6 +42,8 @@ knob	RIVER_FORD_Q	10	3	30	largest river (m³/s) a barony's people cross freely, 
 knob	RIVER_MIN_DAYS	3	1	5	least days crossing a drawn river costs a barony's reach, so a border near one keeps to it
 knob	RIVER_DAYS	2	0.5	4	days a river crossing costs a barony's reach for each tenfold of its flow above RIVER_FORD_Q (ferries, bridges a lord keeps), when more than RIVER_MIN_DAYS
 knob	STEEPEST_GRADE	4	2	10	steepest grade (%) between two neighbouring cells, about 20 km apart, a barony climbs or descends straight; steeper (an escarpment, a mountain front) it only walks round
+knob	ROUGH	0.6	0.2	1.2	the ground the map does not show (woods, marsh, broken ground): travel cost × exp(±ROUGH) at its widest, a fractal noise, so barony borders wander as real ones do
+knob	ROUGH_KM	80	40	200	widest wavelength (km) of that rough ground, in three octaves down from it
 knob	SEA_HOP_KM	60	30	120	longest open-water hop before seafaring
 knob	SEA_KM	30	20	60	km a day by boat
 knob	PEOPLE_GAP_DAYS	40	25	60	travel days between seeded peoples

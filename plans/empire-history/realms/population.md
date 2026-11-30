@@ -117,6 +117,9 @@ once, before the run:
         // escarpment, a mountain front) is a wall, walked round, never climbed straight. The same step everywhere the
         // cut measures travel (the leftovers, the river regrow, the graph between baronies). Owner, 2026-11-30: "a
         // certain jump of elevation should be inaccesible to a zone unless it is able to walk around that jump"
+        // and times exp(ROUGH × a fractal noise, -1…1) on the sphere: the ground the map does not show (woods, marsh,
+        // broken ground), three octaves down from ROUGH_KM (80 km), ROUGH 0.6, so smooth ground does not grow
+        // octagons and rectangles on the grid. Owner, 2026-11-30: "have you ever seen a SQUARE or rectangular barony zone?"
         // the States regions' grow (states-view.js regionsOf): crests carry a toll, so borders run along them;
         // the rivers are ignored here
     leftovers: each unheld cell to the nearest barony within BARONY_MAX_DAYS of its land by plain travel time

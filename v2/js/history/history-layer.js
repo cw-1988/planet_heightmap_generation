@@ -544,12 +544,33 @@ function mountMods() {
 function markChoice() { if (ui) { const dirty = JSON.stringify(choice) !== applied; ui.dirty.hidden = !dirty; setText(ui.run, dirty ? 'Run again with these' : 'Run again'); } }
 
 // ── the card
-let card = null, ui = null, lastT = 0, speed = 50;
+let card = null, ui = null, lastT = 0, speed = 50, keysOn = false;
 // (the Layers choice: the patterns on (the peoples with the culture module, else the flags) or none, a cell's size in km,
 // the share of each cell in the pattern; live, mid-run. The shader's mode: 0 none, 1 flags, 2 cultures)
-// (lineRGB: the lines' one colour, sRGB 0…1, the ink until one is picked; lineOp their opacity, 1 the usual strengths)
-const stripeLook = { on: true, km: 40, duty: 0.34, realmPx: 1.5, peoplePx: 1.5, baronyPx: 0, lineRGB: null, lineOp: 1, alpha: 1 };
-const sendStripes = () => { globe?.setHistoryStripes(stripeLook.on ? (run?.cultureOn ? 2 : 1) : 0, stripeLook.km, stripeLook.duty); globe?.setHistoryLines?.(stripeLook.realmPx, stripeLook.peoplePx, stripeLook.baronyPx); globe?.setHistoryOpacity?.(stripeLook.alpha); const c = stripeLook.lineRGB ?? (INK && INK.map(v => v / 255)); if (c) globe?.setHistoryLineColour?.(c, stripeLook.lineOp); };
+// (lines: each kind of line's own width in px, opacity and colour, sRGB 0…1, the ink until one is picked; R the realms',
+// P the peoples', B the baronies'; owner, 2026-11-30: "one for width and the other for opacity, and also add a color
+// picker, and each one of them (barony, people, realm) should be its own foldout")
+const LINE_KINDS = [
+    { k: 'R', name: 'Realm lines', px: 3.5, max: 6, op: 0.85, what: 'the lines between realms' },
+    { k: 'P', name: 'People lines', px: 1.5, max: 10, op: 0.9, what: 'the line round each people' },
+    { k: 'B', name: 'Barony lines', px: 0, max: 4, op: 0.7, what: 'the lines between baronies' },
+];
+const stripeLook = { on: true, km: 40, duty: 0.34, alpha: 1, lines: Object.fromEntries(LINE_KINDS.map(d => [d.k, { px: d.px, op: d.op, rgb: null }])) };
+const sendStripes = () => {
+    const L = stripeLook.lines;
+    globe?.setHistoryStripes(stripeLook.on ? (run?.cultureOn ? 2 : 1) : 0, stripeLook.km, stripeLook.duty);
+    globe?.setHistoryLines?.(L.R.px, L.P.px, L.B.px); globe?.setHistoryOpacity?.(stripeLook.alpha);
+    for (const k in L) { const c = L[k].rgb ?? (INK && INK.map(v => v / 255)); if (c) globe?.setHistoryLineColour?.(k, c, L[k].op); }
+};
+const lineFoldout = d => `<details class="history-card__lines" data-h="line${d.k}"><summary>${d.name}</summary>
+                <div class="history-card__ctl">
+                    <label>Width <input type="range" data-h="px${d.k}" min="0" max="${d.max}" step="0.25" value="${d.px}" aria-label="The width of ${d.what}, px; 0 draws none"></label>
+                    <label>Opacity <input type="range" data-h="op${d.k}" min="0" max="1" step="0.05" value="${d.op}" aria-label="How strongly ${d.what} are drawn"></label>
+                </div>
+                <div class="history-card__ctl">
+                    <label>Colour <input type="color" class="history-card__colour" data-h="col${d.k}" aria-label="The colour of ${d.what}"></label>
+                    <button type="button" class="evo-farm-chip" data-h="ink${d.k}">Ink</button>
+                </div></details>`;
 const hexOf = rgb => '#' + rgb.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
 const layerName = () => (run?.cultureOn ? 'Cultures' : 'Flags');
 // (Generate: in the panel's Civilization tab, #panelCiv — js/side-tabs.js — always there, its timeline once the overlay
@@ -600,18 +621,7 @@ function mountCard() {
                 <label>Size <input type="range" data-h="stripeKm" min="10" max="300" step="10" value="40" aria-label="The pattern's size, km"></label>
                 <label>Weight <input type="range" data-h="stripeDuty" min="0.15" max="0.6" step="0.05" value="0.34" aria-label="How much of the land the pattern covers"></label>
             </div>
-            <div class="history-card__ctl" data-h="lineCtl">
-                <label>Realm lines <input type="range" data-h="realmPx" min="0" max="4" step="0.25" value="1.5" aria-label="The width of the lines between realms within a people, px"></label>
-                <label>People lines <input type="range" data-h="peoplePx" min="0" max="10" step="0.5" value="1.5" aria-label="The width of the line round each people, px"></label>
-            </div>
-            <div class="history-card__ctl">
-                <label>Barony lines <input type="range" data-h="baronyPx" min="0" max="4" step="0.25" value="0" aria-label="The width of the lines between baronies, px; 0 draws none"></label>
-            </div>
-            <div class="history-card__ctl">
-                <label>Line colour <input type="color" class="history-card__colour" data-h="lineCol" aria-label="The colour of every line between realms and peoples"></label>
-                <label>Line opacity <input type="range" data-h="lineOp" min="0" max="1" step="0.05" value="1" aria-label="How strongly the lines are drawn"></label>
-                <button type="button" class="evo-farm-chip" data-h="lineReset">Ink</button>
-            </div>
+            ${LINE_KINDS.map(lineFoldout).join('')}
             <div class="evo-farm-chips" role="group" aria-label="What is drawn over the realms">
                 <button type="button" class="evo-farm-chip on" data-h="names" aria-pressed="true">People names</button>
             </div></details>
@@ -638,6 +648,23 @@ function mountCard() {
     ui.pause.onclick = () => { if (run) run.playing = false; };
     ui.rewind.onclick = () => { if (run && run.playhead > 0) { run.playing = true; run.back = true; } };
     ui.speed.onchange = () => { speed = Number(ui.speed.value); };
+    // (the keys while the history is on screen (owner, 2026-11-30: "space should act as a pause play button, while left
+    // and right should do a step back or forward in time"): Space plays or pauses, Left and Right step a year, with
+    // Shift ten; caught before the tectonic timeline's own Space, never while typing or on a focused control)
+    if (!keysOn) {
+        keysOn = true;
+        addEventListener('keydown', e => {
+            if (!run || !card?.isConnected || ui.body.hidden || !card.getClientRects().length || e.ctrlKey || e.metaKey || e.altKey) return;
+            if (e.target.closest?.('input, select, textarea, button, summary, [contenteditable]')) return;
+            if (e.code === 'Space') {
+                if (run.playing) run.playing = false; else ui.play.click();
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                const step = (e.shiftKey ? 120 : 12) * (e.key === 'ArrowLeft' ? -1 : 1);
+                run.playing = false; run.playhead = Math.max(0, Math.min(run.headM, Math.floor(run.playhead) + step));
+            } else return;
+            e.preventDefault(); e.stopImmediatePropagation();
+        }, true);
+    }
     ui.layers.onclick = e => {
         const b = e.target.closest('button[data-l]');
         if (!b) return;
@@ -648,12 +675,13 @@ function mountCard() {
     ui.alpha.oninput = () => { stripeLook.alpha = Number(ui.alpha.value); sendStripes(); };
     ui.stripeKm.oninput = () => { stripeLook.km = Number(ui.stripeKm.value); sendStripes(); };
     ui.stripeDuty.oninput = () => { stripeLook.duty = Number(ui.stripeDuty.value); sendStripes(); };
-    ui.lineCol.oninput = () => { const h = ui.lineCol.value; stripeLook.lineRGB = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255); sendStripes(); };
-    ui.realmPx.oninput = () => { stripeLook.realmPx = Number(ui.realmPx.value); sendStripes(); };
-    ui.peoplePx.oninput = () => { stripeLook.peoplePx = Number(ui.peoplePx.value); sendStripes(); };
-    ui.baronyPx.oninput = () => { stripeLook.baronyPx = Number(ui.baronyPx.value); sendStripes(); };
-    ui.lineOp.oninput = () => { stripeLook.lineOp = Number(ui.lineOp.value); sendStripes(); };
-    ui.lineReset.onclick = () => { stripeLook.lineRGB = null; if (INK) ui.lineCol.value = hexOf(INK); sendStripes(); };
+    for (const { k } of LINE_KINDS) {
+        const L = stripeLook.lines[k], col = ui['col' + k];
+        ui['px' + k].oninput = e => { L.px = Number(e.target.value); sendStripes(); };
+        ui['op' + k].oninput = e => { L.op = Number(e.target.value); sendStripes(); };
+        col.oninput = () => { L.rgb = [1, 3, 5].map(i => parseInt(col.value.slice(i, i + 2), 16) / 255); sendStripes(); };
+        ui['ink' + k].onclick = () => { L.rgb = null; if (INK) col.value = hexOf(INK); sendStripes(); };
+    }
     ui.names.onclick = () => { namesOn = !namesOn; ui.names.classList.toggle('on', namesOn); ui.names.setAttribute('aria-pressed', String(namesOn)); };
     ui.scrub.oninput = () => { if (run) { run.playhead = Math.min(run.headM, Number(ui.scrub.value)); run.playing = false; } };
     ui.chron.onclick = e => {
@@ -729,12 +757,12 @@ export function syncHistory(fin, seed, now, g, riverQ = Infinity) {
     else { ui.off.hidden = historyOverlay.on; ui.wait.hidden = !historyOverlay.on || !!fin; ui.body.hidden = !on; }
     const dt = lastT ? Math.min(0.1, (now - lastT) / 1000) : 0; lastT = now;
     globe.setHistoryShown(on && !!run?.sent, INK && INK.map(v => v / 255));
-    if (INK && !ui.lineCol.dataset.set) { ui.lineCol.dataset.set = '1'; ui.lineCol.value = hexOf(INK); sendStripes(); }
+    if (INK && !ui.colR.dataset.set) { for (const { k } of LINE_KINDS) { ui['col' + k].dataset.set = '1'; ui['col' + k].value = hexOf(INK); } sendStripes(); }
     if (!on) return;
     if (!run) { start(fin, seed >>> 0, riverQ); ui.seed.value = String(seed >>> 0); }
     const r = run;
     setText(ui.layers.firstElementChild, layerName());
-    ui.lineCtl.hidden = !(r.cultureOn && stripeLook.on);
+    ui.lineP.hidden = !(r.cultureOn && stripeLook.on);
     ui.names.hidden = !r.cultureOn;
     setText(ui.note, r.cultureOn ? NOTE_CULTURES : NOTE_FLAGS);
     setText(ui.status, !building && !r.done ? `Simulation paused${r.headM ? ` at ${yearText(r.start + Math.floor(r.headM / 12))}` : ''}` : r.status);

@@ -893,6 +893,10 @@ body:has(#helpBtn) { --bar-help: 64px; }
 .history-card__knobs--feature { margin-left: calc(var(--space-5) + 13px + var(--space-2)); }
 .history-card__knobs summary { cursor: pointer; font: 500 12px/1.4 var(--font-ui); color: var(--muted); padding: 2px 0; }
 .history-card__knobs summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* each kind of line's foldout in the Layers box: its width, opacity and colour */
+.history-card__lines { margin: 0 0 var(--space-2); }
+.history-card__lines summary { cursor: pointer; font: 500 12px/1.4 var(--font-ui); color: var(--muted); padding: 2px 0; }
+.history-card__lines summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .history-card__knob { display: grid; grid-template-columns: 1fr 4.5em; align-items: center; column-gap: var(--space-2); margin: var(--space-1) 0; font: 400 12.5px/1.35 var(--font-text); color: var(--muted); }
 .history-card__knob span { grid-column: 1 / -1; }
 .history-card__knob input { width: 100%; margin: 0; accent-color: var(--accent); }
@@ -928,7 +932,7 @@ body:has(#helpBtn) { --bar-help: 64px; }
     .history-card__chron button { min-height: 44px; }
     .history-card__mod { min-height: 44px; align-items: center; }
     .history-card__mods-box summary { min-height: 44px; display: flex; align-items: center; }
-    .history-card__knobs summary { min-height: 44px; display: flex; align-items: center; }
+    .history-card__knobs summary, .history-card__lines summary { min-height: 44px; display: flex; align-items: center; }
     .history-card__knob input { min-height: 44px; }
     .history-card__chron { max-height: 160px; }
     /* the Food row's views: in the layer list too (as the Geology row's, below); its legend's chips and choices 44 px */

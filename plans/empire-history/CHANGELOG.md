@@ -11,6 +11,25 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-30
 
+### Rough ground: baronies stop growing as squares
+
+**What changed.** Each step of a barony's reach is also multiplied by exp(`ROUGH` × a fractal noise), a 3D value noise
+on the sphere in three octaves from `ROUGH_KM` (80 km) down, between −1 and 1: the ground the map does not show, woods,
+marsh and broken ground. `ROUGH` (0.6, range 0.2–1.2) and `ROUGH_KM` (80, 40–200) are new pack knobs. On the map, the
+barony colours and lines no longer follow the grid's cell edges either: the dry-land meander now fades by a smooth
+(B-spline) look at the river and coast cells nearby, and the edges between cells wobble by up to about half a cell
+everywhere, river cells included, which the meander could not touch.
+
+**What we saw.** The owner's close-up of seed 2: barony lines in long straight runs and right angles, rectangles and
+octagons. Two causes. The cut grows by travel time on the 8-neighbour grid, and on smooth ground travel time is a
+distance on that grid, so a barony's edge is an octagon's. And the map drew each cell as a square, so where two cells
+met two others the border ran exactly along the cell edge. Not measured: judged by eye on offline renders of a port
+of the shader, the straight runs and right angles are gone at the close-up zoom, and rough ground alone already breaks
+the octagons at the wide view.
+
+**What it tells us.** A border is where two reaches meet, and reach is never even: a wood, a bog, a stretch of broken
+ground bends it. Uniform ground makes uniform shapes, and uniform shapes read as made, not grown.
+
 ### Elevation: Tobler's hiking function, and steep steps are walls
 
 **What changed.** Each step of a barony's reach is now slowed by Tobler's hiking function on the grade between the

@@ -18,8 +18,10 @@
 // only where two realms of one colour meet, as the colours already part realms and only the pattern parts peoples (owner, 2026-11-29).
 // uHistLines: the line widths in px: x where two realms of one colour meet and y a people's (the Cultures layer's, both
 // 1.5), z between baronies (any layer, 0 by default: none; owner, 2026-11-30, "so i can figure out the shapes"); under
-// 1 px a line fades rather than thins. uHistLineCol: every line's one colour (sRGB) and opacity,
-// the card's Line colour and Line opacity, the ink by default (owner, 2026-11-29: not a border in the realm's colour).
+// 1 px a line fades rather than thins. uHistLineR, uHistLineP, uHistLineB: the realms', the peoples' and the baronies'
+// lines' colours (sRGB) and opacities, each kind's own foldout on the card (owner, 2026-11-30: "2 sliders. one for width
+// and the other for opacity, and also add a color picker"), the ink by default (owner, 2026-11-29: not a border in the
+// realm's colour). A realm's line where it is only a vassal's (the holder's) is drawn at about half its opacity.
 // uHistAlpha: the whole overlay's opacity (the card's Opacity slider), 1 by default.
 // uHistStripe: x the mode (0 none, 1 flags, 2 cultures), y a pattern cell's size on the ground in km, z the share of
 // each cell in the pattern — the History card's Layers choice and sliders, live, mid-run.
@@ -33,7 +35,7 @@
 // the north), its turn, its cell in the atlas, its size in km. uHnSize.y 1 while the names show. uHnInk, uHnHalo: the
 // letters' colour and their halo's (linear), map-label over map-halo, as the map's other names. A letter under
 // HN_MIN_PX on the screen fades out.
-export const HISTORY_GLSL = `uniform sampler2D uHistId, uHistState; uniform vec4 uHistSize; uniform float uHistOn; uniform vec3 uHistInk; uniform vec3 uHistCat[10]; uniform vec3 uHistStripe; uniform vec4 uHistLineCol; uniform vec3 uHistLines; uniform float uHistAlpha;
+export const HISTORY_GLSL = `uniform sampler2D uHistId, uHistState; uniform vec4 uHistSize; uniform float uHistOn; uniform vec3 uHistInk; uniform vec3 uHistCat[10]; uniform vec3 uHistStripe; uniform vec4 uHistLineR, uHistLineP, uHistLineB; uniform vec3 uHistLines; uniform float uHistAlpha;
 uniform sampler2D uHnTex; uniform vec4 uHnSize; uniform vec3 uHnOff; uniform vec3 uHnInk, uHnHalo;
 const float HN_CELL = 64.0, HN_EM = 44.0, HN_SPREAD = 8.0, HN_SIDE = 1024.0, HN_HALO = 0.07, HN_MIN_PX = 7.0;
 vec4 hnBytes(float k) { return floor(texelFetch(uHnTex, ivec2(int(mod(k, HN_SIDE)), int(floor(k / HN_SIDE))), 0) * 255.0 + 0.5); }
@@ -197,24 +199,33 @@ float histBand(vec2 tc, float p) {
     }
     return mix(v, mean, clamp(w * 4.0 - 1.0, 0.0, 1.0));
 }
-// (the meander of the borders on dry land, owner 2026-11-30: "similar meandering ... just like the rivers do ... (excluding
-// the river borders which should be clean)": the place where the four cells round it are read is pushed aside by a
-// smooth noise in the grid's cells, two octaves (2 cells and half a cell), so a border off the rivers wanders by up to
-// about half a cell; in the history's grid, so the same on the ground at any zoom and any Detail. The noise wraps at the
-// date line. histCalm: how much of the place's weight lies on cells a river slices or on sea, by which it fades out —
-// nothing near a river's cell, so a border on a river stays on its drawn line, nor near the coast)
-const float HIST_MEANDER = 0.7;
+// (the meander of the borders, owner 2026-11-30: "similar meandering ... just like the rivers do ... (excluding the
+// river borders which should be clean)", then "i wanted believable zones not a weird mosaic": the colour is the majority
+// of the four cells round a place, and two cells against two part exactly on a cell's edge, so left alone the borders
+// follow the grid. Two cures, both in the history's grid, so the same on the ground at any zoom and any Detail, the
+// noise wrapping at the date line:
+// - histMeander: the place the four cells are read at is pushed aside by a smooth noise, two octaves (6 and 2.5 cells,
+//   up to about 1.3 cells), fading out over two cells round any cell a river slices or the sea (histCalm, read with
+//   B-spline weights over the 4 × 4 cells round it, so the fade is smooth), so a border on a river stays on its line;
+// - histWobble: inside each cell the four cells' weights are bent by a finer noise (0.6 cells, up to a quarter cell
+//   at the cell's middle, none at the cells' centres, so nothing jumps where the four cells change). Safe beside a river
+//   too (the cells read are the same; only where between them the border falls moves), so no border runs straight
+//   along a cell's edge there either)
 float histHash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 float histNoise(vec2 p, float per) {
     vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
     float x0 = mod(i.x, per), x1 = mod(i.x + 1.0, per);
     return mix(mix(histHash(vec2(x0, i.y)), histHash(vec2(x1, i.y)), f.x), mix(histHash(vec2(x0, i.y + 1.0)), histHash(vec2(x1, i.y + 1.0)), f.x), f.y) - 0.5;
 }
-vec2 histMeander(vec2 Pg) {
-    vec2 q = Pg * 0.5, r = Pg * 2.0;
-    float pq = uHistSize.x * 0.5, pr = uHistSize.x * 2.0;
-    return HIST_MEANDER * vec2(histNoise(q, pq), histNoise(q + vec2(0.0, 517.0), pq)) + 0.25 * vec2(histNoise(r, pr), histNoise(r + vec2(0.0, 917.0), pr));
+// (an octave: amplitude a, wavelength s cells, rounded so it wraps at the date line; k sets it apart from the others)
+vec2 histOctave(vec2 Pg, float a, float s, float k) {
+    float per = max(floor(uHistSize.x / s + 0.5), 1.0);
+    vec2 q = Pg * per / uHistSize.x + vec2(k, 0.0);
+    return a * vec2(histNoise(q, per), histNoise(q + vec2(0.0, 517.0), per));
 }
+vec2 histMeander(vec2 Pg) { return histOctave(Pg, 1.8, 6.0, 0.0) + histOctave(Pg, 0.8, 2.5, 31.0); }
+vec2 histWobble(vec2 Pg, vec2 f) { return f + histOctave(Pg, 0.5, 0.6, 77.0) * 4.0 * f * (1.0 - f); }
+vec4 histSpline(float t) { float t2 = t * t, t3 = t2 * t; return vec4((1.0 - t) * (1.0 - t) * (1.0 - t), 3.0 * t3 - 6.0 * t2 + 4.0, -3.0 * t3 + 3.0 * t2 + 3.0 * t + 1.0, t3) / 6.0; }
 float histCalm(vec2 ci) {
     ci.x = mod(ci.x, uHistSize.x); ci.y = clamp(ci.y, 0.0, uHistSize.y - 1.0);
     vec4 m = histBytes(ci);
@@ -255,12 +266,15 @@ vec3 withHistory(vec3 base, vec2 tc) {
     float pxc = max(max(dt.x * uHistSize.x, dt.y * uHistSize.y), 1e-5);
     vec2 Pg = vec2(fract(tc.x), tc.y) * uHistSize.xy, own = floor(Pg), fo = Pg - own;
     own.y = clamp(own.y, 0.0, uHistSize.y - 1.0);
-    // (the place the four cells round it are read at, meandered (histMeander) where no river's cell nor the sea is near)
+    // (the place the four cells round it are read at, meandered (histMeander) where no river's cell nor the sea is near:
+    // calm, the B-spline weight of such cells over the 4 × 4 round it, fades the meander out over two cells)
     vec2 i0 = floor(Pg - 0.5), f0 = Pg - 0.5 - i0;
-    float calm = dot(vec4((1.0 - f0.x) * (1.0 - f0.y), f0.x * (1.0 - f0.y), (1.0 - f0.x) * f0.y, f0.x * f0.y),
-        vec4(histCalm(i0), histCalm(i0 + vec2(1.0, 0.0)), histCalm(i0 + vec2(0.0, 1.0)), histCalm(i0 + vec2(1.0, 1.0))));
-    vec2 Pm = Pg + (1.0 - smoothstep(0.0, 0.25, calm)) * histMeander(Pg);
-    vec2 i = floor(Pm - 0.5), f = Pm - 0.5 - i;
+    vec4 sx = histSpline(f0.x), sy = histSpline(f0.y);
+    float calm = 0.0;
+    for (int u = 0; u < 4; u++) for (int v = 0; v < 4; v++)
+        calm += sx[u] * sy[v] * histCalm(i0 + vec2(float(u) - 1.0, float(v) - 1.0));
+    vec2 Pm = Pg + (1.0 - smoothstep(0.0, 0.03, calm)) * histMeander(Pg);
+    vec2 i = floor(Pm - 0.5), f = histWobble(Pg, Pm - 0.5 - i);
     // (the four cells round the place, each by its piece nearest the place: a cell the rivers slice gives the piece on
     // the place's side)
     float a = histFace(i, clamp(Pm - i, 0.0, 1.0)), b = histFace(i + vec2(1.0, 0.0), clamp(Pm - i - vec2(1.0, 0.0), 0.0, 1.0));
@@ -311,13 +325,13 @@ vec3 withHistory(vec3 base, vec2 tc) {
     vec2 R = histMajority(kR, wc), H = histMajority(kH, wc), P = histMajority(pk, wc), Pc = histMajority(kPc, wc), T = histMajority(kT, wc);
     vec4 fill = R.x < 0.5 ? fa : R.x < 1.5 ? fb : R.x < 2.5 ? fc : fd;
     vec3 lin = pow(fill.rgb, vec3(2.2));   // (linear light: the colours are sRGB)
-    // (every line in one colour, the History card's, never the realm's own darkened; its opacity scales them all)
-    vec3 lc = pow(uHistLineCol.rgb, vec3(2.2)); float lo = uHistLineCol.a;
+    // (each kind of line in its own colour and opacity, the History card's, never the realm's own darkened)
+    vec3 lcR = pow(uHistLineR.rgb, vec3(2.2)), lcP = pow(uHistLineP.rgb, vec3(2.2)), lcB = pow(uHistLineB.rgb, vec3(2.2));
     float held = step(0.5, fill.a);
     bool tone = uHistStripe.x > 1.5;
-    float lineR = max(histLineS(R.y, sR, 0.75), histLineS(mp.x, 1.0, 0.75));
-    float lineH = max(histLineS(H.y, sH, 0.75), histLineS(mp.y, 1.0, 0.75));
     float hc = 0.5 * max(uHistLines.y, 1.0) - 1.0, ht = 0.5 * max(uHistLines.x, 1.0) - 1.0;
+    float lineR = min(uHistLines.x, 1.0) * max(histLineS(R.y, sR, ht), histLineS(mp.x, 1.0, ht));
+    float lineH = min(uHistLines.x, 1.0) * max(histLineS(H.y, sH, ht), histLineS(mp.y, 1.0, ht));
     float lineC = min(uHistLines.y, 1.0) * max(histLineS(Pc.y, sC, hc), histLineS(mp.z, 1.0, hc));
     float lineSame = min(uHistLines.x, 1.0) * max(histLineS(T.y, sT, ht), histLineS(mp.w, 1.0, ht)) * (1.0 - lineR);
     float px = tone ? P.x : R.x;
@@ -332,14 +346,14 @@ vec3 withHistory(vec3 base, vec2 tc) {
     // (in the Cultures layer only the peoples are outlined: the colours already part the realms, and a vassal or a
     // realm split from another is no line (owner, 2026-11-29: "only culture outlines"); the one realm line left is
     // where two realms of one colour meet)
-    col = mix(col, lc, lo * 0.7 * lineB);
-    if (tone) col = mix(mix(col, lc, lo * 0.9 * lineC), lc, lo * 0.6 * held * lineSame);
-    else col = mix(mix(col, lc, lo * 0.45 * lineH * held), lc, lo * 0.85 * lineR);
+    col = mix(col, lcB, uHistLineB.a * lineB);
+    if (tone) col = mix(mix(col, lcP, uHistLineP.a * lineC), lcR, uHistLineR.a * held * lineSame);
+    else col = mix(mix(col, lcR, 0.53 * uHistLineR.a * lineH * held), lcR, uHistLineR.a * lineR);
     // (the whole overlay's opacity, the card's Opacity slider: 0 the land alone)
     return mix(base, col, uHistAlpha);
 }`;
 
 /** The uniforms HISTORY_GLSL reads, before any history is sent. */
 export function historyUniforms(THREE) {
-    return { uHistId: { value: null }, uHistState: { value: null }, uHistSize: { value: new THREE.Vector4(1, 1, 1, 1) }, uHistOn: { value: 0 }, uHistInk: { value: new THREE.Vector3(0.1, 0.1, 0.1) }, uHistCat: { value: Array.from({ length: 10 }, () => new THREE.Vector3(0.5, 0.5, 0.5)) }, uHistStripe: { value: new THREE.Vector3(1, 40, 0.34) }, uHistLines: { value: new THREE.Vector3(1.5, 1.5, 0) }, uHistLineCol: { value: new THREE.Vector4(0.1, 0.1, 0.1, 1) }, uHistAlpha: { value: 1 }, uHnTex: { value: null }, uHnSize: { value: new THREE.Vector4(1, 0, 1, 1) }, uHnOff: { value: new THREE.Vector3() }, uHnInk: { value: new THREE.Vector3(1, 1, 1) }, uHnHalo: { value: new THREE.Vector3(0.004, 0.007, 0.017) } };
+    return { uHistId: { value: null }, uHistState: { value: null }, uHistSize: { value: new THREE.Vector4(1, 1, 1, 1) }, uHistOn: { value: 0 }, uHistInk: { value: new THREE.Vector3(0.1, 0.1, 0.1) }, uHistCat: { value: Array.from({ length: 10 }, () => new THREE.Vector3(0.5, 0.5, 0.5)) }, uHistStripe: { value: new THREE.Vector3(1, 40, 0.34) }, uHistLines: { value: new THREE.Vector3(3.5, 1.5, 0) }, uHistLineR: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.85) }, uHistLineP: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.9) }, uHistLineB: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.7) }, uHistAlpha: { value: 1 }, uHnTex: { value: null }, uHnSize: { value: new THREE.Vector4(1, 0, 1, 1) }, uHnOff: { value: new THREE.Vector3() }, uHnInk: { value: new THREE.Vector3(1, 1, 1) }, uHnHalo: { value: new THREE.Vector3(0.004, 0.007, 0.017) } };
 }

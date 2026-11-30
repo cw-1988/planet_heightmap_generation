@@ -6,7 +6,8 @@
 // a tenfold above RIVER_FORD_Q), within SNAP_DAYS of where it was and no barony gaining more than GROW − 1 of its
 // people, so a border near a river keeps to its line, land cut off by one goes to the nearer seat, and a river deep in a barony
 // stays in it. Travel is slowed by Tobler's hiking function on the grade between cells, and a grade over STEEPEST_GRADE is
-// a wall, walked round. Crests carry the States regions' toll too (states-view.js regionLay: CREST_KM), so borders run along them. Land below WILD_DENSITY is wilderness: passable, never held. Then the travel graph between baronies, in
+// a wall, walked round. The ground the map does not show (woods, marsh, broken ground: ROUGH, ROUGH_KM) roughens the
+// travel, so the borders wander. Crests carry the States regions' toll too (states-view.js regionLay: CREST_KM), so borders run along them. Land below WILD_DENSITY is wilderness: passable, never held. Then the travel graph between baronies, in
 // days: over land at CART_KM a day, and over open water up to SEA_HOP_KM at SEA_KM a day. Lakes block (crossing them
 // needs the Dugout canoe, a later phase). Everything is in km, days and people, so the cut is the same at every Detail.
 //
@@ -19,11 +20,34 @@ const CREST_KM = 1200, CLIMB_KM = 80;   // (states-view.js)
 const DIVIDE = { km: 80, rise: [120, 700] };                                                            // (states-view.js)
 const smooth = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-/** Each land cell's cost per km of travel (1: open lowland), as the States view's ground, without its holding terms. */
-function travelCost(L) {
-    const k = new Float32Array(L.n);
-    for (let c = 0; c < L.n; c++) if (L.land[c])
-        k[c] = 1 + 3.5 * smooth(6, 40, L.slope[c]) + 2.5 * smooth(1200, 3500, L.alt[c]) + 1.5 * smooth(0.2, 0.5, L.wet[c]);
+/** Value noise in 3D (−0.5 … 0.5), smooth, from a hash of the lattice's corners. */
+function hash3(x, y, z) {
+    let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 2147483587);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+function noise3(x, y, z) {
+    const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z), s = t => t * t * (3 - 2 * t);
+    const fx = s(x - ix), fy = s(y - iy), fz = s(z - iz), m = (a, b, t) => a + (b - a) * t;
+    const H = (a, b, c) => hash3(ix + a, iy + b, iz + c);
+    return m(m(m(H(0, 0, 0), H(1, 0, 0), fx), m(H(0, 1, 0), H(1, 1, 0), fx), fy),
+        m(m(H(0, 0, 1), H(1, 0, 1), fx), m(H(0, 1, 1), H(1, 1, 1), fx), fy), fz) - 0.5;
+}
+/** Each land cell's cost per km of travel (1: open lowland), as the States view's ground, without its holding terms,
+ *  times the ground the map does not show: woods, marsh, broken ground, a fractal factor exp(±ROUGH) at its widest, in
+ *  three octaves from ROUGH_KM down (on the sphere, in km, so the same at every Detail). Without it, smooth ground grows
+ *  every barony into an octagon of the grid's cells; with it, each border wanders as one does between real holdings.
+ *  Owner, 2026-11-30: "have you ever seen a SQUARE or rectangular barony zone? ... make those zones look natural" */
+function travelCost(L, K) {
+    const k = new Float32Array(L.n), R = 6371, D = Math.PI / 180;
+    for (let c = 0; c < L.n; c++) if (L.land[c]) {
+        const y = (c / L.w) | 0, x = c - y * L.w, la = L.lat[y] * D, lo = L.lon[x] * D;
+        const px = Math.cos(la) * Math.cos(lo) * R, py = Math.cos(la) * Math.sin(lo) * R, pz = Math.sin(la) * R;
+        let f = 0, amp = 1, km = K.ROUGH_KM;
+        for (let o = 0; o < 3; o++, amp *= 0.5, km *= 0.5) f += amp * noise3(px / km + 17 * o, py / km, pz / km);
+        k[c] = (1 + 3.5 * smooth(6, 40, L.slope[c]) + 2.5 * smooth(1200, 3500, L.alt[c]) + 1.5 * smooth(0.2, 0.5, L.wet[c]))
+            * Math.exp(K.ROUGH * 2 * f / 1.75);
+    }
     return k;
 }
 /** Each land cell's crest (0…1): standing above the ground DIVIDE.km away on both sides (states-view.js dividesOf). */
@@ -102,7 +126,7 @@ function unCross(S, nodeOwner, people, pop, cap) {
  *  { off, to, days, sea } (CSR: barony b's neighbours are to[off[b]] … to[off[b + 1] − 1]). */
 export function cutBaronies(L, knobs) {
     const { n, land, castle } = L, K = knobs, CART = K.CART_KM;
-    const cost = travelCost(L), X = tollsOf(L, cost);
+    const cost = travelCost(L, K), X = tollsOf(L, cost);
     const dens = c => castle[c] / L.area[(c / L.w) | 0];
     const holdable = new Uint8Array(n);
     for (let c = 0; c < n; c++) if (land[c] && dens(c) >= K.WILD_DENSITY) holdable[c] = 1;
