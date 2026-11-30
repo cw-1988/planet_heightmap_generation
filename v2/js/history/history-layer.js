@@ -554,7 +554,7 @@ let card = null, ui = null, lastT = 0, speed = 50, keysOn = false;
 // picker, and each one of them (barony, people, realm) should be its own foldout")
 const LINE_KINDS = [
     { k: 'R', name: 'Realm borders', px: 3.5, max: 6, op: 0.85, what: 'the borders between realms, with Flags or None' },
-    { k: 'S', name: 'Realm lines over cultures', px: 0, max: 6, op: 0.6, what: 'the lines between realms over the patterns of the peoples' },
+    { k: 'S', name: 'Realm pattern', pattern: true, px: 0, max: 6, op: 0.6, what: 'the lines between realms over the patterns of the peoples' },
     { k: 'P', name: 'People lines', px: 1.5, max: 10, op: 0.9, what: 'the line round each people' },
     { k: 'U', name: 'People lines on unheld land', px: 1.5, max: 10, op: 0.9, what: 'the line round each people where it meets land no realm holds' },
     { k: 'B', name: 'Barony lines', px: 0, max: 4, op: 0.7, what: 'the lines between baronies' },
@@ -566,15 +566,22 @@ const sendStripes = () => {
     globe?.setHistoryLines?.(L.R.px, L.P.px, L.B.px, L.S.px, L.U.px); globe?.setHistoryOpacity?.(stripeLook.alpha);
     for (const k in L) { const c = L[k].rgb ?? (INK && INK.map(v => v / 255)); if (c) globe?.setHistoryLineColour?.(k, c, L[k].op); }
 };
+// (the realms' pattern foldout (owner, 2026-11-30: "the size and weight sliders ... are supposed to be part of the realm
+// pattern group"): the pattern's Size and Weight first, then its lines, which only the Cultures pattern draws)
+const PATTERN_CTL = `<div class="history-card__ctl">
+                    <label>Size <input type="range" data-h="stripeKm" min="10" max="300" step="10" value="40" aria-label="The pattern's size, km"></label>
+                    <label>Weight <input type="range" data-h="stripeDuty" min="0.15" max="0.6" step="0.05" value="0.34" aria-label="How much of the land the pattern covers"></label>
+                </div>`;
 const lineFoldout = d => `<details class="history-card__lines" data-h="line${d.k}"><summary>${d.name}</summary>
+                ${d.pattern ? PATTERN_CTL : ''}<div data-h="rows${d.k}">
                 <div class="history-card__ctl">
-                    <label>Width <input type="range" data-h="px${d.k}" min="0" max="${d.max}" step="0.25" value="${d.px}" aria-label="The width of ${d.what}, px; 0 draws none"></label>
-                    <label>Opacity <input type="range" data-h="op${d.k}" min="0" max="1" step="0.05" value="${d.op}" aria-label="How strongly ${d.what} are drawn"></label>
+                    <label>${d.pattern ? 'Line width' : 'Width'} <input type="range" data-h="px${d.k}" min="0" max="${d.max}" step="0.25" value="${d.px}" aria-label="The width of ${d.what}, px; 0 draws none"></label>
+                    <label>${d.pattern ? 'Line opacity' : 'Opacity'} <input type="range" data-h="op${d.k}" min="0" max="1" step="0.05" value="${d.op}" aria-label="How strongly ${d.what} are drawn"></label>
                 </div>
                 <div class="history-card__ctl">
-                    <label>Colour <input type="color" class="history-card__colour" data-h="col${d.k}" aria-label="The colour of ${d.what}"></label>
+                    <label>${d.pattern ? 'Line colour' : 'Colour'} <input type="color" class="history-card__colour" data-h="col${d.k}" aria-label="The colour of ${d.what}"></label>
                     <button type="button" class="evo-farm-chip" data-h="ink${d.k}">Ink</button>
-                </div></details>`;
+                </div></div></details>`;
 const hexOf = rgb => '#' + rgb.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
 const layerName = () => (run?.cultureOn ? 'Cultures' : 'Flags');
 // (Generate: in the panel's Civilization tab, #panelCiv — js/side-tabs.js — always there, its timeline once the overlay
@@ -620,10 +627,6 @@ function mountCard() {
             </div>
             <div class="history-card__ctl">
                 <label>Opacity <input type="range" data-h="alpha" min="0" max="1" step="0.05" value="1" aria-label="How strongly the whole overlay is drawn over the land"></label>
-            </div>
-            <div class="history-card__ctl">
-                <label>Size <input type="range" data-h="stripeKm" min="10" max="300" step="10" value="40" aria-label="The pattern's size, km"></label>
-                <label>Weight <input type="range" data-h="stripeDuty" min="0.15" max="0.6" step="0.05" value="0.34" aria-label="How much of the land the pattern covers"></label>
             </div>
             ${LINE_KINDS.map(lineFoldout).join('')}
             <div class="evo-farm-chips" role="group" aria-label="What is drawn over the realms">
@@ -766,7 +769,8 @@ export function syncHistory(fin, seed, now, g, riverQ = Infinity) {
     if (!run) { start(fin, seed >>> 0, riverQ); ui.seed.value = String(seed >>> 0); }
     const r = run;
     setText(ui.layers.firstElementChild, layerName());
-    ui.lineP.hidden = ui.lineU.hidden = ui.lineS.hidden = !(r.cultureOn && stripeLook.on); ui.lineR.hidden = !ui.lineS.hidden;
+    ui.lineP.hidden = ui.lineU.hidden = ui.lineR.hidden = !(r.cultureOn && stripeLook.on); ui.lineR.hidden = !ui.lineP.hidden;
+    ui.lineS.hidden = !stripeLook.on; ui.rowsS.hidden = !r.cultureOn;
     ui.names.hidden = !r.cultureOn;
     setText(ui.note, r.cultureOn ? NOTE_CULTURES : NOTE_FLAGS);
     setText(ui.status, !building && !r.done ? `Simulation paused${r.headM ? ` at ${yearText(r.start + Math.floor(r.headM / 12))}` : ''}` : r.status);
