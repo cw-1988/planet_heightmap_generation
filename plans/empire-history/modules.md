@@ -105,12 +105,17 @@ faith) is what needs a join. War is cheap: a few dozen armies at a time.
 
 ## The core (always on)
 
-Baronies and realms, titles and [structures](cultures/structures.md), [population](realms/population.md) (places, growth,
-attraction, migration) and [food](realms/food.md), the two [mood
+Baronies and realms, titles and [structures](cultures/structures.md), [seeding](realms/seeding.md) (the founding
+peoples at month 0), [population](realms/population.md) (places, growth, attraction, migration) and [food](realms/food.md), the two [mood
 meters](realms/stability/meters.md#the-core-two-mood-meters) with expectations, bands, blame, banners and revolts,
 military presence, the watch and lawlessness, basic succession (holders
 without traits), [war](war/edges.md), basic [diplomacy](diplomacy/README.md) (vassals, titles, alliances, treaties) and the
 [tech tree](tech/README.md).
+
+- [ ] **Seeding is core, filling a slot (decided 2026-11-30).** It fails the module test (a world without it has no
+  people), so it has no switch; it has its own doc, knob block and code file, and fills the slot "how peoples appear".
+  The foragers module is the one thing that can replace it, as a module can replace another in its slot
+  ([seeding](realms/seeding.md#where-it-lives-a-core-part-not-a-module)).
 
 ## The modules
 
@@ -124,7 +129,7 @@ without traits), [war](war/edges.md), basic [diplomacy](diplomacy/README.md) (va
 | Culture | — | Trade, religion | Each realm keeps its founder's flavour; no drift, no culture banner or mismatch; homage reads only size and reach; the realms keep their flags as the pattern | [cultures](cultures/README.md) |
 | Disease | — | Trade | No epidemics | [disease](disease/README.md) |
 | Climate shocks | — | — | No volcanic winters or cold centuries | [shocks](world/shocks.md) |
-| Foragers (2026-11-28) | Life (wild ranges, wild food) | Culture, climate shocks (the hearth roll's shock) | Every people is [seeded](realms/population.md#how-peoples-appear-one-seeding-at-the-start-core) at the start, all equal, each farming from the start: no forager counts, no push-back, no hearth roll | [population](realms/population.md#people-by-way-of-life-foragers-farmers-herders), [Neolithic](tech/neolithic.md#where-farming-begins-the-hearth-roll-foragers-module) |
+| Foragers (2026-11-28) | Life (wild ranges, wild food) | Culture, climate shocks (the hearth roll's shock) | Every people is [seeded](realms/seeding.md) at the start, all equal, each farming from the start: no forager counts, no push-back, no hearth roll | [population](realms/population.md#people-by-way-of-life-foragers-farmers-herders), [Neolithic](tech/neolithic.md#where-farming-begins-the-hearth-roll-foragers-module) |
 
 ### Features that were modules
 

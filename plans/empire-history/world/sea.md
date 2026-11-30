@@ -79,7 +79,7 @@ a water step is open to a realm only by what it knows:
 
 - [ ] **At the start, mostly walking.** Every people knows only rafts and skin boats: land at 25 km a day, plus sea
   hops of 60 km or less at 30 km a day. Wider seas and every river and lake are closed until boats are researched, so
-  the [seeding](../realms/population.md#how-peoples-appear-one-seeding-at-the-start-core) and the first farming front
+  the [seeding](../realms/seeding.md) and the first farming front
   run by land, and an island beyond a raft's leg starts with its own people or none.
 - [ ] **City size's cheap water arrives with the hulls.** `HAUL`'s rates (sea a twentieth of a cart-km, river a fifth)
   are what medieval ships and barges cost; the history applies them only once a realm has the boats. Before that, a

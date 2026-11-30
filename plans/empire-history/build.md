@@ -14,7 +14,7 @@ docs say what the sim does; this file says in what order it comes to exist.
   before anything runs.
 - [ ] **The Lean preset first.** The core plus the treasury
   ([modules](modules.md#presets-not-every-combination)); other modules come after the core's phases.
-- [ ] **Phase 1, the skeleton:** baronies cut from the world, peoples [seeded](realms/population.md#how-peoples-appear-one-seeding-at-the-start-core) once at the start, all equal and a minimum distance apart, each farming from the start, realms that grow, the two mood
+- [ ] **Phase 1, the skeleton:** baronies cut from the world, peoples [seeded](realms/seeding.md) once at the start, all equal and a minimum distance apart, each farming from the start, realms that grow, the two mood
   meters with a few inputs, a crude revolt that splits a realm, and the film with a timeline to scrub
   ([playback](engine/playback.md)).
 - [ ] **The skeleton runs the whole span, 10,000 BCE to 1450 CE, with every system as a stub (decided 2026-11-26).**
@@ -22,7 +22,7 @@ docs say what the sim does; this file says in what order it comes to exist.
   a stub for the real system. The stubs:
   - **Population:** each barony's people grow up to the land's capacity times farming, with no stores.
   - **Spreading** (decided 2026-11-28): the only way people move in the skeleton. Without it the land would stay as the
-    60–80 seeded baronies forever. An empty barony that borders a settled one gets settlers once farming has had time
+    ~12–20 seeded baronies forever. An empty barony that borders a settled one gets settlers once farming has had time
     to cross between them: the distance between their centres divided by `FRONT_KM_PER_YEAR` (~1 km a year, the
     speed farming crossed Europe), so 30 km takes 30 years. The settlers, `SETTLE_PEOPLE` of them, move over from that
     neighbour, and only if it has that many to spare. A people sends them to its richest empty neighbour first (the most people its land feeds, a

@@ -95,7 +95,7 @@ never by drift.
 
 - **In the core: seeded peoples.** Every people is seeded at once at the start, all equal, a minimum travel time from each
   other; each starts as its own culture with a flavour its biome allows, and each farms from the start
-  ([seeding](../realms/population.md#how-peoples-appear-one-seeding-at-the-start-core), decided 2026-11-28). The rest of this
+  ([seeding](../realms/seeding.md), decided 2026-11-28). The rest of this
   list is what the foragers module adds.
 - **Foragers first (foragers module).** At the start everyone forages, so the land is seeded with cultures that all live by foraging,
   one per stretch of a set travel time (`forager_range` in the pack, in travel days, so it's scale invariant), drifting
@@ -307,8 +307,9 @@ several colours; one realm over many peoples, as one colour with several pattern
   never the per-barony versions. Each barony's culture drifts on its axes; those local versions are the dialects and
   customs, read in the readout, not drawn. A pattern changes only where the named culture does: at a split
   ([ethnogenesis](#ethnogenesis-when-a-version-becomes-a-people)), an assimilation, or a new people founded.
-- **How many.** Seeded peoples start about 40 travel days apart (`PEOPLE_GAP_DAYS`, 25–60), a handful to a dozen per
-  continent. Over one to two thousand years of drift (`SPLIT_DIST`) they split into language-sized peoples: Europe
+- **How many.** Seeded peoples start about 100 travel days apart (`PEOPLE_GAP_DAYS`, 40–150; decided 2026-11-30),
+  one to three founders per continent, about Earth's hearth count ([seeding](../realms/seeding.md#few-founders-that-branch)).
+  Over one to two thousand years of drift (`SPLIT_DIST`) they split into families of language-sized peoples: Europe
   about 1000 CE held a few dozen, each a few hundred km across, which the 40 km pattern cells read well at.
 
 ### Kin patterns

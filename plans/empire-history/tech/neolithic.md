@@ -21,7 +21,7 @@ Burial away from wells is left out: the evidence for it is thin.
 ## Where farming begins in the core: everywhere at once
 
 **Decided 2026-11-28.** The core has no separate hearths: every people is seeded at the start knowing Cultivation, and
-Herding where its land is pasture ([seeding](../realms/population.md#how-peoples-appear-one-seeding-at-the-start-core)), so no one gets a head start from the
+Herding where its land is pasture ([seeding](../realms/seeding.md)), so no one gets a head start from the
 dice. The other tamings below are invented by research like any other tech, wherever the Food tab says the land can
 grow or graze them; their *Discover where* column reads wild ranges only with the foragers module. No wild plants or
 animals are needed.

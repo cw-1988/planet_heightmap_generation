@@ -55,7 +55,7 @@ stays adjustable and rerollable by knobs.
 
 | Decision | Choice |
 |---|---|
-| Start | **First farming (Neolithic, ~10,000 BCE on Earth's clock).** In the core, every people is seeded at once at the start, all equal, a minimum travel time from each other, and every one farms from the start; a people is a number of people with a founder's flavour, fed by the Food tab's potential (decided 2026-11-28, [seeding](realms/population.md#how-peoples-appear-one-seeding-at-the-start-core)). The foragers module adds foragers, farmers and herders counted per barony and hearths that emerge from wild ranges ([population](realms/population.md#people-by-way-of-life-foragers-farmers-herders)). |
+| Start | **First farming (Neolithic, ~10,000 BCE on Earth's clock).** In the core, every people is seeded at once at the start, all equal, a minimum travel time from each other, and every one farms from the start; a people is a number of people with a founder's flavour, fed by the Food tab's potential (decided 2026-11-28, [seeding](realms/seeding.md)). The foragers module adds foragers, farmers and herders counted per barony and hearths that emerge from wild ranges ([population](realms/population.md#people-by-way-of-life-foragers-farmers-herders)). |
 | End | **Castle era, before gunpowder (~1,450 CE).** Later eras come as packs that extend this one. |
 | Smallest unit | A **barony**, sized by **people, not area** (decided 2026-11-26): each holds about the same land that can feed people (the Food tab's People at castle-era potential), so ~15 km across in rich farmland and huge in desert or steppe, within a minimum and a maximum size in travel days. Land that feeds nobody is wilderness. Shapes are cut once, up front; a barony **switches on** when settled. Borders follow the land with the States regions' grow (tolls on crests), at barony size, and every river with banks is a border: each bank another barony's. See [population](realms/population.md#how-baronies-are-cut-sized-by-people). |
 | Hierarchy | Built bottom up: barony → county → duchy → kingdom → empire. Nothing above the barony is drawn in advance: a holder with enough vassals of one rank becomes the rank above, and each title remembers the baronies it held (its footprint) so it can be claimed and restored (decided 2026-11-26, [vassals](diplomacy/vassals.md#titles-grow-out-of-the-tree-core)). A culture's title ladder only names the ranks. Before states: band → tribe → chiefdom. |
@@ -101,13 +101,15 @@ them exist. Details and Earth examples: [economy/trade.md](economy/trade.md).
 
 ## How it starts: one seeding, everyone equal
 
-**Decided 2026-11-28** ([seeding](realms/population.md#how-peoples-appear-one-seeding-at-the-start-core)): the core needs no
+**Decided 2026-11-28** ([seeding](realms/seeding.md)): the core needs no
 wild plants, animals or foragers, and gives no one a head start.
 
 1. **One seeding at the start.** Peoples are scattered across the land that can feed people, each at least a set
    travel time from the next, so seas, mountains and deserts fall between them. Each switches on one barony with the
    same number of people, a handful of villages and a founder's flavour from its biome. These are the "random
-   locations" empires grow from.
+   locations" empires grow from. They are few, ~12–20 about 100 travel days apart, about Earth's hearth count, and
+   with the culture module each branches into a family of related peoples (decided 2026-11-30). Seeding is a core
+   part with its own page and knobs ([seeding](realms/seeding.md)).
 2. **Everyone farms from the start**, at the first farming techniques' potential (herding on pasture). There are no
    separate hearths: what sorts the peoples is the land and their neighbours, not the dice.
 3. **Spread as a wave of advance.** Farmers grow and their surplus moves outward into the empty baronies between, at

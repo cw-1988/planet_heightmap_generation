@@ -71,14 +71,14 @@ Outside every seed is a fail; anywhere inside is a pass.
 
 ### Checks that need the foragers module (decided 2026-11-28)
 
-The core seeds every people at once, all farming ([seeding](../realms/population.md#how-peoples-appear-one-seeding-at-the-start-core)),
+The core seeds every people at once, all farming ([seeding](../realms/seeding.md)),
 with no foragers, no hearths and no wild animals. Four checks score what only the
 [foragers module](../modules.md) makes, so they run only when it's on:
 
 | Check | Kind | Why not in the core |
 |---|---|---|
-| 7–10 farming hearths | Earth | Every seeded people farms: the core has 60–80 starting points, and no hearths after month 0 |
-| World population ~5M at 10,000 BCE | Earth | That number is mostly foragers; the core starts with only its seeds (~70 × 500 ≈ 35,000) |
+| 7–10 farming hearths | Earth | Every seeded people farms: the core has ~12–20 starting points ([seeding](../realms/seeding.md#few-founders-that-branch)), and no hearths after month 0 |
+| World population ~5M at 10,000 BCE | Earth | That number is mostly foragers; the core starts with only its seeds (~15 × 500 ≈ 7,500) |
 | A new hearth fires | Health (every mechanic fires) | The core has no hearth mechanic |
 | Land without big tamable animals reaches states later | Continents | Without wild ranges, every people with pasture can herd |
 
