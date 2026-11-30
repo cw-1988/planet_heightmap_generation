@@ -33,7 +33,7 @@ import { plateColors, platesLegendHTML, INSPECT, inspectColors, drawPlateLines, 
 import { state } from './state.js';
 import { mountEditTools } from './edit-tools.js';
 import { editHeld, isEditKey } from './edit-key.js';
-import { syncHistory, setHistoryOverlay, historyLinesAt, historyYearAt } from '../v2/js/history/history-layer.js';
+import { syncHistory, setHistoryOverlay, historyLinesAt, historyYearAt, onHistoryPrep } from '../v2/js/history/history-layer.js';
 import { mountSideTabs } from './side-tabs.js';
 import { mountLookPanel } from './look-panel.js';
 import { pieceOverlay } from './piece-overlay.js';
@@ -85,6 +85,7 @@ const shapeList = () => [...shapes].map(([i, s]) => ({ i, c: s.c, lv: s.lv }));
 let hoveredPiece = -1;
 let selectionChanged = () => {};                        // (the edit tools', once mounted: paint keeps to the selection)
 const finisher = new FinishService(), progressive = progressiveSwitch(), bar = buildProgress();   // (Progressive off: Detail N alone, no ladder; bar: the progress card)
+onHistoryPrep(t => bar.history(t));   // (the history's first steps show in the build card)
 
 function viewChanged(what) {
     dirty = true;

@@ -17,6 +17,9 @@ removed on 2026-11-30.)
   words ([finish-progress.md](finish-progress.md)).
 - **Zoom in for detail**: "waiting" until the fine detail is drawn, then "ready".
 - **Done**: shown, then the card hides after 2.5 s. A finish that failed keeps the card up with its problem.
+- **Starting the history** (Generate's Civilization tab): the realms' history's first steps, reading the land and
+  cutting it into baronies, with no bar; the card goes once the baronies are cut and the film begins (owner,
+  2026-11-30: that line belonged with the other loading words, not in the History card).
 
 The legend card moves up while it shows; on a phone it spans the bottom.
 

@@ -1291,6 +1291,7 @@ body.edits-pending #hoverInfo { bottom: 112px; }
 .bp-zoom[data-ready="1"] { color: var(--ui-select); }
 .build-progress[data-kind="failed"] .bp-label { white-space: normal; color: var(--ui-ink-soft); }
 .build-progress[data-kind="failed"] .bp-zoom { display: none; }
+.build-progress[data-kind="history"] .bp-zoom, .build-progress[data-kind="history"] .bp-track { display: none; }
 body:has(#buildProgress:not([hidden])) .legend-card { bottom: 126px; max-height: calc(100vh - 342px); }
 @media (max-width: 640px) { .build-progress { left: 16px; width: auto; bottom: 16px; } }
 

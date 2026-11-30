@@ -91,7 +91,12 @@ liveView('history', () => (run ? { m: run.playhead, playing: run.playing && !run
 let globe = null;
 // (the simulation held: kept for the next run too, a new planet's, until resumed or run again)
 let building = true;
-function stop() { run?.worker?.terminate(); run?.nw?.terminate(); if (run?.sent) globe?.setHistoryGrid(null); if (run?.namesSent) globe?.setHistoryNames(null); run = null; }
+// (the history's first steps, reading the land and cutting it into baronies, show in the page's build card when it
+// has one, js/build-progress.js via js/main.js, not in the History card; owner, 2026-11-30)
+let prepHook = null;
+export function onHistoryPrep(fn) { prepHook = fn; }
+const prep = (r, t) => { r.prep = t; prepHook?.(t); };
+function stop() { if (run?.prep) prepHook?.(null); run?.worker?.terminate(); run?.nw?.terminate(); if (run?.sent) globe?.setHistoryGrid(null); if (run?.namesSent) globe?.setHistoryNames(null); run = null; }
 function append(list, a, add = 0) {
     if (list.n + a.length > list.a.length) { const A = new Int32Array(Math.max(list.a.length * 2, list.n + a.length)); A.set(list.a.subarray(0, list.n)); list.a = A; }
     if (add) for (let i = 0; i < a.length; i++) list.a[list.n + i] = a[i] + add; else list.a.set(a, list.n);
@@ -111,12 +116,13 @@ async function start(fin, seed, riverQ) {
         // (for the names, names.js: each barony's first people, each realm's first barony and how many came before it there)
         firstCult: null, home: new List(1 << 10), nth: new List(1 << 10), homed: null, names: null,
     };
+    prep(r, r.status);
     let pack;
-    try { pack = withOverrides(await packOnce(), choice); applied = JSON.stringify(choice); markChoice(); } catch (e) { r.status = `The history's pack did not load (${e.message})`; return; }
+    try { pack = withOverrides(await packOnce(), choice); applied = JSON.stringify(choice); markChoice(); } catch (e) { r.status = `The history's pack did not load (${e.message})`; prep(r, null); return; }
     await new Promise(res => setTimeout(res, 30));   // (the card's words up before the land is read, which takes a moment)
     if (run !== r) return;
     let L;
-    try { L = landOf(fin); } catch (e) { r.status = `The land could not be read (${e.message})`; return; }
+    try { L = landOf(fin); } catch (e) { r.status = `The land could not be read (${e.message})`; prep(r, null); return; }
     // (the rivers the map draws, at its threshold and with their meanders: the worker slices the grid's cells by them,
     // semi-cells.js, the cut moves the barony borders near them onto them, and the shader colours each piece by its own)
     L.riverXY = fin.rivers ? drawnRiverLine(fin, riverQ) : new Float32Array(0); L.riverQ = riverQ;
@@ -124,12 +130,12 @@ async function start(fin, seed, riverQ) {
     r.names = makeNames(seed, pack.knobs.SOUND_DRIFT ?? 3, r.cultureOn ? r.cults : null,
         b => (r.firstCult ? r.firstCult[b] : -1), x => (x < r.home.n ? r.home.a[x] : -1), x => (x < r.nth.n ? r.nth.a[x] : 0));
     r.w = L.w; r.h = L.h; r.start = Number(pack.meta.start_year); r.months = (Number(pack.meta.end_year) - r.start) * 12;
-    r.status = 'Cutting the land into baronies…';
+    r.status = 'Cutting the land into baronies…'; prep(r, r.status);
     r.worker = new Worker(new URL('./history-worker.js', import.meta.url), { type: 'module' });
     r.worker.onmessage = ({ data: d }) => {
         if (run !== r) return;
         if (d.type === 'baronies') {
-            r.B = d; r.began = performance.now();
+            r.B = d; r.began = performance.now(); prep(r, null);
             // (the peoples' names' own worker, given the baronies' grid once)
             if (r.cultureOn) {
                 r.nw = new Worker(new URL('./names-worker.js', import.meta.url), { type: 'module' });
@@ -145,7 +151,7 @@ async function start(fin, seed, riverQ) {
         } else if (d.type === 'year') onYear(r, d);
         else if (d.type === 'done') { r.done = true; r.status = `Done: ${yearText(r.start + Math.floor(r.months / 12) - 1)} reached in ${fmt.format(Math.round((performance.now() - r.began) / 1000))} s`; }
     };
-    r.worker.onerror = e => { if (run === r) r.status = `The history stopped: ${e.message}`; };
+    r.worker.onerror = e => { if (run === r) { r.status = `The history stopped: ${e.message}`; if (r.prep) prep(r, null); } };
     r.worker.postMessage({ L, pack, seed, paused: !building });
 }
 function onYear(r, d) {
@@ -838,7 +844,8 @@ export function syncHistory(fin, seed, now, g, riverQ = Infinity) {
     ui.lineP.hidden = ui.lineU.hidden = ui.lineR.hidden = !(r.cultureOn && stripeLook.on); ui.lineR.hidden = !ui.lineP.hidden;
     ui.lineS.hidden = ui.lineP.hidden; ui.pat.hidden = !stripeLook.on;
     ui.names.hidden = !r.cultureOn;
-    setText(ui.status, !building && !r.done ? `Simulation paused${r.headM ? ` at ${yearText(r.start + Math.floor(r.headM / 12))}` : ''}` : r.status);
+    const st = !building && !r.done ? `Simulation paused${r.headM ? ` at ${yearText(r.start + Math.floor(r.headM / 12))}` : ''}` : (r.prep && prepHook ? '' : r.status);
+    setText(ui.status, st); ui.status.hidden = !st;
     ui.build.hidden = r.done;
     const bt = building ? 'Pause simulation' : 'Resume simulation';
     if (ui.build.title !== bt) { ui.build.title = bt; ui.build.setAttribute('aria-label', bt); ui.build.innerHTML = building ? ICON.pause : ICON.play; }
