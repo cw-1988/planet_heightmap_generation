@@ -13,12 +13,18 @@ The owner asked on 2026-11-30: "any chance we can get hot reload for the js that
   request's Referer names the page, module or worker that asked for it, so a page's files are all those reachable from
   it, its workers' included. Saving an Evolution file doesn't touch a Generate tab, and saving a plan or a note
   touches nothing.
+- **Saves, not reads.** A file counts as changed only when its modified time did. On Windows, `fs.watch` also reports a
+  file that was only read (its last-access time updated, which `fsutil behavior query disablelastaccess` shows on), and
+  the world cache's code fingerprint, the history's and other tools read every file a page loads; before this, each of
+  those reads reloaded the pages.
 - **Saves are gathered.** Changes are sent once saving has paused for 300 ms, so one save-all is one reload.
 - **Stylesheets in place.** A changed CSS file the page links is loaded again beside the old one, and the old one is
   dropped once the new one has loaded (no flash). If any other file changed in the same batch, the page reloads.
 - **A build isn't thrown away.** While a build is under way, the reload waits and the tab's title starts with ↻. The
   builds counted are Generate's and Import's world and finish, and Evolution's Add detail (`js/build-gate.js`'s slots),
-  plus Evolution's history while it builds or replays. The reload happens as soon as the build ends.
+  plus Evolution's history while it builds or replays, and Generate's history while it cuts the land into baronies.
+  The reload happens as soon as the build ends. Generate's history itself isn't lost to a reload: it is kept as it
+  runs and goes on from there ([world cache](world-cache.md#the-history)).
 - **The view comes back.** The camera (globe position and zoom, the map's zoom and pan), the empire history's moment
   and whether it was playing, and Evolution's timeline moment are saved just before the reload and handed back once the
   world is on screen again. The rest already comes back on its own: the world (the world cache), the layer, Globe or

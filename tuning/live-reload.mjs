@@ -17,6 +17,12 @@ export function liveReload(root, resolve) {
     const asked = new Map();    // a file → the files it asked for (as the requests' Referers said)
     const clients = new Set();  // { res, page }
     let changed = new Set(), timer = null;
+    // (each file's modified time as last seen, served or saved: Windows' fs.watch also reports a file merely read — its
+    // last-access time updated, on when `fsutil behavior query disablelastaccess` says so — and a read is no save. The
+    // world cache's code fingerprint reads every file a page loads, and so do other tools, which reloaded the pages for
+    // nothing: the owner, 2026-11-30, "why the fuck is the generator constantly hot reloading for no reason?!")
+    const stamp = new Map();
+    const mtime = fp => { try { return fs.statSync(fp).mtimeMs; } catch { return -1; } };
 
     /** The file a page or a request's Referer names, relative to the root; null if it serves none. */
     const fileOf = (url) => { try { const fp = resolve(new URL(url, 'http://x').pathname); return fp ? rel(fp) : null; } catch { return null; } };
@@ -40,7 +46,10 @@ export function liveReload(root, resolve) {
     try {
         fs.watch(root, { recursive: true }, (_, name) => {
             if (!name || IGNORE.test(name)) return;
-            changed.add(name.split(path.sep).join('/'));
+            const f = name.split(path.sep).join('/'), m = mtime(path.join(root, name));
+            if (stamp.get(f) === m) return;
+            stamp.set(f, m);
+            changed.add(f);
             clearTimeout(timer); timer = setTimeout(flush, DEBOUNCE_MS);
         });
     } catch (err) { console.warn('[live] could not watch the files; no live reload:', err.message); }
@@ -49,6 +58,7 @@ export function liveReload(root, resolve) {
         /** A request served: `fp` (its file) asked for by its Referer's file. */
         served(req, fp) {
             const from = req.headers.referer ? fileOf(req.headers.referer) : null, f = rel(fp);
+            stamp.set(f, mtime(fp));
             if (from && from !== f) { let s = asked.get(from); if (!s) asked.set(from, s = new Set()); s.add(f); }
         },
         /** Handles /__live (the page's event stream); false if the request is not it. */
