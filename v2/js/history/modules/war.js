@@ -32,7 +32,7 @@
 
 import { exp, ln } from '../math.js';
 import { roll, what } from '../roll.js';
-import { chunks } from '../tick.js';
+import { job, par, scratch } from '../jobs.js';
 import { refreshDistances } from '../dist.js';
 import { top, topsOf, topsLive, group, setHolder, setLiege, fall, chronicle, CHRONICLE } from '../state.js';
 import { cultureGap } from './culture.js';
@@ -41,7 +41,6 @@ const W_WAR = what('war'), W_BATTLE = what('battle');
 const W_LEAVE = what('leave');
 const TITLE = 1, HOMAGE = 2, LORDS_REVOLT = -80;   // (the revolt band, meters.md)
 const LN2 = Math.LN2;
-let topsScratch = null;   // (each realm's top, by id: topsLive's)
 
 /** The war pressure of r, over its own people (a vassal) or its group's (a top realm). */
 function pressure(st, r) {
@@ -74,6 +73,20 @@ function inRange(st, r) {
 function levy(st, list) { let s = 0; for (const b of list) s += st.bar.people[b]; return st.K.LEVY_SHARE * s; }
 const odds = (a, t, g) => (a <= 0 ? 0 : t <= 0 ? 1 : 1 / (1 + exp(g * ln(t / a))));
 
+// decide: each living top realm steps its hazard (a: dt); st.scratch.due[r] says whether its war comes due
+const HAZARD = job('war', (st, a, lo, hi) => {
+    const { K, R } = st, live = st.live, due = st.scratch.due, dt = a[0];
+    for (let i = lo; i < hi; i++) {
+        const r = live.a[i];
+        due[r] = 0;
+        if (!R.alive[r] || R.liege[r] >= 0 || R.count[r] <= 0) continue;
+        if (R.threshold[r] < 0) R.threshold[r] = -ln(1 - roll(st.seed, R.lastWar[r], W_WAR, r));
+        const { W } = pressure(st, r);
+        if (W > 0) R.hazard[r] += exp(K.WAR_K * ln(W / K.WAR_W0)) * dt;
+        if (R.hazard[r] >= R.threshold[r]) due[r] = 1;
+    }
+});
+
 export default {
     id: 'war', phase: 'events', requires: [], world: [],
     features: [
@@ -86,19 +99,12 @@ export default {
     ],
     run(st, ctx, dt) {
         const { K, R, bar, B } = st, g = B.graph;
-        // decide: each top realm steps its own hazard; those come due name a target and a demand
-        const due = [];
+        // decide: each top realm steps its own hazard; those come due name a target and a demand (in id order: st.live's)
         const live = st.live;
-        chunks(ctx, live.n, (lo, hi) => {
-            for (let i = lo; i < hi; i++) {
-                const r = live.a[i];
-                if (!R.alive[r] || R.liege[r] >= 0 || R.count[r] <= 0) continue;
-                if (R.threshold[r] < 0) R.threshold[r] = -ln(1 - roll(st.seed, R.lastWar[r], W_WAR, r));
-                const { W } = pressure(st, r);
-                if (W > 0) R.hazard[r] += exp(K.WAR_K * ln(W / K.WAR_W0)) * dt;
-                if (R.hazard[r] >= R.threshold[r]) due.push(r);
-            }
-        });
+        scratch(st, 'due', Uint8Array, R.n, R.size);
+        par(st, ctx, HAZARD, live.n, [dt]);
+        const due = [], flag = st.scratch.due;
+        for (let i = 0; i < live.n; i++) if (flag[live.a[i]]) due.push(live.a[i]);
         if (st.F['war.weariness']) { const f = exp(-dt * LN2 / K.WEARY_YEARS); for (let i = 0; i < live.n; i++) R.weary[live.a[i]] *= f; }
         if (st.F['war.leave'] && Math.floor(st.m / 12) !== Math.floor((st.m - Math.max(1, Math.round(dt * 12))) / 12)) leave(st);
         if (!due.length) return;
@@ -106,7 +112,7 @@ export default {
         const busy = new Set(), cache = new Map();
         const armyOf = r => { let v = cache.get(r); if (!v) { const list = inRange(st, r); v = { list, S: levy(st, list) }; cache.set(r, v); } return v; };
         due.sort((a, b) => a - b);
-        const tops = topsScratch = topsLive(st, topsScratch);
+        const tops = st.scratch.tops = topsLive(st, st.scratch.tops);
         let stale = false;   // (after a homage moves a group, tops are walked one by one)
         for (const r of due) {
             if (!R.alive[r] || R.liege[r] >= 0 || busy.has(r)) continue;

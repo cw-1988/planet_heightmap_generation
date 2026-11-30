@@ -4,10 +4,12 @@
 //   - with every empty module switched on: the same hash;
 //   - from a keyframe on: the same hash as the straight run;
 //   - the film played from the first keyframe: the same map as the last month's, its cultures, moods and people too;
-//   - on another seed: a different hash.
+//   - on another seed: a different hash;
+//   - with helper threads (pool.js; --threads, default 3), forwards and backwards, and gone on from a keyframe with
+//     them: the same hash.
 // Silent when clean; prints each failure and exits 1 otherwise.
 //
-//   node v2/tools/check-history.mjs [--seed 2] [--cells 160000] [--years 300]
+//   node v2/tools/check-history.mjs [--seed 2] [--cells 160000] [--years 300] [--threads 3]
 
 import fs from 'node:fs';
 import { generateWorld } from './lib/generate-world.mjs';
@@ -20,6 +22,7 @@ import { seedPeoples } from '../js/history/seed-peoples.js';
 import { plan } from '../js/history/tick.js';
 import { mapOf, playTo, topsOn } from '../js/history/film.js';
 import { MODULES } from '../js/history/registry.js';
+import { HistoryPool } from '../js/history/pool.js';
 
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const seed = Number(arg('seed', 2)), cells = Number(arg('cells', 160000)), months = 12 * Number(arg('years', 300));
@@ -38,6 +41,13 @@ for (const m of MODULES) if (m.empty && !pack.modules[m.id]) on[m.id] = 12;
 if (hashOf(withOverrides(pack, { modules: on })) !== h) bad.push('switching on the empty modules changes the result');
 if (hashOf(pack, { seed: seed + 1 }) === h) bad.push('another seed gives the same hash');
 
+// with helper threads: the same history, whatever order the chunks are taken in
+const pool = await HistoryPool.create(Number(arg('threads', 3)));
+if (pool) {
+    if (hashOf(pack, { pool }) !== h) bad.push(`the run with ${pool.size} helper threads differs`);
+    if (hashOf(pack, { pool, reverse: true }) !== h) bad.push('the run with helper threads, chunks backwards, differs');
+}
+
 // a keyframe at the middle January, then on from it
 const st = makeState(B, pack, seed), phases = plan(pack), ctx = {}, mid = 12 * Math.floor(months / 24);
 seedPeoples(st);
@@ -53,6 +63,11 @@ if (stateHash(replayTo(B, pack, seed, key, months)) !== h) bad.push('the run fro
     const b = beginHistory(B, pack, { seed, months, resume: kept, now: () => 0 });
     while (!b.done()) b.year();
     if (stateHash(b.st) !== h) bad.push('the history gone on from a kept checkpoint differs from the straight run');
+    if (pool) {
+        const c = beginHistory(B, pack, { seed, months, resume: kept, now: () => 0, pool });
+        while (!c.done()) c.year();
+        if (stateHash(c.st) !== h) bad.push('the history gone on from a kept checkpoint with helper threads differs');
+    }
     const fa = base.film, fb = b.film;
     if (fa.off.n !== fb.off.n || fa.data.n !== fb.data.n || fa.data.a.subarray(0, fa.data.n).some((v, i) => v !== fb.data.a[i])) bad.push('the film of a history gone on from a kept checkpoint differs from the straight run\'s');
 }
@@ -67,4 +82,5 @@ if (offC) bad.push(`the film's cultures played to the end differ from the last m
 if (offM) bad.push(`the film's moods played to the end differ from the last map's in ${offM} baronies`);
 if (offP) bad.push(`the film's people played to the end differ from the last map's in ${offP} baronies`);
 
+pool?.close();
 if (bad.length) { for (const b of bad) console.log(b); process.exit(1); }

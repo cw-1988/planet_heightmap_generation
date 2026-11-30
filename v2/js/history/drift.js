@@ -11,44 +11,49 @@
 // copied back. Everything is per barony and per year: baronies are fixed in size (km), so it is scale invariant.
 
 import { exp } from './math.js';
-import { chunks } from './tick.js';
+import { job, par, serial, scratch } from './jobs.js';
 import { roll } from './roll.js';
 import { topsOf, topsLive } from './state.js';
 
 const SQRT3 = 1.7320508075688772;
-const scratch = new WeakMap();
-let tops = null;   // (each realm's top, by id: topsLive's)
+
+// decide (a: f, step, wCourt, pullBorder, w): each barony's new version into st.scratch.dx/dy, reading only the old
+// ones. The arrays stepped are st.scratch.dId, dX, dY, dCourt (the caller's, set each run); cut, a function, only
+// on this thread (st.scratch.dCut: drift() then runs it serially).
+const STEP = job('drift', (st, a, lo, hi) => {
+    const { B, bar } = st, g = B.graph, S = st.scratch, topOf = S.tops, sx = S.dx, sy = S.dy;
+    const id = S.dId, x = S.dX, y = S.dY, court = S.dCourt, cut = S.dCut;
+    const f = a[0], step = a[1], wCourt = a[2], pullBorder = a[3], w = a[4];
+    for (let b = lo; b < hi; b++) {
+        const c = id[b];
+        sx[b] = x[b]; sy[b] = y[b];
+        if (c < 0 || !(bar.people[b] > 0)) continue;
+        const h = bar.holder[b], t = h >= 0 ? topOf[h] : -1;
+        let W = 0, Wk = 0, mx = 0, my = 0;
+        for (let e = g.off[b]; e < g.off[b + 1]; e++) {
+            const q = g.to[e];
+            if (id[q] !== c || !(bar.people[q] > 0)) continue;
+            const hq = bar.holder[q], wq = bar.people[q] * (1 + wCourt * court[q]), k = (hq >= 0 && topOf[hq] === t ? 1 : pullBorder) * (cut ? cut(b, q) : 1);
+            W += wq; Wk += wq * k; mx += wq * k * x[q]; my += wq * k * y[q];
+        }
+        let nx = x[b], ny = y[b];
+        if (Wk > 0) { const s = f * Wk / W; nx += s * (mx / Wk - nx); ny += s * (my / Wk - ny); }
+        nx += step * (2 * roll(st.seed, st.m, w, b, 0) - 1);
+        ny += step * (2 * roll(st.seed, st.m, w, b, 1) - 1);
+        sx[b] = nx; sy[b] = ny;
+    }
+});
 
 /** Steps the versions of `id` (bar arrays id, x, y) one run of dt years.
  *  o: { id, x, y, court (barony → 0–1, its rulers' share keeping its group), w (a what()), pull, pullBorder, wCourt,
  *       rate, cut? ((b, a) → 0–1, × on a's pull on b) } */
 export function drift(st, ctx, dt, o) {
-    const { B, bar, R } = st, g = B.graph, n = st.n;
-    const { id, x, y, court, w } = o;
-    let S = scratch.get(st);
-    if (!S || S.x.length !== n) scratch.set(st, S = { x: new Float32Array(n), y: new Float32Array(n) });
-    const topOf = tops = topsLive(st, tops);
+    const n = st.n, { id, x, y, court, w } = o;
+    st.scratch ??= {};
+    st.scratch.tops = topsLive(st, st.scratch.tops);
+    const sx = scratch(st, 'dx', Float32Array, n), sy = scratch(st, 'dy', Float32Array, n);
+    Object.assign(st.scratch, { dId: id, dX: x, dY: y, dCourt: court, dCut: o.cut || null });
     const f = 1 - exp(-dt * o.pull), step = o.rate * Math.sqrt(dt) * SQRT3;
-    const weight = b => bar.people[b] * (1 + o.wCourt * court[b]);
-    chunks(ctx, n, (lo, hi) => {
-        for (let b = lo; b < hi; b++) {
-            const c = id[b];
-            S.x[b] = x[b]; S.y[b] = y[b];
-            if (c < 0 || !(bar.people[b] > 0)) continue;
-            const h = bar.holder[b], t = h >= 0 ? topOf[h] : -1;
-            let W = 0, Wk = 0, mx = 0, my = 0;
-            for (let e = g.off[b]; e < g.off[b + 1]; e++) {
-                const a = g.to[e];
-                if (id[a] !== c || !(bar.people[a] > 0)) continue;
-                const ha = bar.holder[a], wa = weight(a), k = (ha >= 0 && topOf[ha] === t ? 1 : o.pullBorder) * (o.cut ? o.cut(b, a) : 1);
-                W += wa; Wk += wa * k; mx += wa * k * x[a]; my += wa * k * y[a];
-            }
-            let nx = x[b], ny = y[b];
-            if (Wk > 0) { const s = f * Wk / W; nx += s * (mx / Wk - nx); ny += s * (my / Wk - ny); }
-            nx += step * (2 * roll(st.seed, st.m, w, b, 0) - 1);
-            ny += step * (2 * roll(st.seed, st.m, w, b, 1) - 1);
-            S.x[b] = nx; S.y[b] = ny;
-        }
-    });
-    x.set(S.x); y.set(S.y);   // (join)
+    (o.cut ? serial : par)(st, ctx, STEP, n, [f, step, o.wCourt, o.pullBorder, w]);
+    x.set(sx); y.set(sy);   // (join)
 }

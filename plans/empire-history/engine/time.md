@@ -36,8 +36,15 @@ Default cadences (placeholders, in `pack.tsv`): war and campaigns 1 (in season);
 otherwise 3; food stores 1 (cheap: eat, spoil), yield at harvest; population and migration 3; meters 3; trade 3;
 treasury books 12 (pay and war costs charged in the month they fall); faith and culture drift 12; research and tech 12.
 
-Modules run **one after another** in the fixed phase order of [modules](../modules.md), and within a phase the baronies
-(or realms) are split across **worker threads**.
+Modules run **one after another** in the fixed phase order of [modules](../modules.md), and within a module the decide
+pass over the baronies (or living realms) is split across **worker threads** (built 2026-11-30): the history's worker
+and up to 7 helpers (`v2/js/history/pool.js`, `pool-worker.js`; one fewer than the cores). A pass is cut into chunks
+of 1,024, and each thread takes the next chunk not yet taken, so a fast thread takes more and none sits idle while work
+is left. The state's arrays are shared memory, so nothing is copied; the threads meet through `Atomics`, with no
+message per pass. The passes that can run this way register as jobs (`v2/js/history/jobs.js`): food, population, the
+meters, the war hazard, revolt, culture drift, the court share and succession. The joins stay on the history's worker,
+in their fixed order. Where the page cannot share memory (not cross-origin isolated) there are no helpers and every
+pass runs on the history's worker, with the same result.
 
 Band → tribe → chiefdom → state is Elman Service's typology, a known simplification (societies didn't always climb it in
 order). Collapse can step a realm *down* a tier too.

@@ -11,6 +11,33 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-30
 
+### Speed: the decide passes run on every core
+
+**What changed.** No rule changed; only how fast the history runs. The decide passes are now jobs
+(`v2/js/history/jobs.js`) that the history's worker and up to 7 helper threads (`pool.js`, `pool-worker.js`; one
+fewer than the cores) step together: food, population, the meters, the war hazard, revolt, culture drift, the court
+share and succession. A pass is cut into chunks of 1,024 baronies or realms, and each thread takes the next chunk not
+yet taken (a shared counter), so a thread that finishes early takes more and none waits while work is left. The state's
+arrays live in shared memory and the threads meet through `Atomics`, so a pass costs no copying and no messages. The
+joins stay on the history's worker, in their fixed order. The passes that used a fresh array or a module's own memory
+each month (war's due list, revolt's risings, succession's deaths, drift's new versions, the grips and court shares) now
+keep it in `st.scratch`, which the helpers share. Without shared memory (a page that is not cross-origin isolated) there
+are no helpers and every pass runs on the history's worker, as before.
+
+**What we saw.** Seed 2, 160K cells, 50,022 baronies, 2,000 years, on 8 cores:
+
+| | One thread | 7 helpers |
+|---|---|---|
+| 2,000 years | 63 s | 36 s |
+
+The film, the chronicle, the cultures, every barony array and every living realm's numbers are identical, with and
+without helpers, at each 500 years up to 2,000. `check-history.mjs` now also runs with helpers (`--threads`, default
+3), forwards, backwards and gone on from a kept checkpoint, and passes at 300 and at 1,500 years. About half of each
+month is still the joins, on one thread, so more cores add little: 1.75× is close to the ceiling.
+
+**What it tells us.** Decide-then-join pays off: because every decide pass writes only its own rows and every roll is
+keyed, the threads can take the work in any order and the history cannot tell. What is left to speed up is the joins.
+
 ### Speed: the modules walk only the living realms
 
 **What changed.** No rule changed; only how fast the history runs. Realm ids are never reused, since the film and the

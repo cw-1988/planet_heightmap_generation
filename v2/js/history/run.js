@@ -33,6 +33,7 @@ export function beginHistory(B, pack, opts = {}) {
         seedPeoples(st);
         keys.push(snapshot(st));
     }
+    opts.pool?.attach(st);   // (the history's helpers, pool.js: from here its arrays are shared memory)
     let last = now();
     const months = Math.min(opts.months ?? st.months, st.months);
     const done = () => st.m >= months;

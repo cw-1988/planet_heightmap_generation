@@ -8,24 +8,28 @@
 
 import { exp, ln } from '../math.js';
 import { roll, what } from '../roll.js';
-import { chunks } from '../tick.js';
+import { job, par, scratch } from '../jobs.js';
 import { newRealm, setHolder, chronicle, CHRONICLE, fall } from '../state.js';
 
 const W_REVOLT = what('revolt');
 export const PEOPLE_BAND = -80, LORDS_BAND = -50;   // (the band edges, meters.md)
 
+// decide: each barony flags itself, st.scratch.up[b]
+const FLAG = job('revolt', (st, a, lo, hi) => {
+    const { R, bar } = st, up = st.scratch.up;
+    for (let b = lo; b < hi; b++) {
+        const h = bar.holder[b];
+        up[b] = h >= 0 && R.count[h] > 1 && R.seat[h] !== b && bar.pH[b] <= PEOPLE_BAND && bar.lH[b] <= LORDS_BAND ? 1 : 0;
+    }
+});
+
 export default {
     id: 'revolt', phase: 'events', requires: [], world: [],
     run(st, ctx, dt) {
         const { K, R, bar, B } = st, g = B.graph;
-        // decide: each barony flags itself
-        const up = new Uint8Array(st.n);
-        chunks(ctx, st.n, (lo, hi) => {
-            for (let b = lo; b < hi; b++) {
-                const h = bar.holder[b];
-                if (h >= 0 && R.count[h] > 1 && R.seat[h] !== b && bar.pH[b] <= PEOPLE_BAND && bar.lH[b] <= LORDS_BAND) up[b] = 1;
-            }
-        });
+        scratch(st, 'up', Uint8Array, st.n);
+        par(st, ctx, FLAG, st.n);
+        const up = st.scratch.up;
         // join: the risings, each a touching cluster within one realm, from its lowest barony
         const seen = new Uint8Array(st.n);
         for (let s = 0; s < st.n; s++) {

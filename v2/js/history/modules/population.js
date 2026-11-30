@@ -4,19 +4,22 @@
 // the cadence's Δt years, so the result barely depends on the cadence.
 
 import { exp } from '../math.js';
-import { chunks } from '../tick.js';
+import { job, par } from '../jobs.js';
+
+// (a: dt)
+const GROW = job('population', (st, a, lo, hi) => {
+    const { B, K, bar } = st, dt = a[0], rate = [0, K.R_FARM, K.R_HERD, K.R_FORAGE];
+    for (let b = lo; b < hi; b++) {
+        const p = bar.people[b], cap = st.cap[b];
+        if (!(p > 0) || !(cap > 0)) continue;
+        const r = rate[B.way[b]] ?? K.R_FORAGE;
+        bar.people[b] = cap / (1 + (cap / p - 1) * exp(-r * dt));
+    }
+});
 
 export default {
     id: 'population', phase: 'land', requires: [], world: ['people'],
     run(st, ctx, dt) {
-        const { B, K, bar } = st, rate = [0, K.R_FARM, K.R_HERD, K.R_FORAGE];
-        chunks(ctx, st.n, (lo, hi) => {
-            for (let b = lo; b < hi; b++) {
-                const p = bar.people[b], cap = st.cap[b];
-                if (!(p > 0) || !(cap > 0)) continue;
-                const r = rate[B.way[b]] ?? K.R_FORAGE;
-                bar.people[b] = cap / (1 + (cap / p - 1) * exp(-r * dt));
-            }
-        });
+        par(st, ctx, GROW, st.n, [dt]);
     },
 };

@@ -26,7 +26,7 @@ export default {
     id: 'culture', phase: 'world', requires: [], world: [],
     run(st, ctx, dt) {
         const { K, bar, R } = st;
-        drift(st, ctx, dt, { id: bar.cult, x: bar.lx, y: bar.ly, court: courtShare(st, bar.cult, R.cult), w: W_DRIFT,
+        drift(st, ctx, dt, { id: bar.cult, x: bar.lx, y: bar.ly, court: courtShare(st, bar.cult, R.cult, ctx), w: W_DRIFT,
             pull: K.PULL, pullBorder: K.PULL_BORDER, wCourt: K.W_COURT, rate: K.DRIFT });
         courts(st);
         const every = Math.round(dt * 12);

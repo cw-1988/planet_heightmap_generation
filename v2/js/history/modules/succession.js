@@ -19,7 +19,7 @@
 
 import { exp, ln, arcKm } from '../math.js';
 import { roll, what } from '../roll.js';
-import { chunks } from '../tick.js';
+import { job, par, scratch } from '../jobs.js';
 import { newRealm, setHolder, setLiege, chronicle, CHRONICLE, rulerAge } from '../state.js';
 import { adoptCulture } from './culture.js';
 
@@ -62,6 +62,18 @@ function shareOut(st, h, seats) {
     return { members, d, owner, run };
 }
 
+// decide (a: dt): each living realm's ruler may die, st.scratch.dies[r]
+const DEATH = job('succession', (st, a, lo, hi) => {
+    const { K, R } = st, live = st.live, dies = st.scratch.dies, dt = a[0];
+    for (let i = lo; i < hi; i++) {
+        const r = live.a[i];
+        dies[r] = 0;
+        if (!R.alive[r] || R.count[r] <= 0) continue;
+        const yearly = deathChance(K, rulerAge(st, r)), p = yearly >= 1 ? 1 : 1 - exp(dt * ln(1 - yearly));
+        if (roll(st.seed, st.m, W_DEATH, r) < p) dies[r] = 1;
+    }
+});
+
 export default {
     id: 'succession', phase: 'events', requires: [], world: [],
     features: [
@@ -71,15 +83,9 @@ export default {
         // (the living realms as the month began: the heirs' new realms join st.live behind them)
         const { K, R } = st, live = st.live, n0 = live.n;
         // decide: each living realm's ruler may die
-        const dies = new Uint8Array(R.n);
-        chunks(ctx, n0, (lo, hi) => {
-            for (let i = lo; i < hi; i++) {
-                const r = live.a[i];
-                if (!R.alive[r] || R.count[r] <= 0) continue;
-                const yearly = deathChance(K, rulerAge(st, r)), p = yearly >= 1 ? 1 : 1 - exp(dt * ln(1 - yearly));
-                if (roll(st.seed, st.m, W_DEATH, r) < p) dies[r] = 1;
-            }
-        });
+        scratch(st, 'dies', Uint8Array, R.n, R.size);
+        par(st, ctx, DEATH, n0, [dt]);
+        const dies = st.scratch.dies;
         // join: in realm order, each death crowns the heirs
         for (let i = 0; i < n0; i++) {
             const h = live.a[i];

@@ -21,6 +21,7 @@ import { cutBaronies } from './baronies.js';
 import { semiCells, semiTexture } from './semi-cells.js';
 import { makeTally, tallyNew } from './tally.js';
 import { snapshot } from './state.js';
+import { HistoryPool } from './pool.js';
 import { historyId, findHistory, keepCut, keepRun, dropRun } from './history-keep.js';
 
 // (how often the run is kept as it goes, wall-clock: a reload loses at most this much)
@@ -111,12 +112,16 @@ async function go({ B, L, pack, seed, keep, fresh }) {
         if (id && !resumed && performance.now() - lastKeep > KEEP_MS) checkpoint(st, film, keys);
     };
     if (!R) while (paused) await hold();
-    const h = beginHistory(B, pack, { seed, onYear: send, resume: R });
+    // (helpers for the decide passes, pool.js: none where the page cannot share memory, and then all runs here)
+    let pool = null;
+    try { pool = await HistoryPool.create(); } catch (err) { console.warn('[history] no helpers, one thread', err); }
+    const h = beginHistory(B, pack, { seed, onYear: send, resume: R, pool });
     if (R) { send(h.st, h.film, h.keys, true); while (paused) await hold(); }
     for (let t = performance.now(); !h.done();) {
         h.year();
         if (performance.now() - t > 50) { await breathe(); while (paused) await hold(); t = performance.now(); }
     }
+    pool?.close();
     const { st, film, keys } = h;
     if (fromM < st.m) send(st, film, keys);
     if (id && st.m !== R?.snap.m) { await keeping; await checkpoint(st, film, keys); }
