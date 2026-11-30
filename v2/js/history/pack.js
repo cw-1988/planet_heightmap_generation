@@ -34,10 +34,13 @@ export async function loadPack(name, readText, root = 'v2/data/packs') {
 }
 /** The pack from its files' rows (parents first): later rows override earlier ones. */
 export function packOf(chain) {
-    const pack = { name: chain[chain.length - 1].name, meta: {}, modules: {}, features: {}, knobs: {}, ranges: {} };
+    const pack = { name: chain[chain.length - 1].name, meta: {}, modules: {}, features: {}, knobs: {}, ranges: {}, every: {} };
     for (const { rows } of chain) for (const r of rows) {
         if (r.kind === 'meta') pack.meta[r.id] = r.value;
-        else if (r.kind === 'module') pack.modules[r.id] = r.value === 'off' ? 0 : Number(r.value);
+        else if (r.kind === 'module') {
+            pack.modules[r.id] = r.value === 'off' ? 0 : Number(r.value);
+            if (r.low && r.high) pack.every[r.id] = [Number(r.low), Number(r.high)];   // (the cadences its card offers)
+        }
         else if (r.kind === 'feature') pack.features[r.id] = r.value === 'on';
         else if (r.kind === 'knob') { pack.knobs[r.id] = Number(r.value); pack.ranges[r.id] = [Number(r.low), Number(r.high)]; }
     }

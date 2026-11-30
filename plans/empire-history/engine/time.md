@@ -36,6 +36,10 @@ Default cadences (placeholders, in `pack.tsv`): war and campaigns 1 (in season);
 otherwise 3; food stores 1 (cheap: eat, spoil), yield at harvest; population and migration 3; meters 3; trade 3;
 treasury books 12 (pay and war costs charged in the month they fall); faith and culture drift 12; research and tech 12.
 
+Each module's card in Generate's History panel has a **Runs every** slider (built 2026-11-30) over the cadences its
+`pack.tsv` row offers (its low and high, 1 to 12 for every built module); it starts at the pack's cadence. A run at
+other cadences is a different history (its id hashes the pack), not the same one computed faster.
+
 Modules run **one after another** in the fixed phase order of [modules](../modules.md), and within a module the decide
 pass over the baronies (or living realms) is split across **worker threads** (built 2026-11-30): the history's worker
 and up to 7 helpers (`v2/js/history/pool.js`, `pool-worker.js`; one fewer than the cores). A pass is cut into chunks

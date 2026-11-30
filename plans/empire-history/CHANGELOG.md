@@ -11,6 +11,22 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-30
 
+### Each module's cadence on a slider
+
+**What changed.** No default changed. Each module's card gets a **Runs every** slider (a month, 2, 3, 4 or 6 months,
+or a year) over the low–high its `pack.tsv` row now carries (1 to 12 for every built module), starting at the pack's
+cadence. The tick stays a month; a module on `n` months steps with `dt = n/12`, and modules on the same cadence were
+already staggered across the months (their start month is offset by their id). Switching a module back on keeps the
+cadence its card shows instead of a year. The pack's id changes with the new ranges, so kept histories run again once.
+
+**What we saw.** Generate's seed 2, 7 helpers, in node, 2,000 years: the defaults 19.2 s, with the same living realms,
+realms and chronicle as before (10,136; 99,860; 957,765), so nothing moved. Food, spreading and war every 3 months:
+14.5 s, about a quarter faster, with a history of the same size (9,938 living realms, 100,146 realms, 962,585
+chronicle lines) but a different timeline, as expected.
+
+**What it tells us.** Most of a month's work is the monthly modules; how often a realm reweighs its wars or its stores
+is a choice of detail, not of the model, so it belongs on a slider rather than in the code.
+
 ### Speed: the rivers are sliced while the baronies grow
 
 **What changed.** No rule changed. Slicing the cells along the drawn rivers (semi-cells.js) ran first, and only then

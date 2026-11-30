@@ -684,7 +684,7 @@ years and then barely changes.
     take up the culture of most of the realm, the likelier the less of it shares the court's. The gap between a
     barony's version and its court's lowers its people's mood, and homage across a people's line needs a bigger
     realm, while a vassal of the same people is held a little farther.
-    A module with several features (War) folds them under **Features**. Under a module or feature, a folded **Settings** list holds its knobs as sliders (`KNOBS` in
+    A module with several features (War) folds them under **Features**. Under a module or feature, a folded **Settings** list holds first, for a module, **Runs every**: how often it steps (a month, 2, 3, 4 or 6 months, or a year, within the pack's low–high for that module; the defaults are the pack's cadences, and less often is faster, in coarser steps), and then its knobs as sliders (`KNOBS` in
     `v2/js/history/registry.js`), each running over the pack's low–high range with its value beside it (shares in %):
     Population's growth rates, the land the first farmers work and the riverbank their gardens water; Spreading's settlers, front speed and how long
     kinship lasts; Moods' reach, tax and weights; War's army reach (`ARMY_DAYS`, 1 to 5 days), pressure, levy and

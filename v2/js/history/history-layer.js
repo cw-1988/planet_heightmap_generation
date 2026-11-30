@@ -509,14 +509,29 @@ let applied = JSON.stringify(choice);
 // (a knob's value as shown: a share in %, else the number, three figures at most)
 const knobText = (v, how) => how === '%' ? `${+(100 * v).toPrecision(3)}%` : String(+v.toPrecision(3));
 const knobInt = (pack, id) => [pack.knobs[id], ...pack.ranges[id]].every(Number.isInteger);
+// (how often a module runs: a divisor of 12 months within the pack's low…high for it, so every cadence meets at the new
+// year; the tick stays a month and modules on one cadence start in different months (tick.js). Owner, 2026-11-30: give
+// every module its own update interval, the defaults as before, to shave time off when a history needs it)
+const EVERY = [1, 2, 3, 4, 6, 12];
+const everyText = n => (n === 1 ? 'month' : n === 12 ? 'year' : `${n} months`);
+const everyList = (pack, id) => EVERY.filter(n => n >= pack.every[id][0] && n <= pack.every[id][1]);
+const everyOf = {};   // (module → the cadence its card shows, kept while the module is off)
+const everyNow = (pack, id) => everyOf[id] ?? (choice.modules[id] > 0 ? choice.modules[id] : pack.modules[id] > 0 ? pack.modules[id] : everyList(pack, id)[0]);
 function modsHTML(pack) {
     const built = MODULES.filter(m => !m.empty), later = MODULES.filter(m => m.empty);
     const box = (key, on, name, desc, sub = false) => `<label class="history-card__mod${sub ? ' history-card__mod--feature' : ''}">
         <input type="checkbox" data-k="${key}"${on ? ' checked' : ''}><span><b>${esc(name)}</b> ${esc(desc)}</span></label>`;
+    const every = g => {
+        const opts = everyList(pack, g), v = everyNow(pack, g), i = Math.max(0, opts.indexOf(v));
+        return `<label class="history-card__knob"><span>Runs every (less often is faster, in coarser steps)</span>
+                <input type="range" data-c="${g}" min="0" max="${opts.length - 1}" step="1" value="${i}"
+                    aria-label="Runs every, ${everyText(opts[0])} to ${everyText(opts[opts.length - 1])}" aria-valuetext="${everyText(opts[i])}"><output>${everyText(opts[i])}</output></label>`;
+    };
     const knobs = (g, sub = false) => {
         const list = (KNOBS[g] || []).filter(([id]) => id in pack.knobs && pack.ranges[id][0] < pack.ranges[id][1]);
-        if (!list.length) return '';
-        return `<details class="history-card__knobs${sub ? ' history-card__knobs--feature' : ''}"><summary>Settings</summary>${list.map(([id, name, how = '']) => {
+        const lead = !sub && pack.every[g] && everyList(pack, g).length > 1 ? every(g) : '';
+        if (!list.length && !lead) return '';
+        return `<details class="history-card__knobs${sub ? ' history-card__knobs--feature' : ''}"><summary>Settings</summary>${lead}${list.map(([id, name, how = '']) => {
             const v = pack.knobs[id], [lo, hi] = pack.ranges[id];
             return `<label class="history-card__knob"><span>${esc(name)}</span>
                 <input type="range" data-n="${id}" data-g="${g}" data-how="${how}" min="${lo}" max="${hi}" step="${knobInt(pack, id) ? 1 : 'any'}" value="${v}"
@@ -539,6 +554,7 @@ function mountMods() {
         // (a module off greys its features; a module or feature off greys its knobs)
         const grey = () => {
             for (const el of ui.mods.querySelectorAll('[data-k^="f:"]')) el.disabled = !moduleOn(el.dataset.k.slice(2).split('.')[0]);
+            for (const el of ui.mods.querySelectorAll('[data-c]')) el.disabled = !moduleOn(el.dataset.c);
             for (const el of ui.mods.querySelectorAll('[data-n]')) el.disabled = !(el.dataset.g.includes('.') ? featureOn(el.dataset.g) : moduleOn(el.dataset.g));
         };
         grey();
@@ -546,13 +562,25 @@ function mountMods() {
             const k = e.target.dataset?.k;
             if (!k) return;
             const [kind, id] = k.split(':'), on = e.target.checked;
-            if (kind === 'm') { if ((pack.modules[id] > 0) === on) delete choice.modules[id]; else choice.modules[id] = on ? 12 : 0; }
+            if (kind === 'm') setModule(id, on ? (pack.every[id] ? everyNow(pack, id) : pack.modules[id] || 12) : 0);
             else { if (!!pack.features[id] === on) delete choice.features[id]; else choice.features[id] = on; }
             grey();
             markChoice();
         };
         // (a knob: kept to three figures; back at the pack's value, no longer a change)
+        // (a module's cadence or off: back at the pack's own, no longer a change)
+        const setModule = (id, v) => { if (v === pack.modules[id]) delete choice.modules[id]; else choice.modules[id] = v; };
         ui.mods.oninput = e => {
+            const c = e.target.dataset?.c;
+            if (c) {
+                const v = everyList(pack, c)[+e.target.value];
+                everyOf[c] = v;
+                e.target.nextElementSibling.textContent = everyText(v);
+                e.target.setAttribute('aria-valuetext', everyText(v));
+                if (moduleOn(c)) setModule(c, v);
+                markChoice();
+                return;
+            }
             const id = e.target.dataset?.n;
             if (!id) return;
             const v = +(+e.target.value).toPrecision(3);

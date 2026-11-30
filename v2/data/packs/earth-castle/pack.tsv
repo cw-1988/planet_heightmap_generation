@@ -1,26 +1,26 @@
 # The earth-castle pack: Earth, 10,000 BCE to 1450 CE. Phase 1 (the walking skeleton): every number is a placeholder
 # with a range for the tuner (tuning/history), never hand-tuned. Columns: kind, id, value, low, high, note.
-# kind: meta (the pack itself), module (value = cadence in months, or off), feature (on or off), knob (a number).
+# kind: meta (the pack itself), module (value = cadence in months, or off; low and high: the cadences its card offers, divisors of 12), feature (on or off), knob (a number).
 kind	id	value	low	high	note
 meta	name	Earth, castle era			
 meta	parent	none			no parent: the base pack
 meta	start_year	-10000			10,000 BCE
 meta	end_year	1450			1450 CE
 meta	reads	people,koppen,height,ocean,lake,rivers			the world fields the history reads
-module	population	3			core: growth to the land (phase 2)
-module	food	1			core: the harvest against need (phase 2)
-module	spreading	1			core stub: the farming front (phase 2)
-module	meters	3			core: the two mood meters (phase 4)
-module	war	1			core: pressure, demand, yield or fight (phase 5)
-module	revolt	3			core: bands, banners, breakaways (phase 5)
-module	succession	12			core, simplified: rulers age and die, heirs share the land (phase 5)
-module	tech	12			core: empty in Phase 1 (phase 6)
-module	treasury	12			Lean: empty in Phase 1 (phase 3)
+module	population	3	1	12	core: growth to the land (phase 2)
+module	food	1	1	12	core: the harvest against need (phase 2)
+module	spreading	1	1	12	core stub: the farming front (phase 2)
+module	meters	3	1	12	core: the two mood meters (phase 4)
+module	war	1	1	12	core: pressure, demand, yield or fight (phase 5)
+module	revolt	3	1	12	core: bands, banners, breakaways (phase 5)
+module	succession	12	1	12	core, simplified: rulers age and die, heirs share the land (phase 5)
+module	tech	12	1	12	core: empty in Phase 1 (phase 6)
+module	treasury	12	1	12	Lean: empty in Phase 1 (phase 3)
 module	traits	off			empty hook
 module	trade	off			empty hook (cadence 3 when built)
 module	religion	off			empty hook (cadence 12 when built)
 module	clergy	off			empty hook; requires religion
-module	culture	12			one culture per barony; the language drifts, far branches become new peoples, courts can take up their subjects' culture
+module	culture	12	1	12	one culture per barony; the language drifts, far branches become new peoples, courts can take up their subjects' culture
 module	disease	off			empty hook (cadence 1 when built)
 module	shocks	off			empty hook: climate shocks
 module	foragers	off			empty hook; requires life
