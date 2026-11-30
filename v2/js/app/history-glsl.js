@@ -357,8 +357,9 @@ vec3 withHistory(vec3 base, vec2 tc) {
     // all else, whose border, as wide as either line, marks where the people's line is this one)
     float wU = uHistLines2.x, hu = 0.5 * max(wU, 1.0) - 1.0;
     // (wilderness, -2, is unheld land too: never held, but land, not sea. Owner, 2026-11-30: the wild had the people's
-    // line of a coast)
-    vec4 kU = step(vec4(-1.5), kB) * (1.0 - step(0.5, pk));
+    // line of a coast. Land is a barony (0 and up) or the wild (-2); the sea, -1, is not: a step at -1.5 alone took the
+    // sea in and left the wild out, so the wild's holes drew the plain people line and coasts this one)
+    vec4 kU = max(land, 1.0 - step(vec4(-1.5), kB)) * (1.0 - step(0.5, pk));
     float sU = fwidth(histMajority(kU, w).y);
     float maskU = histLineS(histMajority(kU, wc).y, sU, max(hc, hu));
     float lineCU = maskU * min(wU, 1.0) * max(histLineS(Pc.y, sC, hu), histLineS(mp.z, 1.0, hu));
