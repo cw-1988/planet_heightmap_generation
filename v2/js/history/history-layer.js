@@ -676,7 +676,6 @@ function mountCard() {
             <div class="evo-farm-chips" role="group" aria-label="What is drawn over the realms">
                 <button type="button" class="evo-farm-chip on" data-h="names" aria-pressed="true">People names</button>
             </div></details>
-        <p class="history-card__note" data-h="note"></p>
         <details class="history-card__mods-box"><summary>Break-aways, measured</summary>
             <div data-h="tally"></div></details>
         <details class="history-card__mods-box"><summary>Modules and features</summary>
@@ -767,9 +766,6 @@ function mountCard() {
     ui.run.onclick = () => { if (run?.fin) { building = true; start(run.fin, Number(ui.seed.value) | 0); } };
     ui.build.onclick = () => { building = !building; run?.worker?.postMessage({ type: building ? 'resume' : 'pause' }); };
 }
-const NOTE_COMMON = "Each colour is one free realm with all its vassals. Dark lines: where free realms meet; faint lines: its vassals' borders; land without colour is held by no one.";
-const NOTE_FLAGS = `${NOTE_COMMON} Each free realm flies its own flag: its colour with a second colour in one of sixteen patterns (lines, grids, dots, rings, checks, waves, zigzags, marks), kept for the realm's life. Phase 1: the numbers are placeholders.`;
-const NOTE_CULTURES = `Each colour is one free realm with all its vassals; land without colour is held by no one. The lines are the peoples' outlines, all round each people's land; realms are told apart by their colours alone (a hairline only where two realms of one colour touch). The pattern, a darker shade of the realm's colour, is the people who live there: one of twelve (dots, rings, checks, lozenges, marks, saltire marks, grids and lines four ways), each people's chosen once, when it first appears, unlike those of the peoples next to it, and kept for good; a people that splits off takes the pattern paired with its parent's, with no line between them. Every name comes from its people's sounds, and a people that splits off keeps most of its parent's. Phase 1: the numbers are placeholders.`;
 const setText = (el, t) => { if (el.textContent !== t) el.textContent = t; };
 const setHTML = (el, h) => { if (el.dataset.html !== h) { el.innerHTML = h; el.dataset.html = h; } };
 
@@ -838,7 +834,6 @@ export function syncHistory(fin, seed, now, g, riverQ = Infinity) {
     ui.lineP.hidden = ui.lineU.hidden = ui.lineR.hidden = !(r.cultureOn && stripeLook.on); ui.lineR.hidden = !ui.lineP.hidden;
     ui.lineS.hidden = ui.lineP.hidden; ui.pat.hidden = !stripeLook.on;
     ui.names.hidden = !r.cultureOn;
-    setText(ui.note, r.cultureOn ? NOTE_CULTURES : NOTE_FLAGS);
     setText(ui.status, !building && !r.done ? `Simulation paused${r.headM ? ` at ${yearText(r.start + Math.floor(r.headM / 12))}` : ''}` : r.status);
     ui.build.hidden = r.done;
     setText(ui.build, building ? 'Pause simulation' : 'Resume simulation'); ui.build.setAttribute('aria-pressed', String(!building));
