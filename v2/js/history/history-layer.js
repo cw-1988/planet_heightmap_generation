@@ -95,7 +95,7 @@ let building = true;
 // has one, js/build-progress.js via js/main.js, not in the History card; owner, 2026-11-30)
 let prepHook = null;
 export function onHistoryPrep(fn) { prepHook = fn; }
-const prep = (r, t) => { r.prep = t; prepHook?.(t); };
+const prep = (r, t, share = 0) => { r.prep = t; prepHook?.(t, share); };
 function stop() { if (run?.prep) prepHook?.(null); run?.worker?.terminate(); run?.nw?.terminate(); if (run?.sent) globe?.setHistoryGrid(null); if (run?.namesSent) globe?.setHistoryNames(null); run = null; }
 function append(list, a, add = 0) {
     if (list.n + a.length > list.a.length) { const A = new Int32Array(Math.max(list.a.length * 2, list.n + a.length)); A.set(list.a.subarray(0, list.n)); list.a = A; }
@@ -116,7 +116,7 @@ async function start(fin, seed, riverQ) {
         // (for the names, names.js: each barony's first people, each realm's first barony and how many came before it there)
         firstCult: null, home: new List(1 << 10), nth: new List(1 << 10), homed: null, names: null,
     };
-    prep(r, r.status);
+    prep(r, r.status, 0);
     let pack;
     try { pack = withOverrides(await packOnce(), choice); applied = JSON.stringify(choice); markChoice(); } catch (e) { r.status = `The history's pack did not load (${e.message})`; prep(r, null); return; }
     await new Promise(res => setTimeout(res, 30));   // (the card's words up before the land is read, which takes a moment)
@@ -130,11 +130,12 @@ async function start(fin, seed, riverQ) {
     r.names = makeNames(seed, pack.knobs.SOUND_DRIFT ?? 3, r.cultureOn ? r.cults : null,
         b => (r.firstCult ? r.firstCult[b] : -1), x => (x < r.home.n ? r.home.a[x] : -1), x => (x < r.nth.n ? r.nth.a[x] : 0));
     r.w = L.w; r.h = L.h; r.start = Number(pack.meta.start_year); r.months = (Number(pack.meta.end_year) - r.start) * 12;
-    r.status = 'Cutting the land into baronies…'; prep(r, r.status);
+    r.status = 'Cutting the land into baronies…'; prep(r, r.status, 0);
     r.worker = new Worker(new URL('./history-worker.js', import.meta.url), { type: 'module' });
     r.worker.onmessage = ({ data: d }) => {
         if (run !== r) return;
-        if (d.type === 'baronies') {
+        if (d.type === 'prep') prep(r, `${d.text}…`, d.share);
+        else if (d.type === 'baronies') {
             r.B = d; r.began = performance.now(); prep(r, null);
             // (the peoples' names' own worker, given the baronies' grid once)
             if (r.cultureOn) {

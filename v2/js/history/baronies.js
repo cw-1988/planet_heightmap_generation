@@ -103,12 +103,13 @@ function riverside(L, c, K) {
 /** No border straight over a river (cutBaronies 2b): where both banks of a piece pair are one barony and both meet a
  *  second barony right there, the second takes the one bank's piece, again until none is left; never past `cap`
  *  people (per barony; `pop` its people now, `people(k)` a piece's). */
-function unCross(S, nodeOwner, people, pop, cap) {
+function unCross(S, nodeOwner, people, pop, cap, tick = null) {
     const pa = [], pb = [];
     eachAcross(S, (a, b) => { pa.push(a); pb.push(b); });
     for (let round = 0, moved = 1; moved && round < 32; round++) {
         moved = 0;
         for (let i = 0; i < pa.length; i++) {
+            if (tick && (i & 16383) === 0) tick((round + i / pa.length) / 32);   // (how far along at most, for the build card: it often runs most of its rounds)
             const p = pa[i], q = pb[i], A = nodeOwner[p];
             if (A < 0 || nodeOwner[q] !== A) continue;
             const onQ = [];
@@ -123,9 +124,12 @@ function unCross(S, nodeOwner, people, pop, cap) {
 }
 
 /** The baronies: { n, owner (per cell, −1 none), seat, lat, lon, castle, first, way, area, cells } and the graph
- *  { off, to, days, sea } (CSR: barony b's neighbours are to[off[b]] … to[off[b + 1] − 1]). */
-export function cutBaronies(L, knobs) {
+ *  { off, to, days, sea } (CSR: barony b's neighbours are to[off[b]] … to[off[b + 1] − 1]). `onStep(step, own)`, if
+ *  given, hears each step as it begins ('ground', 'grow', 'leftover', 'banks', 'corners', 'sums') and, in the long
+ *  ones (growing, the borders onto the rivers, the corners), roughly how far along that step is (0 … 1): the page's build card shows it. It changes nothing cut. */
+export function cutBaronies(L, knobs, onStep = null) {
     const { n, land, castle } = L, K = knobs, CART = K.CART_KM;
+    onStep?.('ground', 0);
     const cost = travelCost(L, K), X = tollsOf(L, cost);
     const dens = c => castle[c] / L.area[(c / L.w) | 0];
     const holdable = new Uint8Array(n);
@@ -145,13 +149,15 @@ export function cutBaronies(L, knobs) {
         return e / CART;
     };
     // 1. seeds, richest first; each grows over unclaimed land until it holds enough
+    onStep?.('grow', 0);
     const order = [];
     for (let c = 0; c < n; c++) if (holdable[c]) order.push(c);
     order.sort((a, b) => dens(b) - dens(a) || a - b);
     const owner = new Int32Array(n).fill(-1), stamp = new Int32Array(n).fill(-1), key = new Float64Array(n), H = new Heap(1 << 12);
     const seats = [], got = [];
-    let tries = 0;
+    let tries = 0, seen = 0;
     for (const s of order) {
+        if (onStep && (++seen & 1023) === 0) onStep('grow', seen / order.length);
         if (owner[s] >= 0) continue;
         const t = tries++;
         H.clear(); H.push(0, s); key[s] = 0; stamp[s] = t;
@@ -179,6 +185,7 @@ export function cutBaronies(L, knobs) {
     // 2. the leftovers to the nearest barony, within BARONY_MAX_DAYS of its land by plain travel time (over wilderness
     // too, never holding it; without the crests' tolls, which only steer where borders run, so a strip between a river
     // and a ridge is not left out. Owner, 2026-11-29: the land along the rivers fully used)
+    onStep?.('leftover', 0);
     {
         const dist = new Float64Array(n).fill(Infinity), from = Int32Array.from(owner);
         H.clear();
@@ -194,6 +201,7 @@ export function cutBaronies(L, knobs) {
         }
         for (let c = 0; c < n; c++) if (owner[c] < 0 && holdable[c] && from[c] >= 0) owner[c] = from[c];
     }
+    onStep?.('banks', 0);
     // 2b. the borders onto the rivers: the baronies above are cut as if there were none; now the land near each border
     // is regrown with the rivers in. The cells are sliced by the rivers' lines into their pieces (L.semi, semi-cells.js),
     // and the land within SNAP_DAYS of a border between two baronies is opened: each piece goes to the barony whose seat
@@ -260,7 +268,9 @@ export function cutBaronies(L, knobs) {
                 if (to[k] >= 0) push(at[k], k, to[k]);
             }
             const exp = new Uint8Array(N);
+            let popped = 0;
             while (H.n) {
+                if (onStep && (++popped & 65535) === 0) onStep('banks', 0.3 * Math.min(0.95, (pass + popped / (2 * N)) / 2));
                 const k = H.k[0], e = H.pop(), u = eNode[e], o = eOwn[e];
                 if (exp[u]) continue;
                 if (to[u] < 0) {
@@ -290,10 +300,11 @@ export function cutBaronies(L, knobs) {
         {
             const pop = new Float64Array(nb), cap = had.map(v => GROW2 * v), people = k => castle[cellOf(k)] * share(k);
             for (let k = 0; k < N; k++) if (nodeOwner[k] >= 0) pop[nodeOwner[k]] += people(k);
-            unCross(S, nodeOwner, people, pop, cap);
+            unCross(S, nodeOwner, people, pop, cap, onStep && (f => onStep('banks', 0.3 + 0.7 * f)));
         }
         for (let c = 0; c < n; c++) owner[c] = nodeOwner[c];
     }
+    onStep?.('corners', 0);
     // 2b'. no four baronies (or two, crosswise) meeting at one corner: borders meet three at a point, never four, so
     // where the four pieces of land at a grid corner (a whole cell, or the piece of a cell a river slices that holds
     // the corner) each border the next, one of them goes to a barony beside it there: the one with the fewest people,
@@ -320,6 +331,7 @@ export function cutBaronies(L, knobs) {
         for (let round = 0, moved = 1; moved && round < 8; round++) {
             moved = 0;
             for (let y = 0; y + 1 < h; y++) for (let x = 0; x < w; x++) {
+                if (onStep && !x && (y & 63) === 0) onStep('corners', 0.1 * (1 - 0.5 ** (round + y / h)));
                 if (!fourAt(x, y)) continue;
                 // (a piece of the four goes to a barony beside it in the square: the pieces with the fewest people
                 // first, to the smaller barony first, kept only if the four corners around its cell are left with
@@ -341,7 +353,7 @@ export function cutBaronies(L, knobs) {
             }
         }
         if (S) {
-            unCross(S, nodeOwner, people, pop, had.map(v => GROW2 * v));
+            unCross(S, nodeOwner, people, pop, had.map(v => GROW2 * v), onStep && (f => onStep('corners', 0.1 + 0.9 * f)));
             for (let c = 0; c < n; c++) owner[c] = nodeOwner[c];
         }
     }
@@ -362,6 +374,7 @@ export function cutBaronies(L, knobs) {
         for (let b = 0; b < nb; b++) if (moved[b] >= 0) seats[b] = moved[b];
     }
     // 3. each barony's sums
+    onStep?.('sums', 0);
     const B = {
         n: nb, owner, nodeOwner, seat: Int32Array.from(seats), lat: new Float64Array(nb), lon: new Float64Array(nb), castle: new Float64Array(nb),
         first: new Float64Array(nb), area: new Float64Array(nb), cells: new Int32Array(nb), way: new Uint8Array(nb),

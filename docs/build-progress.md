@@ -18,7 +18,10 @@ removed on 2026-11-30.)
 - **Zoom in for detail**: "waiting" until the fine detail is drawn, then "ready".
 - **Done**: shown, then the card hides after 2.5 s. A finish that failed keeps the card up with its problem.
 - **Starting the history** (Generate's Civilization tab): the realms' history's first steps, reading the land and
-  cutting it into baronies, with no bar; the card goes once the baronies are cut and the film begins (owner,
+  cutting it into baronies, with its % and bar like the build's steps: the cut's own steps in words (slicing the land
+  along the rivers, weighing the ground, growing the baronies, handing out the land left over, moving the borders onto
+  the rivers, tidying the corners, counting each barony, drawing them), each given its share of the cut from its time
+  on an Earth-sized land (`PREP` in `v2/js/history/history-worker.js`); the card goes once the baronies are cut and the film begins (owner,
   2026-11-30: that line belonged with the other loading words, not in the History card).
 
 The legend card moves up while it shows; on a phone it spans the bottom.

@@ -30,10 +30,26 @@ self.onmessage = ({ data }) => {
     go(data);
 };
 
+// (the cut's steps for the page's build card: each one's words and where it starts in the whole cut, 0 … 1, from their
+// times on an Earth-sized land (2026-11-30, 20 s in all: the rivers 2.6 s, the borders onto them 9.4 s, the corners
+// 6.7 s, the rest under a second); { type: 'prep', share, text } goes out as each begins, and while the baronies grow)
+const PREP = {
+    rivers: [0, 'Slicing the land along the rivers'], ground: [0.13, 'Weighing the ground'], grow: [0.135, 'Growing the baronies'],
+    leftover: [0.16, 'Handing out the land left over'], banks: [0.17, 'Moving the borders onto the rivers'],
+    corners: [0.64, 'Tidying the corners'], sums: [0.97, 'Counting each barony'], grid: [0.99, 'Drawing the baronies'], end: [1, ''],
+};
+const NEXT = { rivers: 'ground', ground: 'grow', grow: 'leftover', leftover: 'banks', banks: 'corners', corners: 'sums', sums: 'grid', grid: 'end' };
+const tellPrep = (k, own = 0) => {
+    const [a, text] = PREP[k], b = PREP[NEXT[k]][0];
+    self.postMessage({ type: 'prep', share: a + (b - a) * own, text });
+};
+
 async function go({ B, L, pack, seed }) {
     if (!B) {
+        tellPrep('rivers');
         L.semi = semiCells(L.riverXY ?? new Float32Array(0), L.w, L.h);
-        B = cutBaronies(L, pack.knobs);
+        B = cutBaronies(L, pack.knobs, tellPrep);
+        tellPrep('grid');
         const T = semiTexture(L.semi, B.nodeOwner, L.land);
         self.postMessage({ type: 'baronies', n: B.n, owner: B.owner, lat: B.lat, lon: B.lon, graph: { off: B.graph.off, to: B.graph.to, days: B.graph.days }, grid: T.data, gridRows: T.rows }, [T.data.buffer]);
     }
