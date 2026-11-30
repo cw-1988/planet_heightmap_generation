@@ -14,7 +14,7 @@
 // Not yet (Phase 1): the States regions' warp of the borders, and a closer watershed cut (owner's reminder, 2026-11-26).
 
 import { Heap } from './heap.js';
-import { eachAcross, eachLink, nodeAtCorner } from './semi-cells.js';
+import { eachAcross, eachLink, nodeAtCorner, keepLinks, dropLinks } from './semi-cells.js';
 
 const CREST_KM = 1200, CLIMB_KM = 80;   // (as the removed States view's)
 const DIVIDE = { km: 80, rise: [120, 700] };                                                            // (as the removed States view's)
@@ -218,6 +218,7 @@ export function cutBaronies(L, knobs, onStep = null) {
     const nodeOwner = S ? new Int32Array(N) : owner;
     const cellOf = k => (k < n ? k : S.extCell[k - n]), share = k => (S ? S.share[k] : 1);
     if (S) {
+        keepLinks(S);   // (the pieces' links worked out once: the steps below ask for them many times)
         for (let k = 0; k < N; k++) nodeOwner[k] = owner[cellOf(k)];
         const dist = new Float64Array(n).fill(Infinity);
         H.clear();
@@ -357,6 +358,7 @@ export function cutBaronies(L, knobs, onStep = null) {
             for (let c = 0; c < n; c++) owner[c] = nodeOwner[c];
         }
     }
+    if (S) dropLinks(S);
     // 2c. the seats off the banks of rivers with a flood season (L.flood: Regime.FLOOD, the Nile's): the village stands
     // where the flood does not reach, so a seat beside such a river moves to its barony's richest cell beside none (if
     // it has one); the floodplain stays its land, farmed. A steady river keeps its villages on the bank. Owner,

@@ -11,6 +11,24 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-30
 
+### Speed: the barony cut works out the river pieces' links once
+
+**What changed.** No rule changed. Where the rivers slice the cells into pieces, which pieces touch across a cell's
+edge is a test of the river's lines (semi-cells.js eachLink). The cut asked it again every time it stepped from a
+piece: in growing the borders onto the rivers, and in each of up to 32 rounds of keeping a border off a river, twice.
+Now the links of every piece in or beside a sliced cell, and the pairs across each river, are worked out once at the
+start of that step and read from a table (the same pieces, in the same order), and dropped at its end. The line tests
+skip the river pieces whose box is nowhere near the line.
+
+**What we saw.** Generate's seed 2, 160K cells, the rivers at 40 m³/s, run side by side with the last commit: the cut
+took 15.5 s before and 9.1 s after. Alone it takes 17.6 s before and 6.5 s after: the borders onto the rivers 8.9 s →
+3.3 s, the corners 5.2 s → 0.6 s. Slicing the cells along the rivers takes 2.5 s → 2 s. The baronies, the pieces'
+owners, their labels and the travel graph are identical, on seeds 2 and 5. The build card's steps are re-weighted to
+the new times.
+
+**What it tells us.** The rivers make the cut's ground a graph of 2.2 million pieces whose links cost a geometry test
+each. A graph that does not change belongs in a table, built once.
+
 ### Speed: the month's small overheads
 
 **What changed.** No rule changed. The distances walk only the realms marked out of date, kept in a list as they are

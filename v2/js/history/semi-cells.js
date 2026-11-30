@@ -14,6 +14,7 @@
 
 export const SIDE = 16, MAX_SEGS = 24, MAX_FACES = 15, LABEL_TEXELS = SIDE * SIDE / 8;
 const SIMPLIFY = [0.02, 0.05, 0.1, 0.2];
+const BOX = 1e-3;   // (in bytes: far wider than meet()'s rounding, far narrower than a sample's spacing, so the boxes skip only what can't meet)
 // (the eight links of a cell, in baronies.js around()'s order: east, west, north, north-east, north-west, south,
 // south-east, south-west; du east, dv north)
 const DU = [1, -1, 0, 1, -1, 0, 1, -1], DV = [0, 0, 1, 1, 1, -1, -1, -1];
@@ -118,8 +119,13 @@ export function semiCells(xy, w, h) {
     const root = k => { while (up[k] !== k) k = up[k] = up[up[k]]; return k; };
     const kept = [];
     for (const R of recs) {
+        // (a piece whose box, in bytes, misses the test line's by more than BOX can't meet it: skipped, same answers)
         const S = R.segs, clear = (ax, ay, bx, by) => {
-            for (const s of S) if (meet(ax, ay, bx, by, s[0] / 255, s[1] / 255, s[2] / 255, s[3] / 255)) return false;
+            const x0 = Math.min(ax, bx) * 255 - BOX, x1 = Math.max(ax, bx) * 255 + BOX, y0 = Math.min(ay, by) * 255 - BOX, y1 = Math.max(ay, by) * 255 + BOX;
+            for (const s of S) {
+                if ((s[0] < x0 && s[2] < x0) || (s[0] > x1 && s[2] > x1) || (s[1] < y0 && s[3] < y0) || (s[1] > y1 && s[3] > y1)) continue;
+                if (meet(ax, ay, bx, by, s[0] / 255, s[1] / 255, s[2] / 255, s[3] / 255)) return false;
+            }
             return true;
         };
         for (let k = 0; k < SIDE * SIDE; k++) up[k] = k;
@@ -168,8 +174,12 @@ export const nodeAtCorner = (S, c, cu, cv) => nodeOf(S, c, labelAt(S, c, cu ? SI
 function clearIn(S, c, ax, ay, bx, by) {
     const r = S.cut[c];
     if (r < 0) return true;
-    for (let k = 0, o = r * MAX_SEGS * 4; k < S.segN[r]; k++, o += 4)
+    const x0 = Math.min(ax, bx) * 255 - BOX, x1 = Math.max(ax, bx) * 255 + BOX, y0 = Math.min(ay, by) * 255 - BOX, y1 = Math.max(ay, by) * 255 + BOX, g = S.segs;
+    for (let k = 0, o = r * MAX_SEGS * 4; k < S.segN[r]; k++, o += 4) {
+        const p0 = g[o], q0 = g[o + 1], p1 = g[o + 2], q1 = g[o + 3];
+        if ((p0 < x0 && p1 < x0) || (p0 > x1 && p1 > x1) || (q0 < y0 && q1 < y0) || (q0 > y1 && q1 > y1)) continue;
         if (meet(ax, ay, bx, by, S.segs[o] / 255, S.segs[o + 1] / 255, S.segs[o + 2] / 255, S.segs[o + 3] / 255)) return false;
+    }
     return true;
 }
 
@@ -179,6 +189,41 @@ function clearIn(S, c, ax, ay, bx, by) {
  * over the cells' shared edge (or corner, by way of either cell beside it), see each other with no river between.
  */
 export function eachLink(S, k, f) {
+    const T = S.links;
+    if (T) {
+        const i = T.ix[k];
+        if (i >= 0) { const n = S.n, to = T.to, dir = T.dir; for (let j = T.off[i], e = T.off[i + 1]; j < e; j++) { const v = to[j]; f(v, dir[j], v < n ? v : S.extCell[v - n]); } return; }
+    }
+    linksOf(S, k, f);
+}
+/**
+ * eachLink's answers worked out once, for every node in a cut cell or beside one (the rest need no river tests), and
+ * eachAcross's pairs, so the cut's many asks read a table (2026-11-30: worked out at every ask, they were most of the cut's time). Same
+ * nodes, same order. Sets S.links; dropLinks(S) frees it.
+ */
+export function keepLinks(S) {
+    const { w, h, n, nodes } = S, ix = new Int32Array(nodes).fill(-1);
+    const near = new Uint8Array(n);
+    for (let r = 0; r < S.nCut; r++) {
+        const c = S.cellOf[r], y = (c / w) | 0, x = c - y * w;
+        for (let dy = -1; dy <= 1; dy++) { const yy = y + dy; if (yy < 0 || yy >= h) continue; for (let dx = -1; dx <= 1; dx++) near[yy * w + ((x + dx) % w + w) % w] = 1; }
+    }
+    let m = 0;
+    for (let k = 0; k < nodes; k++) if (k >= n || near[k]) ix[k] = m++;
+    const off = new Int32Array(m + 1);
+    let to = new Int32Array(Math.max(1024, 6 * m)), dir = new Uint8Array(to.length), e = 0;
+    const add = (v, d) => {
+        if (e === to.length) { const T = new Int32Array(2 * e); T.set(to); to = T; const D = new Uint8Array(2 * e); D.set(dir); dir = D; }
+        to[e] = v; dir[e++] = d;
+    };
+    for (let k = 0, i = 0; k < nodes; k++) if (ix[k] >= 0) { linksOf(S, k, add); off[++i] = e; }
+    const across = [];
+    acrossOf(S, (a, b) => { across.push(a, b); });
+    S.links = { ix, off, to: to.slice(0, e), dir: dir.slice(0, e), across: Int32Array.from(across) };
+}
+/** Frees keepLinks' table. */
+export function dropLinks(S) { S.links = null; }
+function linksOf(S, k, f) {
     const { w, h, n } = S, c = k < n ? k : S.extCell[k - n], fc = k < n ? 0 : S.extFace[k - n];
     const y = (c / w) | 0, x = c - y * w, at = (dx, dv) => { const yy = y - dv; return yy < 0 || yy >= h ? -1 : yy * w + ((x + dx) % w + w) % w; };
     const ps = (i) => (i + 0.5) / SIDE, E = SIDE - 1;
@@ -213,6 +258,11 @@ export function eachLink(S, k, f) {
  * river's line between them). Calls f(a, b) once a pair, a and b nodes.
  */
 export function eachAcross(S, f) {
+    const T = S.links;
+    if (T) { const a = T.across; for (let i = 0; i < a.length; i += 2) f(a[i], a[i + 1]); return; }
+    acrossOf(S, f);
+}
+function acrossOf(S, f) {
     const seen = new Uint8Array(MAX_FACES * MAX_FACES);
     for (let r = 0; r < S.nCut; r++) {
         if (S.faces[r] < 2) continue;

@@ -42,12 +42,14 @@ self.onmessage = ({ data }) => {
 };
 
 // (the cut's steps for the page's build card: each one's words and where it starts in the whole cut, 0 … 1, from their
-// times on an Earth-sized land (2026-11-30, 20 s in all: the rivers 2.6 s, the borders onto them 9.4 s, the corners
-// 6.7 s, the rest under a second); { type: 'prep', share, text } goes out as each begins, and while the baronies grow)
+// times on Generate's seed 2 with the rivers drawn (2026-11-30, 8.5 s in all once the pieces' links were kept,
+// semi-cells.js keepLinks: the rivers 2 s, growing 1 s, the borders onto the rivers 3.3 s, the corners 0.6 s, the sums
+// 1.3 s, the rest under a second; before, 20 s on an Earth-sized land, most of it the borders and the corners);
+// { type: 'prep', share, text } goes out as each begins, and while the baronies grow)
 const PREP = {
-    rivers: [0, 'Slicing the land along the rivers'], ground: [0.13, 'Weighing the ground'], grow: [0.135, 'Growing the baronies'],
-    leftover: [0.16, 'Handing out the land left over'], banks: [0.17, 'Moving the borders onto the rivers'],
-    corners: [0.64, 'Tidying the corners'], sums: [0.97, 'Counting each barony'], grid: [0.99, 'Drawing the baronies'], end: [1, ''],
+    rivers: [0, 'Slicing the land along the rivers'], ground: [0.235, 'Weighing the ground'], grow: [0.255, 'Growing the baronies'],
+    leftover: [0.375, 'Handing out the land left over'], banks: [0.395, 'Moving the borders onto the rivers'],
+    corners: [0.78, 'Tidying the corners'], sums: [0.855, 'Counting each barony'], grid: [0.99, 'Drawing the baronies'], end: [1, ''],
 };
 const NEXT = { rivers: 'ground', ground: 'grow', grow: 'leftover', leftover: 'banks', banks: 'corners', corners: 'sums', sums: 'grid', grid: 'end' };
 // (own: the step's own share, 0 … 1, for the card's thin bar and its %; only the steps that say how far along they are
