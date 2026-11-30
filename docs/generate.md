@@ -592,15 +592,17 @@ years and then barely changes.
   realm's life; a realm that loses all its land and comes back chooses again. The pattern cells are 40 km by default, a
   third of each the second colour; where a cell is under a few pixels the pattern fades into the two colours' mix.
   Under the card's **Layers** (folded), **Opacity** (0–100 %, full by default) sets how strongly the whole overlay (its colours, patterns, lines and names) shows over the land; **Cultures** (or **Flags**, with the Culture module off) and **None** pick what
-  the pattern shows (None: the colours and lines only); each kind of line has its own foldout, each with a **Width** (under 1 px a line fades rather than thins), an
-  **Opacity** and a **Colour** (the ink by default, never the realm's own; **Ink** puts it back). The realms have two
-  sets, as the two layers draw them differently: **Realm borders** with Flags or None (0–6 px, 3.5 by default, 85 %; a
-  border that is only a vassal's is drawn at about half) and **Realm pattern**, shown whenever a pattern is (Flags or
-  Cultures): **Size** sets a cell's size (10–300 km) and **Weight** how much of each cell the pattern covers (15–60 %;
-  checks and lozenges are always half), and with the Cultures pattern its **Line width**, **Line opacity** and **Line
-  colour** draw the realm lines over it (0–6 px, 0 by default, 60 %: only the peoples are outlined, as the colours
-  already part the realms, but where two realms of one colour meet a line of at least 1.5 px still parts them); only
-  the realm lines for the layer shown are listed.
+  the pattern shows (None: the colours and lines only). **Realm pattern**, its own foldout, shown whenever a pattern is
+  (Flags or Cultures): **Size** sets a cell's size (10–300 km), **Weight** how much of each cell the pattern covers
+  (15–60 %; checks and lozenges are always half), **Opacity** how strongly the pattern shows (full by default) and
+  **Colour** its second colour (by default the realm's own: a shade of the realm's colour with Cultures, its flag's
+  second colour with Flags; **Realm's own** puts it back). Each kind of line has its own foldout, each with a **Width**
+  (under 1 px a line fades rather than thins), an **Opacity** and a **Colour** (the ink by default, never the realm's
+  own; **Ink** puts it back). The realms have two sets, as the two layers draw them differently: **Realm borders** with
+  Flags or None (0–6 px, 3.5 by default, 85 %; a border that is only a vassal's is drawn at about half) and **Realm
+  lines** over the Cultures pattern (0–6 px, 0 by default, 60 %: only the peoples are outlined, as the colours already
+  part the realms, but where two realms of one colour meet a line of at least 1.5 px still parts them); only the realm
+  lines for the layer shown are listed.
   **People lines** (with the Culture module on; 0–10 px, 1.5, 90 %), with their own set, **People lines on unheld
   land**, where a people's line meets land no realm holds yet, the wilderness too (the same defaults), and **Barony lines** (0–4 px, 0,
   none, by default, 70 %). A people's line runs all round its land, along the coast and

@@ -554,12 +554,14 @@ let card = null, ui = null, lastT = 0, speed = 50, keysOn = false;
 // picker, and each one of them (barony, people, realm) should be its own foldout")
 const LINE_KINDS = [
     { k: 'R', name: 'Realm borders', px: 3.5, max: 6, op: 0.85, what: 'the borders between realms, with Flags or None' },
-    { k: 'S', name: 'Realm pattern', pattern: true, px: 0, max: 6, op: 0.6, what: 'the lines between realms over the patterns of the peoples' },
+    { k: 'S', name: 'Realm lines', px: 0, max: 6, op: 0.6, what: 'the lines between realms over the patterns of the peoples' },
     { k: 'P', name: 'People lines', px: 1.5, max: 10, op: 0.9, what: 'the line round each people' },
     { k: 'U', name: 'People lines on unheld land', px: 1.5, max: 10, op: 0.9, what: 'the line round each people where it meets land no realm holds' },
     { k: 'B', name: 'Barony lines', px: 0, max: 4, op: 0.7, what: 'the lines between baronies' },
 ];
-const stripeLook = { on: true, km: 40, duty: 0.34, alpha: 1, lines: Object.fromEntries(LINE_KINDS.map(d => [d.k, { px: d.px, op: d.op, rgb: null }])) };
+// (the pattern's own set, apart from the realm lines (owner, 2026-11-30: "realm pattern and realm line should be their
+// own sets. and the pattern should also have color and opacity"): its second colour, null the realm's own, and opacity)
+const stripeLook = { on: true, km: 40, duty: 0.34, alpha: 1, pat: { rgb: null, op: 1 }, lines: Object.fromEntries(LINE_KINDS.map(d => [d.k, { px: d.px, op: d.op, rgb: null }])) };
 // (the look is remembered in this browser (owner, 2026-11-30: "make the browser remember those settings"): the
 // pattern, the opacity, Size and Weight, each line's width, opacity and colour, the speed and People names, kept in
 // localStorage as the page's other choices are; a value missing or out of range keeps its default)
@@ -573,6 +575,8 @@ const LOOK_KEY = 'orogen.history.look';
         stripeLook.alpha = num(s.alpha, 0, 1, stripeLook.alpha);
         stripeLook.km = num(s.km, 10, 300, stripeLook.km);
         stripeLook.duty = num(s.duty, 0.15, 0.6, stripeLook.duty);
+        stripeLook.pat.op = num(s.pat?.op, 0, 1, stripeLook.pat.op);
+        if (Array.isArray(s.pat?.rgb) && s.pat.rgb.length === 3 && s.pat.rgb.every(v => num(v, 0, 1, -1) >= 0)) stripeLook.pat.rgb = s.pat.rgb;
         for (const d of LINE_KINDS) {
             const o = s.lines?.[d.k], L = stripeLook.lines[d.k];
             if (!o || typeof o !== 'object') continue;
@@ -589,24 +593,33 @@ const sendStripes = () => {
     const L = stripeLook.lines;
     globe?.setHistoryStripes(stripeLook.on ? (run?.cultureOn ? 2 : 1) : 0, stripeLook.km, stripeLook.duty);
     globe?.setHistoryLines?.(L.R.px, L.P.px, L.B.px, L.S.px, L.U.px); globe?.setHistoryOpacity?.(stripeLook.alpha);
+    globe?.setHistoryPattern?.(stripeLook.pat.rgb, stripeLook.pat.op);
     for (const k in L) { const c = L[k].rgb ?? (INK && INK.map(v => v / 255)); if (c) globe?.setHistoryLineColour?.(k, c, L[k].op); }
 };
-// (the realms' pattern foldout (owner, 2026-11-30: "the size and weight sliders ... are supposed to be part of the realm
-// pattern group"): the pattern's Size and Weight first, then its lines, which only the Cultures pattern draws)
-const PATTERN_CTL = `<div class="history-card__ctl">
+// (the realms' pattern foldout, its own set (owner, 2026-11-30: "the size and weight sliders ... are supposed to be part
+// of the realm pattern group"; "realm pattern and realm line should be their own sets"): Size, Weight, Opacity and the
+// second colour, the realm's own until one is picked)
+const PATTERN_BOX = `<details class="history-card__lines" data-h="pat"><summary>Realm pattern</summary>
+                <div class="history-card__ctl">
                     <label>Size <input type="range" data-h="stripeKm" min="10" max="300" step="10" value="40" aria-label="The pattern's size, km"></label>
                     <label>Weight <input type="range" data-h="stripeDuty" min="0.15" max="0.6" step="0.05" value="0.34" aria-label="How much of the land the pattern covers"></label>
-                </div>`;
-const lineFoldout = d => `<details class="history-card__lines" data-h="line${d.k}"><summary>${d.name}</summary>
-                ${d.pattern ? PATTERN_CTL : ''}<div data-h="rows${d.k}">
-                <div class="history-card__ctl">
-                    <label>${d.pattern ? 'Line width' : 'Width'} <input type="range" data-h="px${d.k}" min="0" max="${d.max}" step="0.25" value="${d.px}" aria-label="The width of ${d.what}, px; 0 draws none"></label>
-                    <label>${d.pattern ? 'Line opacity' : 'Opacity'} <input type="range" data-h="op${d.k}" min="0" max="1" step="0.05" value="${d.op}" aria-label="How strongly ${d.what} are drawn"></label>
                 </div>
                 <div class="history-card__ctl">
-                    <label>${d.pattern ? 'Line colour' : 'Colour'} <input type="color" class="history-card__colour" data-h="col${d.k}" aria-label="The colour of ${d.what}"></label>
+                    <label>Opacity <input type="range" data-h="patOp" min="0" max="1" step="0.05" value="1" aria-label="How strongly the pattern is drawn"></label>
+                </div>
+                <div class="history-card__ctl">
+                    <label>Colour <input type="color" class="history-card__colour" data-h="patCol" aria-label="The pattern's second colour"></label>
+                    <button type="button" class="evo-farm-chip on" data-h="patOwn" aria-pressed="true">Realm's own</button>
+                </div></details>`;
+const lineFoldout = d => `<details class="history-card__lines" data-h="line${d.k}"><summary>${d.name}</summary>
+                <div class="history-card__ctl">
+                    <label>Width <input type="range" data-h="px${d.k}" min="0" max="${d.max}" step="0.25" value="${d.px}" aria-label="The width of ${d.what}, px; 0 draws none"></label>
+                    <label>Opacity <input type="range" data-h="op${d.k}" min="0" max="1" step="0.05" value="${d.op}" aria-label="How strongly ${d.what} are drawn"></label>
+                </div>
+                <div class="history-card__ctl">
+                    <label>Colour <input type="color" class="history-card__colour" data-h="col${d.k}" aria-label="The colour of ${d.what}"></label>
                     <button type="button" class="evo-farm-chip" data-h="ink${d.k}">Ink</button>
-                </div></div></details>`;
+                </div></details>`;
 const hexOf = rgb => '#' + rgb.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
 const layerName = () => (run?.cultureOn ? 'Cultures' : 'Flags');
 // (Generate: in the panel's Civilization tab, #panelCiv — js/side-tabs.js — always there, its timeline once the overlay
@@ -653,6 +666,7 @@ function mountCard() {
             <div class="history-card__ctl">
                 <label>Opacity <input type="range" data-h="alpha" min="0" max="1" step="0.05" value="1" aria-label="How strongly the whole overlay is drawn over the land"></label>
             </div>
+            ${PATTERN_BOX}
             ${LINE_KINDS.map(lineFoldout).join('')}
             <div class="evo-farm-chips" role="group" aria-label="What is drawn over the realms">
                 <button type="button" class="evo-farm-chip on" data-h="names" aria-pressed="true">People names</button>
@@ -674,6 +688,12 @@ function mountCard() {
     // (the controls start at the remembered look)
     for (const x of ui.layers.children) { const on = (x.dataset.l === '1') === stripeLook.on; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }
     ui.alpha.value = stripeLook.alpha; ui.stripeKm.value = stripeLook.km; ui.stripeDuty.value = stripeLook.duty;
+    const patShow = () => {
+        const own = !stripeLook.pat.rgb;
+        ui.patOwn.classList.toggle('on', own); ui.patOwn.setAttribute('aria-pressed', String(own));
+        if (!own) ui.patCol.value = hexOf(stripeLook.pat.rgb.map(v => v * 255));
+    };
+    ui.patOp.value = stripeLook.pat.op; patShow();
     for (const { k } of LINE_KINDS) { const L = stripeLook.lines[k]; ui['px' + k].value = L.px; ui['op' + k].value = L.op; if (L.rgb) ui['col' + k].value = hexOf(L.rgb.map(v => v * 255)); }
     ui.names.classList.toggle('on', namesOn); ui.names.setAttribute('aria-pressed', String(namesOn));
     if (ui.close) ui.close.onclick = () => setHistoryOverlay(false);
@@ -712,6 +732,9 @@ function mountCard() {
     ui.alpha.oninput = () => { stripeLook.alpha = Number(ui.alpha.value); sendStripes(); };
     ui.stripeKm.oninput = () => { stripeLook.km = Number(ui.stripeKm.value); sendStripes(); };
     ui.stripeDuty.oninput = () => { stripeLook.duty = Number(ui.stripeDuty.value); sendStripes(); };
+    ui.patOp.oninput = () => { stripeLook.pat.op = Number(ui.patOp.value); sendStripes(); };
+    ui.patCol.oninput = () => { stripeLook.pat.rgb = [1, 3, 5].map(i => parseInt(ui.patCol.value.slice(i, i + 2), 16) / 255); patShow(); sendStripes(); };
+    ui.patOwn.onclick = () => { stripeLook.pat.rgb = null; patShow(); sendStripes(); };
     for (const { k } of LINE_KINDS) {
         const L = stripeLook.lines[k], col = ui['col' + k];
         ui['px' + k].oninput = e => { L.px = Number(e.target.value); sendStripes(); };
@@ -808,7 +831,7 @@ export function syncHistory(fin, seed, now, g, riverQ = Infinity) {
     const r = run;
     setText(ui.layers.firstElementChild, layerName());
     ui.lineP.hidden = ui.lineU.hidden = ui.lineR.hidden = !(r.cultureOn && stripeLook.on); ui.lineR.hidden = !ui.lineP.hidden;
-    ui.lineS.hidden = !stripeLook.on; ui.rowsS.hidden = !r.cultureOn;
+    ui.lineS.hidden = ui.lineP.hidden; ui.pat.hidden = !stripeLook.on;
     ui.names.hidden = !r.cultureOn;
     setText(ui.note, r.cultureOn ? NOTE_CULTURES : NOTE_FLAGS);
     setText(ui.status, !building && !r.done ? `Simulation paused${r.headM ? ` at ${yearText(r.start + Math.floor(r.headM / 12))}` : ''}` : r.status);
