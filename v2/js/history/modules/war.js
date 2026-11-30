@@ -64,28 +64,48 @@ function bleed(st, list, share, r) {
     if (P > 0) R.weary[r] += K.W_DEAD * dead / P;
 }
 
-/** The baronies of r's group within ARMY_DAYS of its seat. */
+let buf = new Int32Array(1024);
+/** The baronies of r's group within ARMY_DAYS of its seat, in id order (an Int32Array). */
 function inRange(st, r) {
-    const { R, bar, K } = st, out = [];
-    group(st, r, x => { for (let b = R.head[x]; b >= 0; b = bar.next[b]) if (bar.distC[b] <= K.ARMY_DAYS) out.push(b); });
-    return out.sort((a, b) => a - b);
+    const { R, bar, K } = st;
+    let n = 0;
+    group(st, r, x => {
+        for (let b = R.head[x]; b >= 0; b = bar.next[b]) if (bar.distC[b] <= K.ARMY_DAYS) {
+            if (n === buf.length) { const a = new Int32Array(2 * n); a.set(buf); buf = a; }
+            buf[n++] = b;
+        }
+    });
+    return buf.slice(0, n).sort();
 }
 function levy(st, list) { let s = 0; for (const b of list) s += st.bar.people[b]; return st.K.LEVY_SHARE * s; }
 const odds = (a, t, g) => (a <= 0 ? 0 : t <= 0 ? 1 : 1 / (1 + exp(g * ln(t / a))));
 
-// decide: each living top realm steps its hazard (a: dt); st.scratch.due[r] says whether its war comes due
+// decide: each living top realm steps its hazard (a: dt, the weariness's fade or 0); st.scratch.due[r] says whether its
+// war comes due; then every living realm's weariness fades (after its hazard has read it)
 const HAZARD = job('war', (st, a, lo, hi) => {
-    const { K, R } = st, live = st.live, due = st.scratch.due, dt = a[0];
+    const { K, R } = st, live = st.live, due = st.scratch.due, dt = a[0], fade = a[1];
     for (let i = lo; i < hi; i++) {
         const r = live.a[i];
         due[r] = 0;
-        if (!R.alive[r] || R.liege[r] >= 0 || R.count[r] <= 0) continue;
-        if (R.threshold[r] < 0) R.threshold[r] = -ln(1 - roll(st.seed, R.lastWar[r], W_WAR, r));
-        const { W } = pressure(st, r);
-        if (W > 0) R.hazard[r] += exp(K.WAR_K * ln(W / K.WAR_W0)) * dt;
-        if (R.hazard[r] >= R.threshold[r]) due[r] = 1;
+        if (R.alive[r] && R.liege[r] < 0 && R.count[r] > 0) {
+            if (R.threshold[r] < 0) R.threshold[r] = -ln(1 - roll(st.seed, R.lastWar[r], W_WAR, r));
+            const { W } = pressure(st, r);
+            if (W > 0) R.hazard[r] += exp(K.WAR_K * ln(W / K.WAR_W0)) * dt;
+            if (R.hazard[r] >= R.threshold[r]) due[r] = 1;
+        }
+        if (fade) R.weary[r] *= fade;
     }
 });
+
+// the join's own memory, by realm id: the month's armies, which realms are busy, and each search's odds against a target
+// (a stamp array says which entries are this month's or this search's)
+let armyAt = new Int32Array(1024), armyIx = new Int32Array(1024), busyAt = new Int32Array(1024), oddsAt = new Int32Array(1024), oddsOf = new Float64Array(1024);
+let armies = [], month = 0, search = 0;
+function grow(n) {
+    if (armyAt.length >= n) return;
+    const z = Math.max(n, 2 * armyAt.length), g = (a, T) => { const b = new T(z); b.set(a); return b; };
+    armyAt = g(armyAt, Int32Array); armyIx = g(armyIx, Int32Array); busyAt = g(busyAt, Int32Array); oddsAt = g(oddsAt, Int32Array); oddsOf = g(oddsOf, Float64Array);
+}
 
 export default {
     id: 'war', phase: 'events', requires: [], world: [],
@@ -102,34 +122,42 @@ export default {
         // decide: each top realm steps its own hazard; those come due name a target and a demand (in id order: st.live's)
         const live = st.live;
         scratch(st, 'due', Uint8Array, R.n, R.size);
-        par(st, ctx, HAZARD, live.n, [dt]);
+        par(st, ctx, HAZARD, live.n, [dt, st.F['war.weariness'] ? exp(-dt * LN2 / K.WEARY_YEARS) : 0]);
         const due = [], flag = st.scratch.due;
         for (let i = 0; i < live.n; i++) if (flag[live.a[i]]) due.push(live.a[i]);
-        if (st.F['war.weariness']) { const f = exp(-dt * LN2 / K.WEARY_YEARS); for (let i = 0; i < live.n; i++) R.weary[live.a[i]] *= f; }
         if (st.F['war.leave'] && Math.floor(st.m / 12) !== Math.floor((st.m - Math.max(1, Math.round(dt * 12))) / 12)) leave(st);
         if (!due.length) return;
         refreshDistances(st);
-        const busy = new Set(), cache = new Map();
-        const armyOf = r => { let v = cache.get(r); if (!v) { const list = inRange(st, r); v = { list, S: levy(st, list) }; cache.set(r, v); } return v; };
+        grow(R.size);
+        const now = ++month;   // (this run's stamp: armies and busy realms)
+        armies.length = 0;
+        const armyOf = r => {
+            if (armyAt[r] === now) return armies[armyIx[r]];
+            const list = inRange(st, r), v = { list, S: levy(st, list) };
+            armyAt[r] = now; armyIx[r] = armies.length; armies.push(v);
+            return v;
+        };
+        const busy = r => busyAt[r] === now;
         due.sort((a, b) => a - b);
         const tops = st.scratch.tops = topsLive(st, st.scratch.tops);
         let stale = false;   // (after a homage moves a group, tops are walked one by one)
         for (const r of due) {
-            if (!R.alive[r] || R.liege[r] >= 0 || busy.has(r)) continue;
-            const A = armyOf(r);
+            if (!R.alive[r] || R.liege[r] >= 0 || busy(r)) continue;
+            const A = armyOf(r), sid = ++search;
             // whom: the neighbour with the best odds × prize
             let T = -1, q = -1, best = -1, pw = 0, apart = Infinity;
             for (const b of A.list) for (let e = g.off[b]; e < g.off[b + 1]; e++) {
                 const c = g.to[e], h = bar.holder[c];
                 if (h < 0 || bar.distC[b] + g.days[e] > K.ARMY_DAYS) continue;   // (the target itself lies within the army's reach)
                 const t = stale ? top(st, h) : tops[h];
-                if (t === r || busy.has(t)) continue;
-                const p = odds(A.S, armyOf(t).S, K.BATTLE_GAMMA), s = p * bar.people[c];
+                if (t === r || busy(t)) continue;
+                if (oddsAt[t] !== sid) { oddsAt[t] = sid; oddsOf[t] = odds(A.S, armyOf(t).S, K.BATTLE_GAMMA); }
+                const p = oddsOf[t], s = p * bar.people[c];
                 if (s > best || s === best && (t < T || t === T && c < q)) { best = s; T = t; q = c; pw = p; apart = bar.distC[b] + g.days[e] + bar.distC[c]; }
             }
             R.lastWar[r] = st.m; R.hazard[r] = 0; R.threshold[r] = -1;
             if (T < 0) continue;   // (no one in reach: the pressure is spent for now)
-            busy.add(r); busy.add(T);
+            busyAt[r] = now; busyAt[T] = now;
             R.lastWar[T] = st.m; R.hazard[T] = 0; R.threshold[T] = -1;
             const { hunger } = pressure(st, r);
             let kind = !st.F['war.homage'] || K.WAR_LAND * hunger >= K.WAR_STAB * Math.max(0, -R.lords[r] / 100) ? TITLE : HOMAGE;

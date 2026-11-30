@@ -11,6 +11,24 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-30
 
+### Speed: war's join does less
+
+**What changed.** No rule changed. War's join, on one thread, did a lot of small work: it worked out the odds against
+a target once for every border edge it looked across (one target has many), kept the month's armies and busy realms in
+a Map and a Set, built each army's barony list as an array sorted with a comparison, and faded every living realm's
+weariness after the hazard pass. Now the odds are worked out once per target in each search, the armies and the busy
+realms are flat arrays by realm id (a stamp says which entries are this month's), an army's list is a sorted Int32Array,
+and each realm's weariness fades in the hazard pass, on every core, after its hazard has read it.
+
+**What we saw.** Seed 2, 160K cells, 2,000 years, 7 helpers, timed against the last commit on the same machine at the
+same load: 35.5 s before, 33 s after. At 1,500–2,000 years about 85 realms come due a month and the join built about
+165 armies; the hazard pass on the helpers takes 0.39 ms a month (1.59 ms on one thread). The film, the chronicle, the
+cultures, the baronies and the living realms are identical to before at every 500 years to 2,000; `check-history.mjs`
+passes at 300 and 1,500 years.
+
+**What it tells us.** The rest of war's join is the wars themselves, one after another: each one's bleeding and
+conquest changes the next one's armies, so it stays on one thread.
+
 ### Speed: the meters' realm sums run on every core
 
 **What changed.** No rule changed. The meters' join added each barony's people, room and lords' meter into its realm's
