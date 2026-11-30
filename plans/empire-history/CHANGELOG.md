@@ -11,6 +11,24 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-30
 
+### Spreading: the front no longer waits for the source to grow
+
+**What changed.** The spreading stub settles an empty neighbour `distance ÷ FRONT_KM_PER_YEAR` years after its source
+was settled, whatever the source holds. The new barony starts with `SETTLE_PEOPLE`; the source gives what it has beyond
+`SETTLE_PEOPLE`, up to that many, and the rest stands for the villages the front fills inside a barony as it crosses.
+Before, a source sent settlers only once it held `2 × SETTLE_PEOPLE`.
+
+**What we saw.** Not measured with a history run; seen by eye and worked out from the pack. On seed
+`tlt26h6xixat459taquna4` (59% land) large farmable lowlands were still empty at 5600 BCE, 4,400 years in. Each new
+barony had to double from 100 to 200 before the front could move on: ~70 years at farmers' 1% a year, ~230 at
+gatherers' 0.3%, against 20–40 years for the front to cross a barony of 20–40 km. So the front ran at ~0.1–0.4 km a
+year, not the knob's 1, and each founder reached only ~500–1,000 km.
+
+**What it tells us.** Earth's ~1 km a year (Ammerman and Cavalli-Sforza; Pinhasi, Fort and Ammerman 2005: 0.6–1.3) is
+the speed of the whole wave, growth and moving on together (Fisher's `2√(r·D)`). A barony is many villages, and the
+front fills them one by one as it crosses; gating it on the barony's own growth counts that growth twice. How long the
+land takes to fill depends on the gap between founders, not on how much land there is.
+
 ### Seeding: the founders' gap is a distance as the crow flies
 
 **What changed.** `PEOPLE_GAP_DAYS` (100 travel days) becomes `PEOPLE_GAP_KM`, 4,000 km as the crow flies between

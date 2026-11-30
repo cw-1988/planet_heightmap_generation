@@ -24,8 +24,10 @@ docs say what the sim does; this file says in what order it comes to exist.
   - **Spreading** (decided 2026-11-28): the only way people move in the skeleton. Without it the land would stay as the
     ~12–20 seeded baronies forever. An empty barony that borders a settled one gets settlers once farming has had time
     to cross between them: the distance between their centres divided by `FRONT_KM_PER_YEAR` (~1 km a year, the
-    speed farming crossed Europe), so 30 km takes 30 years. The settlers, `SETTLE_PEOPLE` of them, move over from that
-    neighbour, and only if it has that many to spare. A people sends them to its richest empty neighbour first (the most people its land feeds, a
+    speed farming crossed Europe), so 30 km takes 30 years. The new barony starts with `SETTLE_PEOPLE`; the neighbour
+    gives what it has beyond `SETTLE_PEOPLE`, up to that many, and the rest stands for the villages the front fills
+    inside a barony as it crosses (decided 2026-11-30: the front never waits for the neighbour to grow, since
+    `FRONT_KM_PER_YEAR` is Earth's measured front, its growth already in it). A people sends them to its richest empty neighbour first (the most people its land feeds, a
     riverbank's strip counted: [population](realms/population.md)), and to the next once that one is settled (decided
     2026-11-29). Repeated, this makes a ring of farming that spreads out from each
     people until the rings meet. It's in km, so it doesn't change with the Detail slider, and it uses the same speed
