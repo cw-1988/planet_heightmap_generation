@@ -76,7 +76,7 @@ export function sample(a, w, h, u, v) {
 }
 
 /** The four metrics on a grid as fine as the farming picture (no wider than 2048): per finished moment, its farming
- *  options and the reach (the food's). { w, h, land, food, water, trade, ground, wet, nav, sea, rise, slope }. */
+ *  options and the reach (the food's). { w, h, land, food, water, trade, ground, wet, nav, sea, rise, slope, seabed }. */
 const metricCache = new WeakMap();
 /** Metrics worked out elsewhere (the States view's worker, removed 2026-11-30) kept for this farming raster. */
 export const metricsKeep = (F, M) => { metricCache.set(F, M); };
@@ -98,12 +98,13 @@ export function metrics(fin) {
     // the sea, the lakes and the heights, read at each cell's centre off the finished picture
     const P = fin.raster, pw = P.w, ph = P.h ?? Math.round(P.ocean.length / pw), Hm = P.heightM;
     const at = (lat, lon) => Math.min(ph - 1, Math.max(0, Math.floor((90 - lat) / 180 * ph))) * pw + ((Math.floor((lon + 180) / 360 * pw) % pw) + pw) % pw;
-    const sea = new Uint8Array(n), lake = new Uint8Array(n), rise = new Float32Array(n), alt = new Float32Array(n);
+    const sea = new Uint8Array(n), lake = new Uint8Array(n), rise = new Float32Array(n), alt = new Float32Array(n), seabed = new Float32Array(n);
     for (let y = 0; y < h; y++) {
         const lat = 90 - (y + 0.5) / h * 180, dLat = RISE_KM / R / D, dLon = dLat / Math.max(0.05, Math.cos(lat * D));
         for (let x = 0; x < w; x++) {
             const c = y * w + x, lon = (x + 0.5) / w * 360 - 180, p = at(lat, lon);
             if (P.ocean[p]) sea[c] = 1; else if (P.water?.[p]) lake[c] = P.water[p];
+            if (sea[c] && Hm) seabed[c] = Hm[p];   // (the sea's floor, m below today's sea: the history's ice-age coasts)
             if (!land[c] || !Hm) continue;
             // (a rise to hold: the highest of eight points ~8 km round, over the lowest of them and the place)
             const h0 = Hm[p];
@@ -155,7 +156,7 @@ export function metrics(fin) {
         const hold = smooth(15, 60, rise[c]) * (1 - 0.6 * smooth(400, 900, rise[c])), high = smooth(2500, 4500, alt[c]);
         ground[c] = flat * (1 - 0.85 * marsh) * (0.55 + 0.45 * hold) * (1 - 0.8 * high);
     }
-    const out = { key, w, h, land, food, water, trade, ground, flow, flood, sea: dSea, nav: dNav, rise, slope, wet, alt, half, lake };
+    const out = { key, w, h, land, food, water, trade, ground, flow, flood, sea: dSea, nav: dNav, rise, slope, wet, alt, half, lake, seabed };
     metricCache.set(F, out);
     return out;
 }

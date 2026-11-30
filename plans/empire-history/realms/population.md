@@ -170,7 +170,7 @@ once, before the run:
 
 Moved to its own page, [seeding](seeding.md) (2026-11-30): every people seeded at once at month 0, all equal, each
 farming from the start, ~12–20 founders about 100 travel days apart that branch into families of peoples. Seeding is a
-core part with its own knobs (`PEOPLE_GAP_DAYS`, `START_PEOPLE`, `LANDMASS_MIN_DAYS`); the foragers module below is
+core part with its own knobs (`PEOPLE_GAP_DAYS`, `START_PEOPLE`, `PEOPLING_SEA_DROP`, `PEOPLING_HOP_KM`); the foragers module below is
 what can replace it.
 
 ### People by way of life: foragers, farmers, herders

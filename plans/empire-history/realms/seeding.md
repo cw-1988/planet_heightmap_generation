@@ -1,7 +1,7 @@
 # Seeding: the founding peoples at month 0
 
-Part of the [empire history design](../README.md). Status: **decided 2026-11-28; its own core part and fewer founders
-decided 2026-11-30; numbers to tune.** Moved out of [population](population.md) the same day.
+Part of the [empire history design](../README.md). Status: **decided 2026-11-28; its own core part, fewer founders and
+the peopling pass decided and built 2026-11-30; numbers to tune.** Moved out of [population](population.md) the same day.
 
 > **Core, always on:** there is no history without people, so seeding has no switch. It fills one **slot**, how peoples
 > appear ([modules](../modules.md#what-every-module-declares)), and the [foragers module](population.md#people-by-way-of-life-foragers-farmers-herders)
@@ -13,9 +13,9 @@ decided 2026-11-30; numbers to tune.** Moved out of [population](population.md) 
 | Piece | Status | Missing |
 |---|---|---|
 | One seeding, everyone equal | **Decided 2026-11-28** (below) | — |
-| Few founders that branch | **Decided 2026-11-30:** `PEOPLE_GAP_DAYS` ~100, about Earth's hearth count (below) | A run to check the count |
-| A floor on landmass size | **Decided 2026-11-30**, feature `seeding.landmass_floor` (below) | `LANDMASS_MIN_DAYS`; not built |
-| Where it lives | **Decided 2026-11-30:** a core part with its own doc and knob block, not a module (below) | The pack row |
+| Few founders that branch | **Built 2026-11-30:** `PEOPLE_GAP_DAYS` 100, about Earth's hearth count (below) | A run to check the count (seed 2's world: 19–20 founders) |
+| The peopling pass | **Built 2026-11-30:** only the cradle's ice-age landmass is seeded (below) | What the continents it misses get ([open](#open-the-continents-the-pass-misses)) |
+| Where it lives | **Decided 2026-11-30:** a core part with its own doc and knob block, not a module (below) | The pack row (the pack's cadences have no "once" yet) |
 
 ## One seeding at the start (core)
 
@@ -31,7 +31,7 @@ at month 0, once:
                  from every seed already placed, until no candidate is left    // a minimum-distance scatter, like the
                                                                                // barony seeds; travel time keeps seas,
                                                                                // mountains and deserts between them
-    floor      = (seeding.landmass_floor) skip candidates on a landmass narrower than LANDMASS_MIN_DAYS
+    cradle     = the first seed; only candidates on the cradle's ice-age landmass stay (the peopling pass, below)
     each seed  = one barony switched on: START_PEOPLE people in a handful of villages, a founder's flavour,
                  an independent village polity, a culture of its own
     every seed farms from the start, at the first farming techniques' potential × FIELD_SHARE (herds where the Food tab
@@ -80,21 +80,47 @@ lineage, from Anatolia). The map filled with unrelated peoples before any could 
 - [ ] Cost: in the core the land between founders is empty, not forager country, so the first act shows a few peoples
   spreading into empty land. The foragers module fills it.
 
-## A floor on landmass size (feature `seeding.landmass_floor`, default on)
+## The peopling pass: who reached which land
 
-**Decided 2026-11-30.** The scatter already seeds every landmass the gap doesn't reach: a landmass farther than
-`PEOPLE_GAP_DAYS` from every founder (across a sea wider than a raft's 60 km leg, [travel](../world/sea.md#what-a-step-costs-city-sizes-haul-opened-by-tech-core-decided-2026-11-28))
-stays a candidate and gets one. So no continent sits empty for millennia waiting for boats, as it shouldn't: Australia
-had people 50,000 years before farming. But a small remote island that can feed `START_PEOPLE` gets one too, where on
-Earth the small remote islands were the last land people reached (Iceland 870 CE, Hawaii ~1000 CE).
+**Decided and built 2026-11-30**, replacing a floor on landmass size decided the same morning. Before month 0 the
+foragers of the Upper Palaeolithic spread from one cradle over the world as it was in the last ice age (the Last
+Glacial Maximum, ~26,000–19,000 years ago). It runs instantly and isn't played: all it leaves is which land is peopled
+at the start. Only that land is seeded; the rest waits for boats.
 
-- [ ] **A landmass narrower than `LANDMASS_MIN_DAYS` gets no founder of its own**; it waits for the farming front or for
-  boats. A landmass here is a group of land linked by the start's travel (land and raft hops), and its width is the
-  longest travel time between two of its baronies, in days, so it is scale invariant.
-- [ ] Earth at ~25 days (~600 km): Iceland and Hawaii start empty; Madagascar and New Zealand get a founder, which
-  Earth didn't give them until ~500 CE and ~1250 CE. Leaving those empty would need the ice-age coasts and a peopling
-  pass (below), so the floor stays a size rule.
-- [ ] **Off:** every landmass that can feed `START_PEOPLE` and lies beyond the gap gets a founder, however small.
+```
+before month 0, once (in the barony cut, baronies.js iceAgeLands):
+    ice-age land = today's land and lakes, and the sea floor above −PEOPLING_SEA_DROP      // the shelves: land bridges
+    a landmass   = ice-age land that touches, joined to another across open water (or ice) of PEOPLING_HOP_KM or less
+    each barony  = the number of its landmass
+at month 0 (seed-peoples.js):
+    cradle       = the first seed (the scatter's first roll, weighted by potential)
+    candidates   = only those on the cradle's landmass
+```
+
+- [x] **The sea ~120 m lower.** With it Earth's land bridges open: Beringia (Asia to the Americas), Sunda (the Malay
+  peninsula, Sumatra, Java, Borneo), Sahul (Australia with New Guinea and Tasmania), Doggerland (Britain to Europe).
+  Evolution's finish already uses the same low sea for its raised shorelines
+  ([raised shorelines](../../../docs/raised-shorelines.md)). The history reads the finished world's heights in metres,
+  so the drop is the real one.
+- [x] **Hops of up to ~100 km.** Sahul was reached ~50,000–65,000 years ago across Wallacea, whose widest gap at low sea
+  was ~90 km; nothing much wider was crossed before the Neolithic. With it Earth's peopled land at 10,000 BCE comes out
+  right: Afro-Eurasia, the Americas, Australia and New Guinea, Japan, Britain; not Madagascar (~400 km), New Zealand,
+  Iceland, Hawaii or remote Oceania, all reached between ~1000 BCE and 1300 CE.
+- [x] **One cradle, rolled.** The first seed is the cradle, and its landmass is the peopled world. In Africa on Earth;
+  on a rolled world anywhere, weighted by the land's potential, so most often on the biggest, richest landmass.
+- [x] **The floor on landmass size is gone.** It was a stand-in for this: a size rule that gave Madagascar and New
+  Zealand founders they never had. The pass leaves them empty for the right reason.
+- [x] **In km and metres**, so the same at every grid size; keyed by the seed like the scatter.
+- [ ] Cost: one cradle on a world whose continents lie farther apart than a hop leaves them empty
+  ([open](#open-the-continents-the-pass-misses)).
+
+### Open: the continents the pass misses
+
+Seen on seed 2's world (2026-11-30, a count, not a history run): even with the shelves and 100 km hops it is four
+continents of ~17,000, ~16,000, ~11,000 and ~6,000 baronies, plus ~26 islands. The cradle's one is peopled (19–20
+founders); the other two-thirds or so of the land start empty, and with no seafaring in Phase 1 they stay empty for
+the whole run. On Earth that would be true too (a continent across 1,000 km of ocean waited for the Polynesians or
+Columbus), but it makes a thin political map. Waiting on the owner's call.
 
 ## Where it lives: a core part, not a module
 
@@ -111,7 +137,10 @@ are already `module` rows marked "core:", so it gets one: `module seeding once c
 - **Many founders** (~40 days apart, 2026-11-28 to 2026-11-30): see [above](#few-founders-that-branch).
 - **A guaranteed founder on every landmass the first rafts could reach** (2026-11-30): with today's coasts the rafts
   can't reach the Americas or Australia, which ice-age foragers walked or hopped to over land bridges. Reach needs the
-  ice-age sea level, so the floor is by size instead.
+  ice-age sea level: the peopling pass.
+- **A floor on landmass size** (feature `seeding.landmass_floor`, `LANDMASS_MIN_DAYS` ~25 days; decided and dropped
+  2026-11-30, never built): a landmass narrower than the floor got no founder. A size rule standing in for reach, it
+  seeded Madagascar and New Zealand, which Earth peopled only ~500 CE and ~1250 CE.
 - **Seeding earlier, with pre-humans or early *Homo sapiens*** (2026-11-30). *Homo sapiens* is ~300,000 years old,
   symbolic culture ~100,000–75,000, and the first settled foragers (the Natufians) ~15,000–11,500 years ago. For almost
   all of that time people lived as small forager bands, a few million at most by 10,000 BCE, leaving nothing a
@@ -120,21 +149,21 @@ are already `module` rows marked "core:", so it gets one: `module seeding once c
   time the plates barely move (a few cm a year, ~10–30 km in 300,000 years); the ice-age sea level matters far more.
   The deep past's only legacy worth having is the picture of 10,000 BCE (which land is peopled, where foragers are
   dense), and month 0 stands for it. A start that far back would also bring back head starts from the dice.
-- **Later, maybe: a peopling pass.** Before month 0, run instantly and not played: people spread from a cradle over
-  the ice-age coasts' land bridges, deciding which land is peopled at the start. It belongs with the foragers module,
-  since what it leaves is forager country.
+- **The peopling pass in the foragers module** (2026-11-30): what it leaves is forager country, but it decides where
+  the core seeds, so it is core. The foragers module can later fill the peopled land with bands.
 
 ## Data
 
 | Knob | First value | Range | Why |
 |---|---|---|---|
-| `PEOPLE_GAP_DAYS` | ~100 days of travel (~2,500 km by land at 25 km a day) | 40–150 days: from Earth's hearth count and how long the first act lasts | ~12–20 founders on an Earth-sized world, about Earth's ~7–10 hearths plus the isolated landmasses; the fronts meet after ~1,200 years. ~40 gives ~60–80 unrelated peoples (the old value); ~150 leaves most continents to one founder |
+| `PEOPLE_GAP_DAYS` | 100 days of travel (~2,500 km by land at 25 km a day) | 40–150 days: from Earth's hearth count and how long the first act lasts | ~12–20 founders on an Earth-sized world, about Earth's ~7–10 hearths plus the isolated landmasses; the fronts meet after ~1,200 years. ~40 gives ~60–80 unrelated peoples (the old value); ~150 leaves most continents to one founder |
 | `START_PEOPLE` | 500, as ~5 villages of ~100 | 150–1,500: one Dunbar-sized village up to a few dialect tribes | The classic size of a dialect tribe (Birdsell), about the smallest group that stays viable over centuries; it matches "a handful of villages". After a few centuries of growth it barely matters |
-| `LANDMASS_MIN_DAYS` | ~25 days across (~600 km) | 10–60 days | Small remote islands start empty, as on Earth; anything continent-sized gets a founder |
+| `PEOPLING_SEA_DROP` | 120 m | 60–130 m: from a milder glacial to the Last Glacial Maximum's low stand | Opens the shelves: Earth's land bridges (Beringia, Sunda, Sahul, Doggerland) |
+| `PEOPLING_HOP_KM` | 100 km | 60–150 km: from the raft's 60 km leg to the longest Palaeolithic crossings argued for | Sahul's ~90 km gap is crossed; Madagascar's ~400 km and remote Oceania aren't |
 
 These are starting points for the [tuner](../engine/scorecard.md#the-tuner-core), which moves each inside its range.
 
 ## Needs clarifying
 
 - The founder count needs one run on Earth to check the ~12–20 estimate (measure only when asked).
-- How the landmass width is measured cheaply (two sweeps of the start's travel graph per landmass is enough).
+- What the continents the pass misses get ([open](#open-the-continents-the-pass-misses)).

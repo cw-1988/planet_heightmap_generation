@@ -11,6 +11,25 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-30
 
+### Seeding: fewer founders, and only on land the ice-age foragers reached
+
+**What changed.** `PEOPLE_GAP_DAYS` goes from 40 to 100 travel days (range 40–150, was 25–60). And a peopling pass now
+decides which land is peopled at the start ([seeding](realms/seeding.md#the-peopling-pass-who-reached-which-land)):
+the barony cut numbers each barony's landmass in the last ice age (the sea `PEOPLING_SEA_DROP` 120 m lower, so the
+shelves are land, joined across open water of `PEOPLING_HOP_KM` 100 km or less; both new knobs), and the seeding's
+first seed is the cradle: only baronies on its landmass are seeded. The metrics grid now keeps the sea floor's depth
+(`seabed`) for it.
+
+**What we saw.** Not measured with a history run. A count on seed 2's world: 50,022 baronies on 30 ice-age landmasses,
+four of them continents (~17,000, ~16,000, ~11,000 and ~6,000 baronies); history seeds 0–3 each place 19–20 founders,
+all on the cradle's continent, so about two-thirds of the land starts empty and, with no seafaring yet, stays so.
+At 40 days the scatter placed ~60–80 founders over every landmass.
+
+**What it tells us.** Most of the world's peoples descend from a few farming hearths, whose language families spread
+with them; and where people could be at all was settled long before farming, by who could walk there when the sea was
+low. Australia was peopled 50,000 years before Madagascar, not because it was bigger but because it was within reach.
+Open: whether a world of far-apart continents should leave all but one empty for the whole castle era.
+
 ### Rough ground: baronies stop growing as squares
 
 **What changed.** Each step of a barony's reach is also multiplied by exp(`ROUGH` × a fractal noise), a 3D value noise

@@ -39,7 +39,8 @@ function peopleOn(fin, opts, w, h, b) {
     } finally { Object.assign(farmOptions, kept); }
 }
 
-/** The land: { w, h, n, land, sea, lake, flow, flood (1: a river with a flood season), alt, rise, lat, lon, area, rowKm, colKm(y), castle, first, way }. */
+/** The land: { w, h, n, land, sea, lake, seabed (a sea cell's floor, m, negative; null if not read), flow, flood (1: a river
+ *  with a flood season), alt, rise, lat, lon, area, rowKm, colKm(y), castle, first, way }. */
 export function landOf(fin) {
     const M = metrics(fin), { w, h } = M, n = w * h, F = fin.raster.farming, b = F.w / w;
     const castle = peopleOn(fin, CASTLE, w, h, b), first = peopleOn(fin, FIRST, w, h, b);
@@ -59,7 +60,7 @@ export function landOf(fin) {
         else if (M.lake[c]) lake[c] = 1;
         else if (M.land[c]) land[c] = 1;
     }
-    return { w, h, n, land, sea, lake, flow: M.flow, flood: M.flood, alt: M.alt, rise: M.rise, slope: M.slope, wet: M.wet, lat, lon, area, colKm, rowKm: Math.PI * R / h,
+    return { w, h, n, land, sea, lake, seabed: M.seabed ?? null, flow: M.flow, flood: M.flood, alt: M.alt, rise: M.rise, slope: M.slope, wet: M.wet, lat, lon, area, colKm, rowKm: Math.PI * R / h,
         castle: castle.cap, first: first.cap, way: castle.way, firstWay: first.way };
 }
 export { Lifestyle };

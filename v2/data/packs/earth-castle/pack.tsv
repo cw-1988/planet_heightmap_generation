@@ -46,7 +46,9 @@ knob	ROUGH	0.6	0.2	1.2	the ground the map does not show (woods, marsh, broken gr
 knob	ROUGH_KM	80	40	200	widest wavelength (km) of that rough ground, in three octaves down from it
 knob	SEA_HOP_KM	60	30	120	longest open-water hop before seafaring
 knob	SEA_KM	30	20	60	km a day by boat
-knob	PEOPLE_GAP_DAYS	40	25	60	travel days between seeded peoples
+knob	PEOPLE_GAP_DAYS	100	40	150	travel days between seeded peoples (~12–20 founders on an Earth-sized world, about Earth's farming hearths)
+knob	PEOPLING_SEA_DROP	120	60	130	how far the sea stood lower in the last ice age, m: its shelves are land the first foragers walked (the land bridges)
+knob	PEOPLING_HOP_KM	100	60	150	longest open-water crossing the ice-age foragers made, km (~90 km to Sahul)
 knob	START_PEOPLE	500	150	1500	people in each seed; never below SETTLE_PEOPLE
 knob	SETTLE_PEOPLE	100	50	300	settlers who found a barony
 knob	FRONT_KM_PER_YEAR	1	0.6	1.5	speed of the farming front (Ammerman and Cavalli-Sforza)

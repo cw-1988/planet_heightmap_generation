@@ -399,7 +399,62 @@ export function cutBaronies(L, knobs, onStep = null) {
         B.way[b] = best;
     }
     B.graph = graphOf(L, B, cost, step, K);
+    B.iceAge = iceAgeLands(L, B, K);
     return B;
+}
+
+/** Each barony's landmass in the last ice age (seeding.md, the peopling pass): with the sea PEOPLING_SEA_DROP m lower
+ *  its shelves are land (the land bridges: Beringia, Sunda, Sahul, Doggerland on Earth), and foragers walk all of it and
+ *  hop open water (or ice) up to PEOPLING_HOP_KM. Baronies on one such landmass share its number (0, 1, …; -1 for a
+ *  barony with no seat). In km and metres, so the same at every grid size. Without the seabed (L.seabed null) the
+ *  shelves are left out and only the hops join today's land. */
+function iceAgeLands(L, B, K) {
+    const { n, land, lake, sea, seabed } = L, drop = K.PEOPLING_SEA_DROP, hop = K.PEOPLING_HOP_KM;
+    const walk = new Uint8Array(n);
+    for (let c = 0; c < n; c++) if (land[c] || lake[c] || sea[c] && seabed && seabed[c] > -drop) walk[c] = 1;
+    // (the walkable pieces, then the ones a hop apart joined: open water from every piece's shore, the shortest leg
+    // kept, two pieces joined where their legs meet within PEOPLING_HOP_KM in all)
+    const lab = new Int32Array(n).fill(-1), up = [], stack = [];
+    let m = 0;
+    for (let c0 = 0; c0 < n; c0++) {
+        if (!walk[c0] || lab[c0] >= 0) continue;
+        lab[c0] = m; stack.push(c0);
+        while (stack.length) { const c = stack.pop(); around(L, c, q => { if (walk[q] && lab[q] < 0) { lab[q] = m; stack.push(q); } }); }
+        up.push(m++);
+    }
+    const root = a => { while (up[a] !== a) a = up[a] = up[up[a]]; return a; };
+    const d = new Float64Array(n).fill(Infinity), H = new Heap(1 << 16);
+    for (let c = 0; c < n; c++) {
+        if (!walk[c]) continue;
+        let shore = false;
+        around(L, c, q => { if (!walk[q]) shore = true; });
+        if (shore) { d[c] = 0; H.push(0, c); }
+    }
+    while (H.n) {
+        const k = H.k[0], c = H.pop();
+        if (k > d[c]) continue;
+        around(L, c, (q, km) => {
+            if (walk[q] || k + km > hop || k + km >= d[q]) return;
+            d[q] = k + km; lab[q] = lab[c]; H.push(d[q], q);
+        });
+    }
+    for (let c = 0; c < n; c++) {
+        if (lab[c] < 0) continue;
+        around(L, c, (q, km) => {
+            if (lab[q] < 0 || d[c] + km + d[q] > hop) return;
+            const a = root(lab[c]), b = root(lab[q]);
+            if (a !== b) up[Math.max(a, b)] = Math.min(a, b);
+        });
+    }
+    const out = new Int32Array(B.n).fill(-1), num = new Map();
+    for (let b = 0; b < B.n; b++) {
+        const s = B.seat[b];
+        if (s < 0 || lab[s] < 0) continue;
+        const r = root(lab[s]);
+        if (!num.has(r)) num.set(r, num.size);
+        out[b] = num.get(r);
+    }
+    return out;
 }
 
 /** The travel graph between baronies, in days: each barony's own land from its seat, then on over wilderness and

@@ -1,6 +1,7 @@
-// The peoples, seeded once at month 0 (population.md, "How peoples appear"): all equal, each a random barony weighted by
-// what its land feeds with the first techniques (st.cap), at least PEOPLE_GAP_DAYS of travel from every seed already placed,
-// until no candidate is left. Each is START_PEOPLE people and an independent village polity, farming from the start,
+// The peoples, seeded once at month 0 (realms/seeding.md): all equal, each a random barony weighted by what its land
+// feeds with the first techniques (st.cap), at least PEOPLE_GAP_DAYS of travel from every seed already placed, until no
+// candidate is left. The first is the cradle, and only land the ice-age foragers reached from it is seeded: the cradle's
+// landmass in the last ice age (baronies.js iceAgeLands, the peopling pass). Each is START_PEOPLE people and an independent village polity, farming from the start,
 // and a culture of its own (cultures/README.md, "Where cultures start"), its language at the origin of its own space.
 
 import { Heap } from './heap.js';
@@ -20,6 +21,8 @@ export function seedPeoples(st) {
         let u = roll(st.seed, 0, W, k) * sum, s = -1;
         for (let b = 0; b < n; b++) if (open[b]) { s = b; u -= st.cap[b]; if (u < 0) break; }
         seeds.push(s);
+        // (the first seed is the cradle: only its ice-age landmass is peopled, the rest waits for boats; seeding.md)
+        if (k === 0 && B.iceAge) for (let b = 0; b < n; b++) if (B.iceAge[b] !== B.iceAge[s]) open[b] = 0;
         // close every candidate within the gap
         H.clear(); near[s] = 0; H.push(0, s);
         while (H.n) {
