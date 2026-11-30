@@ -52,6 +52,7 @@ function serve() {
 }
 
 listen(msg => {
+    if (msg.type === 'ping') { port.postMessage({ type: 'pong' }); return; }   // (pool.js create: the first message, answered)
     if (msg.type === 'init') {
         ({ ctl, args, slot } = msg);
         own = args.subarray(A_OWN);

@@ -63,6 +63,9 @@ export class HistoryPool {
         if (!CAN_POOL || n < 1) return null;
         const workers = await Promise.all(Array.from({ length: n }, spawn));
         await Promise.all(workers.map(w => w.once()));   // (each says it has loaded)
+        // (and each answers a first message while this thread can still wait without blocking, 2026-11-30: in Chrome one
+        // helper of seven got its first message, 'init', only after attach() had blocked 60 s waiting for it)
+        await Promise.all(workers.map(w => { const p = w.once(); w.post({ type: 'ping' }); return p; }));
         return new HistoryPool(workers);
     }
 

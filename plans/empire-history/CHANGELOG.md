@@ -11,6 +11,21 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-30
 
+### Fix: the helpers answer a first message before the history waits on them
+
+**What changed.** No rule changed. When the helpers start (`pool.js` `create`), each now answers a first message (a
+ping) while the history's thread can still wait without blocking. Only then does `attach` send them the state and block
+until all have it.
+
+**What we saw.** In Chrome, on a world at 1,400,000 cells going on from kept baronies, the history never started:
+the card stayed at "Cutting the land into baronies…" and the console said the helpers did not answer. Six of the seven
+helpers had their state; the seventh got its first message only after the history's thread had blocked 60 s and given
+up. With the ping, the same world runs (to 7,911 BCE within a minute, 1.2 ms a month). Node never showed it, so
+check-history passed throughout.
+
+**What it tells us.** A browser need not deliver a message to a worker while the thread that sent it is blocked.
+Blocking waits are safe only once each helper has already received a message.
+
 ### Each module's cadence on a slider
 
 **What changed.** No default changed. Each module's card gets a **Runs every** slider (a month, 2, 3, 4 or 6 months,
