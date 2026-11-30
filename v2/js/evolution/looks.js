@@ -4,6 +4,7 @@
 
 import { CrustType, CrustFlag, OrogenyType, VolcanicType } from '../tectonics/model/crust.js';
 import { tintOf } from '../view/terrain-shade.js';
+import { liveSwap } from '../../../js/live-hooks.js';
 
 // ── terrain palettes: colour stops by height (km from sea level; the sea and the land apart), shaded by the relief ──
 // Maps. Topographic: Wikipedia's convention for topographic maps (WikiProject Maps) — pale greens, creams, tans, greys to
@@ -152,6 +153,13 @@ export const paletteTones = () => Object.fromEntries(Object.entries(PALETTES).ma
  * terrain-shade.js's tintOf), one of PALETTES, or 'heightmap' (V1's: the sea black, the land grey from 0 to 6 km, unshaded).
  */
 const heightLuts = new Map();
+// (dev only, docs/live-reload.md: the palettes saved again taken in place and their tables made again — every picture's
+// caches are keyed on the table, so a new one paints again; the view repaints itself, view/planet-view.js liveRepaint)
+liveSwap(import.meta.url, './looks.js', ['PALETTES'], (fresh) => {
+    for (const k of Object.keys(PALETTES)) if (!(k in fresh.PALETTES)) delete PALETTES[k];
+    Object.assign(PALETTES, fresh.PALETTES);
+    luts.clear(); heightLuts.clear();
+});
 export function heightLutOf(id) {
     if (!heightLuts.has(id)) {
         let rgb;

@@ -5,6 +5,7 @@
 
 import { LOOK } from '../v2/js/view/look-config.js';
 import { BEACH_LOOK } from '../v2/js/finish/littoral.js';
+import { liveSwap } from './live-hooks.js';
 
 const KEY = 'orogen.generate.look';
 const $ = id => document.getElementById(id);
@@ -53,5 +54,12 @@ export function mountLookPanel({ view, changed }) {
         };
         el.addEventListener('input', () => { out.textContent = s.show(fromEl(Number(el.value))); if (!s.onRelease) take(); });
         if (s.onRelease) el.addEventListener('change', take);
+        // (dev only, docs/live-reload.md: look-config.js saved again — a slider this browser never moved shows the new
+        // value; the view itself follows in v2/js/view/planet-view.js)
+        liveSwap(import.meta.url, '../v2/js/view/look-config.js', ['LOOK'], ({ LOOK: now }) => {
+            if (s.key in kept || !(s.key in now)) return;
+            el.value = toEl(now[s.key]);
+            out.textContent = s.show(now[s.key]);
+        });
     }
 }

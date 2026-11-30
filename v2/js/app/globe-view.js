@@ -20,6 +20,13 @@ import { REGION_GLSL, regionUniforms, regionTexture } from './region-glsl.js';
 import { PIECE_GLSL, pieceUniforms } from './piece-glsl.js';
 import { HISTORY_GLSL, historyUniforms } from './history-glsl.js';
 import { drawnPointAt } from './globe-hit.js';
+import { liveSwap } from '../../../js/live-hooks.js';
+
+// The shaders' shared parts, read where each shader is put together — kept here so a live reload can swap one in place
+// (dev only, docs/live-reload.md: GlobeView's constructor, liveSwap)
+const SRC = { PROJECTION_GLSL, CLOUD_GLSL, REGION_GLSL, PIECE_GLSL, HISTORY_GLSL };
+const GLSL_FILES = { './history-glsl.js': 'HISTORY_GLSL', './piece-glsl.js': 'PIECE_GLSL', './region-glsl.js': 'REGION_GLSL',
+    '../view/projection-glsl.js': 'PROJECTION_GLSL', '../view/clouds.js': 'CLOUD_GLSL' };
 
 const GLINT = new THREE.Color(0x4488bb).multiplyScalar(0.5 * 0.55);    // (the sea's specular: V1's water sphere's)
 
@@ -128,7 +135,7 @@ export class GlobeView {
                 .replace('#include <common>', '#include <common>\nvarying vec3 vSphere;')
                 .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSphere = position;');
             shader.fragmentShader = shader.fragmentShader
-                .replace('#include <common>', `#include <common>\nvarying vec3 vSphere;\n${ANGLE_GLSL}\n${PATCH_GLSL}\n${REGION_GLSL}\n${PIECE_GLSL}\n${HISTORY_GLSL}`)
+                .replace('#include <common>', `#include <common>\nvarying vec3 vSphere;\n${ANGLE_GLSL}\n${PATCH_GLSL}\n${SRC.REGION_GLSL}\n${SRC.PIECE_GLSL}\n${SRC.HISTORY_GLSL}`)
                 .replace('#include <map_fragment>', `vec3 sd = normalize(vSphere);
     vec2 tcS = vec2(fract(angleAt(sd.z, -sd.x) / 6.283185307179586), 1.0 - angleAt(length(sd.xz), sd.y) / 3.141592653589793);
     vec2 gxS = dFdx(tcS), gyS = dFdy(tcS);
@@ -148,6 +155,19 @@ export class GlobeView {
     specularStrength = 1.0;
 #endif`);
         };
+        // (dev only: a shader's part saved again compiled in place, docs/live-reload.md — the globe's by its cache key, the
+        // clouds' and the map's own shaders by their text)
+        this._glslV = 0;
+        this.globe.material.customProgramCacheKey = () => `orogen-globe-${this._glslV}`;
+        for (const [file, name] of Object.entries(GLSL_FILES)) liveSwap(import.meta.url, file, [name], (fresh, old) => {
+            SRC[name] = fresh[name];
+            this._glslV++; this.globe.material.needsUpdate = true;
+            for (const m of [this.cloudShadow?.material, this.cloudShell?.material, this.mapQuad?.material]) {
+                if (!m || !m.fragmentShader.includes(old[name])) continue;
+                m.fragmentShader = m.fragmentShader.split(old[name]).join(fresh[name]); m.needsUpdate = true;
+            }
+            this._dirty = true;
+        });
         this.initClouds();
         if (space) this.addSpace();
 
@@ -308,7 +328,7 @@ export class GlobeView {
             const m = new THREE.ShaderMaterial({
                 uniforms: { ...this.cloudU, uCloudIsShadow: { value: isShadow ? 1 : 0 } },
                 vertexShader: 'varying vec2 vUv; varying vec3 vPos;\nvoid main() { vUv = uv; vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-                fragmentShader: `${CLOUD_GLSL}
+                fragmentShader: `${SRC.CLOUD_GLSL}
 uniform vec4 uCloudOp; uniform vec2 uCloudGrey; uniform float uCloudLight, uCloudLit, uCloudShadow, uCloudIsShadow, uCloudShadowStep;
 varying vec2 vUv; varying vec3 vPos;
 void main() {
@@ -705,11 +725,11 @@ void main() {
                 vertexShader: 'varying vec2 vUv;\nvoid main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
                 fragmentShader: `uniform sampler2D map; uniform float turn; uniform vec4 uView; uniform vec2 uWrap; uniform float uAniso; varying vec2 vUv;
 ${PATCH_GLSL}
-${REGION_GLSL}
-${PIECE_GLSL}
-${HISTORY_GLSL}
-${PROJECTION_GLSL}
-${CLOUD_GLSL}
+${SRC.REGION_GLSL}
+${SRC.PIECE_GLSL}
+${SRC.HISTORY_GLSL}
+${SRC.PROJECTION_GLSL}
+${SRC.CLOUD_GLSL}
 uniform vec4 uCloudOp; uniform vec2 uCloudGrey; uniform float uCloudOn, uCloudLight, uCloudLit, uCloudShadow, uCloudShadowOn, uCloudShadowStep;
 void main() {
     vec2 m = vUv * uView.xy + uView.zw;                            // (the frame's pixel → its place in the map's box, zoomed and panned)

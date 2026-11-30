@@ -14,7 +14,7 @@ import { GpuPainter } from './gpu-paint.js';
 import { locate } from '../core/mesh-locate.js';
 import { paintRelief } from './terrain-shade.js';
 import { GlobeView } from '../app/globe-view.js';
-import { liveView, whenReady } from '../../../js/live-hooks.js';
+import { liveView, whenReady, liveSwap, liveRepaint } from '../../../js/live-hooks.js';
 import { drawGraticule } from '../app/overlays.js';
 import { paintPalette, heightLutOf, PALETTES } from '../evolution/looks.js';
 import { CLIMATE_LAYERS, FINISHED_ONLY_LAYERS, ARROW_LAYERS, paintClimate, paintUnavailable, drawArrows, drawItcz, drawLegend, finishedClimateColor, finishedClimateLines } from '../evolution/climate-view.js';
@@ -35,7 +35,8 @@ import { inSpace } from '../../../js/stage.js';
 import { openLeft, openShift, onOpenArea, planetWidthFrom, planetChanged } from '../../../js/open-area.js';
 import { createMapBand, navHeight } from '../../../js/map-band.js';
 import { installViewScale } from './view-scale.js';
-import { wireBeach, beachKey } from './beach-controls.js';
+import { wireBeach, beachKey, BEACH_DEFAULTS, BEACH_SLIDERS } from './beach-controls.js';
+import { BEACH_LOOK } from '../finish/littoral.js';
 import { coastCoverAt, COVER_WORDS } from '../finish/coast-readout.js';
 // (the zoomed tiles' canvases kept in memory, not on the GPU: uploading a GPU-backed 2D canvas into the patch texture cost
 // ~9 ms of GPU a tile — readback through the shared GPU — and lagged every pan and zoom; docs/view-performance.md)
@@ -158,6 +159,18 @@ export class PlanetView {
             stepByWheel(this.bar.reach, e);
         }, { capture: true, passive: false });
         restoreViewOptions(view); wireBeach(view, () => changed('view'));   // (the strip's options as last left: view/view-memory.js; the Beach sliders)
+        // (dev only, docs/live-reload.md: look-config.js saved again taken in place — each value the view still has from
+        // the old file follows the new one, one a slider moved stays; then the picture's caches let go and it is painted again)
+        liveSwap(import.meta.url, './look-config.js', ['LOOK'], ({ LOOK: now }, { LOOK: was }) => {
+            for (const [k, v] of Object.entries(now)) {
+                if (k in view && view[k] === was[k]) view[k] = v;
+                if (k in BEACH_DEFAULTS) BEACH_DEFAULTS[k] = v;
+            }
+            for (const b of BEACH_SLIDERS) BEACH_LOOK[b.key] = view[b.field];
+            for (const k of Object.keys(LOOK)) if (!(k in now)) delete LOOK[k];
+            Object.assign(LOOK, now);
+        });
+        liveRepaint(() => { this.forget(); changed('view'); });
         $('chkWater').addEventListener('change', e => { view.water = e.target.checked; changed('water'); });
         $('chkRegime').addEventListener('change', e => { view.byRegime = e.target.checked; changed('regime'); });
         $('chkShade').addEventListener('change', e => { view.shaded = e.target.checked; changed('view'); });
