@@ -840,8 +840,13 @@ body:has(#helpBtn) { --bar-help: 64px; }
 .history-card__track input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -5px; border: 2px solid var(--surface); border-radius: var(--radius-full); background: var(--accent); }
 .history-card__track input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border: 2px solid var(--surface); border-radius: var(--radius-full); background: var(--accent); }
 .history-card__track input[type=range]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.history-card__speed input[type=range] { flex: 1; min-width: 8em; accent-color: var(--accent); }
-.history-card__speed { font-variant-numeric: tabular-nums; }
+/* (the playback pill: back to the start, play, pause, one segmented control with a hairline between the three;
+   the one in force raised) */
+.history-card__transport { flex: none; flex-wrap: nowrap; gap: 0; padding: 2px; border-radius: var(--radius-full); }
+.history-card__transport .og-seg__opt { display: inline-flex; align-items: center; justify-content: center; height: 30px; min-width: 44px; padding: 0 var(--space-2); border-radius: var(--radius-full); }
+.history-card__transport .og-seg__opt + .og-seg__opt { box-shadow: inset var(--line-hair) 0 0 var(--rule); border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.history-card__transport .og-seg__opt:has(+ .og-seg__opt) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.history-card__transport .og-seg__opt[aria-pressed="true"] { box-shadow: inset var(--line-hair) 0 0 var(--rule), var(--shadow-chip); }
 .history-card__ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 8px; font-weight: 600; color: var(--ink); }
 .history-card__ctl label { display: inline-flex; align-items: center; gap: 6px; }
 .history-card__ctl[hidden] { display: none; }
@@ -918,7 +923,7 @@ body:has(#helpBtn) { --bar-help: 64px; }
     /* (a pick in the top half: the card drops to the bottom, above the sheet and its round buttons, so the ring stays in sight) */
     .states-card--low { top: auto; bottom: 128px; }
     .states-card__close { width: 44px; height: 44px; margin: -8px -10px 0 0; }
-    .history-card select, .history-card input[type=number], .history-card__track input[type=range], .history-card__speed input[type=range], .history-card__ctl input[type=range], .history-card__colour { min-height: 44px; }
+    .history-card select, .history-card input[type=number], .history-card__track input[type=range], .history-card__ctl input[type=range], .history-card__transport .og-seg__opt, .history-card__colour { min-height: 44px; }
     .history-card__colour { min-width: 44px; }
     .history-card__chron button { min-height: 44px; }
     .history-card__mod { min-height: 44px; align-items: center; }

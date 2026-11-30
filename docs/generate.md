@@ -593,7 +593,7 @@ years and then barely changes.
   third of each the second colour; where a cell is under a few pixels the pattern fades into the two colours' mix.
   Under the card's **Layers** (folded), **Opacity** (0–100 %, full by default) sets how strongly the whole overlay (its colours, patterns, lines and names) shows over the land; **Cultures** (or **Flags**, with the Culture module off) and **None** pick what
   the pattern shows (None: the colours and lines only), **Size** sets a cell's size (10–300 km) and **Weight** how much
-  of each cell the pattern covers (15–60 %; checks and lozenges are always half); **Realm lines** (0–4 px) and **People lines** (0–10 px) set the widths of the lines between realms of one people and round each people (both 1.5 px by default; a people's line runs all round its land, along the coast and unheld land too, so every people reads as one outlined shape; no line falls between a people and the daughter people that split from it, as the pattern's change already parts them); **Line colour** (the ink by default; **Ink** puts it back) draws every line
+  of each cell the pattern covers (15–60 %; checks and lozenges are always half); **Barony lines** (0–4 px, in either layer; 0, none, by default) outlines every barony, its border on a river on the drawn line and its border on dry land meandering (the meander fades out near the rivers and the coast); **Realm lines** (0–4 px) and **People lines** (0–10 px) set the widths of the lines between realms of one people and round each people (both 1.5 px by default; a people's line runs all round its land, along the coast and unheld land too, so every people reads as one outlined shape; no line falls between a people and the daughter people that split from it, as the pattern's change already parts them); **Line colour** (the ink by default; **Ink** puts it back) draws every line
   in one colour, never the realm's own, and **Line opacity** (0–100 %, full by default) how strongly; **People names** (with the Culture
   module on; on by default) writes each people's name across its land as an atlas letters a country, in white italic
   capitals over a dark halo, laid as the States overlay lays a state's name (along the land's long way, letter-spaced
@@ -604,9 +604,9 @@ years and then barely changes.
   mid-run, with no run again.
 - **The card** (in the panel's Civilization tab; until the History is on it explains itself and offers **Show the
   history**):
-  - **Play / Pause** and **Speed**, a slider from 5 seconds a month to 50 years a second (on a log scale; 50 at first),
-    its value written beside it.
-  - **Pause simulation** holds the simulation itself (Play / Pause only holds the playback): nothing more is worked out
+  - The playback pill: **Play backward** (play's mark flipped; it runs the history back to its first month), **Pause** and
+    **Play**, the one in force raised; and **Speed**, a dropdown from 1 month a second to 50 years a second (50 at first).
+  - **Pause simulation** holds the simulation itself (the pill only holds the playback): nothing more is worked out
     until **Resume simulation**. It stays held for a new planet too, until resumed or **Run again**; it hides once the run is done.
   - **The scrub bar**: any month already simulated; the playhead never runs past the simulation. Its track is
     filled up to the playhead, then tinted as far as the history is built, so it shows how far the worker has got.

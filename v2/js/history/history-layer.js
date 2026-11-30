@@ -27,15 +27,14 @@ import { TALLY_KINDS, SIZES, DEPTHS, ROW } from './tally.js';
 export const historyOverlay = { on: false };
 export function setHistoryOverlay(on) { historyOverlay.on = !!on; const c = document.getElementById('chkHistory'); if (c) c.checked = !!on; }
 const PACK = 'earth-castle', CHECK = 1200, ROOT = new URL('../../../', import.meta.url);
-// (the playback speed, in years a second, on a log slider from 5 seconds a month to 50 years a second)
-const SPEED_MIN = 1 / 60, SPEED_MAX = 50, SPEED_STEPS = 1000;
-const speedAt = v => SPEED_MIN * (SPEED_MAX / SPEED_MIN) ** (v / SPEED_STEPS);
-const speedStep = y => Math.round(SPEED_STEPS * Math.log(y / SPEED_MIN) / Math.log(SPEED_MAX / SPEED_MIN));
-const speedText = y => {
-    const sm = 1 / (12 * y), round = v => v >= 10 ? Math.round(v) : Math.round(v * 10) / 10;
-    if (sm >= 1) return `${round(sm)} s a month`;
-    if (round(12 * y) < 12) return `${round(12 * y)} months a second`;
-    const n = round(y); return n === 1 ? '1 year a second' : `${n} years a second`;
+// (the playback speed, in years a second: a few fixed steps in a dropdown, a month a second to fifty years a second;
+// owner, 2026-11-30: the slider was "too finnicky")
+const SPEEDS = [[1 / 12, '1 month a second'], [0.5, '6 months a second'], [1, '1 year a second'], [2, '2 years a second'], [5, '5 years a second'], [10, '10 years a second'], [25, '25 years a second'], [50, '50 years a second']];
+// (the playback buttons' marks, drawn in the text's colour: play backward (play's mark flipped), pause, play)
+const ICON = {
+    rewind: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M12 3v10L3 8z" fill="currentColor"/></svg>',
+    play: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 3v10l9-5z" fill="currentColor"/></svg>',
+    pause: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor"/></svg>',
 };
 // (each realm's flag: its field the realm colour, a second colour and one of NP patterns drawn in it, kept for the
 // realm's life; owner, 2026-11-29: "official flags", more patterns that feel discernible. The shader's histBand draws
@@ -549,8 +548,8 @@ let card = null, ui = null, lastT = 0, speed = 50;
 // (the Layers choice: the patterns on (the peoples with the culture module, else the flags) or none, a cell's size in km,
 // the share of each cell in the pattern; live, mid-run. The shader's mode: 0 none, 1 flags, 2 cultures)
 // (lineRGB: the lines' one colour, sRGB 0…1, the ink until one is picked; lineOp their opacity, 1 the usual strengths)
-const stripeLook = { on: true, km: 40, duty: 0.34, realmPx: 1.5, peoplePx: 1.5, lineRGB: null, lineOp: 1, alpha: 1 };
-const sendStripes = () => { globe?.setHistoryStripes(stripeLook.on ? (run?.cultureOn ? 2 : 1) : 0, stripeLook.km, stripeLook.duty); globe?.setHistoryLines?.(stripeLook.realmPx, stripeLook.peoplePx); globe?.setHistoryOpacity?.(stripeLook.alpha); const c = stripeLook.lineRGB ?? (INK && INK.map(v => v / 255)); if (c) globe?.setHistoryLineColour?.(c, stripeLook.lineOp); };
+const stripeLook = { on: true, km: 40, duty: 0.34, realmPx: 1.5, peoplePx: 1.5, baronyPx: 0, lineRGB: null, lineOp: 1, alpha: 1 };
+const sendStripes = () => { globe?.setHistoryStripes(stripeLook.on ? (run?.cultureOn ? 2 : 1) : 0, stripeLook.km, stripeLook.duty); globe?.setHistoryLines?.(stripeLook.realmPx, stripeLook.peoplePx, stripeLook.baronyPx); globe?.setHistoryOpacity?.(stripeLook.alpha); const c = stripeLook.lineRGB ?? (INK && INK.map(v => v / 255)); if (c) globe?.setHistoryLineColour?.(c, stripeLook.lineOp); };
 const hexOf = rgb => '#' + rgb.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
 const layerName = () => (run?.cultureOn ? 'Cultures' : 'Flags');
 // (Generate: in the panel's Civilization tab, #panelCiv — js/side-tabs.js — always there, its timeline once the overlay
@@ -573,13 +572,17 @@ function mountCard() {
         <button type="button" class="evo-farm-chip history-card__build" data-h="build" aria-pressed="false">Pause simulation</button>
         <div class="history-card__year" data-h="year">—</div>
         <div class="history-card__time">
-            <button type="button" class="evo-farm-chip" data-h="play">Pause</button>
+            <div class="og-seg history-card__transport" role="group" aria-label="Playback">
+                <button type="button" class="og-seg__opt" data-h="rewind" aria-pressed="false" aria-label="Play backward" title="Play backward">${ICON.rewind}</button>
+                <button type="button" class="og-seg__opt" data-h="pause" aria-pressed="false" aria-label="Pause" title="Pause">${ICON.pause}</button>
+                <button type="button" class="og-seg__opt" data-h="play" aria-pressed="true" aria-label="Play" title="Play">${ICON.play}</button>
+            </div>
             <div class="history-card__track">
                 <input type="range" data-h="scrub" min="0" max="1" value="0" step="1" aria-label="The month shown">
                 <div class="visually-hidden" data-h="built" role="progressbar" aria-label="How much of the history is built" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
             </div>
         </div>
-        <label class="history-card__ctl history-card__speed">Speed <input type="range" data-h="speed" min="0" max="${SPEED_STEPS}" step="1" value="${speedStep(speed)}" aria-label="Playback speed"> <span data-h="speedText">${speedText(speed)}</span></label>
+        <label class="history-card__ctl history-card__speed">Speed <select data-h="speed" aria-label="Playback speed">${SPEEDS.map(([y, t]) => `<option value="${y}"${y === speed ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
         <div data-h="census"></div>
         <details class="history-card__mods-box" open><summary>Chronicle</summary>
             <div class="evo-farm-chips" data-h="filter" role="group" aria-label="Which entries the chronicle shows">${filterHTML()}</div>
@@ -600,6 +603,9 @@ function mountCard() {
             <div class="history-card__ctl" data-h="lineCtl">
                 <label>Realm lines <input type="range" data-h="realmPx" min="0" max="4" step="0.25" value="1.5" aria-label="The width of the lines between realms within a people, px"></label>
                 <label>People lines <input type="range" data-h="peoplePx" min="0" max="10" step="0.5" value="1.5" aria-label="The width of the line round each people, px"></label>
+            </div>
+            <div class="history-card__ctl">
+                <label>Barony lines <input type="range" data-h="baronyPx" min="0" max="4" step="0.25" value="0" aria-label="The width of the lines between baronies, px; 0 draws none"></label>
             </div>
             <div class="history-card__ctl">
                 <label>Line colour <input type="color" class="history-card__colour" data-h="lineCol" aria-label="The colour of every line between realms and peoples"></label>
@@ -626,8 +632,12 @@ function mountCard() {
     if (ui.close) ui.close.onclick = () => setHistoryOverlay(false);
     if (ui.hide) ui.hide.onclick = () => setHistoryOverlay(false);
     ui.show.onclick = () => setHistoryOverlay(true);
-    ui.play.onclick = () => { if (run) { run.playing = !run.playing; if (run.playing && run.playhead >= run.months - 1) run.playhead = 0; } };
-    ui.speed.oninput = () => { speed = speedAt(Number(ui.speed.value)); setText(ui.speedText, speedText(speed)); };
+    // (play forward, or backward from the month shown (owner, 2026-11-30: "should play the history backward"); each
+    // stops at its end, play from the last month built once the history is done starts again at the first)
+    ui.play.onclick = () => { if (run) { run.playing = true; run.back = false; if (run.playhead >= run.months - 1 || (run.done && run.playhead >= run.headM)) run.playhead = 0; } };
+    ui.pause.onclick = () => { if (run) run.playing = false; };
+    ui.rewind.onclick = () => { if (run && run.playhead > 0) { run.playing = true; run.back = true; } };
+    ui.speed.onchange = () => { speed = Number(ui.speed.value); };
     ui.layers.onclick = e => {
         const b = e.target.closest('button[data-l]');
         if (!b) return;
@@ -641,6 +651,7 @@ function mountCard() {
     ui.lineCol.oninput = () => { const h = ui.lineCol.value; stripeLook.lineRGB = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255); sendStripes(); };
     ui.realmPx.oninput = () => { stripeLook.realmPx = Number(ui.realmPx.value); sendStripes(); };
     ui.peoplePx.oninput = () => { stripeLook.peoplePx = Number(ui.peoplePx.value); sendStripes(); };
+    ui.baronyPx.oninput = () => { stripeLook.baronyPx = Number(ui.baronyPx.value); sendStripes(); };
     ui.lineOp.oninput = () => { stripeLook.lineOp = Number(ui.lineOp.value); sendStripes(); };
     ui.lineReset.onclick = () => { stripeLook.lineRGB = null; if (INK) ui.lineCol.value = hexOf(INK); sendStripes(); };
     ui.names.onclick = () => { namesOn = !namesOn; ui.names.classList.toggle('on', namesOn); ui.names.setAttribute('aria-pressed', String(namesOn)); };
@@ -731,7 +742,8 @@ export function syncHistory(fin, seed, now, g, riverQ = Infinity) {
     setText(ui.build, building ? 'Pause simulation' : 'Resume simulation'); ui.build.setAttribute('aria-pressed', String(!building));
     if (r.nw) syncNames(r, now);
     if (!r.headMap || !r.fill) return;
-    if (r.playing) { r.playhead = Math.min(r.headM, r.playhead + dt * 12 * speed); if (r.done && r.playhead >= r.headM) r.playing = false; }
+    if (r.playing && r.back) { r.playhead = Math.max(0, Math.min(r.headM, r.playhead) - dt * 12 * speed); if (r.playhead <= 0) r.playing = false; }
+    else if (r.playing) { r.playhead = Math.min(r.headM, r.playhead + dt * 12 * speed); if (r.done && r.playhead >= r.headM) r.playing = false; }
     const m = Math.floor(r.playhead);
     ui.scrub.max = String(r.months); ui.scrub.value = String(m);
     // (the scrub's track: played to the thumb, then tinted as far as the history is built; a hidden progressbar says it)
@@ -739,7 +751,8 @@ export function syncHistory(fin, seed, now, g, riverQ = Infinity) {
     if (ui.built.getAttribute('aria-valuenow') !== built) { ui.built.setAttribute('aria-valuenow', built); ui.scrub.style.setProperty('--built', `${built}%`); }
     ui.scrub.style.setProperty('--at', `${at}%`);
     setText(ui.year, yearText(r.start + Math.floor(m / 12)));
-    setText(ui.play, r.playing ? 'Pause' : 'Play');
+    const fwd = String(r.playing && !r.back), bwd = String(r.playing && !!r.back);
+    if (ui.play.getAttribute('aria-pressed') !== fwd || ui.rewind.getAttribute('aria-pressed') !== bwd) { ui.play.setAttribute('aria-pressed', fwd); ui.rewind.setAttribute('aria-pressed', bwd); ui.pause.setAttribute('aria-pressed', String(!r.playing)); }
     if (m !== r.drawnM && (!r.playing || now - r.drawnAt >= REDRAW_MS)) {
         drawOverlay(r, m); r.drawnAt = now;
         setHTML(ui.census, r.census); setHTML(ui.chron, r.chronicle); setHTML(ui.tally, r.tally);
