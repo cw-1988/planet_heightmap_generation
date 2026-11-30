@@ -614,7 +614,7 @@ years and then barely changes.
   it turns and zooms with the land and left out where its letters would be too small to read; the names lie on the
   ground beneath the realms' colours and patterns (drawn by the map's own shader from a letter atlas), and are laid
   off the page in a worker, so the film never stops for them, again at most every 1.5 s while it plays; all change the map at once,
-  mid-run, with no run again.
+  mid-run, with no run again, and this browser remembers them (with the Speed) for the next visit.
 - **The card** (in the panel's Civilization tab; until the History is on it explains itself and offers **Show the
   history**):
   - The playback pill: **Play backward** (play's mark flipped; it runs the history back to its first month), **Pause** and

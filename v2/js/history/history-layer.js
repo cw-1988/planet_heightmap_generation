@@ -560,7 +560,32 @@ const LINE_KINDS = [
     { k: 'B', name: 'Barony lines', px: 0, max: 4, op: 0.7, what: 'the lines between baronies' },
 ];
 const stripeLook = { on: true, km: 40, duty: 0.34, alpha: 1, lines: Object.fromEntries(LINE_KINDS.map(d => [d.k, { px: d.px, op: d.op, rgb: null }])) };
+// (the look is remembered in this browser (owner, 2026-11-30: "make the browser remember those settings"): the
+// pattern, the opacity, Size and Weight, each line's width, opacity and colour, the speed and People names, kept in
+// localStorage as the page's other choices are; a value missing or out of range keeps its default)
+const LOOK_KEY = 'orogen.history.look';
+{
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(LOOK_KEY) || 'null'); } catch { /* (the defaults) */ }
+    const num = (v, lo, hi, d) => (typeof v === 'number' && v >= lo && v <= hi ? v : d);
+    if (s && typeof s === 'object') {
+        if (typeof s.on === 'boolean') stripeLook.on = s.on;
+        stripeLook.alpha = num(s.alpha, 0, 1, stripeLook.alpha);
+        stripeLook.km = num(s.km, 10, 300, stripeLook.km);
+        stripeLook.duty = num(s.duty, 0.15, 0.6, stripeLook.duty);
+        for (const d of LINE_KINDS) {
+            const o = s.lines?.[d.k], L = stripeLook.lines[d.k];
+            if (!o || typeof o !== 'object') continue;
+            L.px = num(o.px, 0, d.max, L.px); L.op = num(o.op, 0, 1, L.op);
+            if (Array.isArray(o.rgb) && o.rgb.length === 3 && o.rgb.every(v => num(v, 0, 1, -1) >= 0)) L.rgb = o.rgb;
+        }
+        if (SPEEDS.some(([y]) => y === s.speed)) speed = s.speed;
+        if (typeof s.names === 'boolean') namesOn = s.names;
+    }
+}
+const saveLook = () => { try { localStorage.setItem(LOOK_KEY, JSON.stringify({ ...stripeLook, speed, names: namesOn })); } catch { /* (remembered only where the browser allows) */ } };
 const sendStripes = () => {
+    saveLook();
     const L = stripeLook.lines;
     globe?.setHistoryStripes(stripeLook.on ? (run?.cultureOn ? 2 : 1) : 0, stripeLook.km, stripeLook.duty);
     globe?.setHistoryLines?.(L.R.px, L.P.px, L.B.px, L.S.px, L.U.px); globe?.setHistoryOpacity?.(stripeLook.alpha);
@@ -646,6 +671,11 @@ function mountCard() {
         </div>`;
     (host ?? document.body).append(card);
     ui = Object.fromEntries([...card.querySelectorAll('[data-h]')].map(e => [e.dataset.h, e]));
+    // (the controls start at the remembered look)
+    for (const x of ui.layers.children) { const on = (x.dataset.l === '1') === stripeLook.on; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }
+    ui.alpha.value = stripeLook.alpha; ui.stripeKm.value = stripeLook.km; ui.stripeDuty.value = stripeLook.duty;
+    for (const { k } of LINE_KINDS) { const L = stripeLook.lines[k]; ui['px' + k].value = L.px; ui['op' + k].value = L.op; if (L.rgb) ui['col' + k].value = hexOf(L.rgb.map(v => v * 255)); }
+    ui.names.classList.toggle('on', namesOn); ui.names.setAttribute('aria-pressed', String(namesOn));
     if (ui.close) ui.close.onclick = () => setHistoryOverlay(false);
     if (ui.hide) ui.hide.onclick = () => setHistoryOverlay(false);
     ui.show.onclick = () => setHistoryOverlay(true);
@@ -654,7 +684,7 @@ function mountCard() {
     ui.play.onclick = () => { if (run) { run.playing = true; run.back = false; if (run.playhead >= run.months - 1 || (run.done && run.playhead >= run.headM)) run.playhead = 0; } };
     ui.pause.onclick = () => { if (run) run.playing = false; };
     ui.rewind.onclick = () => { if (run && run.playhead > 0) { run.playing = true; run.back = true; } };
-    ui.speed.onchange = () => { speed = Number(ui.speed.value); };
+    ui.speed.onchange = () => { speed = Number(ui.speed.value); saveLook(); };
     // (the keys while the history is on screen (owner, 2026-11-30: "space should act as a pause play button, while left
     // and right should do a step back or forward in time"): Space plays or pauses, Left and Right step a year, with
     // Shift ten; caught before the tectonic timeline's own Space, never while typing or on a focused control)
@@ -689,7 +719,7 @@ function mountCard() {
         col.oninput = () => { L.rgb = [1, 3, 5].map(i => parseInt(col.value.slice(i, i + 2), 16) / 255); sendStripes(); };
         ui['ink' + k].onclick = () => { L.rgb = null; if (INK) col.value = hexOf(INK); sendStripes(); };
     }
-    ui.names.onclick = () => { namesOn = !namesOn; ui.names.classList.toggle('on', namesOn); ui.names.setAttribute('aria-pressed', String(namesOn)); };
+    ui.names.onclick = () => { namesOn = !namesOn; ui.names.classList.toggle('on', namesOn); ui.names.setAttribute('aria-pressed', String(namesOn)); saveLook(); };
     ui.scrub.oninput = () => { if (run) { run.playhead = Math.min(run.headM, Number(ui.scrub.value)); run.playing = false; } };
     ui.chron.onclick = e => {
         const b = e.target.closest('button[data-m]');
@@ -764,7 +794,7 @@ export function syncHistory(fin, seed, now, g, riverQ = Infinity) {
     else { ui.off.hidden = historyOverlay.on; ui.wait.hidden = !historyOverlay.on || !!fin; ui.body.hidden = !on; }
     const dt = lastT ? Math.min(0.1, (now - lastT) / 1000) : 0; lastT = now;
     globe.setHistoryShown(on && !!run?.sent, INK && INK.map(v => v / 255));
-    if (INK && !ui.colR.dataset.set) { for (const { k } of LINE_KINDS) { ui['col' + k].dataset.set = '1'; ui['col' + k].value = hexOf(INK); } sendStripes(); }
+    if (INK && !ui.colR.dataset.set) { for (const { k } of LINE_KINDS) { ui['col' + k].dataset.set = '1'; ui['col' + k].value = hexOf(stripeLook.lines[k].rgb?.map(v => v * 255) ?? INK); } sendStripes(); }
     if (!on) return;
     if (!run) { start(fin, seed >>> 0, riverQ); ui.seed.value = String(seed >>> 0); }
     const r = run;
