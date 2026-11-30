@@ -11,6 +11,22 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-30
 
+### Speed: the month's small overheads
+
+**What changed.** No rule changed. The distances walk only the realms marked out of date, kept in a list as they are
+marked, instead of looking at every realm ever made (most are long dead). Each realm's top liege is worked out again
+only when a liege changed or a realm was made. The lists take values without making an array per push, and the
+film's flagged baronies are read four at a time. The helpers are handed chunks sized to the pass (128 to 1,024, about
+four per thread), so a short pass is still shared, and the pool looks over its shared arrays only for new ones.
+
+**What we saw.** Seed 2, 160K cells, 2,000 years, 7 helpers, run side by side with the last commit: 36 s before, 31 s
+after. The film, the chronicle, the cultures, the baronies and the living realms are identical at every 500 years to
+2,000; `check-history.mjs` passes at 300 and 1,500 years (a keyframe must list the dead realms still marked, or their
+marks outlive the walk that clears them).
+
+**What it tells us.** With 10,000 realms alive and many more dead by 2,000 years, a walk over every realm ever made
+costs more than the work it finds.
+
 ### Speed: the people the film shows are checked on every core
 
 **What changed.** No rule changed. At the end of each month one thread walked every barony to see whether its people

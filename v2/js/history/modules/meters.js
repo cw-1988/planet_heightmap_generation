@@ -101,8 +101,7 @@ export default {
         scratch(st, 'stamp', Int32Array, k, 16);
         par(st, ctx, DECIDE, st.n, [reach, f, pass, L]);
         // join: the film's moved moods in barony order, then the realms' sums
-        const moved = st.scratch.moved, list = st.moodMoved;
-        for (let b = 0; b < st.n; b++) if (moved[b]) list.push(b);
+        st.moodMoved.pushFlagged(st.scratch.moved, st.n);
         par(st, ctx, SUM, L, [f, fade, pass, L, k]);
     },
 };

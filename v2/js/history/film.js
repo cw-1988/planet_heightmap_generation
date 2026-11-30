@@ -28,8 +28,7 @@ export function showPeople(st, ctx = { reverse: false }) {
     par(st, ctx, SHOW_PEOPLE, st.n);
     // (on every thread, 2026-11-30: one thread walking every barony was most of a month's own time; then the moved, here,
     // in barony order)
-    const list = st.popMoved;
-    for (let b = 0; b < st.n; b++) if (moved[b]) list.push(b);
+    st.popMoved.pushFlagged(moved, st.n);
 }
 const SHOW_PEOPLE = job('show-people', (st, a, lo, hi) => {
     const P = st.bar.people, S = st.bar.pop, moved = st.scratch.popShown;

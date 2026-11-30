@@ -24,9 +24,19 @@ export const CULTURE_ROW = 3;
 /** A growable Int32 list. */
 export class List {
     constructor(cap = 256) { this.a = new Int32Array(cap); this.n = 0; }
-    push(...v) {
-        if (this.n + v.length > this.a.length) { const A = new Int32Array(Math.max(this.a.length * 2, this.n + v.length)); A.set(this.a.subarray(0, this.n)); this.a = A; }
-        for (const x of v) this.a[this.n++] = x;
+    /** Up to five values (no array made per call: 2026-11-30, the lists take hundreds of pushes a month). */
+    push(x0, x1, x2, x3, x4) {
+        const k = arguments.length;
+        if (this.n + k > this.a.length) { const A = new Int32Array(Math.max(this.a.length * 2, this.n + k)); A.set(this.a.subarray(0, this.n)); this.a = A; }
+        const a = this.a;
+        a[this.n++] = x0;
+        if (k > 1) { a[this.n++] = x1; if (k > 2) { a[this.n++] = x2; if (k > 3) { a[this.n++] = x3; if (k > 4) a[this.n++] = x4; } } }
+    }
+    /** Each b in [0, n) whose flag F[b] is set, in order (F a Uint8Array from offset 0: read four at a time). */
+    pushFlagged(F, n) {
+        const w = n >> 2, W = new Int32Array(F.buffer, F.byteOffset, w);
+        for (let i = 0; i < w; i++) if (W[i]) { const b = i << 2; for (let j = b; j < b + 4; j++) if (F[j]) this.push(j); }
+        for (let b = w << 2; b < n; b++) if (F[b]) this.push(b);
     }
 }
 // SPLIT: baronies rose and broke away (a revolt); FELL: the last barony lost (other = by whom, size 1 = overthrown by
@@ -45,7 +55,8 @@ export function makeState(B, pack, seed) {
         startYear: Number(pack.meta.start_year),
         bar: {}, R: { n: 0, size: 0 },
         heap: new Heap(1 << 12), src: new List(), dst: new List(), waiting: new List(),
-        chronicle: new List(), changed: new List(), mark: new Uint8Array(n), lieged: new List(), live: new List(),
+        chronicle: new List(), changed: new List(), mark: new Uint8Array(n), lieged: new List(), live: new List(), dirty: new List(),   // (dirty: the realms marked R.dirty, dist.js)
+        topsVer: 0,   // (bumped whenever a liege changes or a realm is made: topsLive's cache)
         cultures: new List(), cultMoved: new List(), moodMoved: new List(), popMoved: new List(),   // (cultMoved / moodMoved / popMoved: baronies whose culture / shown mood / shown people changed this month, for the film)
         on: Object.fromEntries(Object.entries(pack.modules).map(([k, v]) => [k, v > 0])),
     };
@@ -81,9 +92,9 @@ export function newRealm(st, seat) {
     const R = st.R;
     if (R.n === R.size) growRealms(st, R.size * 2);
     const r = R.n++;
-    st.live.push(r);
+    st.live.push(r); st.topsVer++;
     R.seat[r] = seat; R.liege[r] = -1; R.born[r] = st.m; R.lastWar[r] = st.m; R.kin[r] = -1; R.kinUntil[r] = -1;
-    R.head[r] = -1; R.count[r] = 0; R.vHead[r] = -1; R.vNext[r] = -1; R.vPrev[r] = -1; R.alive[r] = 1; R.dirty[r] = 1;
+    R.head[r] = -1; R.count[r] = 0; R.vHead[r] = -1; R.vNext[r] = -1; R.vPrev[r] = -1; R.alive[r] = 1; R.dirty[r] = 0; markDirty(st, r);
     R.people[r] = R.room[r] = R.gPeople[r] = R.gRoom[r] = R.lords[r] = R.shame[r] = R.spoils[r] = R.hazard[r] = R.weary[r] = 0;
     R.threshold[r] = -1;
     // its ruler (succession.js): a dynasty of its own, a founder of HEIR_AGE ± 10 (the age kept as a birth month)
@@ -93,6 +104,9 @@ export function newRealm(st, seat) {
     return r;
 }
 
+/** Marks realm r's distances out of date (dist.js walks it again when next needed). */
+export function markDirty(st, r) { if (!st.R.dirty[r]) { st.R.dirty[r] = 1; st.dirty.push(r); } }
+
 /** Barony b to realm r (or -1). Keeps both lists, the film's change list and the dirty flags. */
 export function setHolder(st, b, r) {
     const { bar, R } = st, was = bar.holder[b];
@@ -101,13 +115,13 @@ export function setHolder(st, b, r) {
         const p = bar.prev[b], q = bar.next[b];
         if (p >= 0) bar.next[p] = q; else R.head[was] = q;
         if (q >= 0) bar.prev[q] = p;
-        R.count[was]--; R.dirty[was] = 1; R.dirty[top(st, was)] = 1;
+        R.count[was]--; markDirty(st, was); markDirty(st, top(st, was));
     }
     bar.holder[b] = r; bar.prev[b] = -1; bar.next[b] = -1;
     if (r >= 0) {
         const h = R.head[r];
         bar.next[b] = h; if (h >= 0) bar.prev[h] = b; R.head[r] = b;
-        R.count[r]++; R.dirty[r] = 1; R.dirty[top(st, r)] = 1;
+        R.count[r]++; markDirty(st, r); markDirty(st, top(st, r));
     }
     changed(st, b);
 }
@@ -117,14 +131,14 @@ export function setLiege(st, v, l) {
     const R = st.R, was = R.liege[v];
     if (was === l) return;
     if (was >= 0) {
-        R.dirty[top(st, was)] = 1;
+        markDirty(st, top(st, was));
         const p = R.vPrev[v], q = R.vNext[v];
         if (p >= 0) R.vNext[p] = q; else R.vHead[was] = q;
         if (q >= 0) R.vPrev[q] = p;
     }
     R.liege[v] = l; R.vPrev[v] = -1; R.vNext[v] = -1;
-    if (l >= 0) { const h = R.vHead[l]; R.vNext[v] = h; if (h >= 0) R.vPrev[h] = v; R.vHead[l] = v; R.dirty[top(st, l)] = 1; }
-    R.dirty[v] = 1;
+    if (l >= 0) { const h = R.vHead[l]; R.vNext[v] = h; if (h >= 0) R.vPrev[h] = v; R.vHead[l] = v; markDirty(st, top(st, l)); }
+    markDirty(st, v); st.topsVer++;
     st.lieged.push(v);
 }
 
@@ -153,11 +167,14 @@ export function topsOf(liege, n, out = new Int32Array(n)) {
     }
     return out;
 }
+const tops = { out: null, st: null, ver: -1 };   // (the last topsLive: its array, state and version)
 /** topsOf for the living realms only (st.live), into out (grown when short; the array returned). Other realms' entries
  *  are left as they were: a holder and every liege above it are alive. */
 export function topsLive(st, out) {
     const { R, live } = st, liege = R.liege, a = live.a, n = live.n;
+    if (out && out === tops.out && st === tops.st && st.topsVer === tops.ver && out.length >= R.n) return out;   // (no liege changed, no realm made)
     if (!out || out.length < R.n) out = new Int32Array(Math.max(1024, R.size));
+    tops.out = out; tops.st = st; tops.ver = st.topsVer;
     for (let i = 0; i < n; i++) out[a[i]] = -1;
     const path = [];
     for (let i = 0; i < n; i++) {
@@ -213,8 +230,8 @@ export function restore(st, s) {
     if (st.heap.k.length < s.heap.k.length) { st.heap.k = new Float64Array(s.heap.k.length); st.heap.v = new Int32Array(s.heap.k.length); }
     st.heap.k.set(s.heap.k); st.heap.v.set(s.heap.v); st.heap.n = s.heap.k.length;
     st.changed.n = 0; st.mark.fill(0); st.lieged.n = 0; st.cultMoved.n = 0; st.moodMoved.n = 0; st.popMoved.n = 0;
-    st.live.n = 0;
-    for (let r = 0; r < s.Rn; r++) if (st.R.alive[r]) st.live.push(r);
+    st.live.n = 0; st.dirty.n = 0; st.topsVer++;
+    for (let r = 0; r < s.Rn; r++) { if (st.R.alive[r]) st.live.push(r); if (st.R.dirty[r]) st.dirty.push(r); }   // (a dead realm's flag too: the walk clears it)
 }
 
 /** A 32-bit hash of the whole state (the determinism checks compare these). */

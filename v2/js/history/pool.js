@@ -1,7 +1,7 @@
 // The history's helpers (developer, 2026-11-30: "cant we do something like a dynamic job assignment, so that all cores
 // are utilized properly?"): a few worker threads (pool-worker.js) that step the decide passes (jobs.js) side by side
 // with the history's own thread. The state's arrays live in shared memory, so nothing is copied: each helper keeps a
-// mirror of the state whose arrays are the same memory. A pass is cut into chunks of CHUNK items, and every thread,
+// mirror of the state whose arrays are the same memory. A pass is cut into chunks (of up to CHUNK items), and every thread,
 // the history's too, takes the next chunk not yet taken (a shared counter), so a fast thread takes more and none sits
 // idle while work is left. The joins stay on the history's thread, in their fixed order: the same history, sooner.
 //
@@ -14,7 +14,9 @@
 import { JOBS } from './jobs.js';
 
 const IS_NODE = typeof window === 'undefined' && typeof self === 'undefined' && typeof process !== 'undefined' && !!process.versions?.node;
-const CHUNK = 1024;
+// a pass's chunks: at most CHUNK items, and small enough that each thread gets about PER chunks (2026-11-30: a pass over
+// the 10,000 living realms made only 10 chunks for 8 threads, and the history's thread, first to start, took the most)
+const CHUNK = 1024, MIN_CHUNK = 128, PER = 4;
 // the control block (Int32): GEN even = a pass to take, odd = the history's thread is setting one up; BUSY = helpers
 // inside a pass; NEXT = the next chunk to take; DONE = chunks done; then the pass: its job, items, chunks, direction
 export const GEN = 0, BUSY = 1, NEXT = 2, DONE = 3, JOB = 4, N = 5, CHUNKS = 6, SIZE = 7, REVERSE = 8, ACK = 9, FAIL = 10;
@@ -68,7 +70,7 @@ export class HistoryPool {
         this.workers = workers;
         this.ctl = new Int32Array(new SharedArrayBuffer(4 * CTL_INTS));
         this.args = new Float64Array(new SharedArrayBuffer(8 * ARGS));
-        this.known = new Map();   // path → the array the helpers have there
+        this.known = new Map();   // object's path → (key → the array the helpers have there)
         this.names = [...JOBS.keys()];
         this.ids = new Map(this.names.map((k, i) => [k, i]));
         this.st = null;
@@ -93,14 +95,17 @@ export class HistoryPool {
 
     /** The arrays moved to shared memory, or new since the helpers last saw them: [path, array]. */
     changes(st) {
-        const out = [];
+        // (by object, then key: no path string made per key and pass, 2026-11-30: that was most of this)
+        const out = [], K = this.known;
         const look = (obj, pre) => {
+            let seen = K.get(pre);
+            if (!seen) K.set(pre, seen = new Map());
             for (const k in obj) {
                 const a = obj[k];
+                if (seen.get(k) === a) continue;
                 if (!ArrayBuffer.isView(a)) continue;
-                const p = pre + k;
                 if (!isShared(a)) obj[k] = toShared(a);
-                if (this.known.get(p) !== obj[k]) { this.known.set(p, obj[k]); out.push([p, obj[k]]); }
+                if (seen.get(k) !== obj[k]) { seen.set(k, obj[k]); out.push([pre + k, obj[k]]); }
             }
         };
         look(st.bar, 'bar.'); look(st.R, 'R.'); look(st.scratch, 'scratch.'); look(st.live, 'live.');
@@ -135,8 +140,8 @@ export class HistoryPool {
             this.waitAcks();
             this.hold();
         }
-        const k = Math.ceil(n / CHUNK);
-        c[JOB] = this.ids.get(name); c[N] = n; c[CHUNKS] = k; c[SIZE] = CHUNK; c[REVERSE] = ctx.reverse ? 1 : 0;
+        const size = Math.max(MIN_CHUNK, Math.min(CHUNK, Math.ceil(n / ((this.workers.length + 1) * PER)))), k = Math.ceil(n / size);
+        c[JOB] = this.ids.get(name); c[N] = n; c[CHUNKS] = k; c[SIZE] = size; c[REVERSE] = ctx.reverse ? 1 : 0;
         c[NEXT] = 0; c[DONE] = 0; c[FAIL] = 0;
         A[A_M] = st.m; A[A_RN] = st.R.n; A[A_LIVE] = st.live.n;
         for (let i = 0; i < a.length; i++) A[A_OWN + i] = a[i];
@@ -146,7 +151,7 @@ export class HistoryPool {
             const j = Atomics.add(c, NEXT, 1);
             if (j >= k) break;
             const i = ctx.reverse ? k - 1 - j : j;
-            f(st, a, i * CHUNK, Math.min(n, (i + 1) * CHUNK), 0);
+            f(st, a, i * size, Math.min(n, (i + 1) * size), 0);
             Atomics.add(c, DONE, 1);
         }
         let last = -1, since = Date.now();
