@@ -570,7 +570,9 @@ let card = null, ui = null, lastT = 0, speed = 50, keysOn = false;
 // the share of each cell in the pattern; live, mid-run. The shader's mode: 0 none, 1 flags, 2 cultures)
 // (lines: each kind of line's own width in px, opacity and colour, sRGB 0…1, the ink until one is picked; R the realms',
 // S the realms' over the peoples' patterns (the Cultures layer), P the peoples', U the peoples' where they meet land no
-// realm holds yet (owner, 2026-11-30: "another set for when a border touches a barony that isnt occupied yet"), B the baronies'; owner, 2026-11-30:
+// realm holds yet (owner, 2026-11-30: "another set for when a border touches a barony that isnt occupied yet"), W the
+// peoples' where they meet the wild, land too poor for any barony (owner, 2026-11-30: "another for un inhabitable land
+// border"), B the baronies'; owner, 2026-11-30:
 // "two sets, one for the pattern style and one for its border style"; owner, 2026-11-30: "one for width and the other for opacity, and also add a color
 // picker, and each one of them (barony, people, realm) should be its own foldout")
 const LINE_KINDS = [
@@ -578,6 +580,7 @@ const LINE_KINDS = [
     { k: 'S', name: 'Realm lines', px: 0, max: 6, op: 0.6, what: 'the lines between realms over the patterns of the peoples' },
     { k: 'P', name: 'People lines', px: 1.5, max: 10, op: 0.9, what: 'the line round each people' },
     { k: 'U', name: 'People lines on unheld land', px: 1.5, max: 10, op: 0.9, what: 'the line round each people where it meets land no realm holds' },
+    { k: 'W', name: 'People lines on wild land', px: 1.5, max: 10, op: 0.9, what: 'the line round each people where it meets land too poor for any barony' },
     { k: 'B', name: 'Barony lines', px: 0, max: 4, op: 0.7, what: 'the lines between baronies' },
 ];
 // (the pattern's own set, apart from the realm lines (owner, 2026-11-30: "realm pattern and realm line should be their
@@ -613,7 +616,7 @@ const sendStripes = () => {
     saveLook();
     const L = stripeLook.lines;
     globe?.setHistoryStripes(stripeLook.on ? (run?.cultureOn ? 2 : 1) : 0, stripeLook.km, stripeLook.duty);
-    globe?.setHistoryLines?.(L.R.px, L.P.px, L.B.px, L.S.px, L.U.px); globe?.setHistoryOpacity?.(stripeLook.alpha);
+    globe?.setHistoryLines?.(L.R.px, L.P.px, L.B.px, L.S.px, L.U.px, L.W.px); globe?.setHistoryOpacity?.(stripeLook.alpha);
     globe?.setHistoryPattern?.(stripeLook.pat.rgb, stripeLook.pat.op);
     for (const k in L) { const c = L[k].rgb ?? (INK && INK.map(v => v / 255)); if (c) globe?.setHistoryLineColour?.(k, c, L[k].op); }
 };
@@ -857,7 +860,7 @@ export function syncHistory(fin, seed, now, g, riverQ = Infinity) {
     if (!run) { start(fin, seed >>> 0, riverQ); ui.seed.value = String(seed >>> 0); }
     const r = run;
     setText(ui.layers.firstElementChild, layerName());
-    ui.lineP.hidden = ui.lineU.hidden = ui.lineR.hidden = !(r.cultureOn && stripeLook.on); ui.lineR.hidden = !ui.lineP.hidden;
+    ui.lineP.hidden = ui.lineU.hidden = ui.lineW.hidden = ui.lineR.hidden = !(r.cultureOn && stripeLook.on); ui.lineR.hidden = !ui.lineP.hidden;
     ui.lineS.hidden = ui.lineP.hidden; ui.pat.hidden = !stripeLook.on;
     ui.names.hidden = !r.cultureOn;
     const st = !building && !r.done ? `Simulation paused${r.headM ? ` at ${yearText(r.start + Math.floor(r.headM / 12))}` : ''}` : (r.prep && prepHook ? '' : r.status);

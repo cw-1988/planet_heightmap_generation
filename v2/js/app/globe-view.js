@@ -652,8 +652,8 @@ void main() {
     /** The realms' ten the stripes take their colour from (sRGB bytes), stripe code 1 + index + 10 × direction. */
     setHistoryColours(list) { list.forEach((c, i) => { if (i < 10) this.patch.uHistCat.value[i].set(c[0] / 255, c[1] / 255, c[2] / 255); }); this._dirty = true; }
     /** The break-aways' stripes: on, their spacing on the ground (km) and the share of each band in the old empire's colour. */
-    setHistoryLines(realm, people, barony = 0, realmOver = 0, peopleUnheld = people) { this.patch.uHistLines.value.set(realm, people, barony, realmOver); this.patch.uHistLines2.value.x = peopleUnheld; this._dirty = true; }
-    /** kind: 'R' realms' borders, 'S' realms' lines over the peoples' patterns, 'P' peoples, 'U' peoples' where they meet unheld land, 'B' baronies; rgb sRGB 0…1. */
+    setHistoryLines(realm, people, barony = 0, realmOver = 0, peopleUnheld = people, peopleWild = peopleUnheld) { this.patch.uHistLines.value.set(realm, people, barony, realmOver); this.patch.uHistLines2.value.x = peopleUnheld; this.patch.uHistLines2.value.y = peopleWild; this._dirty = true; }
+    /** kind: 'R' realms' borders, 'S' realms' lines over the peoples' patterns, 'P' peoples, 'U' peoples' where they meet unheld land, 'W' where they meet the wild, 'B' baronies; rgb sRGB 0…1. */
     setHistoryLineColour(kind, rgb, opacity) { this.patch['uHistLine' + kind].value.set(rgb[0], rgb[1], rgb[2], opacity); this._dirty = true; }
     /** The realms' pattern's second colour (sRGB 0…1; null: the realm's own) and its opacity (0…1). */
     setHistoryPattern(rgb, opacity) { this.patch.uHistPat.value.set(rgb ? rgb[0] : -1, rgb ? rgb[1] : 0, rgb ? rgb[2] : 0, opacity); this._dirty = true; }
