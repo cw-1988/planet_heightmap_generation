@@ -288,6 +288,13 @@ vec3 withHistory(vec3 base, vec2 tc) {
     float a = histFace(i, clamp(Pm - i, 0.0, 1.0)), b = histFace(i + vec2(1.0, 0.0), clamp(Pm - i - vec2(1.0, 0.0), 0.0, 1.0));
     float c = histFace(i + vec2(0.0, 1.0), clamp(Pm - i - vec2(0.0, 1.0), 0.0, 1.0)), d = histFace(i + vec2(1.0, 1.0), clamp(Pm - i - vec2(1.0, 1.0), 0.0, 1.0));
     vec4 w = vec4((1.0 - f.x) * (1.0 - f.y), f.x * (1.0 - f.y), (1.0 - f.x) * f.y, f.x * f.y);
+    // (the most any margin can change over a pixel: the weights are bilinear in f, so a margin moves at most twice f's
+    // own change (f wraps from 1 to 0 where the four cells change, and the margin with it). A margin's fwidth caps at
+    // this: where a corner's key jumps (a cut cell read from outside it changes its piece along a straight line from
+    // where its river meets its edge), fwidth spiked and drew a hairline along the jump, straight along the grid, where
+    // no border is. Owner, 2026-11-30: "still having those weird fragmented grid lines")
+    vec2 dfw = fwidth(f); dfw = min(dfw, abs(1.0 - dfw));
+    float sMax = 2.0 * (dfw.x + dfw.y) + 1e-6;
     // (a cell a drawn river slices: its pieces (semi-cells) each coloured by its own barony, so the colour changes exactly
     // on the drawn line, meanders in, and the lines run at their true distance from the river and the cell's edges.
     // Owner, 2026-11-30: "use the cell approach, slice it with the river lines")
@@ -345,10 +352,10 @@ vec3 withHistory(vec3 base, vec2 tc) {
     vec4 kT = floor(vec4(fa.a, fb.a, fc.a, fd.a) * 255.0 + 0.5);
     // (the lines' scale, a pixel of each margin, from all four corners: worked out whatever the cell, so the derivatives
     // stay in uniform control flow and are smooth across a river; the margins themselves from this side's corners)
-    float sR = fwidth(histMajority(kR, w).y), sH = fwidth(histMajority(kH, w).y), sC = fwidth(histMajority(kPc, w).y), sT = fwidth(histMajority(kT, w).y);
+    float sR = min(fwidth(histMajority(kR, w).y), sMax), sH = min(fwidth(histMajority(kH, w).y), sMax), sC = min(fwidth(histMajority(kPc, w).y), sMax), sT = min(fwidth(histMajority(kT, w).y), sMax);
     // (the baronies' line: between any two baronies, never along the coast — the sea's corners weigh nothing here)
     vec4 kB = vec4(a, b, c, d), land = step(vec4(0.0), kB);
-    float sB = fwidth(histMajority(kB, w * land).y);
+    float sB = min(fwidth(histMajority(kB, w * land).y), sMax);
     vec4 wl = wc * land;
     vec2 Bm = histMajority(kB, wl / max(dot(wl, vec4(1.0)), 1e-6));   // (weighed to one too: no line where the sea's corners drop out)
     float hb = 0.5 * max(uHistLines.z, 1.0) - 1.0;
@@ -373,7 +380,7 @@ vec3 withHistory(vec3 base, vec2 tc) {
     float wU = uHistLines2.x, hu = 0.5 * max(wU, 1.0) - 1.0, hm = max(hc, hu);
     vec4 kU = land * (1.0 - step(vec4(-0.5), kR));
     vec4 kS = step(vec4(-1.5), kB) * (1.0 - land);
-    float sU = fwidth(histMajority(kU, w).y), sS = fwidth(histMajority(kS, w).y);
+    float sU = min(fwidth(histMajority(kU, w).y), sMax), sS = min(fwidth(histMajority(kS, w).y), sMax);
     vec2 Bh = histMajority(kB, wc);
     int ih = int(Bh.x);
     float unheldHere = step(-0.5, kB[ih]) * (1.0 - step(-0.5, kR[ih]));
@@ -385,7 +392,7 @@ vec3 withHistory(vec3 base, vec2 tc) {
     // [foldout] for un inhabitable land border would make sense")
     float wW = uHistLines2.y, hw = 0.5 * max(wW, 1.0) - 1.0;
     vec4 kW = 1.0 - step(vec4(-1.5), kB);
-    float sW = fwidth(histMajority(kW, w).y);
+    float sW = min(fwidth(histMajority(kW, w).y), sMax);
     float maskW = max(histLineS(histMajority(kW, wc).y, sW, max(hc, hw)), histLineS(mw / pxc, 1.0, max(hc, hw)));
     float lineCW = maskW * min(wW, 1.0) * max(histLineS(Pc.y, sC, hw), histLineS(mp.z, 1.0, hw));
     lineCU *= 1.0 - maskW;
