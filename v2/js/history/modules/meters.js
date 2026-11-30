@@ -6,11 +6,16 @@
 //           mismatch: W_CULTURE × the culture gap between the barony and its holder's court (culture.js)
 //   lords:  spoils (what the top realm won lately, a share of its people, fading over SPOILS_YEARS), distance from the
 //           top seat past its reach, and the shame of having yielded
-// Reach is ADMIN_DAYS × ADMIN_REACH (Phase 1 has no tech to raise admin_reach). Then the realms' sums, in barony order:
-// people, the land's room, and the lords' meter (people-weighted), for each realm and for each top realm's whole group.
+// Reach is ADMIN_DAYS × ADMIN_REACH (Phase 1 has no tech to raise admin_reach). Then the realms' sums: people, the
+// land's room, and the lords' meter (people-weighted), for each realm and for each top realm's whole group.
+//
+// The sums run on every thread (2026-11-30: added up in barony order on one thread, they were a fifth of a month's
+// time). Each thread sums its chunks into a slot of its own, and the slots are added up per realm. So that the order
+// changes nothing, every term is first rounded to a multiple of 1/QUANT: such sums are exact in any order while they stay
+// under 2^53 / QUANT (2^41, about 2 × 10^12; a world's people times 100, the lords' meter at its most, stays far below).
 
 import { exp, tanh } from '../math.js';
-import { job, par, scratch } from '../jobs.js';
+import { job, par, scratch, slots } from '../jobs.js';
 import { refreshDistances } from '../dist.js';
 import { topsLive } from '../state.js';
 import { cultureGap } from './culture.js';
@@ -18,19 +23,26 @@ import { packMood, unpackMood, meterBand, gapBandOf, NO_GAP } from '../film.js';
 import { PEOPLE_BAND, LORDS_BAND } from './revolt.js';
 
 const LN2 = 0.6931471805599453;
-let gl = new Float64Array(1024);   // (scratch, by realm id)
 const mood = (w, gap) => w * gap * (gap < 0 ? 2 : 1);
+const QUANT = 4096, q = x => Math.round(x * QUANT) / QUANT;
+const SUMS = 6;   // per realm and slot: people, room, lords (its own), then its group's people, room, lords
 
-// decide: each held barony's two meters against what it expects (a: reach, f); its culture gap to its holder's court
-// into st.scratch.gap, which the join reads (st.scratch.tops: each realm's top)
-const DECIDE = job('meters', (st, a, lo, hi) => {
-    const { K, bar, R } = st, reach = a[0], f = a[1], topOf = st.scratch.tops, gap = st.scratch.gap;
+// decide: each held barony's two meters against what it expects, and the film's mood band (shown afresh only when a
+// word of it changes: st.scratch.moved[b] = 1); then its terms into this thread's slot of the realms' sums.
+// a: reach, f, the pass's number, the living realms; st.scratch: tops (each realm's top), at (each living realm's place
+// in st.live), sums (slot × realm × SUMS), stamp (the pass each slot was last cleared for)
+const DECIDE = job('meters', (st, a, lo, hi, slot) => {
+    const { K, bar, R } = st, reach = a[0], f = a[1], pass = a[2], L = a[3], topOf = st.scratch.tops;
+    const shown = bar.mood, moved = st.scratch.moved, at = st.scratch.at, S = st.scratch.sums, stamp = st.scratch.stamp;
+    const base = slot * L * SUMS;
+    if (stamp[slot] !== pass) { S.fill(0, base, base + L * SUMS); stamp[slot] = pass; }
     for (let b = lo; b < hi; b++) {
         const h = bar.holder[b];
+        moved[b] = 0;
         if (h < 0) continue;
         const t = topOf[h], tax = (R.count[h] > 1 ? K.TAX_RATE : 0) + (R.liege[h] >= 0 ? K.TRIBUTE_SHARE : 0);
         const food = bar.food[b], spoils = R.spoils[t];
-        const cg = gap[b] = st.on.culture ? cultureGap(K, bar.cult[b], bar.lx[b], bar.ly[b], R.cult[h], R.clx[h], R.cly[h]) : 0;
+        const cg = st.on.culture ? cultureGap(K, bar.cult[b], bar.lx[b], bar.ly[b], R.cult[h], R.clx[h], R.cly[h]) : 0;
         if (bar.expFood[b] === 0) { bar.expFood[b] = food; bar.expTax[b] = tax; bar.expSpoils[b] = spoils; }
         const pS = mood(K.W_TAX, bar.expTax[b] - tax) + mood(K.W_FOOD, food - bar.expFood[b])
             - K.W_DIST * Math.max(0, bar.distH[b] / reach - 1)
@@ -40,8 +52,38 @@ const DECIDE = job('meters', (st, a, lo, hi) => {
         bar.expTax[b] += (tax - bar.expTax[b]) * f;
         bar.expFood[b] += (food - bar.expFood[b]) * f;
         bar.expSpoils[b] += (spoils - bar.expSpoils[b]) * f;
+        const was = unpackMood(shown[b]);
+        const pb = meterBand(bar.pH[b], PEOPLE_BAND, was ? was.people : -1), lb = meterBand(bar.lH[b], LORDS_BAND, was ? was.lords : -1);
+        const gb = st.on.culture ? gapBandOf(cg, was ? was.gap : -1) : NO_GAP;
+        const x = packMood(pb, lb, gb);
+        if (x !== shown[b]) { shown[b] = x; moved[b] = 1; }
+        const p = q(bar.people[b]), c = q(st.cap[b]), l = q(bar.people[b] * bar.lH[b]);
+        const i = base + at[h] * SUMS, j = base + at[t] * SUMS;
+        S[i] += p; S[i + 1] += c; S[i + 2] += l;
+        S[j + 3] += p; S[j + 4] += c; S[j + 5] += l;
     }
 });
+
+// the join's part per realm: its slots added up (in slot order; exact, so any order would do), then its lords' meter
+// (people-weighted; a top realm's is its whole group's), its spoils fading and its shame. a: f, fade, the pass's number,
+// the living realms, the slots
+const SUM = job('meters-sum', (st, a, lo, hi) => {
+    const R = st.R, f = a[0], fade = a[1], pass = a[2], L = a[3], k = a[4], live = st.live.a, S = st.scratch.sums, stamp = st.scratch.stamp;
+    for (let li = lo; li < hi; li++) {
+        const r = live[li];
+        let p = 0, c = 0, l = 0, gp = 0, gc = 0, gl = 0;
+        for (let s = 0; s < k; s++) {
+            if (stamp[s] !== pass) continue;
+            const i = (s * L + li) * SUMS;
+            p += S[i]; c += S[i + 1]; l += S[i + 2]; gp += S[i + 3]; gc += S[i + 4]; gl += S[i + 5];
+        }
+        R.people[r] = p; R.room[r] = c; R.gPeople[r] = gp; R.gRoom[r] = gc;
+        R.lords[r] = p > 0 ? l / p : l;
+        if (R.liege[r] < 0 && gp > 0) R.lords[r] = gl / gp;   // (a top realm: its whole group's)
+        R.spoils[r] *= fade; R.shame[r] *= 1 - f;
+    }
+});
+let passes = 0;   // (each pass's number: a slot cleared for an earlier one is stale)
 
 export default {
     id: 'meters', phase: 'meters', requires: [], world: [],
@@ -50,35 +92,17 @@ export default {
         const { K, bar, R } = st, reach = K.ADMIN_DAYS * K.ADMIN_REACH;
         st.scratch ??= {};
         st.scratch.tops = topsLive(st, st.scratch.tops);
-        const live = st.live;
-        const f = 1 - exp(-dt * LN2 / K.EXPECT_YEARS);
-        scratch(st, 'gap', Float64Array, st.n);
-        par(st, ctx, DECIDE, st.n, [reach, f]);
-        const topOf = st.scratch.tops, gap = st.scratch.gap;
-        // join: the realms' sums, in barony order
-        if (gl.length < R.n) gl = new Float64Array(R.size);
-        for (let i = 0; i < live.n; i++) { const r = live.a[i]; R.people[r] = R.room[r] = R.lords[r] = R.gPeople[r] = R.gRoom[r] = gl[r] = 0; }
-        const shown = bar.mood, moved = st.moodMoved;
-        for (let b = 0; b < st.n; b++) {
-            const h = bar.holder[b];
-            if (h < 0) continue;
-            {   // the film's mood: shown afresh only when a word of it changes
-                const was = unpackMood(shown[b]);
-                const p = meterBand(bar.pH[b], PEOPLE_BAND, was ? was.people : -1), l = meterBand(bar.lH[b], LORDS_BAND, was ? was.lords : -1);
-                const g = st.on.culture ? gapBandOf(gap[b], was ? was.gap : -1) : NO_GAP;   // (the gap the decide pass found)
-                const x = packMood(p, l, g);
-                if (x !== shown[b]) { shown[b] = x; moved.push(b); }
-            }
-            const p = bar.people[b], t = topOf[h];
-            R.people[h] += p; R.room[h] += st.cap[b]; R.lords[h] += p * bar.lH[b];
-            R.gPeople[t] += p; R.gRoom[t] += st.cap[b]; gl[t] += p * bar.lH[b];
-        }
-        const fade = exp(-dt * LN2 / K.SPOILS_YEARS);
-        for (let i = 0; i < live.n; i++) {
-            const r = live.a[i];
-            if (R.people[r] > 0) R.lords[r] /= R.people[r];
-            if (R.liege[r] < 0 && R.gPeople[r] > 0) R.lords[r] = gl[r] / R.gPeople[r];   // (a top realm: its whole group's)
-            R.spoils[r] *= fade; R.shame[r] *= 1 - f;
-        }
+        const live = st.live, L = live.n, k = slots(st), pass = ++passes;
+        const f = 1 - exp(-dt * LN2 / K.EXPECT_YEARS), fade = exp(-dt * LN2 / K.SPOILS_YEARS);
+        const at = scratch(st, 'at', Int32Array, R.n, R.size);
+        for (let i = 0; i < L; i++) at[live.a[i]] = i;
+        scratch(st, 'moved', Uint8Array, st.n);
+        scratch(st, 'sums', Float64Array, k * L * SUMS, 2 * k * L * SUMS);
+        scratch(st, 'stamp', Int32Array, k, 16);
+        par(st, ctx, DECIDE, st.n, [reach, f, pass, L]);
+        // join: the film's moved moods in barony order, then the realms' sums
+        const moved = st.scratch.moved, list = st.moodMoved;
+        for (let b = 0; b < st.n; b++) if (moved[b]) list.push(b);
+        par(st, ctx, SUM, L, [f, fade, pass, L, k]);
     },
 };

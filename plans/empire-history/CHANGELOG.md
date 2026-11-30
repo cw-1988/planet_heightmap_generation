@@ -11,6 +11,33 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-30
 
+### Speed: the meters' realm sums run on every core
+
+**What changed.** No rule changed. The meters' join added each barony's people, room and lords' meter into its realm's
+and its top realm's sums, in barony order, on one thread; with the film's mood bands it was the biggest part of a
+month's time left on one thread. Now the mood bands are worked out in the decide pass (each barony's own), and each
+thread adds its chunks' terms into a slot of its own; a second pass adds the slots up per realm and finishes the lords'
+meter, the spoils and the shame. Floating-point sums depend on their order, so every term is first rounded to a multiple
+of 1/4,096 (a person, or a lords' meter point times a person): such sums are exact, the same in any order and on any
+number of threads, while they stay under 2^41 (about 2 × 10^12; a world's people times 100 stays far below).
+
+**What we saw.** Seed 2, 160K cells, 2,000 years, 7 helpers, timed against the last commit on the same machine at the
+same load:
+
+| | Before | After |
+|---|---|---|
+| 2,000 years | 48 s | 40 s |
+| The meters, a month at 1,500–2,000 years | 1.37 ms | 0.62 ms |
+| A whole month at 1,500–2,000 years | 3.67 ms | 2.52 ms |
+
+The rounding changes the history once, at the last digits, and so its course: at 2,000 years 10,136 realms live and the
+chronicle holds 957,765 entries (before: 10,083 and 959,995). With and without helpers it is identical, at each 500 years
+to 2,000; `check-history.mjs` passes at 300 and 1,500 years.
+
+**What it tells us.** A join that only adds up can run on every core, if the adding is made exact: rounding each term
+to a fixed grid costs nothing anyone could see and buys an order that no longer matters. What is left on one thread is
+mostly war's join.
+
 ### Speed: the decide passes run on every core
 
 **What changed.** No rule changed; only how fast the history runs. The decide passes are now jobs

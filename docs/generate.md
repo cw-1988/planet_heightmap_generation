@@ -575,7 +575,7 @@ years and then barely changes.
 - **Start**: the first time the Civilization tab is opened, Show the history pressed over a finished planet. The land and its people are read off the planet on the
   page; the baronies are cut and the history run in a worker (`v2/js/history/history-worker.js`), so the page stays
   live. The history's per-barony and per-realm work is shared with up to 7 helper threads (one fewer than the cores;
-  `v2/js/history/pool.js`), which takes 2,000 years in a little over half the time; without shared memory it runs on
+  `v2/js/history/pool.js`), which takes 2,000 years in under half the time; without shared memory it runs on
   the one worker, giving the same history. A new planet stops it. The same planet and history seed always give the same history. While the planet is still
   being finished the History card shows all its foldouts; only the simulation and playback controls wait, behind
   "Waiting for the world to finish". The baronies and the history are kept in this browser as it runs, so a reload goes

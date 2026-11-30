@@ -10,7 +10,7 @@ const IS_NODE = typeof self === 'undefined';
 const port = IS_NODE ? (await import('node:worker_threads')).parentPort : self;
 const listen = fn => (IS_NODE ? port.on('message', fn) : port.addEventListener('message', e => fn(e.data)));
 
-let ctl = null, args = null, own = null, jobs = [], st = null, seen = 0;
+let ctl = null, args = null, own = null, jobs = [], st = null, seen = 0, slot = 1;
 
 function put(set) {
     for (const [path, a] of set) {
@@ -31,7 +31,7 @@ function work(f) {
         const j = Atomics.add(ctl, NEXT, 1);
         if (j >= k) return;
         const i = reverse ? k - 1 - j : j;
-        try { f(st, own, i * size, Math.min(n, (i + 1) * size)); } catch (err) { ctl[FAIL] = 1; console.error('[history helper]', err); }
+        try { f(st, own, i * size, Math.min(n, (i + 1) * size), slot); } catch (err) { ctl[FAIL] = 1; console.error('[history helper]', err); }
         if (Atomics.add(ctl, DONE, 1) + 1 === k) Atomics.notify(ctl, DONE);
     }
 }
@@ -53,7 +53,7 @@ function serve() {
 
 listen(msg => {
     if (msg.type === 'init') {
-        ({ ctl, args } = msg);
+        ({ ctl, args, slot } = msg);
         own = args.subarray(A_OWN);
         jobs = msg.names.map(k => JOBS.get(k));
         st = { ...msg.fixed, m: 0, bar: {}, R: { n: 0 }, live: { a: null, n: 0 }, scratch: {}, pool: null };

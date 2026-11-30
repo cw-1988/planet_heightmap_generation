@@ -86,7 +86,7 @@ export class HistoryPool {
         const set = this.changes(st), c = this.ctl;
         if (was) this.hold();
         c[ACK] = 0;
-        for (const w of this.workers) w.post({ type: 'init', ctl: c, args: this.args, names: this.names, fixed, set });
+        this.workers.forEach((w, i) => w.post({ type: 'init', slot: i + 1, ctl: c, args: this.args, names: this.names, fixed, set }));
         if (was) { c[JOB] = SYNC; this.go(); }   // (helpers serving another history: back to their messages for this one)
         this.waitAcks();
     }
@@ -146,7 +146,7 @@ export class HistoryPool {
             const j = Atomics.add(c, NEXT, 1);
             if (j >= k) break;
             const i = ctx.reverse ? k - 1 - j : j;
-            f(st, a, i * CHUNK, Math.min(n, (i + 1) * CHUNK));
+            f(st, a, i * CHUNK, Math.min(n, (i + 1) * CHUNK), 0);
             Atomics.add(c, DONE, 1);
         }
         let last = -1, since = Date.now();
