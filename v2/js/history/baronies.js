@@ -7,7 +7,7 @@
 // people, so a border near a river keeps to its line, land cut off by one goes to the nearer seat, and a river deep in a barony
 // stays in it. Travel is slowed by Tobler's hiking function on the grade between cells, and a grade over STEEPEST_GRADE is
 // a wall, walked round. The ground the map does not show (woods, marsh, broken ground: ROUGH, ROUGH_KM) roughens the
-// travel, so the borders wander. Crests carry the States regions' toll too (states-view.js regionLay: CREST_KM), so borders run along them. Land below WILD_DENSITY is wilderness: passable, never held. Then the travel graph between baronies, in
+// travel, so the borders wander. Crests carry a toll too (as the removed States view's regions had: CREST_KM), so borders run along them. Land below WILD_DENSITY is wilderness: passable, never held. Then the travel graph between baronies, in
 // days: over land at CART_KM a day, and over open water up to SEA_HOP_KM at SEA_KM a day. Lakes block (crossing them
 // needs the Dugout canoe, a later phase). Everything is in km, days and people, so the cut is the same at every Detail.
 //
@@ -16,8 +16,8 @@
 import { Heap } from './heap.js';
 import { eachAcross, eachLink, nodeAtCorner } from './semi-cells.js';
 
-const CREST_KM = 1200, CLIMB_KM = 80;   // (states-view.js)
-const DIVIDE = { km: 80, rise: [120, 700] };                                                            // (states-view.js)
+const CREST_KM = 1200, CLIMB_KM = 80;   // (as the removed States view's)
+const DIVIDE = { km: 80, rise: [120, 700] };                                                            // (as the removed States view's)
 const smooth = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /** Value noise in 3D (−0.5 … 0.5), smooth, from a hash of the lattice's corners. */
@@ -33,7 +33,7 @@ function noise3(x, y, z) {
     return m(m(m(H(0, 0, 0), H(1, 0, 0), fx), m(H(0, 1, 0), H(1, 1, 0), fx), fy),
         m(m(H(0, 0, 1), H(1, 0, 1), fx), m(H(0, 1, 1), H(1, 1, 1), fx), fy), fz) - 0.5;
 }
-/** Each land cell's cost per km of travel (1: open lowland), as the States view's ground, without its holding terms,
+/** Each land cell's cost per km of travel (1: open lowland), as the removed States view's ground, without its holding terms,
  *  times the ground the map does not show: woods, marsh, broken ground, a fractal factor exp(±ROUGH) at its widest, in
  *  three octaves from ROUGH_KM down (on the sphere, in km, so the same at every Detail). Without it, smooth ground grows
  *  every barony into an octagon of the grid's cells; with it, each border wanders as one does between real holdings.
@@ -50,7 +50,7 @@ function travelCost(L, K) {
     }
     return k;
 }
-/** Each land cell's crest (0…1): standing above the ground DIVIDE.km away on both sides (states-view.js dividesOf). */
+/** Each land cell's crest (0…1): standing above the ground DIVIDE.km away on both sides (as the removed States view's dividesOf). */
 function crestsOf(L) {
     const { w, h, n, land, alt, rowKm } = L, out = new Float32Array(n), ky = Math.max(1, Math.round(DIVIDE.km / rowKm));
     const A = c => (land[c] ? Math.max(0, alt[c]) : 0);

@@ -1,6 +1,6 @@
 // The history viewer (view.html): reads a world written by v2/tools/history-view-data.mjs, runs the history on it in a
 // worker (v2/js/history/history-worker.js) and plays the film as it arrives: each free realm with its vassals in one of
-// the categorical eight, recoloured so no two that meet share one (as the States view does), its vassals' borders
+// the categorical eight, recoloured so no two that meet share one (as the removed States view did), its vassals' borders
 // thin inside it, a timeline to scrub back over what has been simulated, and the chronicle up to the playhead.
 //
 //   /tuning/history/view.html?world=2-160000   (the file builds/history/view-2-160000.bin)

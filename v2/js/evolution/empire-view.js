@@ -78,7 +78,7 @@ export function sample(a, w, h, u, v) {
 /** The four metrics on a grid as fine as the farming picture (no wider than 2048): per finished moment, its farming
  *  options and the reach (the food's). { w, h, land, food, water, trade, ground, wet, nav, sea, rise, slope }. */
 const metricCache = new WeakMap();
-/** Metrics worked out elsewhere (the states' worker, states-view.js) kept for this farming raster. */
+/** Metrics worked out elsewhere (the States view's worker, removed 2026-11-30) kept for this farming raster. */
 export const metricsKeep = (F, M) => { metricCache.set(F, M); };
 export function metrics(fin) {
     const F = fin.raster.farming, K = fin.climate.raster, key = farmOptionsKey(), kept = metricCache.get(F);

@@ -134,7 +134,7 @@ body { background: var(--ui-page); overflow: hidden; font-family: var(--font-ui)
 /* (a meridian's degrees along the equator, on the map itself: the map's label colours) */
 .graticule-frame .gf-num--on-map { fill: var(--map-label); fill-opacity: 1; stroke: var(--map-halo); stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; }
 @media (prefers-reduced-motion: reduce) { .graticule-frame { transition: none; } }
-/* the States overlay's names (v2/js/evolution/states-overlay.js): over the map, in client pixels, haloed as the map's
+/* the States overlay's names (the States view, removed 2026-11-30): over the map, in client pixels, haloed as the map's
    other labels — the capitals' and towns' names beside their pins (the states' and regions' are engraved into the land) */
 .states-labels { position: fixed; left: 0; top: 0; pointer-events: none; overflow: visible; }
 .states-labels text { fill: var(--map-label); stroke: var(--map-halo); stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; }
@@ -798,7 +798,7 @@ body:has(#helpBtn) { --bar-help: 64px; }
 .empire-spots b { font-weight: 600; color: var(--ink); }
 .states-list { list-style: none; padding-left: 0; }
 .states-sw { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; vertical-align: -1px; box-shadow: inset 0 0 0 1px var(--rule); }
-/* the States infobox (v2/js/evolution/states-card.js): a click on a state or a place; docked at the right, as every
+/* the infobox card (once the States view's, removed 2026-11-30; the History card uses it now): a click on a state or a place; docked at the right, as every
    infobox; on a phone under the view strip */
 .states-card {
     position: fixed; z-index: 30; right: calc(16px + var(--bar-help, 0px)); top: calc(var(--nav-h) + 16px); width: 320px; max-height: calc(100vh - var(--nav-h) - 32px); overflow: auto;
@@ -1552,7 +1552,7 @@ body.terrain-tool-on #planetCanvas, body.terrain-tool-on canvas { cursor: crossh
 .terrain-tools.region-pick { bottom: auto; top: 140px; left: auto; right: 16px; transform: none; max-width: min(400px, calc(100vw - 32px)); justify-content: flex-end; border-radius: 24px; }
 .region-pick .region-more { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding-left: 8px; }
 .region-pick .region-more[hidden] { display: none; }
-.terrain-tools.region-pick[hidden] { display: none; }   /* (the States view: the whole planet, no region to pick) */
+.terrain-tools.region-pick[hidden] { display: none; }   /* (a view with no region to pick) */
 .region-pick [data-n] { color: var(--muted); padding: 0 4px; }
 .region-pick select { font: inherit; }
 .region-view { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font: 500 13px/1.4 var(--font-ui); }

@@ -1,7 +1,7 @@
 // The land the history stands on, read off the finished world (never changed by it): the world's own grid (Empire's
 // metrics, the farming picture reduced to at most 2048 wide), and on it each cell's people at two levels of farming:
 // castle-era potential (every technique on: the barony cut, population.md) and the first techniques' (rain-fed fields
-// and herds: Phase 1's growth cap). Counted as the States view counts them: the Food tab's people a km² × the area.
+// and herds: Phase 1's growth cap). Counted as the removed States view counted them: the Food tab's people a km² × the area.
 
 import { metrics } from '../evolution/empire-view.js';
 import { peopleGrid, lifeGrid, farmOptions } from '../evolution/farming-view.js';

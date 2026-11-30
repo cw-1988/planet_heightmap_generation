@@ -89,7 +89,7 @@ function discSum(pre, w, h, reach) {
 }
 
 const cache = new WeakMap();
-/** A grid worked out elsewhere (the states' worker, states-view.js) kept for this farming raster. */
+/** A grid worked out elsewhere (the States view's worker, removed 2026-11-30) kept for this farming raster. */
 export const cityKeep = (F, G) => { if (G) cache.set(F, G); };
 /** The largest town each cell of a grid `w` × `h` (as coarse as the reach allows) could hold: { w, h, sum (its people),
  *  fed (the townsfolk its land feeds, after the decay), land (fed by cart alone), most } — per finished moment, options

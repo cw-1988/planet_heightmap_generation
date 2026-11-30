@@ -58,7 +58,7 @@
     --map-air: rgba(120,150,185,0.38);  /* The thin rim of air around the globe, a little bluer on the night stage. */
     --map-label: #FFFFFF;  /* Continent and sea names on the map, with map-halo behind them. */
     --map-halo: rgba(10,20,35,0.9);  /* The soft halo under map labels (text-shadow). */
-    --map-road: #C29A66;  /* The States view's roads: a dusty tan, quieter than the names' white. */
+    --map-road: #C29A66;  /* Roads: a dusty tan, quieter than the names' white (the removed States view's). */
     --map-road-casing: rgba(40,26,12,0.9);  /* The darker casing under the roads (drawn at 45 %). */
     --stage-space: #04060C;  /* Space, the optional cinematic stage (with stars). The default stage is desk. */
     /* Pins */

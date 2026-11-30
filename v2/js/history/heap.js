@@ -1,4 +1,4 @@
-// A binary min-heap of (key, value) pairs, lifted from the States view's (states-view.js). Ties pop in a fixed order for
+// A binary min-heap of (key, value) pairs, lifted from the States view's (removed 2026-11-30). Ties pop in a fixed order for
 // a fixed sequence of pushes, so every grow built on it is the same on every run.
 
 export class Heap {

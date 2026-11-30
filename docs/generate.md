@@ -257,7 +257,7 @@ The States view drew a political map of the whole planet as it is now (states, t
 and forts), and the view strip's **Regions** switch and **Names** slider laid its regions and their engraved names over
 every view. They were removed on 2026-11-30, with the build's third step ("Drawing the regions") and the States export
 row: the realms' history (the **Civilization** tab, below) replaced them. Their method is in the history of
-`v2/js/evolution/states-view.js` and `states-overlay.js` (last in commit `7c0cd1a`); the history keeps what it took from
+`v2/js/evolution/states-view.js` and `states-overlay.js` (deleted in commit `7c0cd1a`); the history keeps what it took from
 them: the peoples' name layout (`v2/js/history/name-layout.js`), the crests and divides its baronies' borders follow
 (`v2/js/history/baronies.js`) and its heap (`v2/js/history/heap.js`).
 

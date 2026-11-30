@@ -1,7 +1,7 @@
 // The History overlay (the view strip's History switch, on Generate): the empire history (plans/empire-history/) run on
 // the planet shown, in a worker (history-worker.js), and played as it comes — each free realm with all its vassals in one
 // of the categorical eight, drawn by the globe's shader over whichever view is shown (v2/js/app/history-glsl.js), so the
-// globe, the map's projections and the zoomed-in tiles all show it, the same month everywhere at once. Its card (docked as the States infobox is) has the timeline:
+// globe, the map's projections and the zoomed-in tiles all show it, the same month everywhere at once. Its card (docked at the right, as an infobox) has the timeline:
 // play and pause, the speed, a scrub back over what has been simulated, the year, the census and the chronicle.
 //
 // The history starts the first time the switch is on over a planet: the land read off the finished world on the page
@@ -349,8 +349,8 @@ function drawOverlay(r, m) {
 let namesOn = true, ATLAS = null, HN_INK = null, HN_HALO = null;
 // (the peoples' names: laid in their own worker (names-worker.js) when who lives where has changed, at most every
 // NAMES_MS while the film plays (each new layout moves the names) and at once when it stops; drawn by the ground's shader
-// beneath the realms' colours (history-glsl.js histNames). The look of a people's name, as the States overlay's state
-// names (states-overlay.js SURFACE_NAMES.state), in italics, as an atlas letters a people)
+// beneath the realms' colours (history-glsl.js histNames). The look of a people's name, as the old States overlay's state
+// names (name-layout.js SURFACE_NAMES.state), in italics, as an atlas letters a people)
 const NAMES_MS = 1500, PEOPLE_NAME = { breadth: 0.7, maxKm: 260, style: 'italic 600', alpha: 1 };
 /** Which peoples hold which land, as a number: the names are laid again when it changes. */
 function namesSig(r, map) {
@@ -628,7 +628,7 @@ const lineFoldout = d => `<details class="history-card__lines" data-h="line${d.k
 const hexOf = rgb => '#' + rgb.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
 const layerName = () => (run?.cultureOn ? 'Cultures' : 'Flags');
 // (Generate: in the panel's Civilization tab, #panelCiv — js/side-tabs.js — always there, its timeline once the overlay
-// is on; a page without that tab: docked at the right as the States infobox, while the overlay is on)
+// is on; a page without that tab: docked at the right as an infobox, while the overlay is on)
 function mountCard() {
     const host = document.getElementById('panelCiv');
     card = document.createElement('div');
