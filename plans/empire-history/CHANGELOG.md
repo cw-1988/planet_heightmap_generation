@@ -11,6 +11,29 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-30
 
+### No barony colour crosses a drawn river
+
+**What changed.** After the snap, a border that still crosses a river head on (the river inside one barony above the
+point and inside another below it, so both banks change colour at once) is repaired: on one bank the barony across
+takes the bank's cells at the crossing, or the land within `STAGGER_DAYS` (1 day) of it, so along a river only one
+bank changes barony at a time and the border runs on the river before it leaves it. Of the four ways (either bank,
+either barony) the one leaving the fewest crossings in the quads around it wins, and a move that leaves more is never
+taken. Then a balance pass moves cells over the dry borders, from baronies above their plain-cut people to those
+below. The snap's cap `GROW` went from 1.3 to 2.
+
+**What we saw.** The snap fixed borders running beside a river but not the head-on crossings, which are what the
+owner saw: seed 2 still had 7,189 quads where a border crossed a river (8,991 in the plain cut). With the repair: 0
+(seed 7: 6,307 → 0); river quads where the river is the border between two baronies 13,828 → 24,670, baronies
+in more than one piece 697 → 152. The cells per barony stay as spread as before (cv 1.62, against 1.59 plain and
+1.67 snapped; the same largest). The people spread more (cv 0.39 → 0.44; 1,003 of 49,840 over twice `BARONY_PEOPLE`). The first try capped each repair at the
+snap's `GROW` and left 3,300 crossings, and without the "no move that leaves more" rule two neighbouring quads traded
+one cell back and forth for every pass.
+
+**What it tells us.** The people that crossings cost sit in single dense riverbank cells, which can hold a third of a
+barony's people, so a one-cell move is a big change in people but a small one on the map. Where the drawn rivers are
+a cell apart, a border meets most rivers at a T-junction and runs a cell along it; that is the finest the history
+grid can draw.
+
 ### Barony borders snapped onto the rivers, after a plain cut
 
 **What changed.** The rivers are no longer walls while the baronies grow. The baronies are cut as if there were no

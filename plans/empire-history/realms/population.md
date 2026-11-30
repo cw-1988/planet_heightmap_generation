@@ -120,7 +120,13 @@ once, before the run:
         river-cut.js) lies between cells. The land within SNAP_DAYS (1.5) of a border between two baronies is opened,
         and each barony grows back into it from the rest of its land and its seat, over a river only at a toll
         (4 × SNAP_DAYS), so a border with a river within SNAP_DAYS lands on it, each bank another barony's; no barony
-        takes more than (GROW − 1) of its people (GROW 1.3) from its neighbours; a river deep in a barony stays in it
+        takes more than (GROW − 1) of its people (GROW 2) from its neighbours; a river deep in a barony stays in it
+    no crossings: where a border still crosses a river head on (both banks change barony at one point), on one bank
+        the barony across takes the bank's cells at the crossing, or the land within STAGGER_DAYS (1) of it, the way
+        that leaves the fewest crossings around it and then keeps the people most even; so along a river only one bank
+        changes barony at a time, and the border runs on the river before it leaves it
+    balance: a cell on a dry border goes from a barony above its plain-cut people to one below, where that narrows the
+        gap, keeps its barony in one piece and makes no crossing (BALANCE_PASSES 8)
         (owner, 2026-11-30: "ignore the river first when making the baronies then extend or reduce the baronies when
         adjusting for the rivers ... make sure that the baronies dont grow out of proportions")
     seats: a seat beside a river with a flood season (Regime.FLOOD) moves to its barony's richest cell beside none,
