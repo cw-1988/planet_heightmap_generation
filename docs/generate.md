@@ -221,7 +221,7 @@ The owner, 2026-11-28: the states "are now obsolete…same as the empire city si
 same for the region window to the side". So Generate no longer has the **Civilizations** map tab (Empire, City size,
 States), the **States** switch, or the **Region pick** bar (choosing pieces and opening them as a flat regional map,
 [region.md](region.md)). The Empire's and the Region pick's code stays in the repository (Evolution keeps City size), and
-the section below describes the Empire as it was; the States' code is gone.
+the sections below describe them as they were; the States' code is kept too, unused.
 
 ### Empire (as it was)
 
@@ -251,15 +251,320 @@ and only Generate has one.
 
 On a phone the legend moves under the Region bar, and its buttons are 44 px.
 
-### States and the Regions switch (removed)
+### States and the Regions switch (as they were; the code kept, unused)
 
-The States view drew a political map of the whole planet as it is now (states, their regions, capitals, towns, roads
-and forts), and the view strip's **Regions** switch and **Names** slider laid its regions and their engraved names over
-every view. They were removed on 2026-11-30, with the build's third step ("Drawing the regions") and the States export
-row: the realms' history (the **Civilization** tab, below) replaced them. Their method is in the history of
-`v2/js/evolution/states-view.js` and `states-overlay.js` (deleted in commit `7c0cd1a`); the history keeps what it took from
-them: the peoples' name layout (`v2/js/history/name-layout.js`), the crests and divides its baronies' borders follow
-(`v2/js/history/baronies.js`) and its heap (`v2/js/history/heap.js`).
+Removed from Generate on 2026-11-30, with the build's third step ("Drawing the regions") and the States export row:
+the realms' history (the **Civilization** tab, below) replaced them. Their code is kept in the repository, imported by
+nothing, for when it is wanted again: `v2/js/evolution/states-view.js`, `states-overlay.js`, `states-worker.js`,
+`states-card.js`, `states-nature.js`, `road-banks.js` and `v2/tools/bench-states.mjs` (the build card's `states()` step
+too). The history took the peoples' name layout (`v2/js/history/name-layout.js`), the crests and divides its baronies'
+borders follow (`v2/js/history/baronies.js`) and its heap (`v2/js/history/heap.js`). What follows describes them as they
+were.
+
+**Civilizations → States** (`v2/js/evolution/states-view.js`) draws a political map for the whole planet as it is
+now: a base to adjust, not a history. Every part is a knob or a click away.
+
+Today the states are still worked out, with their first knobs, but only as the frame the **regions** are cut in
+(the build's third step, "Drawing the regions"); they are not drawn, and their legend, infobox, hand edits, readout and
+export below are not on the page.
+
+They are worked out in a worker (`v2/js/evolution/states-worker.js`), so the page stays live while they are: once the
+world is finished (the build's third step), and again after each change of a knob or a click. Until the new states
+come, the view and the overlay keep showing the last ones. The worker gets a copy of the rasters the states read and
+is ended once they are back. The grid under the states (Empire's metrics, City size's people within reach) comes back
+with them and is kept, so a change of the states' own knobs (a capital placed or dropped, the count, a reroll) sends
+only that grid, and a change of the Food knobs sends the rasters again.
+
+- **How it is drawn**:
+  1. **The cost of holding ground**, per km. Open, well-fed land is cheapest. Hills, mountains, high ground, marsh and
+     empty land (desert, tundra) cost more. A navigable river costs less. The sea costs a lot and the open ocean the
+     most. A gentle noise, rolled with Reroll, varies the cost. Climbing costs extra (a km of climb as 80 km of open
+     land), so borders settle on crests and watersheds; with **River borders** on, crossing a big river costs up to
+     220 km of open land (rising from a navigable river's flow to 2,000 m³/s), so borders settle on the great rivers.
+  2. **The capitals**: the best city sites (Empire's four metrics), weighted by the people the land within reach could
+     feed, and spread over the peopled land.
+  3. **Growth**: every capital spreads out at once along the cheapest ways, each one's cost divided by its power (the
+     people within its reach, to the 0.35). A place belongs to the capital it is cheapest from. The map wraps round the
+     world east–west. Then each place's owner is read a little way off, through a warp of three noises (about 420,
+     170 and 70 km across, each swaying a third of its size), so borders wind as real ones do; a finer warp (40, 16
+     and 6 km) is added where the map is drawn, so they keep winding as you zoom in. The warp is calmer on mountains
+     and big rivers (the border stays on them) and fades to none within about 250 km of a capital. **Borders** sets
+     how much.
+  4. **No land left unclaimed**: where peopled land lies beyond every capital's Reach (a stretch of at least 0.2 × the
+     capitals' spacing squared, feeding at least 8 % of an average state), a new state rises there, at its best city
+     site, and the growth runs again (six rounds at most, 60 states at most). Then every state grows without limit, so
+     the last scraps (deserts, ice, small islands) go to whichever state reaches them cheapest. Every land cell
+     belongs to a state.
+  5. **Contested land**: where the next capital is nearly as cheap as the first. It is striped in the rival's colour.
+  6. **Flashpoints** (open pins, at most 10, at least 400 km apart, at most 2 between any two states): the richest
+     contested places. These are scarce metals (tin, then gold, silver, copper, salt, diamonds, lead and zinc, iron),
+     good city sites and well-fed land.
+  7. **Bottlenecks** (diamonds, at most 12): for two states that meet, the cheapest crossing of their border, where the
+     rest of the border costs much more. Each is named a mountain pass, a strait, a river crossing or a gap.
+  8. **Places, tier under tier** (Christaller's central places): **cities**, up to twelve a state, its best city sites
+     by the people the land round them could feed, at least 280 km apart (or 0.12 × how far apart the capitals stand);
+     then **towns**, about 130 km apart, and **villages**, about 65 km apart, filling the peopled land between them
+     (towns where the land feeds 4 people a km² or more, villages 1 or more; 24,000 at most over the planet). Each
+     spacing is from every place already standing, capitals and cities first. Then the **places by the deposits**
+     (`minesOf`, `MINE` in `states-view.js`), which farmland alone never sites: the hills and the dry country where
+     gold, gems, jade and opal form feed few (Potosí, Kutná Hora, the Rand stood where farming would not have put them).
+     Each good has a worth (`WORTH`, `GEM_WORTH`, `STONE_WORTH`: gold and diamonds 1, ruby and sapphire and emerald 1,
+     gem gravels 0.9, silver, lapis and opal 0.85, tin 0.8, jade 0.75, copper, turquoise and pegmatite gems 0.6–0.7,
+     salt 0.55, obsidian 0.5, iron, lead and zinc 0.4, garnet 0.35), and a deposit is worth that in full when rich, half
+     when moderate, nothing below. Every held cell whose deposits are worth 0.3 or more (the dearest in full, the rest a
+     quarter each), the dearest first: a place of the same state within 30 km works it (a village by one worth 0.8
+     grows into a town); else a new place stands there, a town if worth 0.8, else a village, 60 km from the other new
+     ones and 30 km from every place, at most 40 a state. So a moderate gold, gem or opal field gets a place, and garnet,
+     salt, obsidian or iron only where rich.
+  9. **Roads, grown from the places outward**: every place (capital, city, town, village) is joined to its near
+     neighbours, not straight to a far capital. A shortest-path growth over the travel cost from every place at once gives
+     each its own ground (a cost-weighted Voronoi cell); two places whose grounds meet are neighbours, joined by the
+     cheapest way across their meeting. Of those links only the ones no third place stands between are kept (the
+     relative-neighbourhood graph, Toussaint 1980): the sparse, planar web real road networks make. Along that web:
+     **main roads** (solid) are each city's way to its own capital and each capital's to the capitals it borders, so they
+     run through the towns between and merge near the capital; **roads** (dashed) are each town's way to its nearest
+     city or capital; **tracks** (dotted, shown once the villages show) are each village's way to its nearest town or
+     above, and the short links between near neighbours in a state (under 1.6 × the median link). Roads keep to the
+     cheap ways: valleys, rivers, sea lanes; on land a km climbed or come down costs as much as 100 km of open road
+     (`ROAD_LAY.climbKm`), so a road goes round a hill rather than over it. Three places the web would chain (A to B to
+     C at a corner under 115°, with no road from A to C) meet at a **fork** instead: the point the three ways to it cost
+     least (the cost-weighted Fermat point, a Steiner junction), where that is at least 6 % cheaper than the chain; the
+     leg to B takes the better of the two links' tiers. Each stretch they share is drawn once (the highest tier wins), broken at
+     the places and the forks. A road found on the grid is a stair of cells in eight directions, so each line is then
+     laid as a road would be (`flowRoad`): smoothed, resampled every third of a cell and bent off the cheapest way by
+     noise at 110, 40 and 15 km (by the **Roads** knob; less in the mountains and along the rivers, where the cost
+     leaves little choice, and none at its ends, so roads still meet), then thinned (Douglas–Peucker) and rounded
+     (Chaikin). On the page (`road-banks.js`), each stretch that runs along a navigable river (within 22 km of it and
+     its way, for 25 km or more) moves onto the bank it mostly lies on, just beyond the swing of the river's meanders,
+     easing on and off, so a road crosses a river where it leaves it and not back and forth while it follows it.
+  10. **Trade hubs and market towns**: a **trade hub** is where the goods of different lands first meet on the roads
+     (`goodsMeet`; Ullman's complementarity, Cooley's break-of-bulk). Each place makes its goods (`GOODS`): grain,
+     livestock or furs and game by how its land is lived off (each way of life on a quarter of its cell or more, so
+     where farmers and herders meet, both), the sea's trade on a coast, and every deposit worth 0.3 or more within
+     40 km (gold, silver, gems, tin, copper, salt, iron, lead, fine stone). The goods travel up each place's way (a
+     village's to its town, a town's to its city, a city's to its capital, and between bordering capitals), gathering
+     what each place on the way makes. At each place, what arrives by each road and what it makes itself are its
+     branches; the goods meeting there are worth all of them together less the dearest branch (each good has a worth:
+     gold 1, gems 0.9, silver 0.85, tin 0.8, copper and salt 0.6, grain, livestock and the sea's trade 0.5, iron and
+     fine stone 0.45, furs 0.4, lead 0.35), so the meeting counts where the goods first come together, not on the road
+     on from there. A town or city where goods worth 0.5 or more meet can be a hub: ranked by 3 × that worth, then
+     by the main roads and roads (not tracks) meeting there, the ways of the places round that pass through it (a
+     village's 1, a town's 3, a city's 8), a sea landing and a navigable river; about 1.5 for every state at most (at
+     least 2), at least 0.15 × how far apart the capitals stand from a capital and a quarter of it, or 120 km, from
+     each other, and none where nothing meets. A town that becomes one grows into a city. The villages the most tracks
+     run through (6 or more ways), or where goods worth 1 or more meet, with no town within about 90 km, grow into
+     **market towns**: towns, not hubs, so they carry no trade badge (the infobox calls them market towns and says what
+     could change hands there).
+  11. **Natural regions** (`v2/js/evolution/states-nature.js`): the land is read once into a tree of regions nested
+     five deep, at most about 20,000, 70,000, 250,000, 900,000 and 3.2 million km² a region. Neighbouring land merges
+     cheapest first where it is alike (height, ruggedness, wetland, Köppen group, how people live off it: farmers,
+     herders or foragers) and where it shares a long border, while the merged area stays within the level's cap. A border
+     on a dividing line counts as little of one (8 %, `DIVIDE_OPEN`): a crest (ground standing 120–700 m above the land
+     80 km away on both sides, `DIVIDE` in `states-view.js`) or a big river (as River borders weighs one), so the land
+     splits on its ranges and rivers rather than across them (the owner, 2026-11-25: regions were cutting across both); small
+     leftovers join their cheapest neighbour and islets the nearest region. Each region is named for its lay of the
+     land (Tundra, Swamps or Marshes, Mountains, Plateau, Highlands or Hills, Desert, Steppe, Jungle, Savanna, Taiga,
+     Vale or Plains, Grasslands, Forest, Coast, Lowlands or Uplands) and, where one resource is held by a fifth or more
+     of its places' people (weighed by how wanted it is, so iron needs more), that resource: "Copper Hills of X", "X
+     Plateau". The tree does not follow the states; it is the land's own, so the same at any roll.
+  12. **Regions**: the land's own parts, blind to the states (the owner, 2026-11-24: "regions shouldnt be bound to
+     empires, because some could cross empire bounds"), so a mountain range, a plain or a desert two states share is one
+     region, its border running across theirs. They are cut from the natural regions on the one level, for the whole
+     planet, whose pieces that matter come nearest one to about 600,000 km² of land (`PROVINCE_KM2`; a piece matters
+     when it is at least 35 % of that, `PROVINCE_LEAST`). The land is shared out from the cores of those pieces (each
+     piece's land at least 60 % as far in from its edges with the others as its deepest point, `CORE_SHARE`; once all but
+     its outer 90 km, which kept the pieces' blocky edges) by cost, so where two regions meet is settled by the ground, on a crest or a river (the owner, 2026-11-25: "the regions dont align with the rivers at all"). Each seed first keeps only its biggest piece on one bank and one side of the crests (`oneSide`), so no region starts astride a river. Then a crest and a river of 150 m³/s or more are tolls of their own (`regionLay`): coming onto the sharpest crest costs 1200 km on its own ground (`CREST_KM`), and a river from 360 km at 150 m³/s up to 900 km at 3000 (`REG_RIVER_KM`, `REG_RIVER_LEAST`, `REG_Q`), paid half on, half off, so two regions meet on it rather than one crossing over to take the far bank or slope. The regions' own warp fades out within 400 km of a river or crest (`REG_CALM_KM`), so their borders run straight along it and wiggle only across open country; the map and the overlay read the regions through that warp. With the same climb as the states (so a region does not leave a piece of land stranded);
+     the land of the pieces too small, and the islets, goes to the region cheapest to reach from it. An island with no
+     piece's seed on it but of 60,000 km² or more (`ISLAND_KM2`, a tenth of a province) seeds a region of its own, so a
+     region does not reach across the sea to take it (the owner, 2026-11-25: regions "somehow cross water"); smaller
+     islets still join the nearest region, often a bigger neighbouring island's. Each region's seat
+     is the capital in it (the biggest, if more), else its biggest place. A region takes its natural region's proper name where
+     it holds 60 % or more of it, else one of its own, with one of its lay's words (`LAND_WORDS` in
+     `states-nature.js`, ten or so each, every word belonging to one lay only: a vale may be a Vale, Valley, Basin,
+     Bottoms, Dales, Strath or Floodplain, a desert Sands, an Erg, Dunes or Badlands, a steppe Prairie, Pampas or Heath),
+     picked by where it lies; a neighbour of the same lay already named with that word takes the next, so thirty vales
+     on a map do not all read "Vale" (the owner, 2026-11-25: "maybe we just need different names for vale, steppe etc";
+     merging alike neighbours, and one family name with Western, Eastern… across their parts, were tried first and
+     read as too many). A region named for an ore keeps its lay's plain word ("Iron Vale of Tharn"). A region that is
+     an island or an archipelago is named as one (the owner, 2026-11-25: "they really are special geographical
+     regions"): when 90 % or more of its land lies on islands under 1.5 million km² (`ISLE_ALL`, `ISLE_KM2`, two and a
+     half provinces), it takes an Isle word ("Isle of Tharn", "Tharn Island") where 85 % or more is one island
+     (`ISLE_ONE`), else an Isles word ("Tharn Islands", "Archipelago", "Cays", "Skerries"), with its own proper name. A state's regions are those it holds 15 % or more
+     of (`REGION_HELD`), and those it holds most of. Its borders are drawn as wide as a state's but softer (the owner, 2026-11-25:
+     "region border are kinda awful. can you make them more subtle?"), in the colour of the state they cross 45 % of
+     the way to ink (`REGION_INK`), half see-through over the other views and one pixel wide on a zoomed-in tile (a state's border is ink, and where the two meet the state's line is
+     the one drawn), and its name shows (italic, spaced) once it is big enough on the screen, across a state's border
+     where the region runs across one. The infobox's Region row says its land, how its people live, its seat and the
+     other states it is shared with, and a Land row names the natural region a click stands in and the one it lies in at
+     the top.
+  13. **Forts**: every bottleneck that is a mountain pass, a river crossing or a gap (not a sea crossing or open
+      frontier) is guarded from both sides, from each state's nearest land to it within 250 km. A capital, city or town
+      of that state within about 50 km guards it; else a fort stands there (nearby forts merge). Villages next to a
+      fort give way to it. Then the **narrows** the roads run through, whoever's border is near (`narrowsOf`, `FORT` in
+      `states-view.js`; Thermopylae, the Iron Gates, the Khyber): on every main road and road, the lowest point of each
+      cell is the valley floor, read off the finished heights; where on one of four axes through it the ground rises
+      300 m or more within 15 km on both sides, while along the valley it rises less than half that, the road runs
+      through a narrows (a **river pass** when a navigable river runs there too, else a **valley narrows**). Scored by
+      how high the flanks stand, the road's traffic, a main road and a river, the best first, each 110 km from every
+      other fort or guarded place and at most 4 to a state; the fort stands up on the nearer flank, three-fifths of the
+      way to its crest, over the way through (a town or city already there guards it instead).
+      The **marches** (`MARCH`): every flashpoint is held from both sides (a **contested march**, over the metal that
+      makes it worth the fight), and every main road and road that crosses a border is watched from each end (a **border
+      road**, into the neighbour); a state's forts within 90 km of each other are one, a town or city there guards it
+      instead. Last the **castles** (`CASTLE`, `castlesOf`), on defensible ground throughout each state: a hill or spur
+      whose top stands 100 m or more above the ground round it (3, 6 and 9 km out, or one, two and three pixels of the
+      finished heights where those are coarser) on five of eight sides (Edinburgh's rock, Masada,
+      the Rhine's crags), over a road or a place, read off the finished heights. Scored by how far it stands up, the
+      road's traffic and a river at its foot, half again in a march (where the rival is nearly as near), the best first:
+      one per 50,000 km² of a state's land (at least one, at most 14), each 85 km from every other fort and guarded
+      place. A place within 25 km of the hill is the castle's own (it gains the tower); else a new **castle** stands
+      there, over the nearest town.
+  14. **Why each place stands** (the coloured badges before its name), one icon for each kind of reason, and a resource's badge in that resource's own colour (copper brown, iron steel blue, gold yellow, emerald green…; gems that share a hue are split in two colours): a trade hub (two arrows; only a hub: a busy road alone is what most towns stand on), a harbour (anchor:
+      within about 15 km of the open sea; a lake's shore is not a coast), farmland (wheat:
+      rich food land), metals (pick: iron, copper, tin, lead and zinc, the metal named), gold and silver (an ingot), salt (a
+      crystal), gems (a cut stone: the dearest gem
+      deposit round it, named: emerald, corundum, opal, turquoise, lapis, garnet and the rest, from the geology's deposits),
+      fine stone (a block: obsidian, jade, agate or marble, named) or a fort (tower: it guards a crossing, named with
+      where it leads, or the road through its narrows). A deposit counts within 40 km of the place, as a reason once it is worth 0.3 (the same worth that
+      sites a place by it: a dear one moderate or rich, a cheap one rich), so a place sited by a deposit always says so.
+      Each reason has a strength from the place's metrics; every reason at 0.45 and over is shown, strongest first. A great river (8 times a navigable river's least flow or more, at the place or a step from it)
+      or a lake's shore is not a reason of its own (most places stand by some water), but it widens the place's food
+      reach as a harbour does. No place stands in a lake.
+  15. **People** (`PEOPLE` in `states-view.js`, Reilly's and Huff's gravity models): each place's market draws food from
+      the land of its own state within its reach (capital 350 km, city 220, town 110, fort 70, village 55; a port or a
+      river town half as far again). Where several places reach the same land they share its food, each pulling by its
+      tier's weight (capital 10, city 5, town 2, fort and village 1; a trade hub or market town 1.4 times) over the distance squared
+      (plus 15 km). As in City size, only the surplus counts (15 % of the people the land could feed) and a field's
+      share falls with the haul, to about a third every 2.5 days by cart (62 km; a port or river town's half as far
+      again). A place eats this share of the food it draws itself, the rest going to market towns and hamlets too small
+      to show: capital all, city 80 %, town 40 %, fort 20 %, village 12 %. So capitals hold tens of thousands (the
+      largest a few hundred thousand), towns a few thousand to ten thousand, villages about a thousand. A place by a
+      deposit adds its miners, smelters and carters, fed by the food they buy: 15,000 × the deposit's worth squared
+      (`MINE.people`; a rich gold or silver field ~15,000, as Kutná Hora had, a moderate one ~4,000, a rich garnet pit
+      ~2,000); the infobox says how many of its people work the deposit. Land no place reaches feeds its farms and hamlets alone. A state's people are all the land
+      it holds could feed; its places' people are part of that.
+  The grid is at most 1024 wide (about 40 km a cell). Every distance and cost is in km, so the map reads the same at
+  any Detail.
+- **The legend**:
+  - **States** (− / +, 2–48, 16 at first).
+  - **Reach** (− / +): how far power reaches, in km of open, well-fed land. At first it is *auto*: 1.6 × how far
+    apart the capitals stand. The buttons step through 300 … 7,000 km. A shorter reach gives smaller states, and more
+    of them: new states rise wherever peopled land lies beyond every capital's reach (the count can pass the States
+    knob).
+  - **Borders** (− / +): how much the borders wind: *ruled* (the bare cost, no warp), *gentle*, *natural* (at
+    first), *winding*, *wild*.
+  - **Roads** (− / +): how much the roads wind off the cheapest way: *straight* (only smoothed), *gentle*, *natural*
+    (at first), *winding*, *wild*.
+  - **River borders** (on): big rivers are dear to cross, so borders settle on them. With it off, a river only joins
+    its banks.
+  - **Sea lanes** (on): coastal seas join the land around them. With it off, every sea divides.
+  - **Metals** (on): capitals favour sites near metals.
+  - **Reroll**: new names and a new cost noise.
+  - **Reset**: shown once a capital has been placed, dropped or the reach set by hand. It undoes them.
+  - Each state is listed with its colour, the people it could feed, how many regions it has and what it lacks. A key to
+    the icons follows, then the trade hubs (their reasons, state and the places whose roads meet there), the bottlenecks
+    and the flashpoints, each with its place.
+- **Clicks: the infobox** (`v2/js/evolution/states-card.js`): click a state, a capital, a city, a trade hub, a town,
+  a village or a fort (its pin or its name) to open a card on it, docked at the right as every other infobox (on a
+  phone, under the view strip, or near the bottom when the pick is high up, so the card never hides it). A place's card
+  says what it is (capital, city, trade hub, market town, town, village, fort), why it stands there (each reason in
+  full; a deposit is named on its own, as *Tin*), the people who could live in it, **Food from** (how far its market reaches; that land is **outlined on the
+  map**: a soft fill and a line, rounded, holes where a nearer place pulls harder, stopping at its state's border) and
+  the state it lies in. A state's card is short: the people it could feed and its area, its **Capital** (with
+  why it stands), what it **Lives by** (its main focus: farming, sea, river or overland trade, mining, gold and silver,
+  salt, gems, fine stone or holding its passes, from the reasons of its places weighted by their people), what it
+  **Produces** (its metals, salt, gems and stone), what it **Lacks** (of iron, copper, tin and salt) and, on a contested frontier, the rival that could as well hold it. The selected place is
+  ringed. The card
+  closes with × or Escape, and a click on the sea. It works the same over every view with the States overlay on.
+- **Hand edits, from the card**: **Found a capital here** (on land, held or unclaimed) adds a state there; **Make it a
+  capital** turns any other place into one; **Drop this capital** removes one (or one you placed). A new planet
+  forgets these edits. They are not kept in the planet code. A drag still turns the planet; Ctrl-click still edits
+  the plates.
+- **Colours**: the categorical eight, recoloured so no two neighbouring states share one. Borders are ink, capitals
+  are pins (white with a dark ring) and flashpoints are open pins.
+- **Readout**: the state under the pointer and the people it could feed, the rival if the place is contested, and its
+  capital (with why it stands), a city, trade hub, town, village or fort, a bottleneck or a flashpoint when one is near.
+- **Export**: Food → States, as shown (colour only).
+
+The Region pick hides in this view (it is the whole planet). On a phone the legend's buttons are 44 px.
+
+**The Regions switch** (`v2/js/evolution/states-overlay.js`), in the view strip: the land's regions over every view,
+on their own (the owner, 2026-11-28: "please make them independent of that", of the States switch). Their borders are
+drawn fine in ink (`BARE_INK`), half see-through, and their names engraved into the land as described below; there is no
+tint, no road, no state's name and no place. With a mouse, the region under the pointer lights up as described below (its
+border and name; `statesLabels` with no places named). Off at first, remembered by the browser. The **Names** slider beside it sets
+how strongly the names show.
+
+**The States overlay, as it was** (`v2/js/evolution/states-overlay.js`): the **States** switch in the view strip lays these states
+over every other view: Terrain, Satellite, the climate, Geology, Food. Each state's colour tints its land as a rim,
+like a fresnel glow: full (100 %) on a border between states, falling off fast inland ((1 − d / 20 km)²) to none 20 km in: a narrow band
+of the state's colour inside its border; the coast gets none. Both are fixed in `v2/js/view/look-config.js`
+(`statesTint`, `statesFadeKm`): they were Tint and Range sliders, tuned by eye and taken out of the view strip (the
+owner, 2026-11-25). The distance is plain km from the drawn border (a border with land of no state counts too), measured
+on the overlay's whole-planet picture, so the band is as wide everywhere, with no gaps where three states meet; a zoomed-in tile
+reads it from that picture. (It was the states' cost of travel read per cell of their grid, which cut the tint away in squares
+along borders in the mountains.) Each state's borders with other states are drawn in its colour at full strength, and its regions' borders
+finer and fainter, in its colour toward ink, half see-through (a region may run across a state's border: where the two meet, the state's line is the only one drawn); the coast is left as it is.
+The regions show only with the view strip's **Regions** switch, beside States (off at first, remembered by the browser;
+the owner, 2026-11-25: "the region highlight should be a toggle and regions should be invisible when this toggle isnt
+enabled"): off, their borders, their names and the hover glow are all gone, here and on the States view itself, and only
+the states show. With it on and a mouse, the region under the pointer **lights up** (the owner, 2026-11-25: "make the border and name shine a bit
+when hovering over it"): its border, traced finely through the same warp as the drawn line, is lit in `map-label` with
+a soft glow, its coast too (the owner, 2026-11-25: "highlight the coast, because that is missing"), and its engraved
+name glows, each letter drawn again in its engraved twin's projected frame and standing on the same baseline (measured
+on a canvas in the names' font, as SVG's own middle sits a sixth of an em higher) so the light lies on it. It fades in and out (none under reduced motion); touch has no hover, so a
+phone is as before. The states' and regions' names are **engraved into the land** (the owner, 2026-11-24:
+"just like the normal atlases in geography class do", "bind/burn them onto the surface", "truly edge into the surface"):
+painted into the planet's own picture as the borders are, each letter fixed on the land and sized in km, so they turn and
+zoom with it and never rearrange as the view moves. Each letter is cut in rather than printed on (`carve` in `SURFACE_NAMES`): the land shows through it, the fresh cut paler
+(screened with `map-label`, as a letter cut in slate), with no dark edge (the owner:
+"remove the black parts of it, it makes it less readable"); state and region names alike. On a zoomed-in tile a name
+under 7 px is left out: no letter that small can be read. (A dark letter with a light copy behind it read as cheap, and
+a dark letter with a light rim was not readable.) A state's or region's
+**spine** (`spines` in `states-view.js`, its knobs in `SPINE`) is the long way through its land: the long axis of its
+cells weighted by how far each is from the edge (east–west where the land is round: under 1.5 to 1), cut into 24 slices
+across, each slice's weighted middle, and a gentle curve (a quadratic, its bow at most 12 % of its length) fitted to the
+middles of the slices at least 40 % as thick as the land's thickest, run out to 1.2 times the land's breadth where it
+has land. The name follows that curve (`SURFACE_NAMES` in `states-overlay.js`), read west to east, its letters spread to
+fill 92 % of it (0.12 to 0.6 em apart). A state's name (EB Garamond 600, spaced capitals) is as tall as its land's
+breadth allows, up to 220 km, on two lines where that lets it stand 1.25× bigger, and smaller (down to 0.3) where it
+would not fit; a region's name (EB Garamond 600 italic) is always 40 km tall, on one line or two, whichever fits.
+Every letter must lie on its own state's or region's land (its middle and four points round it; a region's name may cross a state's border, as the region does), clear of the names
+already laid; where it does not, the name is tried moved off the spine (0.6 and 1.2 em either side) and, for a state,
+smaller. A region's name, which cannot shrink and often shares its land with a state's name laid first, is then tried
+with its letters closer, slid along the spine (15 % and 30 % of its length either way, `slides`) and moved off it in
+steps of 0.6 em up to 6 em or its land's half-breadth (`regionShift`), so it goes round the state's name (the owner,
+2026-11-25: regions "still not showing their names"; on the test planet 181 of 182 now show, against 147). Which names show, how big and where is
+worked out once per set of states, never from the view: states first (a state with no room is left out), then the
+regions; a name with no clear room is left out (a name over another, or over its
+neighbour's land, reads worse than none). Zoomed in,
+a name under 2 px on a tile is not drawn. The view strip's **Names** slider (0–100 %, remembered by the browser) sets
+how strongly they show; at 0 they are gone. Then the capitals with a pin and their names beside them, and the other
+places by importance, are drawn over the planet, never over each other. Each place is ranked by
+the people living in it (log10, so a big city is not worth fifty villages), its tier (capital, city, town, fort, village)
+and a little for each reason it stands (a trade hub, gold and silver, gems, a fort's crossing and a harbour count most).
+Then the screen decides how many show: taking the most important first, each name keeps 110 px from every place name
+already shown (about one name to 110² px of screen, however many km² that is at the zoom), and a name that would touch
+another is left out. Zoomed out, only the top places get a name; zooming in brings in the lesser ones, a crowded valley
+thinning before an empty steppe does. A town, fort or village is never named before its tier's spacing (130 km, 65 km
+for villages) is 10 px on the screen, so the whole planet shows no lone village in an empty land.
+Every resource
+a state holds shows at every zoom, rolled up the natural regions: zoomed out, for each state and each resource (by what
+it is: its iron, its tin, its jade), the most important place holding it; zoomed in, for each natural region of the
+finest level whose regions are 160 px across on the screen (at the scale of the capitals on the screen), so a resource
+moves from the state's biggest place holding it to the places it really belongs to as the view closes in. These are
+laid right after the states' names, with no 110 px gap and no 10 px floor. Where its
+whole name fits it is named; where it does not, only its mark and the badges of what it keeps show (beside the mark, or
+before, above or below it), over a state's name if nothing else leaves room. Names are sticky: a place once named keeps
+its name, before any other is weighed, until the view zooms out past the scale it was first named at (3 % slack), so
+zooming in only adds names and never swaps one for another; only one carried off the frame's edge goes. Every place has all its reasons as small coloured badges before its name, as many as
+it has (a fort its tower; the key is in the States legend), and a dot sized by its tier. The roads are drawn under the
+names in a dusty tan over a dark brown casing (quieter than the names' white), main roads solid, roads dashed and village tracks dotted (the tracks once the villages show), and names are kept inside the map's frame. A picked place's food reach is
+outlined on the map. On the globe,
+names near or past the horizon are hidden. The overlay follows every knob and hand edit of the States view, and its places open the same infobox when clicked; on the States
+view itself only the names and roads are drawn, over the rivers and lakes. It shows once the planet is finished and its food worked out, it is off at
+first, and the browser remembers it. Zoomed in, the tiles are tinted at their own resolution so the borders stay sharp.
+On Satellite, the clouds lie over it as over the land.
 
 ## History (fork addition, Phase 1)
 

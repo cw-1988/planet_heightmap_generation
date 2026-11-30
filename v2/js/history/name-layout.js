@@ -1,7 +1,7 @@
 // The atlas's name layout for the History's peoples (names-worker.js): where each people's name goes on the history's
 // grid (labelPoints: the land it holds farthest from its edge, and its spine, the long way through it) and its letters
 // along that spine (nameLayout), each on its own land, clear of the names laid before it. Lifted from the States view
-// (states-view.js labelPoints and states-overlay.js nameLayout, removed 2026-11-30: the realms' history replaced it).
+// (states-view.js labelPoints and states-overlay.js nameLayout; the States view left Generate 2026-11-30, its code kept unused).
 // No page here: it runs in a worker, the letters' widths measured on the page and handed in.
 
 const R = 6371, D = Math.PI / 180, KM_DEG = Math.PI * R / 180;
