@@ -303,14 +303,22 @@ vec3 withHistory(vec3 base, vec2 tc) {
         if (!histClear(start, cnt, fo, o1 + clamp(Pg - o1, 0.0, 1.0) - own)) wc.y = 0.0;
         if (!histClear(start, cnt, fo, o2 + clamp(Pg - o2, 0.0, 1.0) - own)) wc.z = 0.0;
         if (!histClear(start, cnt, fo, o3 + clamp(Pg - o3, 0.0, 1.0) - own)) wc.w = 0.0;
-        // (the river's own line: where the bank across is another barony's, at its true distance from the line)
-        float id = histFace(own, fo), across, rd = histAcrossRiver(own, fo, across);
-        if (rd < 3.0 * pxc) { histEdge(id, across, rd, me); if (across != id && across >= 0.0 && id >= 0.0) mb = rd; }
         // (the corners kept, weighed to one again: left as they were, one weak corner alone outweighed nothing, so a
         // margin fell near 0 with one key all round and drew a line, thin straight lines along the grid and dots by the
         // rivers. Owner, 2026-11-30: "sometimes the grid slicers still show"; none kept: all four, as off the rivers)
         float ws = dot(wc, vec4(1.0));
         wc = ws > 1e-4 ? wc / ws : w;
+    }
+    // (the river's own line: where the bank across is another barony's, at its true distance from the line, read from
+    // the rivers of every cut cell round the place, not this cell's alone: read from one cell, a line on a river near a
+    // cell's edge was cut off straight along it, and notched where the river crossed one. Owner, 2026-11-30: "alot of
+    // fragments like this")
+    float id = histFace(own, fo);
+    for (int u = 0; u < 2; u++) for (int v = 0; v < 2; v++) {
+        vec2 j = i0 + vec2(float(u), float(v));
+        if (j.y < 0.0 || j.y > uHistSize.y - 1.0 || histBytes(vec2(mod(j.x, uHistSize.x), j.y)).a < 1.5) continue;
+        float across, rd = histAcrossRiver(j, Pg - j, across);
+        if (rd < 3.0 * pxc) { histEdge(id, across, rd, me); if (across != id && across >= 0.0 && id >= 0.0) mb = min(mb, rd); }
     }
     vec4 mp = me / pxc;
     vec4 fa = histFill(a), fb = histFill(b), fc = histFill(c), fd = histFill(d);
