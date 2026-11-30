@@ -128,6 +128,17 @@ function unCross(S, nodeOwner, people, pop, cap, tick = null) {
  *  given, hears each step as it begins ('ground', 'grow', 'leftover', 'banks', 'corners', 'sums') and, in the long
  *  ones (growing, the borders onto the rivers, the corners), roughly how far along that step is (0 … 1): the page's build card shows it. It changes nothing cut. */
 export function cutBaronies(L, knobs, onStep = null) {
+    const g = cutSteps(L, knobs, onStep);
+    let x = g.next();
+    while (!x.done) x = g.next(L.semi);
+    return x.value;
+}
+/** cutBaronies in steps, for a caller that slices the cells by the rivers (L.semi, semi-cells.js) while the baronies
+ *  grow without them: when L.semi is still undefined at the borders onto the rivers, it yields 'semi' once and goes on
+ *  with the pieces it is given back (null or undefined: no rivers). The history's worker slices them on a worker of their
+ *  own meanwhile (2026-11-30: the 2 s of slicing then mostly hides behind the 1.4 s of weighing, growing and handing
+ *  out the land). The same cut either way. */
+export function* cutSteps(L, knobs, onStep = null) {
     const { n, land, castle } = L, K = knobs, CART = K.CART_KM;
     onStep?.('ground', 0);
     const cost = travelCost(L, K), X = tollsOf(L, cost);
@@ -201,6 +212,7 @@ export function cutBaronies(L, knobs, onStep = null) {
         }
         for (let c = 0; c < n; c++) if (owner[c] < 0 && holdable[c] && from[c] >= 0) owner[c] = from[c];
     }
+    if (L.semi === undefined) L.semi = yield 'semi';
     onStep?.('banks', 0);
     // 2b. the borders onto the rivers: the baronies above are cut as if there were none; now the land near each border
     // is regrown with the rivers in. The cells are sliced by the rivers' lines into their pieces (L.semi, semi-cells.js),

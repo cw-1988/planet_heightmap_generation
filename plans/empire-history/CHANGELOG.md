@@ -11,6 +11,24 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-30
 
+### Speed: the rivers are sliced while the baronies grow
+
+**What changed.** No rule changed. Slicing the cells along the drawn rivers (semi-cells.js) ran first, and only then
+did the cut begin; but the cut's first steps (weighing the ground, growing the baronies, handing out the land left
+over) cut as if there were no rivers and never read the pieces. The history's worker now slices them on a worker of its
+own (semi-worker.js) while those steps run, and the cut (baronies.js cutSteps) takes the pieces when it reaches the
+borders onto the rivers, waiting there only if the slicing isn't done. Where a worker can't start one, the slicing runs
+on the history's worker as before. The build card says "Slicing the land along the rivers" only while it waits.
+
+**What we saw.** Generate's seed 2, 160K cells, the rivers at 40 m³/s, in node with a second thread: slicing and
+cutting took 9.3–9.6 s one after the other and 8.3 s side by side, the cut waiting 0.7 s for the pieces. The
+baronies, the pieces' owners and the travel graph are identical. The history's serial joins (war's target search,
+the distance walks, revolt, the courts) were measured too: each is about a second or less of a 2,000-year run, and
+the micro-fixes tried there were within the run-to-run noise, so they were left out.
+
+**What it tells us.** Steps that don't read each other's results needn't wait for each other; the ordering was the
+order they were written in, not one the cut needs.
+
 ### Speed: the barony cut works out the river pieces' links once
 
 **What changed.** No rule changed. Where the rivers slice the cells into pieces, which pieces touch across a cell's

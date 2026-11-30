@@ -1,6 +1,6 @@
 // The history on a worker thread (playback.md: the sim runs ahead of the playhead). In: { B, pack, seed } (the baronies
 // cut on the page, baronies.js, and the loaded pack), or { L, pack, seed } (the land, land.js, with L.riverXY the drawn
-// rivers' segments: the cells sliced by them here, semi-cells.js, the baronies cut, and sent back first as { type:
+// rivers' segments: the cells sliced by them, semi-cells.js, on a worker of their own while the baronies grow, the baronies cut, and sent back first as { type:
 // 'baronies', n, owner, lat, lon, graph: { off, to, days }, grid, gridRows }, what the page draws them with: grid the
 // shader's, semi-cells.js semiTexture). Out, once a year of sim: { type: 'year', from, m, people, dead, tally (tally.js), offsets, frames,
 // chronicle, cultures, keys }: months [from, m) of the film (offsets into frames, one per month), the chronicle's new records
@@ -17,7 +17,7 @@
 // run and starts anew, the cut still kept.
 
 import { beginHistory, stateHash } from './run.js';
-import { cutBaronies } from './baronies.js';
+import { cutSteps } from './baronies.js';
 import { semiCells, semiTexture } from './semi-cells.js';
 import { makeTally, tallyNew } from './tally.js';
 import { snapshot } from './state.js';
@@ -42,16 +42,18 @@ self.onmessage = ({ data }) => {
 };
 
 // (the cut's steps for the page's build card: each one's words and where it starts in the whole cut, 0 … 1, from their
-// times on Generate's seed 2 with the rivers drawn (2026-11-30, 8.5 s in all once the pieces' links were kept,
-// semi-cells.js keepLinks: the rivers 2 s, growing 1 s, the borders onto the rivers 3.3 s, the corners 0.6 s, the sums
-// 1.3 s, the rest under a second; before, 20 s on an Earth-sized land, most of it the borders and the corners);
-// { type: 'prep', share, text } goes out as each begins, and while the baronies grow)
+// times on Generate's seed 2 with the rivers drawn (2026-11-30, about 7 s in all once the pieces' links were kept,
+// semi-cells.js keepLinks, and the rivers sliced on a worker of their own while the baronies grow: growing 1 s, the
+// rest of the slicing about 0.6 s, the borders onto the rivers 3.3 s, the corners 0.6 s, the sums 1.2 s, the rest
+// under a second; before, 20 s on an Earth-sized land, most of it the borders and the corners);
+// { type: 'prep', share, text } goes out as each begins, and while the baronies grow; 'rivers' only when the slicing
+// is not done by the time the borders move onto the rivers)
 const PREP = {
-    rivers: [0, 'Slicing the land along the rivers'], ground: [0.235, 'Weighing the ground'], grow: [0.255, 'Growing the baronies'],
-    leftover: [0.375, 'Handing out the land left over'], banks: [0.395, 'Moving the borders onto the rivers'],
-    corners: [0.78, 'Tidying the corners'], sums: [0.855, 'Counting each barony'], grid: [0.99, 'Drawing the baronies'], end: [1, ''],
+    ground: [0, 'Weighing the ground'], grow: [0.025, 'Growing the baronies'], leftover: [0.165, 'Handing out the land left over'],
+    rivers: [0.19, 'Slicing the land along the rivers'], banks: [0.275, 'Moving the borders onto the rivers'],
+    corners: [0.74, 'Tidying the corners'], sums: [0.825, 'Counting each barony'], grid: [0.99, 'Drawing the baronies'], end: [1, ''],
 };
-const NEXT = { rivers: 'ground', ground: 'grow', grow: 'leftover', leftover: 'banks', banks: 'corners', corners: 'sums', sums: 'grid', grid: 'end' };
+const NEXT = { ground: 'grow', grow: 'leftover', leftover: 'rivers', rivers: 'banks', banks: 'corners', corners: 'sums', sums: 'grid', grid: 'end' };
 // (own: the step's own share, 0 … 1, for the card's thin bar and its %; only the steps that say how far along they are
 // have one — growing the baronies, moving the borders onto the rivers, tidying the corners — the rest are words alone)
 const INNER = new Set(['grow', 'banks', 'corners']);
@@ -59,6 +61,18 @@ const tellPrep = (k, own = 0) => {
     const [a, text] = PREP[k], b = PREP[NEXT[k]][0];
     self.postMessage({ type: 'prep', share: a + (b - a) * own, own: INNER.has(k) ? own : null, text });
 };
+
+/** The cells sliced by the rivers (semi-cells.js), on a worker of their own (semi-worker.js); a promise. */
+function sliceRivers(xy, w, h) {
+    let sub = null;
+    try { sub = typeof Worker === 'undefined' ? null : new Worker(new URL('./semi-worker.js', import.meta.url), { type: 'module' }); } catch { sub = null; }
+    if (!sub) return Promise.resolve().then(() => semiCells(xy, w, h));
+    return new Promise(res => {
+        sub.onmessage = ({ data }) => { sub.terminate(); res(data); };
+        sub.onerror = e => { e.preventDefault?.(); sub.terminate(); res(semiCells(xy, w, h)); };   // (a worker that fails: here)
+        sub.postMessage({ xy, w, h });
+    });
+}
 
 async function go({ B, L, pack, seed, keep, fresh }) {
     let id = null, kept = null;
@@ -69,9 +83,18 @@ async function go({ B, L, pack, seed, keep, fresh }) {
     }
     if (kept?.cut) { B = kept.cut.B; self.postMessage({ type: 'baronies', ...kept.cut.view }); }
     else if (!B) {
-        tellPrep('rivers');
-        L.semi = semiCells(L.riverXY ?? new Float32Array(0), L.w, L.h);
-        B = cutBaronies(L, pack.knobs, tellPrep);
+        // (the rivers sliced on a worker of their own while the baronies grow without them; where a worker can't start
+        // one, here when the cut asks for them)
+        const xy = L.riverXY ?? new Float32Array(0), sliced = sliceRivers(xy, L.w, L.h);
+        L.semi = undefined;
+        const g = cutSteps(L, pack.knobs, tellPrep);
+        let x = g.next();
+        while (!x.done) {
+            let S = await Promise.race([sliced, null]);
+            if (!S) { tellPrep('rivers'); S = await sliced; }
+            x = g.next(S);
+        }
+        B = x.value;
         tellPrep('grid');
         const T = semiTexture(L.semi, B.nodeOwner, L.land);
         const view = { n: B.n, owner: B.owner, lat: B.lat, lon: B.lon, graph: { off: B.graph.off, to: B.graph.to, days: B.graph.days }, grid: T.data, gridRows: T.rows };
