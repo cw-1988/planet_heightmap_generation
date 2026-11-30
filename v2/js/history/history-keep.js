@@ -7,10 +7,12 @@
 // the run, in parts. Its head is the sim's whole state at the last checkpoint (and the people's tally there); each part
 // is what a checkpoint added since the one before — the film's months, the slim keyframes, each year's count — so a
 // checkpoint writes the state and a few minutes' film, not the whole history again (by 2,800 years it is ~130 MB). Head
-// and part go in one transaction, the head counting the parts it stands on. The cut's id is a fingerprint of the land it reads (its rivers too), the pack (its overrides
-// too) and the code (every module the history worker loads); the run's adds the history seed. Change any and the
-// history starts again; a change to the page's own code (the card, the drawing) goes on from where it was. Runs on the
-// history's worker.
+// and part go in one transaction, the head counting the parts it stands on. The cut's id is a fingerprint of the land it
+// reads (its rivers too), the cutting's code (baronies.js, semi-cells.js and what they load) and the knobs that code
+// reads; the run's adds the whole pack (its overrides too), every module the history worker loads and the history seed.
+// A change to the sim (a module, a knob only it reads) runs the history again on the kept baronies (owner, 2026-11-30:
+// the baronies are tied to the map, which hadn't changed); a change to the land or the cutting cuts again too; a change
+// to the page's own code (the card, the drawing) goes on from where it was. Runs on the history's worker.
 
 const DB = 'orogen-history', STORE = 'kept';
 let dbp = null;
@@ -56,9 +58,9 @@ function landPrint(L) {
 // finish, whose entry files it names, into this fingerprint.)
 const PATH = /['"`](\.{1,2}\/[^'"`\s]+?\.(?:m?js|json))['"`]/g;
 const codeLines = text => text.split('\n').filter(l => !/^\s*(\/\/|\/\*|\*)/.test(l)).join('\n');
-async function codePrint(entry) {
+async function codeTexts(...entries) {
     const texts = new Map();
-    let wave = [new URL(entry, import.meta.url).href];
+    let wave = entries.map(e => new URL(e, import.meta.url).href);
     while (wave.length) {
         const next = [];
         await Promise.all(wave.map(async u => {
@@ -70,15 +72,24 @@ async function codePrint(entry) {
         }));
         wave = next;
     }
-    return hash53([...texts.keys()].sort().map(u => `${u}\n${texts.get(u)}`).join('\n'));
+    return texts;
 }
+const printOf = texts => hash53([...texts.keys()].sort().map(u => `${u}\n${texts.get(u)}`).join('\n'));
 
 let code = null;
-/** The history's ids: the cut's (the land, the pack, the history's code) and the run's (the cut's and the seed). */
+const prints = async () => {
+    const [cutting, all] = await Promise.all([codeTexts('./baronies.js', './semi-cells.js'), codeTexts('./history-worker.js')]);
+    // (the knobs the cutting reads: K.<NAME> in baronies.js, whose K is the pack's knobs)
+    const text = codeLines(cutting.get(new URL('./baronies.js', import.meta.url).href));
+    const knobs = [...new Set([...text.matchAll(/\bK\.([A-Z][A-Z0-9_]*)/g)].map(m => m[1]))].sort();
+    return { cut: printOf(cutting), knobs, all: printOf(all) };
+};
+/** The history's ids: the cut's (the land, the cutting's code and the knobs it reads) and the run's (the cut's, the
+ *  whole pack, all the history's code and the seed). */
 export async function historyId(L, pack, seed) {
-    const print = await (code ??= codePrint('./history-worker.js'));
-    const cut = `${landPrint(L)}|${hash53(JSON.stringify(pack))}|${print}`;
-    return { cut, run: `${cut}|${seed}` };
+    const P = await (code ??= prints());
+    const cut = `${landPrint(L)}|${hash53(JSON.stringify(P.knobs.map(k => [k, pack.knobs[k]])))}|${P.cut}`;
+    return { cut, run: `${cut}|${hash53(JSON.stringify(pack))}|${P.all}|${seed}` };
 }
 
 // (the records: `cut|<cut id>`, `run|<cut id>` — one run a land, the last seed's — with its parts `part|<cut id>|00000` …,

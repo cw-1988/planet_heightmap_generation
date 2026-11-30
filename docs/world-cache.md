@@ -95,10 +95,14 @@ it?"
   history again (by 2,800 years that would be ~130 MB every time); head and part go in one transaction.
 - **When:** the cut once it is made; the run every 15 s of simulating (`KEEP_MS`) and at its end. A reload loses at
   most those 15 s.
-- **Found by:** the land's fingerprint (every array on it, its rivers too), the pack's (its overrides too) and the
-  history's code (every module reachable from `history-worker.js`, walked as `codePrint` walks a page's); the run adds
-  the history seed. Change any and the history starts again. A change to the page's own code (the card, the drawing)
-  goes on from where it was. A run kept without its cut is gone on from once the land is cut again.
+- **Found by:** the cut by the land's fingerprint (every array on it, its rivers too), the cutting's code (every module
+  reachable from `baronies.js` and `semi-cells.js`, walked as `codePrint` walks a page's) and the knobs that code reads
+  (each `K.<NAME>` in `baronies.js`); the run adds the whole pack (its overrides too), the code of every module reachable
+  from `history-worker.js` and the history seed. A change to the sim (a module, a knob only it reads, the seed) runs the
+  history again on the kept baronies; the owner, 2026-11-30: "isnt that tied to the actual world map, which hasnt
+  changed at all". A change to the land, the cutting or a knob it reads cuts the land again too. A change to the page's
+  own code (the card, the drawing) goes on from where it was. A run kept without its cut is gone on from once the land
+  is cut again.
 - **Run again** forgets the land's run and simulates afresh; the cut stays kept. `?cache=0` turns this off too.
 - `node v2/tools/check-history.mjs` checks that a history gone on from a checkpoint ends as the straight run does, its
   film too.
