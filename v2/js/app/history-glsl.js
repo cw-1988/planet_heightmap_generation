@@ -5,8 +5,9 @@
 // its next as many (the hold): a texel per barony, RGB its holder + 1 — both sent again as the month shown moves, a few hundred KB.
 // uHistSize: the grid's width and height, the baronies' width and rows. Painted into the picture instead, each new month
 // painted every zoomed tile in view again, a few a frame: the tiles showed different years, a patchwork (owner,
-// 2026-11-28: "weird grid like fragments"). No loops: the four texels round the place, each side of a border taking the
-// place where its texels weigh more (bilinear), so the borders run smooth at any zoom, not in the grid's steps.
+// 2026-11-28: "weird grid like fragments"). The four texels round the place, each side of a border taking the
+// place where its texels weigh more (bilinear), so the borders run smooth at any zoom, not in the grid's steps; in a
+// cell a drawn river slices (semi-cells.js), each piece its own barony's, so there the colour changes on the line.
 // the hold's A: the free realm's flag, 0 none, else 1 + second colour + 10 × pattern (uHistCat, the realms' ten): its
 // field the realm's colour, the second colour in one of sixteen patterns (histBand), chosen when the realm first holds
 // land and kept for its life (owner, 2026-11-29: the colours as "official flags", more patterns that feel discernible).
@@ -78,77 +79,73 @@ float histId(vec2 i) {
     vec4 k = histBytes(i);
     return k.r + 256.0 * k.g + 65536.0 * k.b - 1.0;
 }
-// (the drawn rivers through quad i, the square between four texels' centres (river-cut.js, the pieces in the rows past
-// the grid): which of its corners lie across a river from f, the place in the quad (1: the line from f to the corner
-// crosses the pieces an odd number of times, as the barony cut reads them); and f's distance to the nearest piece, in quads)
-const int HIST_PIECES = 16;
-vec4 histAcross(vec2 i, vec2 f, out float dist) {
-    dist = 1e3;
-    vec4 m = vec4(0.0);
-    i.x = mod(i.x, uHistSize.x);
-    if (i.y < 0.0 || i.y > uHistSize.y - 2.0) return m;
-    float cnt = histBytes(i).a;
-    if (cnt < 0.5) return m;
-    vec4 fb = histBytes(vec2(i.x, i.y + uHistSize.y));
-    float first = fb.r + 256.0 * fb.g + 65536.0 * fb.b;
-    for (int k = 0; k < HIST_PIECES; k++) {
+// (the cells the drawn rivers slice, semi-cells.js: a cell's A its faces, 1 uncut; for a cut cell the row uHistSize.y
+// above holds its record's first texel (RGB) and its river pieces (A); the records from row 2 × uHistSize.y on, each
+// its pieces (u0, v0, u1, v1 bytes, the cell's own coordinates), HIST_LABELS texels of its 16 × 16 samples' faces (two
+// a byte, the low half first), and a texel a face, its barony + 1)
+const int HIST_SEGS = 24; const float HIST_SIDE = 16.0, HIST_LABELS = 32.0;
+float hist24(vec4 b) { return b.r + 256.0 * b.g + 65536.0 * b.b; }
+vec4 histRec(float t) { return histBytes(vec2(mod(t, uHistSize.x), 2.0 * uHistSize.y + floor(t / uHistSize.x))); }
+// (whether the line a–b, in the cell's coordinates, crosses none of the river's pieces in it)
+bool histClear(float start, float cnt, vec2 a, vec2 b) {
+    vec2 r = b - a;
+    for (int k = 0; k < HIST_SEGS; k++) {
         if (float(k) >= cnt) break;
-        float L = first + float(k);
-        vec4 e = histBytes(vec2(mod(L, uHistSize.x), 2.0 * uHistSize.y + floor(L / uHistSize.x))) / 255.0;
+        vec4 e = histRec(start + float(k)) / 255.0;
+        vec2 s = e.zw - e.xy, o = e.xy - a;
+        float den = r.x * s.y - r.y * s.x;
+        if (den == 0.0) continue;
+        float t = (o.x * s.y - o.y * s.x) / den, u = (o.x * r.y - o.y * r.x) / den;
+        if (t >= 0.0 && t <= 1.0 && u >= 0.0 && u <= 1.0) return false;
+    }
+    return true;
+}
+float histLabel(float at, vec2 s) {
+    float k = s.y * HIST_SIDE + s.x;
+    vec4 b = histRec(at + floor(k / 8.0));
+    float v = b[int(mod(floor(k / 2.0), 4.0))];
+    return mod(k, 2.0) < 0.5 ? mod(v, 16.0) : floor(v / 16.0);
+}
+// (the barony under place f (0…1 each way) of cell ci: an uncut cell's own; in a cut cell, the face of the nearest
+// sample f sees with no river between, so the colour changes exactly on the drawn line)
+float histFace(vec2 ci, vec2 f) {
+    ci.x = mod(ci.x, uHistSize.x); ci.y = clamp(ci.y, 0.0, uHistSize.y - 1.0);
+    vec4 m = histBytes(ci);
+    if (m.a < 1.5) return hist24(m) - 1.0;
+    vec4 rb = histBytes(vec2(ci.x, ci.y + uHistSize.y));
+    float start = hist24(rb), cnt = rb.a, lab = -1.0;
+    vec2 g = clamp(floor(f * HIST_SIDE), 0.0, HIST_SIDE - 1.0);
+    for (int k = 0; k < 9; k++) {
+        vec2 o = k == 0 ? vec2(0.0) : k == 1 ? vec2(1.0, 0.0) : k == 2 ? vec2(-1.0, 0.0) : k == 3 ? vec2(0.0, 1.0) : k == 4 ? vec2(0.0, -1.0) : k == 5 ? vec2(1.0, 1.0) : k == 6 ? vec2(-1.0, 1.0) : k == 7 ? vec2(1.0, -1.0) : vec2(-1.0, -1.0);
+        vec2 s = g + o;
+        if (s.x < 0.0 || s.y < 0.0 || s.x > HIST_SIDE - 1.0 || s.y > HIST_SIDE - 1.0) continue;
+        if (histClear(start, cnt, f, (s + 0.5) / HIST_SIDE)) { lab = histLabel(start + cnt, s); break; }
+    }
+    if (lab < 0.0) lab = histLabel(start + cnt, g);
+    return hist24(histRec(start + cnt + HIST_LABELS + lab)) - 1.0;
+}
+// (in a cut cell: f's distance to the nearest river piece and the barony across it)
+float histAcrossRiver(vec2 ci, vec2 f, out float across) {
+    ci.x = mod(ci.x, uHistSize.x);
+    vec4 rb = histBytes(vec2(ci.x, ci.y + uHistSize.y));
+    float start = hist24(rb), cnt = rb.a, dist = 1e3;
+    vec2 q = f;
+    for (int k = 0; k < HIST_SEGS; k++) {
+        if (float(k) >= cnt) break;
+        vec4 e = histRec(start + float(k)) / 255.0;
         vec2 a = e.xy, s = e.zw - e.xy;
         float t = clamp(dot(f - a, s) / max(dot(s, s), 1e-9), 0.0, 1.0);
-        dist = min(dist, length(f - a - s * t));
-        for (int c = 0; c < 4; c++) {
-            vec2 r = vec2(float(c & 1), float(c >> 1)) - f, o = a - f;
-            float den = r.x * s.y - r.y * s.x;
-            if (abs(den) < 1e-9) continue;
-            float u = (o.x * s.y - o.y * s.x) / den, v = (o.x * r.y - o.y * r.x) / den;
-            if (u >= 0.0 && u <= 1.0 && v >= 0.0 && v < 1.0) m[c] = 1.0 - m[c];
+        vec2 near = a + s * t;
+        float dd = length(f - near);
+        if (dd < dist) {
+            dist = dd;
+            vec2 nrm = normalize(vec2(-s.y, s.x));
+            q = near - nrm * sign(dot(f - near, nrm) + 1e-9) * 0.02;
         }
     }
-    return m;
+    across = histFace(ci, clamp(q, 0.0, 1.0));
+    return dist;
 }
-// (whether the line from p to t, in quad q's own coordinates, crosses q's pieces an odd number of times: 1 if so)
-float histPar(vec2 q, vec2 p, vec2 t) {
-    q.x = mod(q.x, uHistSize.x);
-    if (q.y < 0.0 || q.y > uHistSize.y - 2.0) return 0.0;
-    float cnt = histBytes(q).a;
-    if (cnt < 0.5) return 0.0;
-    vec4 fb = histBytes(vec2(q.x, q.y + uHistSize.y));
-    float first = fb.r + 256.0 * fb.g + 65536.0 * fb.b, m = 0.0;
-    vec2 r = t - p;
-    for (int k = 0; k < HIST_PIECES; k++) {
-        if (float(k) >= cnt) break;
-        float L = first + float(k);
-        vec4 e = histBytes(vec2(mod(L, uHistSize.x), 2.0 * uHistSize.y + floor(L / uHistSize.x))) / 255.0;
-        vec2 a = e.xy, sg = e.zw - e.xy, o = a - p;
-        float den = r.x * sg.y - r.y * sg.x;
-        if (abs(den) < 1e-9) continue;
-        float u = (o.x * sg.y - o.y * sg.x) / den, v = (o.x * r.y - o.y * r.x) / den;
-        if (u >= 0.0 && u <= 1.0 && v >= 0.0 && v < 1.0) m = 1.0 - m;
-    }
-    return m;
-}
-// (where a meander bulges into quad i, none of its corners may lie on f's side: the nearest cell on f's side among the
-// quads beside it, past the edge the bulge came in by (the line from f to it crosses i's pieces and then that quad's),
-// as an offset from i's south-west corner; (-9, -9) if none)
-vec2 histOwnSide(vec2 i, vec2 f) {
-    vec2 pick = vec2(-9.0), best = vec2(1e9);
-    for (int e = 0; e < 4; e++) {
-        vec2 o = e == 0 ? vec2(-1.0, 0.0) : e == 1 ? vec2(1.0, 0.0) : e == 2 ? vec2(0.0, -1.0) : vec2(0.0, 1.0);
-        for (int c = 0; c < 4; c++) {
-            vec2 t = vec2(float(c & 1), float(c >> 1)) + o;
-            if (t.x >= 0.0 && t.x <= 1.0 && t.y >= 0.0 && t.y <= 1.0) continue;
-            float dd = length(t - f);
-            if (dd >= best.x) continue;
-            if (histPar(i, f, t) + histPar(i + o, f - o, t - o) == 1.0) continue;
-            best.x = dd; pick = t;
-        }
-    }
-    return pick;
-}
-// (1 where a corner across the river from here holds another key than kw, the one shown: the river is that border)
-float histParted(vec4 k, vec4 m, float kw) { return max(max(m.x * float(k.x != kw), m.y * float(k.y != kw)), max(m.z * float(k.z != kw), m.w * float(k.w != kw))); }
 // (the fills in the state texture's first uHistSize.w rows, the holders in the next as many: one texture for both,
 // a fragment shader having 16 at most)
 vec2 histAt(float id, float half_) { return (vec2(mod(id, uHistSize.z), floor(id / uHistSize.z) + half_ * uHistSize.w) + 0.5) / vec2(uHistSize.z, 2.0 * uHistSize.w); }
@@ -213,55 +210,80 @@ vec2 histMajority(vec4 k, vec4 w) {
 float histLine(float m) { return 1.0 - clamp(m / max(fwidth(m), 1e-5) - 0.75, 0.0, 1.0); }
 // (the same, h pixels to each side of the border before it fades over one: 0.75 the usual line)
 float histLineW(float m, float h) { return 1.0 - clamp(m / max(fwidth(m), 1e-5) - h, 0.0, 1.0); }
+// (the same with the pixel's size s given: h pixels to each side before it fades over one)
+float histLineS(float m, float s, float h) { return 1.0 - clamp(m / max(s, 1e-5) - h, 0.0, 1.0); }
 // (a line px wide: half each side of the border, the last pixel a ramp; thinner than 1 px, fainter)
 float histLinePx(float m, float px) { return min(px, 1.0) * histLineW(m, 0.5 * max(px, 1.0) - 1.0); }
+// (in a cut cell: where the neighbour `other` (at distance dist, in cells) differs from `id` in each layer's key — the
+// fill, the holder, the people's pair, the fill's A — the nearest such distance so far)
+void histEdge(float id, float other, float dist, inout vec4 m) {
+    if (other == id) return;
+    vec4 fi = histFill(id), fo = histFill(other);
+    if (histKey(fo) != histKey(fi)) m.x = min(m.x, dist);
+    if (histHold(other) != histHold(id)) m.y = min(m.y, dist);
+    if (floor((histStripe(other) + 1.0) * 0.5) != floor((histStripe(id) + 1.0) * 0.5)) m.z = min(m.z, dist);
+    if (floor(fo.a * 255.0 + 0.5) != floor(fi.a * 255.0 + 0.5)) m.w = min(m.w, dist);
+}
 vec3 withHistory(vec3 base, vec2 tc) {
     if (uHistOn < 0.5) return base;
-    vec2 p = vec2(fract(tc.x), tc.y) * uHistSize.xy - 0.5, i = floor(p), f = p - i;
-    float a = histId(i), b = histId(i + vec2(1.0, 0.0)), c = histId(i + vec2(0.0, 1.0)), d = histId(i + vec2(1.0, 1.0));
+    // (a screen pixel in cells, worked out first, outside any branch)
+    vec2 dt = fwidth(tc); dt.x = min(dt.x, abs(1.0 - dt.x));
+    float pxc = max(max(dt.x * uHistSize.x, dt.y * uHistSize.y), 1e-5);
+    vec2 Pg = vec2(fract(tc.x), tc.y) * uHistSize.xy, own = floor(Pg), fo = Pg - own;
+    own.y = clamp(own.y, 0.0, uHistSize.y - 1.0);
+    vec2 i = floor(Pg - 0.5), f = Pg - 0.5 - i;
+    // (the four cells round the place, each by its piece nearest the place: a cell the rivers slice gives the piece on
+    // the place's side)
+    float a = histFace(i, clamp(Pg - i, 0.0, 1.0)), b = histFace(i + vec2(1.0, 0.0), clamp(Pg - i - vec2(1.0, 0.0), 0.0, 1.0));
+    float c = histFace(i + vec2(0.0, 1.0), clamp(Pg - i - vec2(0.0, 1.0), 0.0, 1.0)), d = histFace(i + vec2(1.0, 1.0), clamp(Pg - i - vec2(1.0, 1.0), 0.0, 1.0));
     vec4 w = vec4((1.0 - f.x) * (1.0 - f.y), f.x * (1.0 - f.y), (1.0 - f.x) * f.y, f.x * f.y);
-    // (the drawn rivers: the corners across a river from here weigh nothing, so each bank takes its colour from its own
-    // bank's texels and the border runs on the drawn line itself, drawn there as a line where the two banks differ.
-    // Owner, 2026-11-30: the river is the border, on the line the map draws)
-    float rd; vec4 across = histAcross(i, f, rd);
-    vec4 wm = w * (vec4(1.0) - across);
-    if (dot(wm, vec4(1.0)) > 1e-6) w = wm;
-    else {
-        // (no corner on this side: a meander's bulge; its colour from the nearest cell on this side past the quad's
-        // edge, so the bank keeps one colour across the quads' seams)
-        vec2 o = histOwnSide(i, f);
-        if (o.x > -5.0) { float s = histId(i + o); a = b = c = d = s; } else across = vec4(0.0);
+    // (a cell a drawn river slices: its pieces (semi-cells) each coloured by its own barony, so the colour changes exactly
+    // on the drawn line, meanders in, and the lines run at their true distance from the river and the cell's edges.
+    // Owner, 2026-11-30: "use the cell approach, slice it with the river lines")
+    bool cut = histBytes(vec2(mod(own.x, uHistSize.x), own.y)).a > 1.5;
+    // (in a cut cell, a corner whose nearest place to here lies across a river in this cell weighs nothing: each bank
+    // takes its colour from its own side alone, so a border on the river runs on the drawn line and one off it runs as
+    // smooth as anywhere; the own cell's corner, here itself, always counts)
+    vec4 wc = w, me = vec4(1e3);
+    if (cut) {
+        vec4 rb = histBytes(vec2(mod(own.x, uHistSize.x), own.y + uHistSize.y));
+        float start = hist24(rb), cnt = rb.a;
+        vec2 o0 = i, o1 = i + vec2(1.0, 0.0), o2 = i + vec2(0.0, 1.0), o3 = i + vec2(1.0, 1.0);
+        if (!histClear(start, cnt, fo, o0 + clamp(Pg - o0, 0.0, 1.0) - own)) wc.x = 0.0;
+        if (!histClear(start, cnt, fo, o1 + clamp(Pg - o1, 0.0, 1.0) - own)) wc.y = 0.0;
+        if (!histClear(start, cnt, fo, o2 + clamp(Pg - o2, 0.0, 1.0) - own)) wc.z = 0.0;
+        if (!histClear(start, cnt, fo, o3 + clamp(Pg - o3, 0.0, 1.0) - own)) wc.w = 0.0;
+        // (the river's own line: where the bank across is another barony's, at its true distance from the line)
+        float id = histFace(own, fo), across, rd = histAcrossRiver(own, fo, across);
+        if (rd < 3.0 * pxc) histEdge(id, across, rd, me);
     }
-    float riverLine = histLine(rd);
+    vec4 mp = me / pxc;
     vec4 fa = histFill(a), fb = histFill(b), fc = histFill(c), fd = histFill(d);
     vec4 kR = vec4(histKey(fa), histKey(fb), histKey(fc), histKey(fd)), kH = vec4(histHold(a), histHold(b), histHold(c), histHold(d));
-    vec2 R = histMajority(kR, w);
-    vec2 H = histMajority(kH, w);
+    vec4 pk = vec4(histStripe(a), histStripe(b), histStripe(c), histStripe(d));
+    // (the peoples' line: all round each people's land, along the coast and unheld land too (0: no people there), so
+    // every people reads as one outlined shape (owner, 2026-11-29: "not only ... when the border another culture but
+    // always"); keyed on the pattern's pair (1 + pattern: 1 and 2 one pair, 3 and 4 the next), so a people and its
+    // daughter, the other pattern of one pair, draw no line: the pattern's change already parts them)
+    vec4 kPc = floor((pk + 1.0) * 0.5);
+    // (fill's A: 129 + the free realm mod 126, so two realms of one colour that touch (all ten round one: rare) still
+    // part: a hairline where the realm changes but the colour doesn't)
+    vec4 kT = floor(vec4(fa.a, fb.a, fc.a, fd.a) * 255.0 + 0.5);
+    // (the lines' scale, a pixel of each margin, from all four corners: worked out whatever the cell, so the derivatives
+    // stay in uniform control flow and are smooth across a river; the margins themselves from this side's corners)
+    float sR = fwidth(histMajority(kR, w).y), sH = fwidth(histMajority(kH, w).y), sC = fwidth(histMajority(kPc, w).y), sT = fwidth(histMajority(kT, w).y);
+    vec2 R = histMajority(kR, wc), H = histMajority(kH, wc), P = histMajority(pk, wc), Pc = histMajority(kPc, wc), T = histMajority(kT, wc);
     vec4 fill = R.x < 0.5 ? fa : R.x < 1.5 ? fb : R.x < 2.5 ? fc : fd;
     vec3 lin = pow(fill.rgb, vec3(2.2));   // (linear light: the colours are sRGB)
     // (every line in one colour, the History card's, never the realm's own darkened; its opacity scales them all)
     vec3 lc = pow(uHistLineCol.rgb, vec3(2.2)); float lo = uHistLineCol.a;
     float held = step(0.5, fill.a);
     bool tone = uHistStripe.x > 1.5;
-    vec4 pk = vec4(histStripe(a), histStripe(b), histStripe(c), histStripe(d));
-    vec2 P = histMajority(pk, w);
-    // (the peoples' line: all round each people's land, along the coast and unheld land too (0: no people there), so
-    // every people reads as one outlined shape (owner, 2026-11-29: "not only ... when the border another culture but
-    // always"); keyed on the pattern's pair (1 + pattern: 1 and 2 one pair, 3 and 4 the next), so a people and its
-    // daughter, the other pattern of one pair, draw no line: the pattern's change already parts them)
-    vec4 kPc = floor((pk + 1.0) * 0.5);
-    vec2 Pc = histMajority(kPc, w);
-    float wR = R.x < 0.5 ? kR.x : R.x < 1.5 ? kR.y : R.x < 2.5 ? kR.z : kR.w, wH = H.x < 0.5 ? kH.x : H.x < 1.5 ? kH.y : H.x < 2.5 ? kH.z : kH.w;
-    float wPc = Pc.x < 0.5 ? kPc.x : Pc.x < 1.5 ? kPc.y : Pc.x < 2.5 ? kPc.z : kPc.w;
-    float lineR = max(histLine(R.y), histParted(kR, across, wR) * riverLine);
-    float lineH = max(histLine(H.y), histParted(kH, across, wH) * riverLine);
-    float lineC = max(histLinePx(Pc.y, uHistLines.y), histParted(kPc, across, wPc) * riverLine);
-    // (fill's A: 129 + the free realm mod 126, so two realms of one colour that touch (all ten round one: rare) still
-    // part: a hairline where the realm changes but the colour doesn't)
-    vec2 T = histMajority(floor(vec4(fa.a, fb.a, fc.a, fd.a) * 255.0 + 0.5), w);
-    vec4 kT = floor(vec4(fa.a, fb.a, fc.a, fd.a) * 255.0 + 0.5);
-    float wT = T.x < 0.5 ? kT.x : T.x < 1.5 ? kT.y : T.x < 2.5 ? kT.z : kT.w;
-    float lineSame = max(histLinePx(T.y, uHistLines.x), histParted(kT, across, wT) * riverLine) * (1.0 - lineR);
+    float lineR = max(histLineS(R.y, sR, 0.75), histLineS(mp.x, 1.0, 0.75));
+    float lineH = max(histLineS(H.y, sH, 0.75), histLineS(mp.y, 1.0, 0.75));
+    float hc = 0.5 * max(uHistLines.y, 1.0) - 1.0, ht = 0.5 * max(uHistLines.x, 1.0) - 1.0;
+    float lineC = min(uHistLines.y, 1.0) * max(histLineS(Pc.y, sC, hc), histLineS(mp.z, 1.0, hc));
+    float lineSame = min(uHistLines.x, 1.0) * max(histLineS(T.y, sT, ht), histLineS(mp.w, 1.0, ht)) * (1.0 - lineR);
     float px = tone ? P.x : R.x;
     float sc = histStripe(px < 0.5 ? a : px < 1.5 ? b : px < 2.5 ? c : d) - 1.0;
     float band = histBand(tc, tone ? max(sc, 0.0) : floor(max(sc, 0.0) / 10.0));

@@ -116,17 +116,16 @@ once, before the run:
         // the rivers are ignored here
     leftovers: each unheld cell to the nearest barony within BARONY_MAX_DAYS of its land by plain travel time
         (no crest tolls), so the strip between a river and a ridge is held too
-    borders onto the rivers: the line every river the map draws runs on (from LOOK.riverQ, 8 m³/s, meanders in;
-        river-cut.js) lies between cells. The land within SNAP_DAYS (1.5) of a border between two baronies is opened,
-        and each barony grows back into it from the rest of its land and its seat, over a river only at a toll
-        (4 × SNAP_DAYS), so a border with a river within SNAP_DAYS lands on it, each bank another barony's; no barony
-        takes more than (GROW − 1) of its people (GROW 2) from its neighbours; a river deep in a barony stays in it
-    no crossings: where a border still crosses a river head on (both banks change barony at one point), on one bank
-        the barony across takes the bank's cells at the crossing, or the land within STAGGER_DAYS (1) of it, the way
-        that leaves the fewest crossings around it and then keeps the people most even; so along a river only one bank
-        changes barony at a time, and the border runs on the river before it leaves it
-    balance: a cell on a dry border goes from a barony above its plain-cut people to one below, where that narrows the
-        gap, keeps its barony in one piece and makes no crossing (BALANCE_PASSES 8)
+    borders onto the rivers: every cell the river line the map draws runs through (from LOOK.riverQ, 8 m³/s,
+        meanders in) is sliced by that line into its pieces, its semi-cells (semi-cells.js); the river is a wall
+        between pieces. The land within SNAP_DAYS (1.5) of a border between two baronies is opened, and each barony
+        grows back into it, piece by piece, from the rest of its land and its seat, never over a river; so a border
+        with a river within SNAP_DAYS lands on the river's line, each bank another barony's. In a first pass no barony
+        takes more than (GROW − 1) of its people (GROW 1.5) from its neighbours; then what is left goes to the nearest
+        barony on its own bank, up to (GROW2 − 1) (GROW2 2); a river deep in a barony stays in it
+    no crossings: where both banks of a river are one barony and both meet a second barony at that point (a border
+        running straight over the river), the second takes the one bank's piece, again until none is left; so along
+        a river only one bank changes barony at a time, and the river is the border between
         (owner, 2026-11-30: "ignore the river first when making the baronies then extend or reduce the baronies when
         adjusting for the rivers ... make sure that the baronies dont grow out of proportions")
     seats: a seat beside a river with a flood season (Regime.FLOOD) moves to its barony's richest cell beside none,

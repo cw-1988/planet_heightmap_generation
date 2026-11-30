@@ -1,6 +1,8 @@
 // The history on a worker thread (playback.md: the sim runs ahead of the playhead). In: { B, pack, seed } (the baronies
-// cut on the page, baronies.js, and the loaded pack), or { L, pack, seed } (the land, land.js: the baronies cut here, and
-// sent back first as { type: 'baronies', n, owner, lat, lon, graph: { off, to, days } }, what the page draws them with). Out, once a year of sim: { type: 'year', from, m, people, dead, tally (tally.js), offsets, frames,
+// cut on the page, baronies.js, and the loaded pack), or { L, pack, seed } (the land, land.js, with L.riverXY the drawn
+// rivers' segments: the cells sliced by them here, semi-cells.js, the baronies cut, and sent back first as { type:
+// 'baronies', n, owner, lat, lon, graph: { off, to, days }, grid, gridRows }, what the page draws them with: grid the
+// shader's, semi-cells.js semiTexture). Out, once a year of sim: { type: 'year', from, m, people, dead, tally (tally.js), offsets, frames,
 // chronicle, cultures, keys }: months [from, m) of the film (offsets into frames, one per month), the chronicle's new records
 // (5 ints each, chronicle.js), the new peoples (3 ints each, state.js CULTURE_ROW) and any new keyframes, as maps only
 // ({ m, Rn, R: { liege }, bar: { holder, cult, mood, pop } }, what
@@ -11,6 +13,7 @@
 
 import { beginHistory, stateHash } from './run.js';
 import { cutBaronies } from './baronies.js';
+import { semiCells, semiTexture } from './semi-cells.js';
 import { makeTally, tallyNew } from './tally.js';
 
 const slim = k => (k.bar.people ? { m: k.m, Rn: k.Rn, R: { liege: k.R.liege, seat: k.R.seat }, bar: { holder: k.bar.holder, cult: k.bar.cult, mood: k.bar.mood, pop: k.bar.pop } } : k);
@@ -29,8 +32,10 @@ self.onmessage = ({ data }) => {
 
 async function go({ B, L, pack, seed }) {
     if (!B) {
+        L.semi = semiCells(L.riverXY ?? new Float32Array(0), L.w, L.h);
         B = cutBaronies(L, pack.knobs);
-        self.postMessage({ type: 'baronies', n: B.n, owner: B.owner, lat: B.lat, lon: B.lon, graph: { off: B.graph.off, to: B.graph.to, days: B.graph.days } });
+        const T = semiTexture(L.semi, B.nodeOwner);
+        self.postMessage({ type: 'baronies', n: B.n, owner: B.owner, lat: B.lat, lon: B.lon, graph: { off: B.graph.off, to: B.graph.to, days: B.graph.days }, grid: T.data, gridRows: T.rows }, [T.data.buffer]);
     }
     let fromM = 0, fromC = 0, fromK = 0, fromP = 0;
     const tally = makeTally();

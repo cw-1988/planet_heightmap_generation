@@ -11,6 +11,25 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-30
 
+### Barony borders on the rivers' exact lines: the cells sliced by the rivers
+
+**What changed.** The cells a drawn river runs through are sliced by its line (meanders in) into their pieces, their
+semi-cells (`semi-cells.js`), and the barony cut works on the pieces: the baronies are cut plain, then the land within
+`SNAP_DAYS` (1.5) of a border grows back piece by piece from each barony's land, the river a wall, first capped at
+`GROW` 1.5, then what is left from the nearest barony on its own bank capped at `GROW2` 2. Where both banks are one
+barony and both meet a second at that point, the second takes the one bank's piece. The shader colours each piece by
+its own barony, so a border on a river lies exactly on the drawn line. This replaces the quad cut (`river-cut.js`), the
+stagger repair and the balance pass.
+
+**What we saw.** The owner: colours crossing rivers, meanders ignored; "use the cell approach, slice it with the river
+lines". On seed 2, of 107,257 piece pairs across a river (both held), 86,710 have a barony on each bank (the river is
+the border) and 308 are a border straight over the river; seed 7 similar. With the second pass uncapped, 88,506 and
+174, but the largest barony held 4.4 times the mean people (plain cut 2.6; capped at 2: 3.8). People cv 0.35 plain →
+0.48.
+
+**What it tells us.** The river only becomes a border where the land beside it is free to move: a cap on how much a
+barony may gain is what keeps most borders on rivers without letting one barony swallow a valley.
+
 ### No barony colour crosses a drawn river
 
 **What changed.** After the snap, a border that still crosses a river head on (the river inside one barony above the

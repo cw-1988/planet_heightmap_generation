@@ -607,7 +607,7 @@ void main() {
 
     // ── (fork addition) Generate's History overlay, drawn by the shader over the picture (HISTORY_GLSL; v2/js/history/history-layer.js) ──
     /** The barony + 1 under each texel of a W × H grid (RGBA bytes, RGB the number, the first row the south; A and the
-     *  rows past H the drawn rivers' pieces, history-layer.js), `rows` rows in all, or null. */
+     *  rows past H the cells the drawn rivers slice, semi-cells.js semiTexture), `rows` rows in all, or null. */
     setHistoryGrid(data, W, H, rows = H) {
         const U = this.patch;
         U.uHistId.value?.dispose();

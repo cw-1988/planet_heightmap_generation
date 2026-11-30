@@ -15,7 +15,6 @@
 import { loadPack, withOverrides } from './pack.js';
 import { MODULES, ABOUT, KNOBS } from './registry.js';
 import { landOf } from './land.js';
-import { riverCut } from './river-cut.js';
 import { drawnRiverLine } from '../evolution/river-draw.js';
 import { List, CHRONICLE } from './state.js';
 import { mapOf, playTo, topsOn, CULT, MOOD, unpackMood, NO_GAP } from './film.js';
@@ -97,7 +96,7 @@ const cloneMap = M => ({ holder: M.holder.slice(), liege: M.liege.slice(), cult:
 async function start(fin, seed, riverQ) {
     stop();
     const r = run = {
-        fin, seed, riverQ, cut: null, gridRows: 0, worker: null, B: null, w: 0, h: 0, film: { off: new List(1 << 14), data: new List(1 << 16) }, chron: new List(1 << 14),
+        fin, seed, riverQ, gridRows: 0, worker: null, B: null, w: 0, h: 0, film: { off: new List(1 << 14), data: new List(1 << 16) }, chron: new List(1 << 14),
         people: [], headM: 0, headMap: null, checks: [], done: false, months: 1, start: 0, began: 0, status: 'Reading the land…',
         playhead: 0, playing: true, shown: null, tops: null, colour: new Int8Array(0), sizes: null, grid: null, fill: null, hold: null,
         charge: new Int8Array(0), pattern: new Int8Array(0), lands: null, stripe: null,
@@ -112,10 +111,9 @@ async function start(fin, seed, riverQ) {
     if (run !== r) return;
     let L;
     try { L = landOf(fin); } catch (e) { r.status = `The land could not be read (${e.message})`; return; }
-    // (the rivers the map draws, at its threshold and with their meanders, as lines between the grid's cells: the cut moves the barony borders near them onto them
-    // and the shader colours each side of them from its own side, river-cut.js)
-    r.cut = riverCut(fin.rivers ? drawnRiverLine(fin, riverQ) : new Float32Array(0), L.w, L.h);
-    L.blocked = r.cut.blocked; L.riverQ = riverQ;
+    // (the rivers the map draws, at its threshold and with their meanders: the worker slices the grid's cells by them,
+    // semi-cells.js, the cut moves the barony borders near them onto them, and the shader colours each piece by its own)
+    L.riverXY = fin.rivers ? drawnRiverLine(fin, riverQ) : new Float32Array(0); L.riverQ = riverQ;
     r.cultureOn = pack.modules.culture > 0;
     r.names = makeNames(seed, pack.knobs.SOUND_DRIFT ?? 3, r.cultureOn ? r.cults : null,
         b => (r.firstCult ? r.firstCult[b] : -1), x => (x < r.home.n ? r.home.a[x] : -1), x => (x < r.nth.n ? r.nth.a[x] : 0));
@@ -133,16 +131,9 @@ async function start(fin, seed, riverQ) {
                 r.nw.onerror = () => { r.namesBusy = false; };
                 r.nw.postMessage({ type: 'grid', owner: d.owner, w: r.w, h: r.h });
             }
-            // (the barony + 1 under each texel, the first row the south, as the shader reads it, A how many pieces of
-            // the drawn rivers cross the quad from that texel north-east; then as many rows of each quad's first piece;
-            // then the pieces, a texel each: history-glsl.js, river-cut.js)
-            const { w, h } = r, own = d.owner, C = r.cut, gr = r.gridRows = 2 * h + Math.ceil(C.n / w), grid = r.grid = new Uint8Array(4 * w * gr);
-            for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-                const b = own[y * w + x] + 1, q = (h - 1 - y) * w + x, k = 4 * q, f = C.first[q], k2 = 4 * (w * h + q);
-                grid[k] = b & 255; grid[k + 1] = (b >> 8) & 255; grid[k + 2] = b >> 16; grid[k + 3] = C.count[q];
-                grid[k2] = f & 255; grid[k2 + 1] = (f >> 8) & 255; grid[k2 + 2] = f >> 16;
-            }
-            grid.set(C.pieces, 4 * 2 * w * h);
+            // (the shader's grid, made on the worker: each cell's barony, and the pieces of the cells the rivers slice,
+            // semi-cells.js semiTexture)
+            r.grid = d.grid; r.gridRows = d.gridRows;
             const rows = Math.max(1, Math.ceil(d.n / SW));
             r.fill = new Uint8Array(4 * SW * rows); r.hold = new Uint8Array(4 * SW * rows);
         } else if (d.type === 'year') onYear(r, d);
