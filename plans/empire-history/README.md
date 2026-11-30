@@ -105,9 +105,9 @@ them exist. Details and Earth examples: [economy/trade.md](economy/trade.md).
 wild plants, animals or foragers, and gives no one a head start.
 
 1. **One seeding at the start.** Peoples are scattered across the land that can feed people, each at least a set
-   travel time from the next, so seas, mountains and deserts fall between them. Each switches on one barony with the
+   distance from the next (`PEOPLE_GAP_KM`, as the crow flies). Each switches on one barony with the
    same number of people, a handful of villages and a founder's flavour from its biome. These are the "random
-   locations" empires grow from. They are few, ~12–20 about 100 travel days apart, about Earth's hearth count, and
+   locations" empires grow from. They are few, ~11–14 about 4,000 km apart, about Earth's hearth count, and
    with the culture module each branches into a family of related peoples (decided 2026-11-30). Seeding is a core
    part with its own page and knobs ([seeding](realms/seeding.md)).
 2. **Everyone farms from the start**, at the first farming techniques' potential (herding on pasture). There are no

@@ -11,6 +11,21 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-30
 
+### Seeding: the founders' gap is a distance as the crow flies
+
+**What changed.** `PEOPLE_GAP_DAYS` (100 travel days) becomes `PEOPLE_GAP_KM`, 4,000 km as the crow flies between
+seats (range 2,500–6,000). The scatter closes every candidate within it; no search along the travel graph any more.
+
+**What we saw.** Counts, not history runs. At 100 days seed 2's world got 64–67 founders, ~3× the ~12–20 estimated: a
+day of land travel on the graph covers ~15 km, not 25. Measured in km along the graph it barely improved: 2,500 km gave
+37–48 founders on seeds 2, 5, 11 and 23, and even 6,500 km left 14–29, 5–10 on a continent, since paths wind and every
+arm of a continent is far from the rest by the graph. As the crow flies, 4,000 km gives 11–14 founders on each of the
+four worlds (history seeds 0–2), two to five a continent of 15–33 million km².
+
+**What it tells us.** Earth's farming hearths are spaced by distance on the map, not by how hard the ground between
+them was to cross: the Yellow River ~6,500 km from the Fertile Crescent, Mesoamerica ~4,000 km from the Andes. They
+arose independently, so no path joined them; the seas between them are the ice-age landmasses' job.
+
 ### Seeding: a cradle for each continent the peopling pass misses
 
 **What changed.** An ice-age landmass of `PEOPLING_CRADLE_KM2` (1 million km² of baronies' land, range 0.5–3 million;

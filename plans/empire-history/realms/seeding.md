@@ -13,7 +13,7 @@ the peopling pass decided and built 2026-11-30; numbers to tune.** Moved out of 
 | Piece | Status | Missing |
 |---|---|---|
 | One seeding, everyone equal | **Decided 2026-11-28** (below) | — |
-| Few founders that branch | **Built 2026-11-30:** `PEOPLE_GAP_DAYS` 100, about Earth's hearth count (below) | The count: ~65 on seed 2's world, ~3× the estimate ([open](#open-a-travel-day-is-shorter-than-the-estimate)) |
+| Few founders that branch | **Built 2026-11-30:** `PEOPLE_GAP_KM` 4,000 km as the crow flies, about Earth's hearth count (below) | — (counted on four worlds: 11–14 founders, 2–5 a continent) |
 | The peopling pass | **Built 2026-11-30:** only land ice-age foragers reached is seeded: the cradle's landmass and every continent-sized one, each from a cradle of its own (below) | — |
 | Where it lives | **Decided 2026-11-30:** a core part with its own doc and knob block, not a module (below) | The pack row (the pack's cadences have no "once" yet) |
 
@@ -27,10 +27,9 @@ forager counts and the hearth roll in the core; both live on in the foragers mod
 ```
 at month 0, once:
     candidates = baronies whose land can feed START_PEOPLE with the first techniques
-    scatter    = each next seed a random candidate, weighted by its potential, at least PEOPLE_GAP_DAYS of travel
-                 from every seed already placed, until no candidate is left    // a minimum-distance scatter, like the
-                                                                               // barony seeds; travel time keeps seas,
-                                                                               // mountains and deserts between them
+    scatter    = each next seed a random candidate, weighted by its potential, at least PEOPLE_GAP_KM as the
+                 crow flies from every seed already placed, until no candidate is left    // a minimum-distance
+                                                                               // scatter, like the barony seeds
     reached    = only candidates on the cradle's ice-age landmass, or on one of PEOPLING_CRADLE_KM2 or more, stay
                  (the peopling pass, below)
     each seed  = one barony switched on: START_PEOPLE people in a handful of villages, a founder's flavour,
@@ -66,17 +65,17 @@ The core seeds every founder as a farmer, so every founder is a hearth. At ~40 t
 unrelated founders, several times Earth's hearth count (Europe alone 6–8, where Earth had essentially one farmer
 lineage, from Anatolia). The map filled with unrelated peoples before any could branch.
 
-- [ ] **Fewer founders, about Earth's hearth count.** `PEOPLE_GAP_DAYS` ~100 travel days (~2,500 km by land), roughly
-  12–20 founders on an Earth-sized world (scaled from the old estimate, not measured): one to three per continent, plus
-  the isolated landmasses.
+- [x] **Fewer founders, about Earth's hearth count.** `PEOPLE_GAP_KM` 4,000 km as the crow flies: 11–14 founders on
+  a world of four continents, two to five each (counted on four worlds;
+  [the gap is a distance](#the-gap-is-a-distance-not-a-travel-time-decided-2026-11-30)).
 - [ ] **The variety comes from branching.** With the culture module on, a founder's people drift and split into
   daughters after ~1,000–2,000 years cut off from each other (`SPLIT_DIST`, [cultures](../cultures/README.md#ethnogenesis-when-a-version-becomes-a-people)),
   and the [kin patterns](../cultures/README.md#kin-patterns) make daughters look related. By 3300 BCE each founder is a
   family of a few peoples, and by 1000 CE a few dozen, as Latin became the Romance languages and Proto-Bantu became
   Bantu. Families stay recognisable for ~6,000–10,000 years, so they still read as families at the end of the run.
-- [ ] **The fronts meet late enough.** At `FRONT_KM_PER_YEAR` ~1, neighbouring founders ~2,500 km apart meet after
-  ~1,200 years; farming took ~3,000 years to cross Europe from the Aegean to Britain.
-- [ ] Cost: with the culture module off there are no splits, so the world keeps ~12–20 peoples for the whole run
+- [ ] **The fronts meet late enough.** At `FRONT_KM_PER_YEAR` ~1, neighbouring founders ~4,000 km apart meet after
+  ~2,000 years; farming took ~3,000 years to cross Europe from the Aegean to Britain.
+- [ ] Cost: with the culture module off there are no splits, so the world keeps ~11–14 peoples for the whole run
   (realms still rise and fall within them).
 - [ ] Cost: in the core the land between founders is empty, not forager country, so the first act shows a few peoples
   spreading into empty land. The foragers module fills it.
@@ -123,13 +122,28 @@ at month 0 (seed-peoples.js):
   joined to Africa at the ice-age coasts.
 - [ ] Cost: on a far continent the "cause" is an unrecorded crossing, not a traced one.
 
-### Open: a travel day is shorter than the estimate
+### The gap is a distance, not a travel time (decided 2026-11-30)
 
-The founder count came out ~3× the estimate: ~65 on seed 2's world (history seeds 0–3: 64–67, 10–20 a continent), where
-~12–20 were expected. The estimate took a travel day as 25 km; on the travel graph a day of land travel covers ~15 km on
-average (median 20 km, a tenth of the edges under 8 km), slowed by grades, rough ground and river crossings, and paths
-wind. So 100 days is ~1,400 km, not 2,500. Raising `PEOPLE_GAP_DAYS` toward 150 or more, or measuring the gap in km
-instead of days, is the owner's call (2026-11-30, a count, not a history run).
+The first gap, 100 travel days, gave ~3× the estimate: ~65 founders on seed 2's world (history seeds 0–3: 64–67, 10–20
+a continent). On the travel graph a day of land travel covers ~15 km on average (median 20 km, a tenth of the edges
+under 8 km), not the 25 km the estimate took, slowed by grades, rough ground and river crossings. A gap in km along the
+graph did no better: even at 6,500 km a continent kept 5–10 founders, since paths wind and every long arm or peninsula
+is far from the rest by the graph. So the gap is now `PEOPLE_GAP_KM`, **as the crow flies** between seats: Earth's
+hearths sit a few thousand km apart on the map (the Yellow River ~6,500 km from the Fertile Crescent, Mesoamerica
+~4,000 km from the Andes, the Sahel ~2,500 km from Ethiopia), whatever lay between them. The ice-age landmasses already
+keep the seas between founders; within a landmass the straight distance is the one that matters.
+
+Counted on four worlds (seeds 2, 5, 11 and 23 at 160,000 cells, each four continents of 15–33 million km² of baronies'
+land; history seeds 0–2), 2026-11-30, a count, not a history run:
+
+| `PEOPLE_GAP_KM` | Founders a world | A continent |
+|---|---|---|
+| 3,000 | 16–23 | 3–7 |
+| **4,000** | **11–14** | **2–5** |
+| 5,000 | 6–11 | 1–4 |
+
+At 4,000 km the ~94–98 million km² of seeded land holds 11–14 founders, about Earth's ~7–10 hearths on ~135 million
+km² of ice-age land plus the cradles' share.
 
 ## Where it lives: a core part, not a module
 
@@ -165,7 +179,7 @@ are already `module` rows marked "core:", so it gets one: `module seeding once c
 
 | Knob | First value | Range | Why |
 |---|---|---|---|
-| `PEOPLE_GAP_DAYS` | 100 days of travel (~2,500 km by land at 25 km a day) | 40–150 days: from Earth's hearth count and how long the first act lasts | ~12–20 founders on an Earth-sized world, about Earth's ~7–10 hearths plus the isolated landmasses; the fronts meet after ~1,200 years. ~40 gives ~60–80 unrelated peoples (the old value); ~150 leaves most continents to one founder |
+| `PEOPLE_GAP_KM` | 4,000 km as the crow flies, seat to seat | 2,500–6,000 km: Earth's hearths, from the Sahel–Ethiopia ~2,500 km to the Fertile Crescent–Yellow River ~6,500 km | 11–14 founders on a world of four continents, two to five each, about Earth's ~7–10 hearths; the fronts meet after ~2,000 years. 3,000 gives 16–23; 5,000 gives 6–11, some continents one founder |
 | `START_PEOPLE` | 500, as ~5 villages of ~100 | 150–1,500: one Dunbar-sized village up to a few dialect tribes | The classic size of a dialect tribe (Birdsell), about the smallest group that stays viable over centuries; it matches "a handful of villages". After a few centuries of growth it barely matters |
 | `PEOPLING_SEA_DROP` | 120 m | 60–130 m: from a milder glacial to the Last Glacial Maximum's low stand | Opens the shelves: Earth's land bridges (Beringia, Sunda, Sahul, Doggerland) |
 | `PEOPLING_HOP_KM` | 100 km | 60–150 km: from the raft's 60 km leg to the longest Palaeolithic crossings argued for | Sahul's ~90 km gap is crossed; Madagascar's ~400 km and remote Oceania aren't |
@@ -175,4 +189,3 @@ These are starting points for the [tuner](../engine/scorecard.md#the-tuner-core)
 
 ## Needs clarifying
 
-- The founder count is ~3× the estimate ([open](#open-a-travel-day-is-shorter-than-the-estimate)).

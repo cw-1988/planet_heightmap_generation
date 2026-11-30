@@ -307,8 +307,8 @@ several colours; one realm over many peoples, as one colour with several pattern
   never the per-barony versions. Each barony's culture drifts on its axes; those local versions are the dialects and
   customs, read in the readout, not drawn. A pattern changes only where the named culture does: at a split
   ([ethnogenesis](#ethnogenesis-when-a-version-becomes-a-people)), an assimilation, or a new people founded.
-- **How many.** Seeded peoples start about 100 travel days apart (`PEOPLE_GAP_DAYS`, 40–150; decided 2026-11-30),
-  one to three founders per continent, about Earth's hearth count ([seeding](../realms/seeding.md#few-founders-that-branch)).
+- **How many.** Seeded peoples start about 4,000 km apart as the crow flies (`PEOPLE_GAP_KM`, 2,500–6,000; decided
+  2026-11-30), two to five founders per continent, about Earth's hearth count ([seeding](../realms/seeding.md#few-founders-that-branch)).
   Over one to two thousand years of drift (`SPLIT_DIST`) they split into families of language-sized peoples: Europe
   about 1000 CE held a few dozen, each a few hundred km across, which the 40 km pattern cells read well at.
 

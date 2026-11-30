@@ -14,7 +14,7 @@ it for famine (need against yield), lawlessness (need, loose men), elite numbers
 |---|---|---|
 | Seats of higher titles | **Proposed:** a scored seat in the lord's own barony (below) | Weights |
 | Barony size | **Decided:** sized by people within a min and max in travel days, borders by the States regions' grow (above) | `BARONY_PEOPLE`, the min and max, `SETTLE_PEOPLE` |
-| How peoples appear | **Decided (core), its own page:** [seeding](seeding.md), every people seeded at once at the start, all equal, ~100 travel days apart | — |
+| How peoples appear | **Decided (core), its own page:** [seeding](seeding.md), every people seeded at once at the start, all equal, ~4,000 km apart | — |
 | People by way of life | **Decided, foragers module:** each barony counts foragers, farmers and herders; rich foragers switch on; foragers push back (below) | `wild_cap`'s source, `SEDENTARY_DENSITY`, `FORAGER_FRICTION`, `ADOPT_YEARS` |
 | Places inside baronies | **Decided:** the barony is the umbrella; villages a count per barony with a settlement pattern, towns and up real places (below) | The pattern's weights |
 | Growth towards a cap | **Decided:** one top rate per way of life; eras act through caps and deaths (below) | The rates' sources |
@@ -169,8 +169,8 @@ once, before the run:
 ### How peoples appear: one seeding at the start (core)
 
 Moved to its own page, [seeding](seeding.md) (2026-11-30): every people seeded at once at month 0, all equal, each
-farming from the start, ~12–20 founders about 100 travel days apart that branch into families of peoples. Seeding is a
-core part with its own knobs (`PEOPLE_GAP_DAYS`, `START_PEOPLE`, `PEOPLING_SEA_DROP`, `PEOPLING_HOP_KM`); the foragers module below is
+farming from the start, ~11–14 founders about 4,000 km apart that branch into families of peoples. Seeding is a
+core part with its own knobs (`PEOPLE_GAP_KM`, `START_PEOPLE`, `PEOPLING_SEA_DROP`, `PEOPLING_HOP_KM`, `PEOPLING_CRADLE_KM2`); the foragers module below is
 what can replace it.
 
 ### People by way of life: foragers, farmers, herders
