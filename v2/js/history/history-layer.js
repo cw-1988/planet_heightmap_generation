@@ -650,9 +650,10 @@ function mountCard() {
                 watch: who holds the land, who breaks away, who falls. Each colour over the map is one free realm with its vassals.</p>
             <button type="button" class="og-btn og-btn--primary" data-h="show">Show the history</button>
         </div>
-        <p class="history-card__wait" data-h="wait" hidden>Comes once the planet is finished.</p>
         <div data-h="body">
         <p class="states-card__sub" data-h="status"></p>
+        <p class="history-card__wait" data-h="wait" hidden>Waiting for the world to finish.</p>
+        <div data-h="live">
         <div class="history-card__ctl history-card__sim">
             <div class="og-seg history-card__transport" role="group" aria-label="The simulation">
                 <button type="button" class="og-seg__opt" data-h="run" aria-label="Run again" title="Run again">${ICON.rerun}</button>
@@ -673,6 +674,7 @@ function mountCard() {
             </div>
         </div>
         <label class="history-card__ctl history-card__speed">Speed <select data-h="speed" aria-label="Playback speed">${SPEEDS.map(([y, t]) => `<option value="${y}"${y === speed ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+        </div>
         <details class="history-card__mods-box"><summary>Info</summary>
             <div data-h="census"></div></details>
         <details class="history-card__mods-box"><summary>Chronicle</summary>
@@ -834,7 +836,13 @@ export function syncHistory(fin, seed, now, g, riverQ = Infinity) {
     if (run && (run.fin !== fin || run.riverQ !== riverQ)) stop();
     const on = historyOverlay.on && !!fin, inPanel = card.classList.contains('history-card--panel');
     if (!inPanel) card.hidden = !on;
-    else { ui.off.hidden = historyOverlay.on; ui.wait.hidden = !historyOverlay.on || !!fin; ui.body.hidden = !on; }
+    // (while the planet is being finished the card stays whole: only the simulation and the playback wait, behind one
+    // line, and what an earlier planet's history left in it is cleared; owner, 2026-11-30)
+    else {
+        ui.off.hidden = historyOverlay.on; ui.body.hidden = !historyOverlay.on;
+        ui.wait.hidden = !!fin; ui.live.hidden = !fin;
+        if (!fin) { ui.status.hidden = true; setHTML(ui.census, ''); setHTML(ui.chron, ''); setHTML(ui.tally, ''); }
+    }
     const dt = lastT ? Math.min(0.1, (now - lastT) / 1000) : 0; lastT = now;
     globe.setHistoryShown(on && !!run?.sent, INK && INK.map(v => v / 255));
     if (INK && !ui.colR.dataset.set) { for (const { k } of LINE_KINDS) { ui['col' + k].dataset.set = '1'; ui['col' + k].value = hexOf(stripeLook.lines[k].rgb?.map(v => v * 255) ?? INK); } sendStripes(); }
