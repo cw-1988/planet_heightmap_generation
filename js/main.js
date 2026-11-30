@@ -369,7 +369,7 @@ function tick(now) {
     const stKey = statesOverlayKey(shownFin(), view.layer);
     if (stKey !== statesTintKey) { const was = statesTintKey; statesTintKey = stKey; if (was !== undefined) viewChanged('view'); }
     // (the History overlay: its run, card and playhead; the realms sent to the globe's shader as the month shown moves)
-    syncHistory(shownFin(), world?.seed ?? 0, now, pv.globe);
+    syncHistory(shownFin(), world?.seed ?? 0, now, pv.globe, view.riverQ);
     piecesShown.sync(world, pending, hoveredPiece, tools.choosing ? tools.area : null);   // (the plate edits' tint: the shader's too)
     pv.render(now);
     regionHover();

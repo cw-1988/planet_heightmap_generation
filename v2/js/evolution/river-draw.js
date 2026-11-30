@@ -60,6 +60,20 @@ export function riverPaths(fin, q0) {
  * from that one, and how far along its line it starts (where its dashes stand). Cached per moment and q0.
  */
 function riverSegments(fin, q0) { return drain(riverSegmentsSteps(fin, q0)); }
+/** The rivers the map draws at q0, as the closest zoom draws them, each segment bent by its meanders (bendSegment, the waves a picture of
+ *  LINE_KM pixels holds: a meander's swing is up to MEANDER_PAD_KM, a fifth of a history cell, so the straight segments
+ *  put the border off the line the owner sees up close; the waves finer than that swing under 0.1 km), as segments
+ *  (x0, y0, x1, y1 each, on a texture 2048 px wide, y from the north). The history's barony cut runs on these. */
+const LINE_KM = 0.4;
+export function drawnRiverLine(fin, q0) {
+    const S = riverSegments(fin, q0), fade = fadeFor(LINE_KM), out = [];
+    let px = 0, py = 0;
+    for (let i = 0; i < S.count; i++) {
+        let first = true;
+        bendSegment(S.g, LINE * i, 0, 1, LINE_KM, fade, (x, y) => { if (!first) out.push(px, py, x, y); first = false; px = x; py = y; }, true);
+    }
+    return Float32Array.from(out);
+}
 /** riverSegments a river at a time (core/steps.js), the making shared with whoever asks meanwhile. */
 function* riverSegmentsSteps(fin, q0) {
     const m = (fin.segments ??= new Map());

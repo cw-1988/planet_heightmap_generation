@@ -9,6 +9,29 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ---
 
+## 2026-11-30
+
+### Barony borders snapped onto the rivers, after a plain cut
+
+**What changed.** The rivers are no longer walls while the baronies grow. The baronies are cut as if there were no
+rivers; then every border moves onto a drawn river near it. The land within `SNAP_DAYS` (1.5 days) of a border
+between two baronies is opened, and each barony grows back into it from the rest of its land and its seat, over a
+river only at a toll, so a border with a river nearby lands on the river, each bank another barony's. No barony takes
+more than `GROW` − 1 (0.3) of its people from its neighbours. The line is the one the map draws at its closest zoom,
+meanders in (river-draw.js `drawnRiverLine`, cut into the grid's quads by river-cut.js), and the map's shader colours
+each bank from the cells on its own side of that line, looking into the next quad when none of a quad's corners is
+on its side.
+
+**What we saw.** The owner: with every drawn river a wall, "the baronies are completely cut up". Seed 2, people per
+barony: the plain cut has cv 0.35, 21 baronies under a quarter of `BARONY_PEOPLE` and 12 over twice it, and 19.7 % of
+the border links between baronies lie on a river. Snapped: 24.6 % on a river, cv 0.39, 420 under, 139 over. Without
+the cap (and a band of 0.75 days) 32.4 % lie on a river, but the sizes spread (cv 0.50, 680 under, 1,914 over).
+
+**What it tells us.** At 8 m³/s the drawn rivers run about one cell (20 km) apart and a barony is 3–5 cells across,
+so most rivers rise and run inside a barony, and no cut can make every river a border without cutting baronies into
+strips. Rivers make borders where a border was going to be anyway; the rest of a border runs along the ridges between
+streams and crosses small ones.
+
 ## 2026-11-29
 
 ### Villages off the banks of rivers that flood

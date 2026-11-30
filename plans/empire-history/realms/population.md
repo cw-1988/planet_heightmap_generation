@@ -113,13 +113,16 @@ once, before the run:
     seeds: the best farm and herd land first, each next seed the richest cell at least a barony's reach from the others
     grow baronies from seeds by travel time until Σ capacity >= BARONY_PEOPLE
         // the States regions' grow (states-view.js regionsOf): crests carry a toll, so borders run along them;
-        // every river the map draws (from LOOK.riverQ, 8 m³/s: every traced river) is a wall no barony grows over, so each bank is another barony's,
-        // and each river cell joins the side that borders it most (owner, 2026-11-29)
+        // the rivers are ignored here
     leftovers: each unheld cell to the nearest barony within BARONY_MAX_DAYS of its land by plain travel time
-        (no crest tolls, never over a river), so the strip between a river and a ridge is held too;
-        what no barony on its own side reaches goes over the river to the nearest one across (stepping onto the
-        river is free; only there does a barony hold both banks); no river cell is left bare beside held land
-        (owner, 2026-11-29: the land along the rivers fully used)
+        (no crest tolls), so the strip between a river and a ridge is held too
+    borders onto the rivers: the line every river the map draws runs on (from LOOK.riverQ, 8 m³/s, meanders in;
+        river-cut.js) lies between cells. The land within SNAP_DAYS (1.5) of a border between two baronies is opened,
+        and each barony grows back into it from the rest of its land and its seat, over a river only at a toll
+        (4 × SNAP_DAYS), so a border with a river within SNAP_DAYS lands on it, each bank another barony's; no barony
+        takes more than (GROW − 1) of its people (GROW 1.3) from its neighbours; a river deep in a barony stays in it
+        (owner, 2026-11-30: "ignore the river first when making the baronies then extend or reduce the baronies when
+        adjusting for the rivers ... make sure that the baronies dont grow out of proportions")
     seats: a seat beside a river with a flood season (Regime.FLOOD) moves to its barony's richest cell beside none,
         if it has one; the floodplain stays its land (owner, 2026-11-29: no villages by rivers known to flood)
     clamp: no barony narrower than BARONY_MIN_DAYS, none wider than BARONY_MAX_DAYS (one lord can only hold so far;

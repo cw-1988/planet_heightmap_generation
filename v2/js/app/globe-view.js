@@ -606,11 +606,12 @@ void main() {
     setPieceHover(id) { this.patch.uPieceHover.value = id < 0 ? -2 : id; this._dirty = true; }
 
     // ── (fork addition) Generate's History overlay, drawn by the shader over the picture (HISTORY_GLSL; v2/js/history/history-layer.js) ──
-    /** The barony + 1 under each texel of a W × H grid (RGBA bytes, RGB the number, the first row the south), or null. */
-    setHistoryGrid(data, W, H) {
+    /** The barony + 1 under each texel of a W × H grid (RGBA bytes, RGB the number, the first row the south; A and the
+     *  rows past H the drawn rivers' pieces, history-layer.js), `rows` rows in all, or null. */
+    setHistoryGrid(data, W, H, rows = H) {
         const U = this.patch;
         U.uHistId.value?.dispose();
-        U.uHistId.value = regionTexture(THREE, data, W, H);
+        U.uHistId.value = regionTexture(THREE, data, W, rows);
         if (data) U.uHistSize.value.setX(W).setY(H);
         else U.uHistOn.value = 0;
         this._dirty = true;
