@@ -214,7 +214,7 @@ float histLineW(float m, float h) { return 1.0 - clamp(m / max(fwidth(m), 1e-5) 
 float histLineS(float m, float s, float h) { return 1.0 - clamp(m / max(s, 1e-5) - h, 0.0, 1.0); }
 // (a line px wide: half each side of the border, the last pixel a ramp; thinner than 1 px, fainter)
 float histLinePx(float m, float px) { return min(px, 1.0) * histLineW(m, 0.5 * max(px, 1.0) - 1.0); }
-// (in a cut cell: where the neighbour `other` (at distance dist, in cells) differs from `id` in each layer's key — the
+// (in a cut cell: where the neighbour other (at distance dist, in cells) differs from id in each layer's key — the
 // fill, the holder, the people's pair, the fill's A — the nearest such distance so far)
 void histEdge(float id, float other, float dist, inout vec4 m) {
     if (other == id) return;
