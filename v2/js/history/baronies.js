@@ -1,10 +1,11 @@
 // The barony cut (population.md, "Baronies: sized by people"), once before the run and fixed for it: seeds on the best
 // land first, each grown by travel time until it holds BARONY_PEOPLE at castle-era potential, no narrower than
 // BARONY_MIN_DAYS and no wider than BARONY_MAX_DAYS, as if there were no rivers. Then the cells are sliced by the
-// rivers the map draws (L.semi: semi-cells.js, the drawn line, meanders in), and the land near each border is grown back
-// piece by piece, never over a river, within SNAP_DAYS of where it was and no barony gaining more than GROW − 1 of its
-// people, so where a river runs by a border the border is the river's line, each bank another barony's, and a river
-// deep in a barony stays in it. Crests carry the States regions' toll too (states-view.js regionLay: CREST_KM), so borders run along them. Land below WILD_DENSITY is wilderness: passable, never held. Then the travel graph between baronies, in
+// rivers the map draws (L.semi: semi-cells.js, the drawn line, meanders in), and the land near each border goes piece by
+// piece to the seat that reaches it first, a river's crossing a toll by its flow (at least RIVER_MIN_DAYS, RIVER_DAYS
+// a tenfold above RIVER_FORD_Q), within SNAP_DAYS of where it was and no barony gaining more than GROW − 1 of its
+// people, so a border near a river keeps to its line, land cut off by one goes to the nearer seat, and a river deep in a barony
+// stays in it. Crests carry the States regions' toll too (states-view.js regionLay: CREST_KM), so borders run along them. Land below WILD_DENSITY is wilderness: passable, never held. Then the travel graph between baronies, in
 // days: over land at CART_KM a day, and over open water up to SEA_HOP_KM at SEA_KM a day. Lakes block (crossing them
 // needs the Dugout canoe, a later phase). Everything is in km, days and people, so the cut is the same at every Detail.
 //
@@ -75,8 +76,9 @@ function riverside(L, c, K) {
 }
 
 /** No border straight over a river (cutBaronies 2b): where both banks of a piece pair are one barony and both meet a
- *  second barony right there, the second takes the one bank's piece, again until none is left. */
-function unCross(S, nodeOwner) {
+ *  second barony right there, the second takes the one bank's piece, again until none is left; never past `cap`
+ *  people (per barony; `pop` its people now, `people(k)` a piece's). */
+function unCross(S, nodeOwner, people, pop, cap) {
     const pa = [], pb = [];
     eachAcross(S, (a, b) => { pa.push(a); pb.push(b); });
     for (let round = 0, moved = 1; moved && round < 32; round++) {
@@ -84,12 +86,13 @@ function unCross(S, nodeOwner) {
         for (let i = 0; i < pa.length; i++) {
             const p = pa[i], q = pb[i], A = nodeOwner[p];
             if (A < 0 || nodeOwner[q] !== A) continue;
-            let onQ = -1;
-            eachLink(S, q, v => { const B = nodeOwner[v]; if (B >= 0 && B !== A) onQ = B; });
-            if (onQ < 0) continue;
-            let meet = false;
-            eachLink(S, p, v => { if (nodeOwner[v] === onQ) meet = true; });
-            if (meet) { nodeOwner[p] = onQ; moved++; }
+            const onQ = [];
+            eachLink(S, q, v => { const B = nodeOwner[v]; if (B >= 0 && B !== A) onQ.push(B); });
+            if (!onQ.length) continue;
+            let meet = -1;
+            const pp = people(p);
+            eachLink(S, p, v => { const B = nodeOwner[v]; if (meet < 0 && onQ.includes(B) && pop[B] + pp <= cap[B]) meet = B; });
+            if (meet >= 0) { nodeOwner[p] = meet; pop[A] -= pp; pop[meet] += pp; moved++; }
         }
     }
 }
@@ -158,21 +161,23 @@ export function cutBaronies(L, knobs) {
         }
         for (let c = 0; c < n; c++) if (owner[c] < 0 && holdable[c] && from[c] >= 0) owner[c] = from[c];
     }
-    // 2b. the borders onto the rivers: the baronies above are cut as if there were none; now each border near a drawn
-    // river moves onto its line. The cells are sliced by the rivers' lines into their pieces (L.semi, semi-cells.js), and
-    // the land within SNAP_DAYS of a border between two baronies is opened: each barony grows back into it, piece by
-    // piece, from the rest of its land (and its seat), never over a river, so where a river runs within SNAP_DAYS of the
-    // border the border lies on its line, each bank the barony on that side, and elsewhere it comes back where it was. No
-    // barony takes more than GROW − 1 of its people from its neighbours, so none grows out of proportion, and a river
-    // deep in a barony stays in it. Owner, 2026-11-30: "ignore the river first when making the baronies then extend or
-    // reduce the baronies when adjusting for the rivers ... make sure that the baronies dont grow out of proportions";
-    // "use the cell approach, slice it with the river lines"
+    // 2b. the borders onto the rivers: the baronies above are cut as if there were none; now the land near each border
+    // is regrown with the rivers in. The cells are sliced by the rivers' lines into their pieces (L.semi, semi-cells.js),
+    // and the land within SNAP_DAYS of a border between two baronies is opened: each piece goes to the barony whose seat
+    // reaches it first, a river's crossing a toll that grows with its flow, so a piece cut off by a river goes to the
+    // nearer seat unless the river is too big to be worth crossing, and no barony stretches thin along a bank far from
+    // its seat. No barony takes more than GROW − 1 of its people from its neighbours, so none grows out of proportion,
+    // and a river deep in a barony stays in it. Owner, 2026-11-30: "ignore the river first when making the baronies then
+    // extend or reduce the baronies when adjusting for the rivers ... make sure that the baronies dont grow out of
+    // proportions"; "use the cell approach, slice it with the river lines"; "depending on the rivers m³ flow it should
+    // go to the side who's center is closer, meaning that the river is a zone growth resistance"
     const nb = seats.length, S = L.semi, N = S ? S.nodes : n;
+    const SNAP_DAYS = 1.5, GROW = 1.5, GROW2 = 2, had = new Float64Array(nb);   // (had: each barony's people in the plain cut)
+    for (let c = 0; c < n; c++) if (owner[c] >= 0) had[owner[c]] += castle[c];
     const nodeOwner = S ? new Int32Array(N) : owner;
     const cellOf = k => (k < n ? k : S.extCell[k - n]), share = k => (S ? S.share[k] : 1);
     if (S) {
         for (let k = 0; k < N; k++) nodeOwner[k] = owner[cellOf(k)];
-        const SNAP_DAYS = 1.5, GROW = 1.5, GROW2 = 2;
         const dist = new Float64Array(n).fill(Infinity);
         H.clear();
         for (let c = 0; c < n; c++) {
@@ -193,45 +198,66 @@ export function cutBaronies(L, knobs) {
         }
         const isSeat = new Uint8Array(n), kmOf = new Float64Array(8);
         for (const c of seats) isSeat[c] = 1;
-        const had = new Float64Array(nb), got = new Float64Array(nb);
-        for (let c = 0; c < n; c++) if (owner[c] >= 0) had[owner[c]] += castle[c];
-        // (each piece's barony: the first to reach it, nearest by travel time; a piece no barony on its side reaches keeps
-        // the plain cut's)
-        const to = new Int32Array(N).fill(-1), eNode = [], eOwn = [];
+        const got = new Float64Array(nb);
+        // (a river is a toll, not a wall: crossing it costs RIVER_DAYS for each tenfold of its flow over RIVER_FORD_Q
+        // (log10(1 + q / RIVER_FORD_Q)), never less than RIVER_MIN_DAYS: the floor holds a border that runs near a
+        // river onto its line (a smaller toll left it weaving bank to bank), and a great river all but stops a barony. The crossings: each pair of pieces of a
+        // cut cell across its river, at the cell's flow)
+        const xOff = new Int32Array(N + 1), xa = [], xb = [], xd = [];
+        eachAcross(S, (a, b) => {
+            const d = Math.max(K.RIVER_MIN_DAYS, K.RIVER_DAYS * Math.log10(1 + L.flow[cellOf(a)] / K.RIVER_FORD_Q));
+            xa.push(a, b); xb.push(b, a); xd.push(d, d);
+        });
+        for (const a of xa) xOff[a + 1]++;
+        for (let k = 0; k < N; k++) xOff[k + 1] += xOff[k];
+        const xTo = new Int32Array(xa.length), xDays = new Float64Array(xa.length), fill = xOff.slice(0, N);
+        for (let i = 0; i < xa.length; i++) { const j = fill[xa[i]]++; xTo[j] = xb[i]; xDays[j] = xd[i]; }
+        // (each piece's barony: the one whose seat reaches it first, by travel time through its own land and the
+        // opened band, rivers at their toll; so a piece cut off by a river goes to the nearer seat, unless the river
+        // is too big to be worth crossing. The land outside the band stays its barony's, and only it passes there)
+        const open = k => { const c = cellOf(k); return dist[c] <= SNAP_DAYS && !(isSeat[c] && k === c); };
+        const to = new Int32Array(N).fill(-1), at = new Float64Array(N).fill(Infinity), eNode = [], eOwn = [];
         const push = (k, v, o) => { H.push(k, eNode.length); eNode.push(v); eOwn.push(o); };
-        H.clear();
-        for (let k = 0; k < N; k++) {
-            const c = cellOf(k);
-            if (owner[c] >= 0 && (dist[c] > SNAP_DAYS || (isSeat[c] && k === c))) { to[k] = owner[c]; push(0, k, to[k]); }
-        }
-        // (twice: first with the GROW cap; then what no barony took, from whichever barony on its own side is nearest,
-        // up to GROW2, so a capped barony's leftover piece goes to its own bank's neighbour, not to a barony across)
+        // (twice: first with the GROW cap; then what no barony took, from where each barony got to, up to GROW2)
         for (let pass = 0; pass < 2; pass++) {
-            if (pass) {
-                H.clear(); eNode.length = eOwn.length = 0;
-                for (let k = 0; k < N; k++) if (to[k] >= 0) push(0, k, to[k]);
+            H.clear(); eNode.length = eOwn.length = 0;
+            if (!pass) for (let b = 0; b < nb; b++) push(0, seats[b], b);
+            else for (let k = 0; k < N; k++) {
+                if (to[k] < 0 && !open(k) && nodeOwner[k] >= 0) { to[k] = nodeOwner[k]; at[k] = K.BARONY_MAX_DAYS; }
+                if (to[k] >= 0) push(at[k], k, to[k]);
             }
+            const exp = new Uint8Array(N);
             while (H.n) {
                 const k = H.k[0], e = H.pop(), u = eNode[e], o = eOwn[e];
-                if (to[u] >= 0 && (k > 0 || to[u] !== o)) continue;
-                if (k > 0) {
-                    const p = castle[cellOf(u)] * share(u);
-                    if (nodeOwner[u] !== o) { if (got[o] + p > ((pass ? GROW2 : GROW) - 1) * had[o]) continue; got[o] += p; }
-                    to[u] = o;
-                }
+                if (exp[u]) continue;
+                if (to[u] < 0) {
+                    if (nodeOwner[u] !== o) {
+                        if (!open(u)) continue;
+                        const p = castle[cellOf(u)] * share(u);
+                        if (got[o] + p > ((pass ? GROW2 : GROW) - 1) * had[o]) continue;
+                        got[o] += p;
+                    }
+                    to[u] = o; at[u] = k;
+                } else if (to[u] !== o) continue;
+                exp[u] = 1;
                 const c = cellOf(u);
                 around(L, c, (d, km, dir) => { kmOf[dir] = km; });
                 eachLink(S, u, (v, dir, d) => {
-                    if (to[v] >= 0 || owner[d] < 0 || !(dist[d] <= SNAP_DAYS)) return;
+                    if (to[v] >= 0 || owner[d] < 0) return;
                     push(k + step(c, d, kmOf[dir], false), v, o);
                 });
+                for (let j = xOff[u]; j < xOff[u + 1]; j++) if (to[xTo[j]] < 0) push(k + xDays[j], xTo[j], o);
             }
         }
         for (let k = 0; k < N; k++) if (to[k] >= 0) nodeOwner[k] = to[k];
         // (no border across a river: where both banks of a piece pair are one barony and both meet a second barony right
         // there, the border would run straight over the river; the second takes one bank's piece, again until none is
         // left, so along a river only one bank changes barony at a time, and the river is the border between)
-        unCross(S, nodeOwner);
+        {
+            const pop = new Float64Array(nb), cap = had.map(v => GROW2 * v), people = k => castle[cellOf(k)] * share(k);
+            for (let k = 0; k < N; k++) if (nodeOwner[k] >= 0) pop[nodeOwner[k]] += people(k);
+            unCross(S, nodeOwner, people, pop, cap);
+        }
         for (let c = 0; c < n; c++) owner[c] = nodeOwner[c];
     }
     // 2b'. no four baronies (or two, crosswise) meeting at one corner: borders meet three at a point, never four, so
@@ -280,7 +306,10 @@ export function cutBaronies(L, knobs) {
                 if (done) moved++;
             }
         }
-        if (S) { unCross(S, nodeOwner); for (let c = 0; c < n; c++) owner[c] = nodeOwner[c]; }
+        if (S) {
+            unCross(S, nodeOwner, people, pop, had.map(v => GROW2 * v));
+            for (let c = 0; c < n; c++) owner[c] = nodeOwner[c];
+        }
     }
     // 2c. the seats off the banks of rivers with a flood season (L.flood: Regime.FLOOD, the Nile's): the village stands
     // where the flood does not reach, so a seat beside such a river moves to its barony's richest cell beside none (if

@@ -11,6 +11,30 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-11-30
 
+### A river is a toll by its flow: the land beside it goes to the nearer seat
+
+**What changed.** The regrow after the river slice no longer treats every river as a wall, and no longer grows from
+the nearest edge of each barony's land. Now it grows from the seats. Each opened piece goes to the barony whose seat
+reaches it first. Crossing a river costs `RIVER_DAYS` (2) for each tenfold of its flow above `RIVER_FORD_Q`
+(10 m³/s), never less than `RIVER_MIN_DAYS` (3): a brook 3 days, 3,000 m³/s about 5. All three are new knobs in
+the pack. The crossing repair (`unCross`) had a bug: it looked at only one barony beside a bank. It now tries each
+one, and no barony grows past GROW2 times its plain-cut people.
+
+**What we saw.** The owner saw baronies stretched thin along the rivers. Over the walls, a bank piece went to whoever
+was on its side, however far their seat was. "Spread" is a barony's moment about its seat over a disc's (1 is a disc
+round its seat). Baronies with a spread over 4: seed 2 54 → 44 of about 1,300, seed 7 57 → 36 of about 1,500. River
+crossings (a border straight over a river): seed 2 324 → 59, seed 7 251 → 72; on rivers of 3,000 m³/s and more,
+1 each. Without the repair fix there were 6,675. Rivers that are a border: 81 % → 70 % of bank pairs on seed 2 (brooks
+76 % → 67 %, great rivers 90 % → 81 %). People cv 0.48 → 0.46, the largest barony 3.9 → 4.0 times the mean. The
+first try had no floor (a brook cost about 0.3 days): spread over 4 fell further, to 31, but rivers as borders fell to
+60 %, and a close-up showed borders weaving bank to bank along brooks, with strips on the far bank. Close-up with the
+floor: no weaving, and the long wedges between rivers are shorter; one strip is left by a seat on a 34,000 m³/s river.
+The uncapped repair made one barony 4.9 times the mean.
+
+**What it tells us.** A wall decides the border by which side a piece is on, not by who can reach it. A toll alone
+is no better: where two seats are about as near, a small toll lets the line weave across the river. A toll with a
+floor of a few days keeps borders on the rivers and still gives cut-off land to the nearer seat.
+
 ### Four-way corners on the river-sliced cells too
 
 **What changed.** The four-way corner pass now looks at the land that holds each grid corner: a whole cell, or the

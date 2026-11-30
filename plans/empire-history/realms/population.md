@@ -117,15 +117,20 @@ once, before the run:
     leftovers: each unheld cell to the nearest barony within BARONY_MAX_DAYS of its land by plain travel time
         (no crest tolls), so the strip between a river and a ridge is held too
     borders onto the rivers: every cell the river line the map draws runs through (from LOOK.riverQ, 8 m³/s,
-        meanders in) is sliced by that line into its pieces, its semi-cells (semi-cells.js); the river is a wall
-        between pieces. The land within SNAP_DAYS (1.5) of a border between two baronies is opened, and each barony
-        grows back into it, piece by piece, from the rest of its land and its seat, never over a river; so a border
-        with a river within SNAP_DAYS lands on the river's line, each bank another barony's. In a first pass no barony
-        takes more than (GROW − 1) of its people (GROW 1.5) from its neighbours; then what is left goes to the nearest
-        barony on its own bank, up to (GROW2 − 1) (GROW2 2); a river deep in a barony stays in it
+        meanders in) is sliced by that line into its pieces, its semi-cells (semi-cells.js). A river is a toll, not a
+        wall: crossing it costs RIVER_DAYS (2) for each tenfold of its flow above RIVER_FORD_Q (10 m³/s), never less
+        than RIVER_MIN_DAYS (3), so a border near a river keeps to it (3,000 m³/s: about 5 days). The land within SNAP_DAYS (1.5) of a border between
+        two baronies is opened, and each piece of it goes to the barony whose seat reaches it first, through its own
+        land and the opened band, rivers at their toll; so a piece cut off by a river goes to the nearer seat, unless
+        the river is too big to be worth crossing, and no barony stretches thin along a bank far from its seat. In a
+        first pass no barony takes more than (GROW − 1) of its people (GROW 1.5) from its neighbours; then what is
+        left, from where each barony got to, up to (GROW2 − 1) (GROW2 2); land outside the band stays its barony's
+        (owner, 2026-11-30: "depending on the rivers m³ flow it should go to the side who's center is closer,
+        meaning that the river is a zone growth resistance")
     no crossings: where both banks of a river are one barony and both meet a second barony at that point (a border
         running straight over the river), the second takes the one bank's piece, again until none is left; so along
-        a river only one bank changes barony at a time, and the river is the border between
+        a river only one bank changes barony at a time, and the river is the border between; no barony past GROW2
+        times its plain-cut people
     no four-way corners: borders meet three at a point; where the four pieces of land at a grid corner (a whole
         cell, or the piece of a river-sliced cell that holds the corner) each border the next (four baronies, or two
         crosswise), a piece of the four goes to a barony beside it in the square, the one with the fewest people

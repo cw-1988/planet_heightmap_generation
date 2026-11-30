@@ -38,6 +38,9 @@ knob	BARONY_MIN_DAYS	0.5	0.25	1	a barony is at least this many travel days acros
 knob	BARONY_MAX_DAYS	3	1.5	6	and at most this many
 knob	WILD_DENSITY	0.5	0.1	2	people per km² at castle-era potential below which land is wilderness
 knob	CART_KM	25	20	30	km a day by land
+knob	RIVER_FORD_Q	10	3	30	largest river (m³/s) a barony's people cross freely, by ford or stepping stones
+knob	RIVER_MIN_DAYS	3	1	5	least days crossing a drawn river costs a barony's reach, so a border near one keeps to it
+knob	RIVER_DAYS	2	0.5	4	days a river crossing costs a barony's reach for each tenfold of its flow above RIVER_FORD_Q (ferries, bridges a lord keeps), when more than RIVER_MIN_DAYS
 knob	SEA_HOP_KM	60	30	120	longest open-water hop before seafaring
 knob	SEA_KM	30	20	60	km a day by boat
 knob	PEOPLE_GAP_DAYS	40	25	60	travel days between seeded peoples
