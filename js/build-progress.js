@@ -40,6 +40,9 @@ export function buildProgress(steps = 2) {
         build(p, text) { show(`Step 1 of ${steps} · Building the planet`, p / 100, text ?? ''); zoomNote(false); },
         /** The finish's stage, its share of the whole finish (0 … 1) and the stage's own (0 … 1, or null: not known). */
         finishing(stage, share, own = null) { show(`Step 2 of ${steps} · Finishing the world`, share, `${stageWords(stage)}…`, '', own); },
+        /** The regions, and the states they divide (the States view's third step; unused since it was taken off Generate,
+         *  kept for when it comes back): how far along (0 … 1) and what it is doing. */
+        states(share, text) { show(`Step 3 of ${steps} · Drawing the regions`, share, text); },
         /** The finish's fine detail drawn: zooming in now adds it. */
         zoomReady() { zoomNote(true); },
         /** The finish over: done (the card goes a moment later), or `problem` (it stays, saying so). */
