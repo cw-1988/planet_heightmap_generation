@@ -315,12 +315,21 @@ vec3 withHistory(vec3 base, vec2 tc) {
     // the rivers of every cut cell round the place, not this cell's alone: read from one cell, a line on a river near a
     // cell's edge was cut off straight along it, and notched where the river crossed one. Owner, 2026-11-30: "alot of
     // fragments like this")
-    float id = histFace(own, fo);
+    // (mu, mw: the same for a people's line on a river whose other bank, or this one, is unheld land or the wild, so
+    // the line there takes its own set as it does off the rivers; the corners alone never see across a river)
+    float id = histFace(own, fo), mu = 1e3, mw = 1e3;
     for (int u = 0; u < 2; u++) for (int v = 0; v < 2; v++) {
         vec2 j = i0 + vec2(float(u), float(v));
         if (j.y < 0.0 || j.y > uHistSize.y - 1.0 || histBytes(vec2(mod(j.x, uHistSize.x), j.y)).a < 1.5) continue;
         float across, rd = histAcrossRiver(j, Pg - j, across);
-        if (rd < 3.0 * pxc) { histEdge(id, across, rd, me); if (across != id && across >= 0.0 && id >= 0.0) mb = min(mb, rd); }
+        if (rd < 3.0 * pxc) {
+            histEdge(id, across, rd, me);
+            if (across != id && across >= 0.0 && id >= 0.0) mb = min(mb, rd);
+            if (across != id && floor((histStripe(across) + 1.0) * 0.5) != floor((histStripe(id) + 1.0) * 0.5)) {
+                if (id < -1.5 || across < -1.5) mw = min(mw, rd);
+                else if ((id >= 0.0 && histFill(id).a < 0.5) || (across >= 0.0 && histFill(across).a < 0.5)) mu = min(mu, rd);
+            }
+        }
     }
     vec4 mp = me / pxc;
     vec4 fa = histFill(a), fb = histFill(b), fc = histFill(c), fd = histFill(d);
@@ -355,21 +364,29 @@ vec3 withHistory(vec3 base, vec2 tc) {
     float lineR = min(uHistLines.x, 1.0) * max(histLineS(R.y, sR, ht), histLineS(mp.x, 1.0, ht));
     float lineH = min(uHistLines.x, 1.0) * max(histLineS(H.y, sH, ht), histLineS(mp.y, 1.0, ht));
     float lineC = min(uHistLines.y, 1.0) * max(histLineS(Pc.y, sC, hc), histLineS(mp.z, 1.0, hc));
-    // (the peoples' line where it meets land no realm holds yet: its own set; found by a second key, unheld land against
-    // all else, whose border, as wide as either line, marks where the people's line is this one. The sea, -1, is
-    // neither: a coast keeps the plain people line)
-    float wU = uHistLines2.x, hu = 0.5 * max(wU, 1.0) - 1.0;
-    vec4 kU = land * (1.0 - step(0.5, pk));
-    float sU = fwidth(histMajority(kU, w).y);
-    float maskU = histLineS(histMajority(kU, wc).y, sU, max(hc, hu));
+    // (the peoples' line where it meets land no realm holds yet: its own set, wherever the line runs between two pieces
+    // of land and either is a barony no realm holds, whether a people lives there or not (a barony keeps its people when
+    // its realm goes: keyed on the people, the line round such land was the plain one. Owner, 2026-11-30: "the orange
+    // line ... borders habitable land"). Found three ways: the border of a second key, unheld land against all else (as
+    // wide as either line), this side being unheld land itself (a line between two peoples both on unheld land), and on a
+    // river, mu; never along the coast, the sea's own key's border, which keeps the plain people line)
+    float wU = uHistLines2.x, hu = 0.5 * max(wU, 1.0) - 1.0, hm = max(hc, hu);
+    vec4 kU = land * (1.0 - step(vec4(-0.5), kR));
+    vec4 kS = step(vec4(-1.5), kB) * (1.0 - land);
+    float sU = fwidth(histMajority(kU, w).y), sS = fwidth(histMajority(kS, w).y);
+    vec2 Bh = histMajority(kB, wc);
+    int ih = int(Bh.x);
+    float unheldHere = step(-0.5, kB[ih]) * (1.0 - step(-0.5, kR[ih]));
+    float maskS = histLineS(histMajority(kS, wc).y, sS, hm);
+    float maskU = max((1.0 - maskS) * max(histLineS(histMajority(kU, wc).y, sU, hm), unheldHere), histLineS(mu / pxc, 1.0, hm));
     float lineCU = maskU * min(wU, 1.0) * max(histLineS(Pc.y, sC, hu), histLineS(mp.z, 1.0, hu));
     // (and where it meets the wild, -2, land too poor for any barony: its own set again, by a third key, the wild against
-    // all else. Owner, 2026-11-30: the wild had the people's line of a coast, then "adding another [foldout] for un
-    // inhabitable land border would make sense")
+    // all else, and on a river mw. Owner, 2026-11-30: the wild had the people's line of a coast, then "adding another
+    // [foldout] for un inhabitable land border would make sense")
     float wW = uHistLines2.y, hw = 0.5 * max(wW, 1.0) - 1.0;
     vec4 kW = 1.0 - step(vec4(-1.5), kB);
     float sW = fwidth(histMajority(kW, w).y);
-    float maskW = histLineS(histMajority(kW, wc).y, sW, max(hc, hw));
+    float maskW = max(histLineS(histMajority(kW, wc).y, sW, max(hc, hw)), histLineS(mw / pxc, 1.0, max(hc, hw)));
     float lineCW = maskW * min(wW, 1.0) * max(histLineS(Pc.y, sC, hw), histLineS(mp.z, 1.0, hw));
     lineCU *= 1.0 - maskW;
     lineC *= (1.0 - maskU) * (1.0 - maskW);
