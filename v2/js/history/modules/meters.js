@@ -19,6 +19,7 @@ import { PEOPLE_BAND, LORDS_BAND } from './revolt.js';
 
 const LN2 = 0.6931471805599453;
 let tops = null, gl = new Float64Array(1024);   // (scratch, by realm id)
+let gaps = null;   // (scratch, by barony: its culture gap to its holder's court, worked out once a month)
 const mood = (w, gap) => w * gap * (gap < 0 ? 2 : 1);
 
 export default {
@@ -28,16 +29,19 @@ export default {
         const { K, bar, R } = st, reach = K.ADMIN_DAYS * K.ADMIN_REACH;
         const topOf = tops = topsLive(st, tops), live = st.live;
         const f = 1 - exp(-dt * LN2 / K.EXPECT_YEARS);
+        if (!gaps || gaps.length !== st.n) gaps = new Float64Array(st.n);
+        const gap = gaps;
         chunks(ctx, st.n, (lo, hi) => {
             for (let b = lo; b < hi; b++) {
                 const h = bar.holder[b];
                 if (h < 0) continue;
                 const t = topOf[h], tax = (R.count[h] > 1 ? K.TAX_RATE : 0) + (R.liege[h] >= 0 ? K.TRIBUTE_SHARE : 0);
                 const food = bar.food[b], spoils = R.spoils[t];
+                const cg = gap[b] = st.on.culture ? cultureGap(K, bar.cult[b], bar.lx[b], bar.ly[b], R.cult[h], R.clx[h], R.cly[h]) : 0;
                 if (bar.expFood[b] === 0) { bar.expFood[b] = food; bar.expTax[b] = tax; bar.expSpoils[b] = spoils; }
                 const pS = mood(K.W_TAX, bar.expTax[b] - tax) + mood(K.W_FOOD, food - bar.expFood[b])
                     - K.W_DIST * Math.max(0, bar.distH[b] / reach - 1)
-                    - (st.on.culture ? K.W_CULTURE * cultureGap(K, bar.cult[b], bar.lx[b], bar.ly[b], R.cult[h], R.clx[h], R.cly[h]) : 0);
+                    - (st.on.culture ? K.W_CULTURE * cg : 0);
                 const lS = mood(K.W_SPOILS, spoils - bar.expSpoils[b]) - K.W_DIST * Math.max(0, bar.distC[b] / reach - 1) - R.shame[h];
                 bar.pH[b] = 100 * tanh(pS / 100); bar.lH[b] = 100 * tanh(lS / 100);
                 bar.expTax[b] += (tax - bar.expTax[b]) * f;
@@ -55,7 +59,7 @@ export default {
             {   // the film's mood: shown afresh only when a word of it changes
                 const was = unpackMood(shown[b]);
                 const p = meterBand(bar.pH[b], PEOPLE_BAND, was ? was.people : -1), l = meterBand(bar.lH[b], LORDS_BAND, was ? was.lords : -1);
-                const g = st.on.culture ? gapBandOf(cultureGap(K, bar.cult[b], bar.lx[b], bar.ly[b], R.cult[h], R.clx[h], R.cly[h]), was ? was.gap : -1) : NO_GAP;
+                const g = st.on.culture ? gapBandOf(gap[b], was ? was.gap : -1) : NO_GAP;   // (the gap the decide pass found)
                 const x = packMood(p, l, g);
                 if (x !== shown[b]) { shown[b] = x; moved.push(b); }
             }
