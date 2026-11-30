@@ -757,6 +757,14 @@ function aboutPeople(p) {
     return '~' + (Math.round(p / f) * f).toLocaleString('en-US');
 }
 /** The history's lines for a place [u, v] (u from −180° east, v from the north), or [] when the history isn't drawn there. */
+/** The month the overlay shows, as words (June 1203 CE), or '' while it shows none: the hover puts it on the Coord line,
+ *  so a place and its moment can be found again (owner, 2026-11-30: "add the year in the coord line"). */
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+export function historyYearAt() {
+    const r = run;
+    if (!historyOverlay.on || !r || r.drawnM < 0) return '';
+    return `${MONTHS[r.drawnM % 12]} ${yearText(r.start + Math.floor(r.drawnM / 12))}`;
+}
 export function historyLinesAt(uv) {
     const r = run;
     if (!historyOverlay.on || !r || !r.B || !r.shown || r.drawnM < 0 || !uv) return [];

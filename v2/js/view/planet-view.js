@@ -656,9 +656,10 @@ export class PlanetView {
      * else `heightKm`), its lake and river, the place, the page's next (`after`), then the layer's own — the rock and its
      * record (`story`: the Frame the stories read, `rec`: the record cell where the picture has none), the deposits or the
      * age, the district; the land's food; or the climate (`preview()`: a live surface's). `civ` (Generate's Civilization
-     * tab): the climate without its rain, the temperature by season, and the people the land could feed.
+     * tab): the climate without its rain, the temperature by season, and the people the land could feed. `when`: the moment
+     * shown, after the place on the Coord line (the history's month).
      */
-    readoutLines({ p, fin, heightKm, head = [], after = [], story = null, rec = -1, preview = null, civ = false }) {
+    readoutLines({ p, fin, heightKm, head = [], after = [], story = null, rec = -1, preview = null, civ = false, when = '' }) {
         const view = this.view, lat = 90 - p[1] * 180, lon = p[0] * 360 - 180, lines = [...head];
         // (a finished moment shown: its own heights, its lakes and rivers, its own climate)
         const at = fin ? this.patchAt(fin, p[0], p[1]) ?? finishedAt(fin, p[0], p[1]) : null;
@@ -672,7 +673,7 @@ export class PlanetView {
         if (fin && (view.layer === 'terrain' || view.layer === 'satellite')) {
             for (const c of coastCoverAt(fin.raster, p[0], p[1])) lines.push(`<span class="hi-label">Coast</span> ${COVER_WORDS[c.kind]}`);
         }
-        lines.push(`<span class="hi-label">Coord</span> ${Math.abs(lat).toFixed(1)}°${lat >= 0 ? 'N' : 'S'}, ${Math.abs(lon).toFixed(1)}°${lon >= 0 ? 'E' : 'W'}`);
+        lines.push(`<span class="hi-label">Coord</span> ${Math.abs(lat).toFixed(1)}°${lat >= 0 ? 'N' : 'S'}, ${Math.abs(lon).toFixed(1)}°${lon >= 0 ? 'E' : 'W'}${when ? ` · ${when}` : ''}`);
         lines.push(...after);
         // the geology views: the rock under the pointer and the record it came from (its belt, its seas, its cover, its wear)
         if (fin && GEOLOGY_LAYERS.has(view.layer)) {

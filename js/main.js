@@ -34,7 +34,7 @@ import { state } from './state.js';
 import { mountEditTools } from './edit-tools.js';
 import { editHeld, isEditKey } from './edit-key.js';
 import { statesForget, statesBuild, regionsShown, setRegionsShown } from '../v2/js/evolution/states-view.js';
-import { syncHistory, setHistoryOverlay, historyLinesAt } from '../v2/js/history/history-layer.js';
+import { syncHistory, setHistoryOverlay, historyLinesAt, historyYearAt } from '../v2/js/history/history-layer.js';
 import { mountSideTabs } from './side-tabs.js';
 import { mountLookPanel } from './look-panel.js';
 import { statesOverlay, setStatesNames, drawStatesTint, statesOverlayKey, statesLabels, statesOverlayCan, regionUnder } from '../v2/js/evolution/states-overlay.js';
@@ -409,7 +409,7 @@ function readout(e) {
         const crust = presentCrustLine(pr, r);
         if (crust) head.push(`<span class="hi-label">Crust</span> ${crust}`);
     }
-    pv.hover(pv.readoutLines({ p, fin: pv.shows(w.fin), heightKm: w.heightKm[r], head, story: w.story, rec: w.regionCell[r], civ: civTab }));
+    pv.hover(pv.readoutLines({ p, fin: pv.shows(w.fin), heightKm: w.heightKm[r], head, story: w.story, rec: w.regionCell[r], civ: civTab, when: civTab ? historyYearAt() : '' }));
 }
 function setHovered(piece) { hoveredPiece = piece; }       // (piece-overlay.js sends it on)
 pv.onPointer(readout);
