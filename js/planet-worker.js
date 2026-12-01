@@ -25,6 +25,7 @@ import { paintLayer } from './terrain-brush.js';
 import { applyShapes } from './piece-shapes.js';
 import { sketchGround } from './world-sketch.js';
 import { TerrainPool } from '../v2/js/terrain/terrain-pool.js';
+import { setGpuWanted } from '../v2/js/terrain/gpu-surface.js';
 import Delaunator from 'https://cdn.jsdelivr.net/npm/delaunator@5.0.1/+esm';
 
 setDelaunator(Delaunator);
@@ -429,5 +430,5 @@ self.onmessage = (e) => {
     const handlers = { generate: handleGenerate, reapply: handleReapply, editRecompute: handleEditRecompute, brush: handleBrush, shape: handleShape, importHeightmap: (d) => importGround(d), surface: sendSurface };
     const run = handlers[e.data.cmd];
     if (!run) { self.postMessage({ type: 'error', message: `Unknown command: ${e.data.cmd}` }); return; }
-    queue = queue.then(() => run(e.data)).catch(err => self.postMessage({ type: 'error', message: err.message, stack: err.stack }));
+    queue = queue.then(() => { if ('gpu' in e.data) setGpuWanted(e.data.gpu); return run(e.data); }).catch(err => self.postMessage({ type: 'error', message: err.message, stack: err.stack }));   // (gpu: Use the GPU, under Progressive generation)
 };
