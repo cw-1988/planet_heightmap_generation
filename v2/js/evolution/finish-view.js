@@ -10,6 +10,7 @@ import { worldLittoral, worldLittoralSteps, paintLittoral, LITTORAL } from '../f
 import { drain, stepFor, sharedSteps } from '../core/steps.js';
 import { shoreColours } from './shore-colours.js';
 import { pageFast } from '../finish/fast-mode.js';
+import { gpuWanted } from '../terrain/gpu-surface.js';
 
 export class FinishService {
     constructor() { this.worker = null; this.jobs = new Map(); this.next = 1; this.prepared = 0; }
@@ -35,7 +36,7 @@ export class FinishService {
         return new Promise((resolve, reject) => {
             this.jobs.set(id, { resolve, reject, onStage, onProgress, onTerrain, onDrivers, keep });
             // (the page's fast mode, ?fast=…: finish/fast-mode.js — every page's finishes go through here)
-            w.postMessage({ type: 'finish', id, fast: pageFast(), ...msg, earlyTerrain: !!onTerrain, delaunatorUrl: import.meta.resolve('delaunator') }, transfer);
+            w.postMessage({ type: 'finish', id, fast: pageFast(), gpu: gpuWanted(), ...msg, earlyTerrain: !!onTerrain, delaunatorUrl: import.meta.resolve('delaunator') }, transfer);
         });
     }
 

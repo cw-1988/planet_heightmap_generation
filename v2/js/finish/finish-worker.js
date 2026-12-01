@@ -32,6 +32,7 @@ import { terrainConfig } from '../terrain/terrain-config.js';
 import { driverWidth, DRIVER_FIELDS } from './finish-drivers.js';
 import { climateTransfers } from '../evolution/climate-fields.js';
 import { TerrainPool } from '../terrain/terrain-pool.js';
+import { setGpuWanted } from '../terrain/gpu-surface.js';
 import { keepOnlyTerrainMesh, terrainMesh } from '../terrain/terrain-mesh.js';
 import { ladderCells } from '../terrain/synthesize.js';
 import { meshFromArrays } from '../core/sim-mesh.js';
@@ -56,6 +57,7 @@ self.onmessage = async ({ data }) => {
         return;
     }
     if (data.type !== 'finish') return;
+    setGpuWanted(data.gpu);                              // (the page's Use the GPU switch)
     const { id, frame, seed, width, poolSize = null, climateOptions = {}, surface = null, earlyTerrain = false, valleyQ = 0, terrainOnly = false, fast = '' } = data;
     try {
         if (!delaunatorSet) { setDelaunator((await import(data.delaunatorUrl)).default); delaunatorSet = true; }

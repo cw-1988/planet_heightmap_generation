@@ -68,7 +68,9 @@ some time over the chosen Detail alone (see [finish-ladder.md](finish-ladder.md)
 From 640K cells the surface is shaped on the GPU where the browser has WebGPU (2.5M: ~1.4 s against ~3.1 s on eight
 threads), and on the CPU's threads otherwise; the stats line says "on the GPU". The GPU counts in single precision, so the
 same moment at the same Detail may differ very slightly from one device to another (a height's last digits, a few
-points at a near-tie); the first GPU pass of a page also compiles its shader once.
+points at a near-tie); the first GPU pass of a page also compiles its shader once. The **Use the GPU** switch under the
+Detail slider (on by default, remembered; shown where the browser has WebGPU and the Detail reaches 640K, so not on
+phones) turns it off: the threads then do it, the same on every computer.
 
 One moment is kept in detail at a time. Adding detail to another replaces it once the new one is done, and the card
 tells you when it will.

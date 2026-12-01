@@ -11,6 +11,11 @@ import { outLayout } from './gpu/out.js';
 import { warpInPlace } from './surface-warp.js';
 
 export const GPU_MIN_POINTS = 640000;
+
+let wanted = true;
+/** Whether the GPU may shape the surface (Add detail's "Use the GPU" switch; the finish worker gets it with each job). */
+export const gpuWanted = () => wanted;
+export function setGpuWanted(on) { wanted = on !== false; }
 const CHUNK = 1 << 19, WG = 64;
 
 let devicePromise = null;

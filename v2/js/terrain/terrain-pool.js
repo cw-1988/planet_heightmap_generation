@@ -9,7 +9,7 @@
 import { preparePlan, carveLadder, ladderCells, carveSettings, carveInputs, surfaceParts } from './synthesize.js';
 import { terrainMeshAsync } from './terrain-mesh.js';
 import { report } from '../core/progress.js';
-import { GPU_MIN_POINTS, gpuDevice, gpuSurface } from './gpu-surface.js';
+import { GPU_MIN_POINTS, gpuDevice, gpuSurface, gpuWanted } from './gpu-surface.js';
 
 const IS_NODE = typeof window === 'undefined' && typeof process !== 'undefined' && !!process.versions?.node;
 // more chunks than workers, dealt round-robin: land and sea even out between workers — 8 a worker, and up to 32 on a fine
@@ -255,7 +255,7 @@ export class TerrainPool {
 
     async runHeld(frame, tMesh, { cfg, seed, wantParts, records, carveInputs: wantCarve, recCells: wantRec }, started, W, n) {
         // a big mesh on the GPU when there is one (gpu-surface.js); any failure, and the workers do it from then on
-        if (n >= GPU_MIN_POINTS && !this.gpuFailed && !IS_NODE) {
+        if (n >= GPU_MIN_POINTS && gpuWanted() && !this.gpuFailed && !IS_NODE) {
             const device = await gpuDevice();
             if (device) {
                 try { return await this.runGpu(device, frame, tMesh, { cfg, seed, wantParts, records, wantCarve, wantRec }, started, n); }
