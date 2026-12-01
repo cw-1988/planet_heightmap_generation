@@ -834,6 +834,21 @@ export function satelliteReady(R, season) { return !!styledJobs.get(R)?.get(seas
 /** How much of a season's styled picture is drawn, 0…1 (0 before it starts). */
 export function satelliteShare(R, season) { const J = styledJobs.get(R)?.get(season); return J ? (J.done ? 1 : J.share) : 0; }
 
+/** fn(R, season, bytes) once a season's styled picture has been drawn here (not one adopted): Generate keeps it with
+ *  its kept world (js/world-keep.js), so opening that world again skips drawing it. */
+const styledListeners = [];
+export function onSatelliteStyled(fn) { styledListeners.push(fn); }
+/** A season's styled picture drawn before (by this code: the caller checks) taken as drawn: `bytes` as styledSatellite
+ *  gives them, for R. False where they don't fit R, or it is drawn already. */
+export function adoptSatellite(R, season, bytes) {
+    if (!(bytes instanceof Uint8Array) || bytes.length !== 3 * R.w * R.h || !R.sat?.[season]) return false;
+    let byS = styledJobs.get(R);
+    if (!byS) styledJobs.set(R, byS = new Map());
+    if (byS.get(season)?.done) return false;
+    byS.set(season, { done: true, out: bytes, share: 1, step: () => true });
+    return true;
+}
+
 /** Each climate picture's jobs, by season: a picture drawn a step at a time. A step that fails drops its job (the next
  *  call starts it afresh) and passes the error on. */
 const styledJobs = new WeakMap();
@@ -850,7 +865,11 @@ function styledJob(R, season, heightM, hw, rivers, water, ground) {
             try {
                 while (!J.done) {
                     const r = it.next();
-                    if (r.done) { J.out = r.value; J.done = true; letGoOnceStyled(R, byS); break; }
+                    if (r.done) {
+                        J.out = r.value; J.done = true; letGoOnceStyled(R, byS);
+                        for (const fn of styledListeners) { try { fn(R, season, J.out); } catch (e) { console.error(e); } }
+                        break;
+                    }
                     if (performance.now() - t0 >= budgetMs) break;
                 }
             } catch (e) { byS.delete(season); throw e; }

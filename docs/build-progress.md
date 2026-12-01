@@ -51,7 +51,12 @@ removed on 2026-11-30.)
   picture, and after 30 s at most. Each shows its own thin bar and % too; the picture's comes from the painter
   (`FinishedPainter.onShare`, `PlanetView.onPicture`): the Satellite's styled colours ~83 % of it where they are still
   to draw (`satelliteShare`, `v2/js/evolution/sat-style.js`: its shared fields ~23 %, its rows the rest), then the
-  painting's setup and rows, the shares from their times at a 4096 picture.
+  painting's setup and rows, the shares from their times at a 4096 picture. Where the Satellite's colours are still to
+  draw (none kept for that world yet: [world-cache.md](world-cache.md#generate)), its Terrain picture is painted first,
+  about a second, and shown meanwhile, as a new build shows its terrain first: the globe isn't bare until the end
+  (owner, 2026-12-01: "the satellite view shows nothing until 90%"; `PlanetView.paintFinished`, the stand-in). While
+  nothing of the world is on the globe, its picture is painted in longer slices (30 ms, not 8: `OPENING_SLICE_MS`),
+  and the other seasons' Satellite colours wait until the picture asked for is up.
 - **Done**: shown, then the loader hides after 2.5 s (8 s with a problem). A failed finish shows its problem, then hides.
 - **Starting the history** (Generate's Civilization tab): the realms' history's first steps, reading the land and
   cutting it into baronies, with its % and bar like the build's steps: the cut's own steps in words (slicing the land

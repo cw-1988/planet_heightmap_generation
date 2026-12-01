@@ -108,3 +108,36 @@ export function keepWorld(key, world, fin, climateKey) {
         } catch (err) { console.warn('[world cache] could not keep this world', err); return false; }
     }));
 }
+
+// ── the Satellite view's styled colours of a kept world (v2/js/evolution/sat-style.js: ~4.5 s of work, ~9 s on the page
+// while it turns), kept beside it once drawn, so opening it again shows its Satellite view in about a second (the owner,
+// 2026-12-01: "is it possible to get some speedups while loading those saved maps?"). A season a record (~25 MB at a
+// 4096 picture, as a Blob: marking it used doesn't write it again), the newest PICS_KEEP; found only while the world's
+// code and the styling's are both as they were. ──
+const PICS_KEEP = 2 * KEEP, PIC_SEASONS = ['year', 'jan', 'jul'];
+let picStore = null, picPrint = null;
+const pictures = () => (picStore ??= keptStore('orogen-generate-pictures', PICS_KEEP));
+const picCodeNow = () => (picPrint ??= Promise.all([codeNow(), codePrint(['../v2/js/evolution/sat-style.js'], import.meta.url)]).then(([w, p]) => `${w}|${p.print}`));
+
+/** The kept world `key`'s styled Satellite colours: {season: Uint8Array} (empty where none are kept). */
+export async function findPictures(key) {
+    if (!usable()) return {};
+    try {
+        const code = await picCodeNow(), out = {};
+        await Promise.all(PIC_SEASONS.map(async season => {
+            const rec = await pictures().get(`${key}|${season}`);
+            if (rec?.code === code) out[season] = new Uint8Array(await rec.blob.arrayBuffer());
+        }));
+        return out;
+    } catch (err) { console.warn('[world cache] could not read the kept Satellite colours', err); return {}; }
+}
+
+/** Keep the world `key`'s styled Satellite colours for `season` (sat-style.js's bytes). */
+export async function keepPicture(key, season, bytes) {
+    if (!usable()) return;
+    try {
+        const code = await picCodeNow();
+        await pictures().put({ key: `${key}|${season}`, code, blob: new Blob([bytes]), bytes: bytes.length, usedAt: Date.now(), savedAt: Date.now() });
+        console.info(`[world cache] kept this world's ${season} Satellite colours (${(bytes.length / 1e6).toFixed(1)} MB)`);
+    } catch (err) { console.warn('[world cache] could not keep the Satellite colours', err); }
+}

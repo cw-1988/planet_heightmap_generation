@@ -18,9 +18,9 @@ import { liveView, whenReady, liveSwap, liveRepaint } from '../../../js/live-hoo
 import { drawGraticule } from '../app/overlays.js';
 import { paintPalette, heightLutOf, PALETTES } from '../evolution/looks.js';
 import { CLIMATE_LAYERS, FINISHED_ONLY_LAYERS, ARROW_LAYERS, paintClimate, paintUnavailable, drawArrows, drawItcz, drawLegend, finishedClimateColor, finishedClimateLines } from '../evolution/climate-view.js';
-import { prepareSatellite, satelliteReady } from '../evolution/sat-style.js';
+import { prepareSatellite, satelliteReady, satelliteShare } from '../evolution/sat-style.js';
 import { cloudFields, cloudStorms } from './clouds.js';
-import { FinishedPainter, paintSpec } from './finished-painter.js';
+import { FinishedPainter, paintSpec, STYLED_SHARE } from './finished-painter.js';
 import { paintWindow, riverPaths, drawRivers, drawRiversWindow, drawOnLand, riverAt, riversReady, riversSoon, finishedAt, REGIME_STYLE, riverYearWords } from '../evolution/finish-view.js';
 import { DetailService, TileLayers, SLOT } from '../evolution/detail-view.js';
 import { DetailTiles } from '../evolution/detail-tiles.js';
@@ -47,6 +47,8 @@ const SEASONS = ['year', 'jan', 'jul'];
 // (a slice of the Satellite view drawn ahead, ~PREP_MS every PREP_EVERY_MS: the globe draws all the time, so the page is
 // seldom idle — a steady slice, short enough that its frames keep coming)
 const PREP_MS = 7, PREP_EVERY_MS = 16;
+// (a finished picture's slices while the globe has nothing of its moment to show: a world just opened — js/main.js)
+const OPENING_SLICE_MS = 30;
 const TILE_BAND = 16;           // (a tile is painted this many rows at a time, ~1–3 ms: the frame's budget stops between bands)
 const PATCH_EVERY_MS = 50;     // (a moving view asks for its tiles this often)
 const PATCH_SETTLE_MS = 200;    // (a zoom on its way to another level of tiles waits until the view has been still this long:
@@ -143,7 +145,8 @@ export class PlanetView {
         this.satPrep = null; this.satPrepFailed = new WeakSet();
         this.painter = new FinishedPainter();           // (the finished pictures, painted without stalling: finished-painter.js)
         this.onPicture = null;                          // (called with how much of the picture asked for is painted, 0…1: a world opened from the cache shows it)
-        this.painter.onShare = f => this.onPicture?.(f);
+        this.standIn = null;                            // (the Terrain picture painted first while the Satellite's is styled: its moment and spec)
+        this.painter.onShare = f => this.onPicture?.(this.standIn ? STYLED_SHARE * satelliteShare(this.standIn.R, this.view.season) : f);
         this.onShown = null;                            // (called with a finished moment once its picture is on screen: a world opened from the cache waits for it)
         this.wire();
         installViewScale(this);                         // (the km bar and the C key's copied place: view/view-scale.js)
@@ -387,13 +390,31 @@ export class PlanetView {
         // (the picture painted a slice at a time between frames, or a kept one at once — the switch never stalls the page,
         // the picture before it shown meanwhile: view/finished-painter.js; the legend at once, as the tab)
         this.finishedLegend(fin, s, id);
-        this.painter.paint(s, fin, this.MAP_WIDTH, pic => this.showFinished(fin, sharp, s, pic));
+        this.standIn = null;
+        // (the Satellite's styled colours still to draw — a world opened from the cache, ~9 s — and none of this moment's
+        // pictures on screen: its Terrain picture painted first, ~1 s, as a new build shows its terrain first, so the globe
+        // isn't bare meanwhile; then the Satellite's over it. The owner, 2026-12-01: "the satellite view shows nothing
+        // until 90%")
+        // (and while none is: painted in longer slices, OPENING_SLICE_MS — sooner up, ~2× on a kept world's first paint)
+        const bare = this.underOf?.fin !== fin, R = view.layer === 'satellite' && !s.ready() && bare ? fin.climate.raster : null;
+        const satellite = () => {
+            this.standIn = null;
+            this.painter.paint(s, fin, this.MAP_WIDTH, pic => this.showFinished(fin, sharp, s, pic), R ? STYLED_SHARE : null, R || !bare ? undefined : OPENING_SLICE_MS);
+        };
+        if (R) {
+            const t = paintSpec({ ...view, layer: 'terrain' }, this.SHADING.exaggeration, fin, 'terrain', this.MAP_WIDTH), stand = (this.standIn = { R });
+            this.painter.paint(t, fin, this.MAP_WIDTH, pic => {
+                if (this.standIn !== stand) return;
+                this.showFinished(fin, false, t, pic, true);
+                satellite();
+            }, null, OPENING_SLICE_MS);
+        } else satellite();
         this.prepareSatelliteSoon(fin);
     }
 
     /** A finished moment's picture `pic` (of spec `s`) put on screen, the rivers and lines over it; then its Satellite
      *  picture painted ahead. */
-    showFinished(fin, sharp, s, pic) {
+    showFinished(fin, sharp, s, pic, standIn = false) {
         const view = this.view, t = sharp ? (this.tex.sharp ??= texture(this.SHARP_WIDTH)) : this.tex.lo, C = s.C;
         this.glint(s.glinting);
         if (this.glinting && pic.glint) { this.seaMask.ctx.putImageData(pic.glint, 0, 0); this.globe.seaMaskChanged(); }
@@ -411,9 +432,10 @@ export class PlanetView {
         const under = (this.under ??= document.createElement('canvas'));
         if (under.width !== t.canvas.width || under.height !== t.canvas.height) { under.width = t.canvas.width; under.height = t.canvas.height; }
         under.getContext('2d').drawImage(t.canvas, 0, 0);
-        this.underOf = { t, C };
+        this.underOf = { t, C, fin };
         this.drawLines(t, C);
         this.show(t);
+        if (standIn) return;                            // (the Terrain picture while the Satellite's is drawn: not the picture asked for)
         this.onShown?.(fin);
         // (their segments made first in slices between tasks — at 10 M cells their valleys' lines alone took ~0.8 s, the page
         // stalled behind them on opening a kept world: core/steps.js)
@@ -488,6 +510,9 @@ export class PlanetView {
             // (the moment let go — another detailed in its place, memory freed for a retry, a new world: left too, its memory
             // with it)
             if (!this.alive(fin)) { this.satPrep = null; return; }
+            // (the other seasons wait while a picture is painted: the one asked for first, the rest after — the owner,
+            // 2026-12-01: "first load the satellite view, or whichever is selected first and the load the other ones afterwards")
+            if (sp.todo[0] !== this.view.season && this.painter.job) { setTimeout(tick, PREP_EVERY_MS); return; }
             try {
                 const s = sp.todo[0];
                 if (!s || prepareSatellite(R, s, fin.raster.heightM, fin.raster.w, fin.rivers, fin.raster.water, fin.raster, PREP_MS)) sp.todo.shift();

@@ -146,4 +146,12 @@ let go when the browser runs short) and the fingerprint walk (`codePrint`) are `
 - **Its zoomed-in tiles are kept with it:** a kept world is given an id (`fin.keptId`), and the tiles drawn for it go to
   a shared database under that id, so a reload shows the zoomed view without drawing it again
   ([tile-disk.md](tile-disk.md#kept-worlds)). The fingerprint therefore covers `evolution/detail-view.js` too.
+- **Its Satellite colours are kept beside it** (owner, 2026-12-01: speed up opening a kept world). The Satellite view's
+  styled colours (`evolution/sat-style.js`) are drawn again from the rasters on every open: ~4.5 s of work, ~9 s on a
+  page whose globe keeps turning. So each season's, once drawn for a kept world (`onSatelliteStyled`), goes into its own
+  database (`orogen-generate-pictures`, the newest six: ~25 MB a season at a 4096 picture, as a Blob), keyed by the
+  world's key and the season, and is read beside the world on open (`findPictures`) and taken as drawn
+  (`adoptSatellite`). Found only while both the world's fingerprint and `sat-style.js`'s own (every module it reaches)
+  are as they were, so a change to the styling draws it again without throwing the world away. With it, a kept world's
+  Satellite view is on the globe about 1.5 s after it is read, not ~7 s.
 - `?cache=0` turns it off here too (no world kept, so no id: the tiles are per page again).

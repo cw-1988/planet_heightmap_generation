@@ -19,6 +19,7 @@ import { initEvolutionExport, CATALOGUE, rollRows, rollShift } from '../v2/js/ev
 import { DATA_SCALES } from '../v2/js/view/export-raster.js';
 import { heightLutOf } from '../v2/js/evolution/looks.js';
 import { CLIMATE_LAYERS } from '../v2/js/evolution/climate-view.js';
+import { adoptSatellite, onSatelliteStyled } from '../v2/js/evolution/sat-style.js';
 import { GEOLOGY_LAYERS } from '../v2/js/evolution/geology-view.js';
 import { FARMING_LAYERS } from '../v2/js/evolution/farming-view.js';
 import { encodePlanetCode, decodePlanetCode, SEED_MAX } from './planet-code.js';
@@ -38,7 +39,7 @@ import { mountSideTabs } from './side-tabs.js';
 import { mountLookPanel } from './look-panel.js';
 import { pieceOverlay } from './piece-overlay.js';
 import { store, sliderTooltip, detailWarning, progressiveSwitch, redrawFoldedSliders, sidePanel, buildOverlay, tutorial } from './page-chrome.js';
-import { findWorld, keepWorld, worldKey } from './world-keep.js';
+import { findWorld, keepWorld, worldKey, findPictures, keepPicture } from './world-keep.js';
 import { rungView } from './rung-view.js'; import { buildProgress } from './build-progress.js';
 
 setDelaunator(Delaunator);
@@ -147,9 +148,15 @@ function generate(seed = Math.floor(Math.random() * SEED_MAX), toggledIndices = 
     // for a world the worker let go, built again for an edit: that one is needed in the worker)
     if (keepEdits) { start(); return; }
     // (the loader says so while it is read: the bar's first part)
-    findWorld(worldKey(code, IS_TOUCH), f => { if (building === 'generate' && asked === mine) bar.opening('Reading it from this browser…', READ_SHARE * f, false, f); }).then(kept => {
+    // (its Satellite view's styled colours read beside it, where they were kept: the Satellite view then shows at once)
+    const at = worldKey(code, IS_TOUCH), pics = findPictures(at);
+    findWorld(at, f => { if (building === 'generate' && asked === mine) bar.opening('Reading it from this browser…', READ_SHARE * f, false, f); }).then(async kept => {
         if (building !== 'generate' || asked !== mine) return;
         if (!kept) { start(); return; }
+        const R = kept.fin?.climate?.raster;
+        if (R) for (const [season, bytes] of Object.entries(await pics)) adoptSatellite(R, season, bytes);
+        if (building !== 'generate' || asked !== mine) return;
+        kept.fin.keptAt = at;
         const k = kept.world;
         received({ type: 'done', seed: k.seed, shared: { mesh: k.meshArrays, heightKm: k.heightKm, shade: k.shade, story: k.story, regionCell: k.regionCell, finish: k.finishJob },
             present: k.present, debugLayers: k.inspect, r_plate: k.r_plate, plateSeeds: k.plateSeeds, plateIsOcean: k.plateIsOcean, originalPlateIsOcean: k.originalPlateIsOcean }, kept);
@@ -211,6 +218,8 @@ function openedShown(w) {
     pv.onShown = fin => { if (fin === w.fin || world !== w) end(); };
     t = setTimeout(end, OPEN_WAIT_MS);
 }
+// (a kept world's Satellite colours, once drawn, kept beside it: opening it again skips drawing them — js/world-keep.js)
+onSatelliteStyled((R, season, bytes) => { const fin = world?.fin; if (fin?.keptAt && fin.climate?.raster === R) keepPicture(fin.keptAt, season, bytes); });
 /** A world from the worker: its first picture shown, its finish started. Or one from the world cache (`kept`: its
  *  finished layers): shown finished, and held by no worker (whatever needs the worker builds it again: rebuildShown). */
 function received(msg, kept = null) {
@@ -276,7 +285,7 @@ async function finish(w) {
         if (w.ground && w.ground === groundNow()) {
             // (its own name, kept with it: its zoomed-in tiles kept on disk under it, found again when a reload opens it — tile-store.js)
             w.fin.keptId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-            const at = worldKey(codeOf(w.seed, toggledIndices(), shapeList()), IS_TOUCH);
+            const at = (w.fin.keptAt = worldKey(codeOf(w.seed, toggledIndices(), shapeList()), IS_TOUCH));
             keep = () => keepWorld(at, { seed: w.seed, meshArrays: w.meshArrays, heightKm: w.heightKm, shade: w.shade, story: w.story,
                 regionCell: w.regionCell, finishJob: w.finishJob, present: w.present, inspect: w.inspect, r_plate: w.r_plate, plateSeeds: w.plateSeeds,
                 plateIsOcean: [...w.plateIsOcean], originalPlateIsOcean: [...w.originalPlateIsOcean] }, w.fin, w.climateKey);
