@@ -1249,7 +1249,15 @@ body.edits-pending #hoverInfo { bottom: 112px; }
 .build-overlay-inner {
     display: flex; flex-direction: column; align-items: center;
     transform: translateX(var(--open-shift, 0px));   /* (with the planet, js/open-area.js) */
+    transition-duration: 0.6s; transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
+/* (the planet turnable under it, on a wider screen: eased down to the bottom right, the legend's width, the legend moved
+   up over it by --loader-room — js/page-chrome.js roomForDialogs places it) */
+.build-overlay.corner .build-overlay-inner { transform: none; width: 280px; }
+.build-overlay.corner .progress-label { max-width: 280px; }
+.legend-card { transition: bottom 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+body:has(.build-overlay.corner) .legend-card { bottom: calc(24px + var(--loader-room, 0px)); max-height: calc(100vh - 240px - var(--loader-room, 0px)); }
+@media (prefers-reduced-motion: reduce) { .build-overlay-inner, .legend-card { transition-duration: 0.01s; } }
 /* the spinner is the mark: its three stripes still, its ring turning (an arc running round a faint track) */
 .build-overlay-spinner { width: 60px; height: 60px; }
 .build-overlay-spinner svg { display: block; width: 100%; height: 100%; }

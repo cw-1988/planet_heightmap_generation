@@ -138,11 +138,26 @@ function roomForDialogs(overlay) {
     const inner = overlay.querySelector('.build-overlay-inner');
     const dialogs = ['tutorialOverlay', 'whatsNewOverlay', 'surveyOverlay', 'exportOverlay'].map($).filter(d => d?.firstElementChild);
     const GAP = 20, EDGE = 12;
+    // (the planet turnable under it — a first sketch, the finish, the history's first steps — the loader eases down to
+    //  the bottom right, where the legend sits, the legend moving up over it: the planet left clear (owner, 2026-12-01).
+    //  Not on a phone, where the bottom sheet holds that corner; not with a card open or a failure to read)
+    const CORNER_RIGHT = 16, CORNER_BOTTOM = 24, CORNER_GAP = 12;
+    const narrow = matchMedia('(max-width: 768px)'), root = document.documentElement.style;
     const place = () => {
         const shows = !overlay.classList.contains('hidden') || overlay.classList.contains('in-background');
         const open = shows ? dialogs.find(d => !d.classList.contains('hidden')) : null;
         overlay.classList.toggle('above-dialog', !!open);
+        const corner = !open && !narrow.matches && !overlay.classList.contains('failed')
+            && (overlay.classList.contains('over-sketch') || overlay.classList.contains('in-background'));
+        overlay.classList.toggle('corner', corner);
         for (const d of dialogs) if (d !== open) { const c = d.firstElementChild; c.style.translate = ''; c.style.maxHeight = ''; }
+        if (corner) {
+            const W = inner.offsetWidth, H = inner.offsetHeight;
+            inner.style.translate = `${Math.round(innerWidth / 2 - CORNER_RIGHT - W / 2)}px ${Math.round(innerHeight / 2 - CORNER_BOTTOM - H / 2)}px`;
+            root.setProperty('--loader-room', `${H + CORNER_GAP}px`);
+            return;
+        }
+        root.removeProperty('--loader-room');
         if (!open) { inner.style.translate = ''; return; }
         const card = open.firstElementChild, vh = innerHeight, L = inner.offsetHeight;
         card.style.maxHeight = `${Math.max(160, vh - 2 * EDGE - L - GAP)}px`;

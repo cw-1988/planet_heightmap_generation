@@ -10,7 +10,10 @@ not two). Code: `js/build-progress.js`, wired in `js/main.js` and `js/import-mai
 
 - **Step 1**, before there is a planet: the loader as it always was, over the stage.
 - **Step 2 and the history's first steps**, with the planet on screen: the loader see-through over it (its words
-  haloed in the stage's colour), its clicks passing to the planet, so you can turn and zoom while it works.
+  haloed in the stage's colour), its clicks passing to the planet, so you can turn and zoom while it works. On a wider
+  screen (over 768 px) it eases down to the bottom right (0.6 s), 280 px wide like the legend, and the legend moves up
+  over it (`--loader-room`), so the planet stays clear (owner, 2026-12-01). The same while a first sketch of the planet
+  shows under step 1. On a phone it stays in the centre (the bottom sheet holds that corner).
 - **A card opened meanwhile** (What's New, the survey, the tutorial, Export): the card goes just under the loader and
   pushes it up, the two centred together; the loader stays crisp over the card's veil.
 - Both, and the cards on their own, are centred on the open area beside the panel, under the map tabs
