@@ -143,7 +143,8 @@ function generate(seed = Math.floor(Math.random() * SEED_MAX), toggledIndices = 
     // (this planet code finished before, in this browser: opened from the world cache instead — js/world-keep.js; not
     // for a world the worker let go, built again for an edit: that one is needed in the worker)
     if (keepEdits) { start(); return; }
-    findWorld(worldKey(code, IS_TOUCH)).then(kept => {
+    // (the loader says so while it is read: the bar's first part)
+    findWorld(worldKey(code, IS_TOUCH), f => { if (building === 'generate' && asked === mine) bar.opening('Reading it from this browser…', READ_SHARE * f, false); }).then(kept => {
         if (building !== 'generate' || asked !== mine) return;
         if (!kept) { start(); return; }
         const k = kept.world;
@@ -192,6 +193,18 @@ for (const type of ['input', 'change']) $('ui').addEventListener(type, (e) => {
     const b = $('generate'); b.disabled = false; b.classList.remove('cancel'); b.classList.add('restart'); b.textContent = 'Rebuild';
 });
 
+/** A world opened from the world cache: the loader stays, drawing its picture (the Satellite view's styled again, a few
+ *  seconds), until that picture is on the globe — not gone over a blank planet. A view that shows no finished picture, or
+ *  one that never comes, ends it at once or after a while. */
+const READ_SHARE = 0.8, OPEN_WAIT_MS = 30000;
+function openedShown(w) {
+    let t = 0;
+    const end = () => { pv.onShown = null; clearTimeout(t); if (world === w && !building) bar.done(null); };
+    if (!pv.shows(w.fin)) { end(); return; }
+    bar.opening('Drawing the picture…', READ_SHARE);
+    pv.onShown = fin => { if (fin === w.fin || world !== w) end(); };
+    t = setTimeout(end, OPEN_WAIT_MS);
+}
 /** A world from the worker: its first picture shown, its finish started. Or one from the world cache (`kept`: its
  *  finished layers): shown finished, and held by no worker (whatever needs the worker builds it again: rebuildShown). */
 function received(msg, kept = null) {
@@ -223,7 +236,7 @@ function received(msg, kept = null) {
     reapplyBtn.classList.remove('spinning');
     stats(msg);
     $('generate').dispatchEvent(new CustomEvent('generate-done'));
-    if (kept) { updateChip(); console.info('[generate] opened from the world cache'); bar.done(null); }
+    if (kept) { updateChip(); console.info('[generate] opened from the world cache'); openedShown(w); }
     else finish(w);
 }
 

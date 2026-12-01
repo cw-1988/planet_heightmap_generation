@@ -25,19 +25,28 @@ const codeNow = () => (print ??= codePrint(ENTRIES, import.meta.url).then(p => {
 /** A world's key: its planet code, the fast mode, and a phone's narrower picture. */
 export const worldKey = (code, touch) => `${code}|${pageFast()}|${touch ? 'touch' : ''}`;
 
-/** The kept world under `key`, made by today's code: {world, fin, climateKey} (as keepWorld was given them), or null. */
-export async function findWorld(key) {
+/** The kept world under `key`, made by today's code: {world, fin, climateKey} (as keepWorld was given them), or null.
+ *  `onShare`: told how much of it is read (0 … 1) as it is read, once one is found. */
+export async function findWorld(key, onShare = null) {
     if (!usable()) return null;
     try {
         const [code, rec] = await Promise.all([codeNow(), worlds().get(key)]);
         if (!rec) return null;
         if (rec.code !== code) { console.info(`[world cache] ${key.slice(0, 24)}…: kept by other code (${rec.code}), built again`); return null; }
         const t0 = performance.now(), zip = await ZipReader.open(rec.blob);
+        // (how far along: the bytes unpacked of its two parts' data)
+        const total = ['world.bin', 'fin.bin'].reduce((n, f) => n + (zip.has(f) ? zip.entries.get(f).size : 0), 0) || 1;
+        let read = 0, said = -1;
+        onShare?.(0);
         const part = async name => {
             const json = await zip.json(`${name}.json`), arrays = allocArrays(json.a);
             if (json.a.length) {
                 const fill = arrayFiller(json.a, arrays);
-                for await (const p of zip.pieces(`${name}.bin`)) fill.push(p);
+                for await (const p of zip.pieces(`${name}.bin`)) {
+                    fill.push(p); read += p.length;
+                    const pc = Math.floor(100 * read / total);
+                    if (pc !== said) { said = pc; onShare?.(read / total); }
+                }
                 fill.done();
             }
             return decodeTree(json, arrays);

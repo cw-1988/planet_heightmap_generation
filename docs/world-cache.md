@@ -133,7 +133,9 @@ let go when the browser runs short) and the fingerprint walk (`codePrint`) are `
   this is a phone (whose finish draws a narrower picture). A climate slider changed and finished is kept under its new
   code.
 - **Found:** every build from a planet code looks it up first; on a hit the world opens finished, the build and its
-  finish skipped (about 0.8 s at 180K instead of ~18 s).
+  finish skipped (about 0.8 s at 180K instead of ~18 s). The loader says so meanwhile
+  ([build-progress.md](build-progress.md#what-it-shows)): "Opening the saved world", reading it with its % from the
+  bytes unpacked, then drawing its picture until that is on the globe.
 - **Code fingerprint:** every module reachable from `planet-worker.js`, `finish-landing.js`, `finish/finish-worker.js`,
   `evolution/finish-view.js` and `evolution/detail-view.js` (about 160 files). A world kept by other code is built again, and the new one takes
   its place: no "earlier version" offer, as a build takes seconds here. The states, cities and roads are not kept (they

@@ -36,6 +36,12 @@ removed on 2026-11-30.)
   (`v2/js/finish/stage-words.js`, shared with Evolution): the surface, the climate, the rivers, the ice age, the fine
   detail, the rocks, the farming, the picture; and under the bar a thin one for the stage under way, its % after its
   words ([finish-progress.md](finish-progress.md)).
+- **Opening the saved world**, in place of both steps when Generate opens a world from its
+  [world cache](world-cache.md#generate) (owner, 2026-12-01: the loader had gone while the planet was still blank):
+  *Reading it from this browser…* over the stage, its % from the bytes unpacked (the bar's first 80 %), then *Drawing
+  the picture…* see-through in the corner until the view's finished picture is on the globe (`PlanetView.onShown`; the
+  Satellite view's styled picture is drawn again on open, a few seconds), or at once on a view with no finished
+  picture, and after 30 s at most.
 - **Done**: shown, then the loader hides after 2.5 s (8 s with a problem). A failed finish shows its problem, then hides.
 - **Starting the history** (Generate's Civilization tab): the realms' history's first steps, reading the land and
   cutting it into baronies, with its % and bar like the build's steps: the cut's own steps in words (slicing the land

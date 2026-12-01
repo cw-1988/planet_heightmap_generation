@@ -58,6 +58,9 @@ export function buildProgress(steps = 2) {
             if (text) show('Starting the history', share, text, 'history', own);
             else if (overlay.dataset.kind === 'history') away();
         },
+        /** A world opened from the world cache (js/world-keep.js) instead of built: `text` what it is doing (reading it
+         *  from this browser, then drawing its picture), how far along (0 … 1), `behind` whether the planet is on screen. */
+        opening(text, share, behind = true) { show('Opening the saved world', share, text, 'open', null, behind); },
         /** The finish's fine detail drawn: zooming in now adds it (said nowhere since 2026-12-01: the owner). */
         zoomReady() {},
         /** The finish over: done (the loader fades a moment later), or `problem` (said a while; the chip keeps it). */

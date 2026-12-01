@@ -142,6 +142,7 @@ export class PlanetView {
         this.cloudsShown = { on: null, C: undefined, season: null };
         this.satPrep = null; this.satPrepFailed = new WeakSet();
         this.painter = new FinishedPainter();           // (the finished pictures, painted without stalling: finished-painter.js)
+        this.onShown = null;                            // (called with a finished moment once its picture is on screen: a world opened from the cache waits for it)
         this.wire();
         installViewScale(this);                         // (the km bar and the C key's copied place: view/view-scale.js)
     }
@@ -411,6 +412,7 @@ export class PlanetView {
         this.underOf = { t, C };
         this.drawLines(t, C);
         this.show(t);
+        this.onShown?.(fin);
         // (their segments made first in slices between tasks — at 10 M cells their valleys' lines alone took ~0.8 s, the page
         // stalled behind them on opening a kept world: core/steps.js)
         if (later) riversSoon(fin, q).then(() => requestAnimationFrame(() => setTimeout(() => {
