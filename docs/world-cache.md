@@ -116,19 +116,32 @@ let go when the browser runs short) and the fingerprint walk (`codePrint`) are `
 - **What:** the present-day world (its mesh, heights, shading, plates, the past's story, the Inspect layers and the
   finish's job) and its finished layers (the picture, rivers, drainage, climate, stats), as one ZIP of the planet file's
   codec (`tree-codec.js`, `zip-io.js`), not a `.orogen`. The screen's own caches (drawn paths, grids) are left out.
-  About 40 MB at 180K regions.
+  About 40 MB at 180K regions, 147 MB at 910K. The ZIP is in parts, each its own entry (`PARTS` in `js/world-keep.js`):
+  the ground (`world`), the finished layers' core (`fin`), the climate's picture (`climate`), its Satellite colours
+  (`sat`), the rivers' valley lines (`lines`), the drivers, the rocks (`geology`) and the food (`farming`). None is over
+  ~165 MB unpacked at 910K, so several workers handle them side by side. A world kept as two parts (`world`, `fin`),
+  before the split, still opens.
 - **When:** once a world's finish ends without a problem and its states are worked out (never beside them: the two at
   once on a world of a million cells or more held the page's memory high enough to take a tab down), for a world built
   from its planet code (New world, Load, a link, a reload) whose ground and sculpting sliders are still as it was built. A world edited since
   (Ctrl-click → Rebuild, the brush, Reapply) is not kept; its planet code is, and a reload builds it once and keeps it.
-- **Saved by a worker** (`js/world-keep-worker.js`): the page encodes the trees (the arrays referenced, not copied) and
-  hands the worker their bytes 8 MB at a time, a copy of each slice handed over, so the world is never copied whole; the
-  worker deflates them, checks their CRC and puts the ZIP in IndexedDB. One world at a time. Deflate and CRC are most of
-  a save (about 6 s for a 1.4M-cell world, 149 MB kept), and the page stays free meanwhile.
-- **What is saved, not worked out again:** everything kept opens faster than it is made (about 5 ms per raw MB to read
-  back, against seconds to paint). The rasters are all needed at open anyway: the states read the farming rasters (the
-  crops too, for the people) and the deposits, and the Satellite picture is painted ahead from its rasters as soon as the
-  world shows. Only the mesh's neighbours could be rebuilt, and rebuilding them costs far more than reading them.
+- **Saved by workers** (`js/world-keep-worker.js`): the page encodes each part's tree (the arrays referenced, not
+  copied) and up to four workers (one fewer than the cores, at least two) deflate the parts side by side, the biggest
+  first. Each worker asks the page for its part's bytes 8 MB at a time, a copy of each slice handed over, so the world is
+  never copied whole. It deflates the bytes, checks their CRC and hands the entries back. The page puts them in one ZIP
+  and stores it in IndexedDB. One world at a time. Deflate and CRC are most of a save (2.7 s for a 910K-cell world,
+  147 MB kept, on four workers), and the page stays free meanwhile.
+- **Read by workers, the food when it is wanted:** on open, every part but the food is read by the same crew of
+  workers, a part each, the biggest first. Each worker reads only its entry of the Blob, makes the arrays, inflates into
+  them and hands them over whole. 0.46 s at 910K, against 1.5 s for the same world kept as two parts. The food's layers
+  (~140 MB unpacked at a 4096 picture) are read only when something asks for them (`readLater`): a Food view, the
+  Civilization tab (the History's land is cut from them; its hover names the food) or the Export panel. That read takes
+  about 0.35 s, with "Reading the food layers from this browser…" on the chip, or on the Export button's hint. Until then
+  they take no memory. Every other part is needed at open: the globe's rivers come from the valley lines, the Satellite's
+  colours from the climate's picture, the rocks and the drivers, and the shores from the drivers.
+- **What is saved, not worked out again:** everything kept opens faster than it is made (a few ms per raw MB to read
+  back, against seconds to paint). The Satellite picture is painted ahead from its rasters as soon as the world shows.
+  Only the mesh's neighbours could be rebuilt, and rebuilding them costs far more than reading them.
 - **The key:** the planet code (every slider, the climate's too, and the edits and paint), the fast mode, and whether
   this is a phone (whose finish draws a narrower picture). A climate slider changed and finished is kept under its new
   code.

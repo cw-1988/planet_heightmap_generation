@@ -23,7 +23,11 @@ export class ZipWriter {
      * An entry from `pieces` (Uint8Arrays: an iterable, or an async one), deflated (or stored); `onBytes(n)` as each
      * piece is taken.
      */
-    async add(name, pieces, { deflate = true, onBytes = () => {} } = {}) {
+    async add(name, pieces, opts = {}) { return this.addPacked(name, await ZipWriter.pack(pieces, opts)); }
+
+    /** An entry's data packed apart from the file (a worker's, say: several entries deflated at once), added later by
+     *  addPacked: {data (Blob), crc, size, method}. */
+    static async pack(pieces, { deflate = true, onBytes = () => {} } = {}) {
         let crc = 0, size = 0, data;
         const feed = async put => { for await (const p of pieces) { crc = crc32(p, crc); size += p.length; await put(p); onBytes(p.length); } };
         if (deflate) {
@@ -36,7 +40,12 @@ export class ZipWriter {
             await feed(p => { kept.push(p.slice()); });
             data = new Blob(kept);
         }
-        const nm = enc.encode(name), method = deflate ? 8 : 0;
+        return { data, crc, size, method: deflate ? 8 : 0 };
+    }
+
+    /** An entry packed already (ZipWriter.pack). */
+    addPacked(name, { data, crc, size, method }) {
+        const nm = enc.encode(name);
         const head = new Uint8Array(30 + nm.length), h = new DataView(head.buffer);
         h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, method, true);
         h.setUint16(10, this.time, true); h.setUint16(12, this.date, true); h.setUint32(14, crc, true);

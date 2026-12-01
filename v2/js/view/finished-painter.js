@@ -33,7 +33,7 @@ export function paintSpec(view, exaggeration, fin, layer, W) {
     return {
         layer, W, lut, C, geo, farm, glinting: (layer === 'terrain' || layer === 'satellite') && shaded,
         key: [layer, W, view.palette, shaded, lakes, ex, season, geo ? `${deposit}|${age}|${ageRes}` : '', farmKey, beachKey(view)].join('|'),
-        refs: [fin, fin.raster, fin.climate, fin.raster?.geology, fin.raster?.farming],
+        refs: [fin, fin.raster, fin.climate, fin.raster?.geology, farm ? fin.raster?.farming : null],   // (the food's layers only on its views: a kept world reads them later — js/world-keep.js — and the other views' pictures stand)
         opts: { exaggeration: ex, lakes, shaded, keep: true },
         ready: () => !R || satelliteReady(R, season),
         drawn: () => R ? satelliteShare(R, season) : 1,

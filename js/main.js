@@ -39,7 +39,7 @@ import { mountSideTabs } from './side-tabs.js';
 import { mountLookPanel } from './look-panel.js';
 import { pieceOverlay } from './piece-overlay.js';
 import { store, sliderTooltip, detailWarning, progressiveSwitch, redrawFoldedSliders, sidePanel, buildOverlay, tutorial } from './page-chrome.js';
-import { findWorld, keepWorld, worldKey, findPictures, keepPicture } from './world-keep.js';
+import { findWorld, keepWorld, worldKey, findPictures, keepPicture, readLater, unread } from './world-keep.js';
 import { rungView } from './rung-view.js'; import { buildProgress } from './build-progress.js';
 
 setDelaunator(Delaunator);
@@ -73,7 +73,7 @@ const piecesShown = pieceOverlay(pv.globe);
 // (the Civilization tab: its hover has no plate lines and no rain, the temperature by season and the food; no plate
 // edits there: the owner, 2026-11-29)
 let civTab = false;
-mountSideTabs({ onTab: civ => { civTab = civ; setHistoryOverlay(civ); } });
+mountSideTabs({ onTab: civ => { civTab = civ; setHistoryOverlay(civ); queueMicrotask(needFood); } });   // (later: it is told the tab first while the page is still loading)
 // (the World tab's Look foldout: the rivers' width and the beach, from look-config.js, live)
 mountLookPanel({ view, changed: () => viewChanged('view') });
 // (a touch screen wider than a phone — a tablet — keeps the edit button too: styles.css body.touch)
@@ -94,7 +94,18 @@ onHistoryPrep((t, share, own) => bar.history(t, share, own));   // (the history'
 function viewChanged(what) {
     dirty = true;
     if (what === 'layer' && !view.layer.startsWith('inspect:') && inspectEl) inspectEl.value = '';
+    needFood();
     updateChip();
+}
+/** A world opened from the world cache has its food's layers read only once something wants them (js/world-keep.js
+ *  readLater): a Food view or the Civilization tab (its history and its hover) — read now if so; the export waits too. */
+function needFood() {
+    const w = world;
+    if (!unread(w?.fin, 'farming') || !(FARMING_LAYERS.has(view.layer) || civTab)) return;
+    readLater(w.fin, 'farming').then(() => { if (world === w) { dirty = true; updateChip(); } }, err => {
+        console.warn("[world cache] could not read this world's food layers", err);
+        if (world === w) { w.problem = 'The food layers could not be read from this browser'; updateChip(); }
+    });
 }
 
 // ── the worker: the present-day world, its first picture, the finish's job ──
@@ -239,6 +250,7 @@ function received(msg, kept = null) {
     if (kind === 'done') w.ground = asked?.ground ?? null;              // (what it was built with: kept once finished, while still so)
     if (kept) { w.fin = kept.fin; w.climateKey = kept.climateKey; w.detached = true; }
     world = w; building = null; undo = null; dirty = true; hoveredPiece = -1; sketch = null; rungs.land();   // (a step's water shown until the world's own lands)
+    if (kept) needFood();
     pv.forget();                                         // (the old world's finished moment let go)
     if (pv.gpu) pv.gpu.setMesh(w.tMesh);
     resetBuildButton();
@@ -310,6 +322,7 @@ function updateChip() {
     let text = null, act = null;
     if (w?.finishing && needs) text = `Working out the climate, rivers, rocks and food… ${Math.round(100 * Math.min(1, w.finishing.share))} %`;
     else if (w?.problem && needs) { text = w.problem; act = 'Try again'; }
+    else if (FARMING_LAYERS.has(view.layer) && unread(w?.fin, 'farming')) text = 'Reading the food layers from this browser…';
     chip.hidden = !text;
     if (text) { $('climateChipText').textContent = text; $('climateChipBtn').hidden = !act; $('climateChipBtn').textContent = act ?? ''; }
     // (the layers that come with the finish: locked until it is done)
@@ -348,7 +361,9 @@ function tick(now) {
     if (dirty && (world || rungs.live || sketch)) { dirty = false; paint(); }   // (mid-build too: the tabs stay live)
     pv.updatePatch(now, world && !rungs.live ? pv.shows(world.fin) : null, world?.fin, world?.seed);
     // (the History overlay: its run, card and playhead; the realms sent to the globe's shader as the month shown moves)
-    syncHistory(shownFin(), world?.seed ?? 0, now, pv.globe, view.riverQ);
+    // (a kept world's food read first: the history's land is cut from it — needFood)
+    const hf = shownFin();
+    syncHistory(unread(hf, 'farming') ? null : hf, world?.seed ?? 0, now, pv.globe, view.riverQ);
     piecesShown.sync(world, pending, hoveredPiece, tools.choosing ? tools.area : null);   // (the plate edits' tint: the shader's too)
     pv.render(now);
 }
@@ -598,7 +613,15 @@ const exportPanel = initEvolutionExport({
     names: (ctx, opts) => { const c = Math.round(opts.centerLon || 0); return { start: ['orogen', ctx.seed], end: [c ? `c${Math.abs(c)}${c > 0 ? 'E' : 'W'}` : null] }; },
     about: (ctx) => ({ page: 'Generate', planet: `planet code ${ctx.seed}`, link: `https://orogen.studio/generate#${ctx.seed}` }) });
 $('exportBtn').addEventListener('click', () => {
-    if (world?.fin && !world.fin.partial) { exportPanel.open(); return; }
+    if (world?.fin && !world.fin.partial) {
+        // (a kept world's food layers read first, when still unread: the panel's maps take every layer — needFood)
+        const w = world, later = readLater(w.fin, 'farming');
+        if (!later) { exportPanel.open(); return; }
+        pv.hover(['Reading the food layers from this browser…']);
+        later.then(() => { pv.hover(null); if (world === w) exportPanel.open(); },
+            err => { console.warn("[world cache] could not read this world's food layers", err); pv.hover(['The food layers could not be read from this browser']); setTimeout(() => pv.hover(null), 2500); });
+        return;
+    }
     // (the maps come from the finished world: a few seconds after the planet)
     pv.hover([world?.finishing ? `The maps are ready once the planet is finished — ${Math.round(100 * world.finishing.share)} %` : 'The maps are ready once the planet is finished']);
     setTimeout(() => pv.hover(null), 2500);
