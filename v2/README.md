@@ -452,6 +452,8 @@ js/terrain/        heights from a Frame (Phase 8), in km, on a terrain mesh of a
   near-lists       which point features can reach a sim cell's terrain points
   synthesize       synthesizeTerrain(frame, simMesh, terrainMesh) → heightKm (+ components) = preparePlan (per frame)
                    + surfaceRange (any range of cells); hypsometry()
+  synth/           surfaceRange split into small modules: surface (the setup, each point's place), then per point
+                   coast, land, belts, relief or sea, out; plan, slopes, ridge-noise, util
   terrain-pool     the same synthesis on worker threads (terrain-worker.js), bit for bit — each frame's plan built
                    once, by the first worker, and handed to the others over message ports; mesh-worker builds a
                    terrain mesh off the page's thread; shade-worker hillshades the frame shown, so the page's thread
