@@ -113,6 +113,12 @@ plate edges only), so: "ok lets do the rift search improvement. Also lets stress
   threads → 0.41–0.5 s. What cost was the first compile, ~5 s in Chrome, which a 180K first build waited on (its first
   picture 13.1 s). Now no build waits: the kernel compiles in the background (gpu-surface.js pipelineFor, GpuNotReady)
   and the workers build until it is ready (first picture 7.6 s). Phones and tablets keep the GPU off (untested there).
+- **Done: the 2048 px picture on its workers** (2026-12-01). Generate's at 180K was drawn on one thread (reusing the
+  terrain picture's cells, `located`, kept it there) and each picture started its 8 workers anew (~0.7 s in Chrome). Now
+  each band takes or fills its share of `located`, and the workers are kept from picture to picture, started as a finish
+  begins. Chrome, Generate at 180K: the terrain's picture ~0.9 → 0.25 s, the finished one 2.4–2.8 → 1.6–1.8 s; the same
+  arrays as one thread. Left: the terrain look's setup on one thread (0.5–0.8 s) and its rows. Proposed, not done: the
+  picture on the GPU (its per-pixel sampling, the look's noise and riverside), pictures then differing slightly by device.
 
 ## Proposed approximations (not implemented — the developer's call)
 

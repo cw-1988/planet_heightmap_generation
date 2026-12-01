@@ -1,4 +1,4 @@
-// The finished picture's rows on short-lived workers (finish-raster.js rasterBand): each gets the mesh and the cells'
+// The finished picture's rows on workers (finish-raster.js rasterBand): each gets the mesh and the cells'
 // fields once — a copy, ~350 MB at 2.5M cells, held only while the picture is drawn — then bands of rows, the next as
 // soon as one is done, and this thread draws bands too; the bands come back in order and are joined, and what reads the
 // picture whole runs here — but the terrain look's rows (terrain-look.js), a second round on the same workers before
@@ -19,15 +19,59 @@ const WORKERS_FROM_WIDTH = 1024;
 const MAX_WORKERS = SHARED ? Infinity : 4;
 const BANDS_PER_WORKER = 4;
 
-/** finishRaster's picture, its rows drawn on workers — same arguments; `located` (reused cells) keeps it on this thread. */
+// (the workers, kept between pictures: each loads its modules as it starts — 8 at once took 0.7 s in Chrome, paid by
+// the terrain's picture and again by the finished one, 2026-12-01 — so they start once a thread, ahead of its first
+// picture (warmRasterWorkers), and between pictures hold nothing ('drop'). Each one's messages go to its `on` of the
+// moment, its crash to its `crash`.)
+let kept = null, busy = false;
+async function startWorkers(W) {
+    const ws = await Promise.all(Array.from({ length: W }, () => spawn('../finish/raster-worker.js')));
+    for (const wk of ws) { wk.on = wk.crash = null; wk.listen(m => wk.on?.(m)); wk.onCrash(m => { wk.dead = true; wk.crash?.(m); }); wk.hold(false); }
+    return ws;
+}
+/** Start the picture's workers now, while other work goes on (the finish worker: as a finish begins), so the picture
+ *  does not wait on them; none where it would be drawn on this thread alone. */
+export function warmRasterWorkers() {
+    kept ??= defaultPoolSize().then(n => (Math.min(MAX_WORKERS, n) < 2 ? [] : startWorkers(Math.min(MAX_WORKERS, n))))
+        .catch(() => { kept = null; return []; });
+    return kept;
+}
+/** The workers for one picture — the kept ones, or (while they draw another, or one of them died) short-lived ones —
+ *  and release(ok) when done; null where none starts (the picture drawn on this thread). */
+async function leaseWorkers() {
+    const ws = await warmRasterWorkers();
+    if (ws.length < 2) return null;
+    if (!busy && !ws.some(wk => wk.dead)) {
+        busy = true;
+        for (const wk of ws) wk.hold(true);
+        return { workers: ws, release: ok => {
+            for (const wk of ws) { wk.on = wk.crash = null; if (ok) { wk.post({ type: 'drop' }); wk.hold(false); } else wk.terminate(); }
+            if (!ok) kept = null;
+            busy = false;
+        } };
+    }
+    if (!busy) { for (const wk of ws) wk.terminate(); kept = null; }      // (one died: all go, the next picture starts anew)
+    const fresh = await startWorkers(ws.length);
+    for (const wk of fresh) wk.hold(true);
+    return { workers: fresh, release: () => { for (const wk of fresh) wk.terminate(); } };
+}
+
+/** finishRaster's picture, its rows drawn on workers — same arguments. `located` (the pixels' cells, finishRaster's) as
+ *  there: an empty {} filled, band by band, a filled one each band's share sent with it. (It once kept the picture on
+ *  this thread: at 2048 px, Generate's at 180K, ~1.8 s on one — 2026-12-01.) */
 export async function finishRasterAsync(mesh, z, ocean, w, onRow = null, lake = null, lakeLevel = null, climate = null, geology = null, farming = null, located = null, pond = null) {
     const draw = () => finishRaster(mesh, z, ocean, w, onRow, lake, lakeLevel, climate, geology, farming, located, pond);
-    if (located || w < WORKERS_FROM_WIDTH) return draw();
-    const W = Math.min(MAX_WORKERS, await defaultPoolSize());
-    if (W < 2) return draw();
+    if (w < WORKERS_FROM_WIDTH) return draw();
+    const lease = await leaseWorkers().catch(() => null);
+    if (!lease) return draw();
     const S = { mesh, z, ocean, lake, lakeLevel, climate, geology, farming, pond, got: null, keep: null };
+    const got = located?.c ? located : null, P3 = 3 * w * (w >> 1);
+    const keep = located && !got ? { c: new Int32Array(P3), w: new Float64Array(P3) } : null;
     // (the bands joined, the small lakes, then the terrain look's rows on the same workers)
-    const out = await onWorkers(S, w, W, onRow, (bands, workers) => rasterFinish(joinBands(bands), S, w, (C, heightM) => lookOnWorkers(workers, C, heightM, w))).catch(() => null);
+    let ok = true;
+    const out = await onWorkers(S, w, lease.workers, onRow, (bands, workers) => rasterFinish(joinBands(bands), S, w, (C, heightM) => lookOnWorkers(workers, C, heightM, w)), got, keep)
+        .catch(() => { ok = false; return null; }).finally(() => lease.release(ok));
+    if (out && keep) Object.assign(located, keep);                   // (filled only once every band's came back)
     return out ?? draw();                                            // (no worker starts: on this thread)
 }
 
@@ -51,13 +95,13 @@ async function lookOnWorkers(workers, C, heightM, w) {
         };
         const give = wk => { const i = take(); if (i < 0) return; const B = band(i); wk.post({ type: 'look', i, y0: ranges[i][0], y1: ranges[i][1], B }, bandBuffers(B)); };
         for (const wk of workers) {
-            wk.listen(msg => {
+            wk.on = msg => {
                 if (msg.type === 'error') { reject(new Error(`raster worker: ${msg.message}`)); return; }
                 if (msg.type !== 'lookDone') return;
                 got(msg.i, msg.sat);
                 give(wk);
-            });
-            wk.onCrash(m => reject(new Error(`raster worker stopped (${m})`)));
+            };
+            wk.crash = m => reject(new Error(`raster worker stopped (${m})`));
             wk.post({ type: 'lookShare', L: sharedL, seed: C.mottleSeed });
             give(wk); give(wk);
         }
@@ -87,40 +131,48 @@ export function shareToState(sh) {
     return { ...sh, mesh: { ...m, index }, got: null, keep: null };
 }
 
-/** The picture's bands drawn on W workers, then `after(bands, workers)` while they still run — its result, theirs ended. */
-async function onWorkers(S, w, W, onRow, after) {
+/** The picture's bands drawn on the workers (leaseWorkers'), then `after(bands, workers)` while they still run.
+ *  got / keep: the whole picture's pixels' cells and weights, read or filled (finishRaster's located). */
+async function onWorkers(S, w, workers, onRow, after, got = null, keep = null) {
     const h = w >> 1, { f } = climateWidth(w, S.climate), step = Math.max(1, f);
-    const count = W * BANDS_PER_WORKER, cut = i => Math.round(i * h / count / step) * step;
+    const count = workers.length * BANDS_PER_WORKER, cut = i => Math.round(i * h / count / step) * step;
     const ranges = Array.from({ length: count }, (_, i) => [cut(i), i + 1 === count ? h : cut(i + 1)]).filter(([a, b]) => b > a);
-    const workers = await Promise.all(Array.from({ length: W }, () => spawn('../finish/raster-worker.js')));
-    try {
+    {
         const share = workerShare(S), out = new Array(ranges.length);
         let next = 0, done = 0;
         await new Promise((resolve, reject) => {
             const take = () => (next < ranges.length ? next++ : -1);
-            const got = (i, B) => {
+            // (each band's share of the pixels' cells: a view here, a copy for a worker — its filled one copied back)
+            const part = (L, i, copy) => { const a = 3 * w * ranges[i][0], b = 3 * w * ranges[i][1]; return { c: copy ? L.c.slice(a, b) : L.c.subarray(a, b), w: copy ? L.w.slice(a, b) : L.w.subarray(a, b) }; };
+            const back = (i, loc) => { if (keep && loc) { keep.c.set(loc.c, 3 * w * ranges[i][0]); keep.w.set(loc.w, 3 * w * ranges[i][0]); } };
+            const gotBand = (i, B) => {
                 out[i] = B;
                 done++;                                          // (not inside onRow?.(): with no onRow it never counts)
                 onRow?.(done / ranges.length);
                 if (done === ranges.length) resolve();
             };
-            const give = wk => { const i = take(); if (i >= 0) wk.post({ type: 'band', i, w, py0: ranges[i][0], py1: ranges[i][1] }); };
+            const give = wk => {
+                const i = take();
+                if (i < 0) return;
+                const g = got ? part(got, i, true) : null;
+                wk.post({ type: 'band', i, w, py0: ranges[i][0], py1: ranges[i][1], got: g, keep: !!keep }, g ? [g.c.buffer, g.w.buffer] : []);
+            };
             for (const wk of workers) {
-                wk.listen(msg => {
+                wk.on = msg => {
                     if (msg.type === 'error') { reject(new Error(`raster worker: ${msg.message}`)); return; }
                     if (msg.type !== 'done') return;
-                    got(msg.i, msg.B);
+                    back(msg.i, msg.loc);
+                    gotBand(msg.i, msg.B);
                     give(wk);
-                });
-                wk.onCrash(m => reject(new Error(`raster worker stopped (${m})`)));
-                wk.hold(true);
+                };
+                wk.crash = m => reject(new Error(`raster worker stopped (${m})`));
                 wk.post({ type: 'share', share });
                 give(wk); give(wk);                              // (one waiting, for while this thread draws)
             }
-            alsoHere(take, i => got(i, rasterBand(S, w, ranges[i][0], ranges[i][1])), reject);
+            alsoHere(take, i => gotBand(i, rasterBand({ ...S, got: got && part(got, i), keep: keep && part(keep, i) }, w, ranges[i][0], ranges[i][1])), reject);
         });
         return await after(out, workers);
-    } finally { for (const wk of workers) wk.terminate(); }
+    }
 }
 
 /** This thread draws bands too while the workers do (it holds all they were sent, uncopied): `take()` the next band or

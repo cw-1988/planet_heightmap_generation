@@ -26,7 +26,7 @@
 //              climate, at most 4096 px wide), stats, ms} · {type: 'error', id, message}
 
 import { finishPlanet, FARM_KEYS } from './finish.js';
-import { finishRasterAsync } from './raster-workers.js';
+import { finishRasterAsync, warmRasterWorkers } from './raster-workers.js';
 import { FINISH } from './finish-config.js';
 import { terrainConfig } from '../terrain/terrain-config.js';
 import { driverWidth, DRIVER_FIELDS } from './finish-drivers.js';
@@ -58,6 +58,7 @@ self.onmessage = async ({ data }) => {
     }
     if (data.type !== 'finish') return;
     setGpuWanted(data.gpu);                              // (the page's Use the GPU switch)
+    warmRasterWorkers();                                 // (the picture's workers start now, not when it waits on them)
     const { id, frame, seed, width, poolSize = null, climateOptions = {}, surface = null, earlyTerrain = false, valleyQ = 0, terrainOnly = false, fast = '' } = data;
     try {
         if (!delaunatorSet) { setDelaunator((await import(data.delaunatorUrl)).default); delaunatorSet = true; }
