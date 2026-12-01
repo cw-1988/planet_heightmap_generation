@@ -123,8 +123,8 @@ async function finish(w) {
 function updateChip() {
     const chip = $('climateChip'), w = world, needs = CLIMATE_LAYERS.has(view.layer) || FARMING_LAYERS.has(view.layer);
     let text = null, act = null;
-    if (w?.finishing && needs) text = `Working out the climate, rivers and food… ${Math.round(100 * Math.min(1, w.finishing.share))} %`;
-    else if (w?.problem && needs) { text = w.problem; act = 'Try again'; }
+    // (no line while the finish runs: the loader in the corner shows its steps and % — the owner, 2026-12-01)
+    if (w?.problem && needs && !w.finishing) { text = w.problem; act = 'Try again'; }
     chip.hidden = !text;
     if (text) { $('climateChipText').textContent = text; $('climateChipBtn').hidden = !act; $('climateChipBtn').textContent = act ?? ''; }
     for (const id of ['satellite', 'farming', 'civ']) document.querySelector(`#mapTabs [data-layer="${id}"]`)?.classList.toggle('locked', !w?.fin || w.fin.partial);

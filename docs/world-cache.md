@@ -136,7 +136,7 @@ let go when the browser runs short) and the fingerprint walk (`codePrint`) are `
   them and hands them over whole. 0.46 s at 910K, against 1.5 s for the same world kept as two parts. The food's layers
   (~140 MB unpacked at a 4096 picture) are read only when something asks for them (`readLater`): a Food view, the
   Civilization tab (the History's land is cut from them; its hover names the food) or the Export panel. That read takes
-  about 0.35 s, with "Reading the food layers from this browser…" on the chip, or on the Export button's hint. Until then
+  about 0.35 s (the Export button's hint says "Reading the food layers from this browser…" meanwhile). Until then
   they take no memory. Every other part is needed at open: the globe's rivers come from the valley lines, the Satellite's
   colours from the climate's picture, the rocks and the drivers, and the shores from the drivers.
 - **What is saved, not worked out again:** everything kept opens faster than it is made (a few ms per raw MB to read

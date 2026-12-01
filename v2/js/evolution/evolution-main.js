@@ -985,7 +985,8 @@ function updateClimateUi() {
     let text = null, act = null;
     if (frame && GEOLOGY_LAYERS.has(view.layer) && b.noGeology) {
         text = 'This planet was saved before Evolution kept a record of its rocks — Build this world (under World) builds its history again with one, to see its geology';
-    } else if (frame && (view.layer === 'satellite' || GEOLOGY_LAYERS.has(view.layer) || FARMING_LAYERS.has(view.layer)) && !shown) {
+    } else if (frame && (view.layer === 'satellite' || GEOLOGY_LAYERS.has(view.layer) || FARMING_LAYERS.has(view.layer)) && !shown && !b.finishJob) {
+        // (none while detail is added: its loader and the Add detail button show it — the owner, 2026-12-01)
         const fjob = b.finishJob, again = !!fin && GEOLOGY_LAYERS.has(view.layer);
         const what = view.layer === 'satellite' ? 'Satellite view comes' : GEOLOGY_LAYERS.has(view.layer) ? 'Geology views come' : 'Food views come';
         text = fjob ? `Adding detail to ${fjob.frame.time.toFixed(0)} Myr…` : again ? `${t} Myr was detailed before its geology was — add detail again to see it`

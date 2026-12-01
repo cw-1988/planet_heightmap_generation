@@ -320,9 +320,8 @@ async function finish(w) {
 function updateChip() {
     const chip = $('climateChip'), w = world, needs = CLIMATE_LAYERS.has(view.layer) || GEOLOGY_LAYERS.has(view.layer) || FARMING_LAYERS.has(view.layer);
     let text = null, act = null;
-    if (w?.finishing && needs) text = `Working out the climate, rivers, rocks and food… ${Math.round(100 * Math.min(1, w.finishing.share))} %`;
-    else if (w?.problem && needs) { text = w.problem; act = 'Try again'; }
-    else if (FARMING_LAYERS.has(view.layer) && unread(w?.fin, 'farming')) text = 'Reading the food layers from this browser…';
+    // (no line while the finish runs: the loader in the corner shows its steps and % — the owner, 2026-12-01)
+    if (w?.problem && needs && !w.finishing) { text = w.problem; act = 'Try again'; }
     chip.hidden = !text;
     if (text) { $('climateChipText').textContent = text; $('climateChipBtn').hidden = !act; $('climateChipBtn').textContent = act ?? ''; }
     // (the layers that come with the finish: locked until it is done)
