@@ -458,6 +458,15 @@ js/terrain/        heights from a Frame (Phase 8), in km, on a terrain mesh of a
                    once, by the first worker, and handed to the others over message ports; mesh-worker builds a
                    terrain mesh off the page's thread; shade-worker hillshades the frame shown, so the page's thread
                    only paints
+  gpu-surface      the same surface on the GPU (WebGPU compute) for 640K terrain points and up: the plan built and packed
+                   on a terrain worker (gpu/plan-pack.js), one invocation a point in chunks of 512K, read back into the
+                   workers' arrays; f32, so heights may differ from the CPU's (and between GPUs) in their last digits and
+                   at near-ties (a sampler cell, a cone's edge: ~0.1 % of points). No WebGPU or any failure → the
+                   workers, for the rest of the page
+  gpu/             the kernel's WGSL, one file per synth/ part (head, coast, land, belts, relief, sea, out) and per helper
+                   (noise, mesh, slopes, profiles, stripes, volcanoes, lips, cratons, state, common); pack.js and
+                   plan-pack.js pack the plan into two storage buffers; surface.js puts the source together (the settings
+                   baked in, so the pipeline is cached per run)
 js/view/           DOM-free painting: clouds (the clouds' noise in GLSL for the globe and the map and its JavaScript twin for
                    the export, and their cover from the climate), equirect raster (MapRaster for sim cells, SmoothMapRaster blending a fine mesh),
                    gpu-paint (Evolution's moments painted on the GPU: the terrain mesh drawn on the sphere onto a cube, read out

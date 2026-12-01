@@ -9,6 +9,7 @@
 import { preparePlan, carveLadder, ladderCells, carveSettings, carveInputs, surfaceParts } from './synthesize.js';
 import { terrainMeshAsync } from './terrain-mesh.js';
 import { report } from '../core/progress.js';
+import { GPU_MIN_POINTS, gpuDevice, gpuSurface } from './gpu-surface.js';
 
 const IS_NODE = typeof window === 'undefined' && typeof process !== 'undefined' && !!process.versions?.node;
 // more chunks than workers, dealt round-robin: land and sea even out between workers — 8 a worker, and up to 32 on a fine
@@ -253,6 +254,14 @@ export class TerrainPool {
     }
 
     async runHeld(frame, tMesh, { cfg, seed, wantParts, records, carveInputs: wantCarve, recCells: wantRec }, started, W, n) {
+        // a big mesh on the GPU when there is one (gpu-surface.js); any failure, and the workers do it from then on
+        if (n >= GPU_MIN_POINTS && !this.gpuFailed && !IS_NODE) {
+            const device = await gpuDevice();
+            if (device) {
+                try { return await this.runGpu(device, frame, tMesh, { cfg, seed, wantParts, records, wantCarve, wantRec }, started, n); }
+                catch (err) { this.gpuFailed = true; console.warn('The surface on the GPU failed; the terrain workers build it instead.', err); }
+            }
+        }
         let mesh = this.meshes.get(tMesh);
         if (!mesh) {                              // first time on this mesh: deal out its chunks, and each worker's positions
             const count = W * chunksPerWorker(n, W), chunks = [];
@@ -298,5 +307,27 @@ export class TerrainPool {
         mesh.sampler = sampler;
         return { heightKm, parts, carveIn, recCell, cues, rec: plan?.rec ?? null, sampler, ms: { records: planMs, pooled: performance.now() - started, workers: W },
             kernels: counts.kernels, volcanoes: counts.volcanoes };
+    }
+
+    /** runHeld on the GPU: the first worker builds and packs the plan (the page's thread only dispatches), the kernel the rest. */
+    async runGpu(device, frame, tMesh, { cfg, seed, wantParts, records, wantCarve, wantRec }, started, n) {
+        const jobId = this.nextJob++, slim = Object.fromEntries(FRAME_FIELDS.map(k => [k, frame[k]]));
+        slim.plates = frame.plates.map(p => p && { quat: p.quat });
+        const packed = new Promise((resolve, reject) => this.pending.set(jobId, msg => {
+            this.pending.delete(jobId);
+            if (msg.type === 'error') reject(new Error(`terrain worker: ${msg.message}`)); else resolve(msg);
+        }));
+        this.workers[0].post({ type: 'pack', jobId, frame: slim, cfg, seed, edgeKm: tMesh.edgeKm });
+        const t0 = performance.now(), plan = records ? preparePlan(frame, this.sim, cfg, seed, tMesh.edgeKm) : null, planMs = performance.now() - t0;
+        const P = await packed;
+        const samplerKey = `${seed}|${cfg.warpKm}|${cfg.warpScale}`;
+        const out = { heightKm: new Float32Array(n), parts: wantParts ? surfaceParts(n) : null, carve: wantCarve ? carveInputs(n, cfg) : null,
+            recCell: wantRec ? new Int32Array(n) : null, cues: wantRec ? new Int8Array(3 * n) : null,
+            sampler: { cells: new Int32Array(3 * n), weights: new Float32Array(3 * n), key: samplerKey } };
+        await gpuSurface(device, P, cfg, tMesh, out, report);
+        const mesh = this.meshes.get(tMesh);
+        if (mesh) mesh.sampler = out.sampler;
+        return { heightKm: out.heightKm, parts: out.parts, carveIn: out.carve, recCell: out.recCell, cues: out.cues, rec: plan?.rec ?? null, sampler: out.sampler,
+            ms: { records: planMs, pooled: performance.now() - started, workers: 0, gpu: true }, kernels: P.kernels, volcanoes: P.volcanoes };
     }
 }

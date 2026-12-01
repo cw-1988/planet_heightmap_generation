@@ -99,8 +99,14 @@ plate edges only), so: "ok lets do the rift search improvement. Also lets stress
   new frame repaints the map texture on the page's thread — paintHeights ~20 ms at 2048, paintSea ~4 ms — the stutter
   playing (24 slow frames in 8 s) and scrubbing (43 of 202). Proposed: draw the terrain mesh's triangles into the texture
   on the GPU (its rasterising is the table's blending), heights and shade the only upload.
-- **Not done**: B; GPU terrain (the noise is ~30 % of a 160K frame; GPUs differ in their rounding, so a link could carve
-  different rivers on two devices — only with a plan for that); WebGPU heights for 2.5M+.
+- **Not done**: B; GPU terrain below 640K (the noise is ~30 % of a 160K frame).
+- **Done: WebGPU surface for 640K and up** (terrain-pool.js runHeld → gpu-surface.js, kernel in v2/js/terrain/gpu/;
+  the CPU workers the fallback). Deno on an RTX 4070 Laptop, the lab's history scene, warm: 2.5M 3.09 s (8 workers) →
+  1.39 s (packing the plan ~0.2 s on a worker, kernel and readback ~0.6 s, the rest records and handing over); 640K
+  ~0.45 s against 3.2–3.7 s on one thread. The first run of a page compiles the shader (Deno ~8 s; the browser's own
+  compiler not measured). f32: heights over 5 m off on 0.1 % of points, mostly cones' bases (the CPU raises the ground
+  to a volcano's base wherever an arm's Gaussian is still above f64's zero; f32 reaches zero sooner) and sampler
+  near-ties. The accepted cost: the same link may carve slightly different rivers on two devices at 640K and up.
 
 ## Proposed approximations (not implemented — the developer's call)
 

@@ -8,6 +8,7 @@ import { preparePlan, planToData, planFromData, surfaceRange, carveInputs, surfa
 import { sampleRange } from './terrain-mesh.js';
 import { meshFromArrays } from '../core/sim-mesh.js';
 import { warpInPlace } from './surface-warp.js';
+import { packPlan } from './gpu/plan-pack.js';
 
 // chunks: chunk id → { xyz, cells, weights, samplerKey }; peers: the ports this worker hands plans on; jobs / plans: a
 // job and its plan, whichever arrives first waiting for the other
@@ -31,7 +32,12 @@ function handle(msg) {
         else if (msg.type === 'forget') { for (const id of [...state.chunks.keys()]) if (id.startsWith(`${msg.numCells}:`)) state.chunks.delete(id); }
         else if (msg.type === 'peer') state.peers.push(msg.port);
         else if (msg.type === 'planner') listen(msg.port, got => { state.plans.set(got.jobId, got); ready(got.jobId); });
-        else if (msg.type === 'job' && msg.frame) {
+        else if (msg.type === 'pack') {
+            // the GPU's plan (terrain-pool.js runGpu): built and packed here, so the page's thread only dispatches it
+            const plan = preparePlan(msg.frame, state.sim, msg.cfg, msg.seed, msg.edgeKm), { F, I, prelude } = packPlan(plan, msg.cfg, msg.seed, msg.edgeKm);
+            post({ type: 'packed', jobId: msg.jobId, F, I, prelude,
+                kernels: plan.Ks[0].count + plan.Ks[1].count, volcanoes: plan.V.count }, [F.buffer, I.buffer]);
+        } else if (msg.type === 'job' && msg.frame) {
             // the planner: build the plan, hand it on, then do this worker's chunks
             let plan;
             try { plan = preparePlan(msg.frame, state.sim, msg.cfg, msg.seed, msg.edgeKm); } catch (err) { for (const p of state.peers) p.postMessage({ jobId: msg.jobId, failed: true }); throw err; }

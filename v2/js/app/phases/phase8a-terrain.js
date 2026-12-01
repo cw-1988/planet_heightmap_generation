@@ -527,7 +527,7 @@ export function terrainPhase(spec) {
                     { big: `${(100 * hy.landShare).toFixed(1)} %`, small: `of the planet is land (sea level ${view.seaLevelKm >= 0 ? '+' : ''}${view.seaLevelKm} km)` },
                     { big: km(q50), small: `median land height · 90 % below ${km(q90)} · highest ${km(max - view.seaLevelKm)}` },
                     { big: `${(100 * hy.below400).toFixed(0)} %`, small: spec.lowlandNote },
-                    { big: `${((T.ms.pooled ?? (T.ms.records + T.ms.surface + (T.ms.sample ?? 0))) / 1000).toFixed(2)} s`, small: `terrain at ${tMesh.numCells.toLocaleString()} cells${T.ms.workers ? ` on ${T.ms.workers} workers` : ''} · ${T.kernels.toLocaleString()} ridge kernels · ${T.volcanoes.toLocaleString()} volcanoes` + (carve ? (T.carved ? ` · rivers carved in ${((T.ms.carve ?? 0) / 1000).toFixed(2)} s` : ' · carving the rivers…') : '') },
+                    { big: `${((T.ms.pooled ?? (T.ms.records + T.ms.surface + (T.ms.sample ?? 0))) / 1000).toFixed(2)} s`, small: `terrain at ${tMesh.numCells.toLocaleString()} cells${T.ms.workers ? ` on ${T.ms.workers} workers` : T.ms.gpu ? ' on the GPU' : ''} · ${T.kernels.toLocaleString()} ridge kernels · ${T.volcanoes.toLocaleString()} volcanoes` + (carve ? (T.carved ? ` · rivers carved in ${((T.ms.carve ?? 0) / 1000).toFixed(2)} s` : ' · carving the rivers…') : '') },
                 ],
                 head: ['Land height', 'share of land'],
                 rows,
