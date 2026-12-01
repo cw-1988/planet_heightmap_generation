@@ -14,7 +14,7 @@ not two). Code: `js/build-progress.js`, wired in `js/main.js` and `js/import-mai
   screen (over 768 px) it eases down to the bottom right (0.6 s), 280 px wide like the legend, and the legend moves up
   over it (`--loader-room`), so the planet stays clear (owner, 2026-12-01). The same while a first sketch of the planet
   shows under step 1. On a phone (the bottom sheet holds that corner) it goes compact under the globe instead: the
-  mark small beside the step and its %, then the bar and one line of words (no title, no zoom note), just above the
+  mark small beside the step and its %, then the bar and one line of words (no title), just above the
   round buttons, or 8 px above the readout (`#hoverInfo`) while a tap's readout shows.
 - **A card opened meanwhile** (What's New, the survey, the tutorial, Export): with the loader in the bottom right, it
   stays there, crisp over the card's veil, and the card is centred on its own. Otherwise (a phone, or before there is
@@ -28,12 +28,14 @@ Generate and Import count two steps. (Generate had a third, its states and regio
 removed on 2026-11-30.)
 
 - **Step 1 of 2 · Building the planet**: the planet worker's own progress and words (plates, the history, the Detail
-  ladder).
+  ladder). Generate's Detail steps ("Detail 455,000…") each show their own thin bar and % too: the step's mesh, then
+  its ground (the surface, the relief and hold, the carving's meshes and fields, the carving), reported from inside the
+  work (`v2/js/core/progress.js`; the shares in `GROUND_SHARE`, `v2/js/present/world.js`). The steps share the
+  planet's bar from 35 to 95 % by their cells. Import's steps are words alone.
 - **Step 2 of 2 · Finishing the world**: the finish's stages, one bar for all of them, each named in plain words
   (`v2/js/finish/stage-words.js`, shared with Evolution): the surface, the climate, the rivers, the ice age, the fine
   detail, the rocks, the farming, the picture; and under the bar a thin one for the stage under way, its % after its
   words ([finish-progress.md](finish-progress.md)).
-- **Zoom in for detail**: "waiting" until the fine detail is drawn, then "ready".
 - **Done**: shown, then the loader hides after 2.5 s (8 s with a problem). A failed finish shows its problem, then hides.
 - **Starting the history** (Generate's Civilization tab): the realms' history's first steps, reading the land and
   cutting it into baronies, with its % and bar like the build's steps: the cut's own steps in words (slicing the land
@@ -72,6 +74,6 @@ hidden.
 
 ## Checked (browser pane, 2026-12-01)
 
-Generate: step 1 in the loader; step 2 and the zoom note see-through over the globe; Starting the history shown, then
+Generate: step 1 in the loader; step 2 see-through over the globe; Starting the history shown, then
 gone; What's New on a fresh visit under the loader, both centred under the map tabs with the panel open, and on its own
 once the loader went.

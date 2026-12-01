@@ -7,6 +7,7 @@ import { SHARED, shared } from '../core/shared-memory.js';
 import { preparePlan, surfaceRange, carveInputs, settleFields, carveLadder, carveSettings } from '../terrain/synthesize.js';
 import { sampleOnto, terrainMesh } from '../terrain/terrain-mesh.js';
 import { carveTerrain, forgetMesh } from '../terrain/carve.js';
+import { part } from '../core/progress.js';
 import { forgetEdgeKm } from '../core/min-heap.js';
 import { surfaceConfig } from '../finish/finish.js';
 import { terrainConfig } from '../terrain/terrain-config.js';
@@ -192,9 +193,12 @@ export function presentSynthesize(frame, sim, tMesh, cfg, seed, relief, mask = n
     // (for the finish: the erodibility at its strength beside this one's — the rest of the carving's inputs are the same —
     // and the record each cell shows)
     const alt = finish ? surfaceConfig(finish, cfg) : null, scfg = alt ? { ...cfg, carveAlt: alt } : cfg;
+    // (how far along, for the loader's Detail steps (core/progress.js, js/planet-worker.js): the surface, the relief and
+    // hold, the carving, as GROUND_SHARE has them; a no-op with no one listening)
+    const back = part(0, GROUND_SHARE.surface);
     if (pool) {
         return pool.synthesize(frame, tMesh, { cfg: scfg, seed, records: false, carveInputs: wantCarve, recCells: !!finish }).then(T => {
-            ms.surface = clock() - t0;
+            ms.surface = clock() - t0; back();
             return groundFrom(frame, sim, tMesh, cfg, seed, relief, mask, frontKm, finish, { heightKm: T.heightKm, carveIn: T.carveIn, recCell: T.recCell, cues: T.cues, S: T.sampler }, ms);
         });
     }
@@ -205,13 +209,18 @@ export function presentSynthesize(frame, sim, tMesh, cfg, seed, relief, mask = n
     const heightKm = new Float32Array(n), carveIn = wantCarve ? carveInputs(n, scfg) : null;
     const recCell = finish ? new Int32Array(n) : null, cues = finish ? new Int8Array(3 * n) : null;
     surfaceRange(plan, scfg, seed, tMesh.edgeKm, tMesh.xyz, S.cells, S.weights, 0, n, heightKm, null, carveIn, recCell, cues);
-    ms.surface = clock() - t0;
+    ms.surface = clock() - t0; back();
     return groundFrom(frame, sim, tMesh, cfg, seed, relief, mask, frontKm, finish, { heightKm, carveIn, recCell, cues, S }, ms);
 }
+/** A ground's work, as shares of it for its progress (each the end of its part: the surface 0 … surface, the relief and
+ *  the hold … relief, the carving's meshes … ladder, its fields … settle, the carving … 1), from the stages' times in
+ *  Chrome at 455K and 910K (the carving's meshes and fields 0.2 to 1.8 s, as a coarser level is new or kept). */
+const GROUND_SHARE = { surface: 0.35, relief: 0.4, ladder: 0.5, settle: 0.6 };
 /** presentSynthesize from its surface on: the fine relief, the rifts, the hold, the peaks eased, the carving. */
 function groundFrom(frame, sim, tMesh, cfg, seed, relief, mask, frontKm, finish, { heightKm, carveIn, recCell, cues, S }, ms) {
     const clock = () => performance.now(), n = tMesh.numCells;
     let t0 = clock();
+    const reliefDone = part(GROUND_SHARE.surface, GROUND_SHARE.relief);
     addFineRelief(heightKm, tMesh.xyz, tMesh.edgeKm, seed, cfg, relief, frontKm ? { frontKm, cells: S.cells, weights: S.weights } : null);
     // (G3f: the rift valleys cut, then the ground held to the pieces)
     if (mask?.rift) cutRifts(heightKm, mask.rift, S);
@@ -222,7 +231,7 @@ function groundFrom(frame, sim, tMesh, cfg, seed, relief, mask, frontKm, finish,
     // Everest, and past the exports' +9 km — the crust's strength and the ice's buzzsaw keep real peaks under ~9 km)
     const [p0, p1] = PRESENT.peakSoftKm, span = p1 - p0;
     for (let c = 0; c < n; c++) if (heightKm[c] > p0) heightKm[c] = p0 + span * Math.tanh((heightKm[c] - p0) / span);
-    ms.relief = clock() - t0;
+    ms.relief = clock() - t0; reliefDone();
     let surface = null;
     if (finish) {
         const { kAlt, ...inputs } = carveIn, own = {};
@@ -232,8 +241,13 @@ function groundFrom(frame, sim, tMesh, cfg, seed, relief, mask, frontKm, finish,
     }
     if (!carveIn || !(cfg.carveTimeMyr > 0)) return { heightKm, ms, surface };
     t0 = clock();
-    const C = carveTerrain(carveLadder(sim, tMesh, terrainMesh), { ...carveIn, z: heightKm }, carveSettings(cfg), settleFields(frame, sim, tMesh, cfg, seed));
-    ms.carve = clock() - t0;
+    let back = part(GROUND_SHARE.relief, GROUND_SHARE.ladder);
+    const ladder = carveLadder(sim, tMesh, terrainMesh);
+    back(); back = part(GROUND_SHARE.ladder, GROUND_SHARE.settle);
+    const settle = settleFields(frame, sim, tMesh, cfg, seed);
+    back(); back = part(GROUND_SHARE.settle, 1);
+    const C = carveTerrain(ladder, { ...carveIn, z: heightKm }, carveSettings(cfg), settle);
+    ms.carve = clock() - t0; back();
     // (G7c, as the finish keeps them: where flood basalt still caps the ground after the carving — its pile not cut
     // through: the rocks' basalt — how young the mountains are, 1 while a belt still rises: the food's renewed soils —
     // and how deep the rivers cut, from the surface before the carving, in CUT_STEP_KM steps: the rocks' cover stripped

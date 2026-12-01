@@ -98,7 +98,7 @@ let worker = null, onDone = null, sketch = null;   // (sketch: the first build's
 function startWorker() {
     worker = new Worker(new URL('./planet-worker.js', import.meta.url), { type: 'module' });
     worker.onmessage = ({ data: msg }) => {
-        if (msg.type === 'progress') { onProgress(msg.pct, msg.label); return; }
+        if (msg.type === 'progress') { onProgress(msg.pct, msg.label, msg.own); return; }
         if (msg.type === 'error') { failed(msg.message); return; }
         // (the first sketch, js/world-sketch.js: shown while the page has no world yet, the overlay drawn back to its bar)
         if (msg.type === 'rung') { if (building === 'generate') rungs.show(msg); return; }         // (the Detail ladder's steps: js/rung-view.js)
@@ -477,7 +477,7 @@ reapplyBtn.addEventListener('click', () => {
 // ── the build overlay ──
 const overlay = buildOverlay();                                     // (every control live mid-build: a panel change restarts it)
 const rungs = rungView(pv, overlay, { width: finishWidth, climate: climateOptions });
-const onProgress = (pct, label) => { overlay.progress(pct, label); if (building) bar.build(pct, label); }, showBuildOverlay = () => { overlay.show(); bar.start(); }, hideBuildOverlay = () => overlay.hide();
+const onProgress = (pct, label, own = null) => { overlay.progress(pct, label); if (building) bar.build(pct, label, own); }, showBuildOverlay = () => { overlay.show(); bar.start(); }, hideBuildOverlay = () => overlay.hide();
 
 // ── Build New World, the planet code ──
 const genBtn = $('generate'), seedInput = $('seedCode'), copyBtn = $('copyBtn'), loadBtn = $('loadBtn'), seedError = $('seedError');

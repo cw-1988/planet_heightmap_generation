@@ -26,6 +26,7 @@ import { applyShapes } from './piece-shapes.js';
 import { sketchGround } from './world-sketch.js';
 import { TerrainPool } from '../v2/js/terrain/terrain-pool.js';
 import { setGpuWanted } from '../v2/js/terrain/gpu-surface.js';
+import { reportTo, part } from '../v2/js/core/progress.js';
 import Delaunator from 'https://cdn.jsdelivr.net/npm/delaunator@5.0.1/+esm';
 
 setDelaunator(Delaunator);
@@ -59,7 +60,24 @@ function dropPool() {
     pool = null; poolReady = null;
 }
 
-const progress = (pct, label) => self.postMessage({ type: 'progress', pct, label });
+// (`own`: the step under way's own share, 0 … 1 — a Detail step's — the loader's thin bar and its %; null: none)
+const progress = (pct, label, own = null) => self.postMessage({ type: 'progress', pct, label, own });
+/** Where the Detail ladder runs on the planet's bar (%): its steps share it by their cells (each twice the last's, and
+ *  about twice the time). */
+const LADDER_FROM = 35, LADDER_TO = 95;
+/**
+ * Step `i` of the ladder `ns` under way (`work`, async): said as `label`, its share of the planet's bar by its cells, and
+ * its own progress — the ground's surface, relief and carving report from inside (core/progress.js; present/world.js
+ * GROUND_SHARE) — sent as the step's own share, each whole per cent once.
+ */
+async function ladderStep(ns, i, work, label = `Detail ${ns[i].toLocaleString('en-US')}…`) {
+    const total = ns.reduce((a, n) => a + n, 0), before = ns.slice(0, i).reduce((a, n) => a + n, 0);
+    const p0 = LADDER_FROM + (LADDER_TO - LADDER_FROM) * before / total, p1 = LADDER_FROM + (LADDER_TO - LADDER_FROM) * (before + ns[i]) / total;
+    let said = -1;
+    const say = f => { const pc = Math.round(100 * f); if (pc !== said) { said = pc; progress(p0 + (p1 - p0) * f, label, f); } };
+    say(0); reportTo(say);
+    try { return await work(); } finally { reportTo(null); }
+}
 const knobsOf = (d, nMag) => ({ nMag, terrainWarp: d.terrainWarp, smoothing: d.smoothing, hydraulicErosion: d.hydraulicErosion,
     thermalErosion: d.thermalErosion, ridgeSharpening: d.ridgeSharpening, glacialErosion: d.glacialErosion });
 
@@ -98,15 +116,20 @@ function unread(world) {
     for (const k of ['drainage', 'receivers', 'order', 'lava', 'young', 'cut']) delete world[k];
     return world;
 }
-/** The Detail ladder's steps after the first (js/detail-ladder.js: `ns`, the world's own Detail last), each mesh built
+/** The Detail ladder's steps after the first (js/detail-ladder.js: `ns`, the whole ladder, the world's own Detail last), each mesh built
  *  by `build` as its turn comes; each step shown, the last one's ground, regions and mask laid into `present`, as if the
  *  world had been built on it from the start (`water`: each step sent with its rivers' and lakes' job). Returns the last mesh. */
 async function climbTo(present, ns, build, plateIsOcean, seed, knobs, t0, water) {
     const N = ns[ns.length - 1];
-    for (let i = 0; i < ns.length; i++) {
-        progress(40 + 55 * i / ns.length, `Detail ${ns[i].toLocaleString('en-US')}…`);
-        const tb = performance.now(), m = await build(ns[i]), tg = performance.now();
-        const g = await groundOnMesh(present, m, plateIsOcean, seed, knobs, await poolFor(m.mesh, m.r_xyz));
+    for (let i = 1; i < ns.length; i++) {
+        const tb = performance.now();
+        // (the step's own progress: its mesh and pieces 0 … 20 % — a quarter of a step's time at 455K and 910K — its ground the rest)
+        const { m, g, tg } = await ladderStep(ns, i, async () => {
+            const m = await build(ns[i]), tg = performance.now(), back = part(0.2, 1);
+            const g = await groundOnMesh(present, m, plateIsOcean, seed, knobs, await poolFor(m.mesh, m.r_xyz));
+            back();
+            return { m, g, tg };
+        });
         if (m.n !== N) shapeGround(g, presentTerrainMesh(m.mesh, m.r_xyz), m.r_plate, seed);
         else shapeDrawn(present, g, m.mesh, m.r_xyz, m.r_plate, seed);
         if (m.n !== N) { sendRung(m.mesh, m.r_xyz, g.heightKm, g.shade, m.n, N, t0, { mesh: tg - tb, ground: performance.now() - tg }, water && presentRungJob(present, g.surface, seed)); continue; }
@@ -271,12 +294,12 @@ async function handleGenerate(data) {
     applyPlatePhysics(pieceVec, plateSeeds, originalPlateIsOcean, coarse_r_plate, coarseMesh, coarse_xyz, seed);
     const present = presentPlatesFor({ coarse, P, pieceOcean: plateIsOcean, pieceVec, seed, mesh, r_xyz, r_plate, original: originalPlateIsOcean });
     present.edit = { pieceVec, coarse, P, original: originalPlateIsOcean };   // (kept for an edit: the coarse layout, the pieces' motion — G1d — and their first land)
-    progress(35, ns.length > 1 ? `Detail ${ns[0].toLocaleString('en-US')}…` : 'Raising the ground…');
     const knobs = knobsOf(data, nMag);
-    await presentGround(present, plateIsOcean, mesh, r_xyz, seed, knobs, ns.length === 1);
+    // (the first step: the world's present worked out, then its ground — the step's own progress the ground's)
+    await ladderStep(ns, 0, () => presentGround(present, plateIsOcean, mesh, r_xyz, seed, knobs, ns.length === 1), ns.length > 1 ? undefined : 'Raising the ground…');
     if (ns.length > 1) {
         sendRung(mesh, r_xyz, present.world.heightKm, present.world.shade, ns[0], N, t0, null, data.progressiveWater && presentRungJob(present, present.world.surface, seed));
-        ({ mesh, r_xyz, r_plate } = await climbTo(present, ns.slice(1), build, plateIsOcean, seed, knobs, t0, data.progressiveWater));
+        ({ mesh, r_xyz, r_plate } = await climbTo(present, ns, build, plateIsOcean, seed, knobs, t0, data.progressiveWater));
         groundDrawn(present, mesh, r_xyz);
     }
     W = { mesh, r_xyz, seed, nMag, plateIsOcean: new Set(plateIsOcean), present, r_plate: new Int32Array(r_plate), strokes: pendingStrokes, shapes: pendingShapes, plateSeeds: seedList };

@@ -52,7 +52,7 @@ let worker = null;
 function startWorker() {
     worker = new Worker(new URL('./planet-worker.js', import.meta.url), { type: 'module' });
     worker.onmessage = ({ data: msg }) => {
-        if (msg.type === 'progress') { overlay.progress(msg.pct, msg.label); if (building) bar.build(msg.pct, msg.label); return; }
+        if (msg.type === 'progress') { overlay.progress(msg.pct, msg.label); if (building) bar.build(msg.pct, msg.label, msg.own); return; }
         if (msg.type === 'error') { failed(msg.message); return; }
         if (msg.type === 'rung') { if (building === 'import') rungs.show(msg); return; }
         if (msg.type === 'done' || msg.type === 'reapplyDone') received(msg);
