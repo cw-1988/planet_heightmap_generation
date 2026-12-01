@@ -47,6 +47,9 @@ const $ = (id) => document.getElementById(id);
 const IS_TOUCH = state.isTouchDevice;
 
 // ── the page: the map's frame beside the globe's canvas, the canvas the window's, the bar over it ──
+// (the canvas, the map's frame with it, put before the loader: positioned, a later canvas painted over the loader, which
+// covers the planet — it went behind the bare globe from here until a sketch showed, ~0.5 s; the owner, 2026-12-01)
+$('buildOverlay')?.before($('canvas'));
 if (!$('mapCanvas')) { const m = document.createElement('canvas'); m.id = 'mapCanvas'; m.hidden = true; $('canvas').after(m); }
 Object.assign($('canvas').style, { position: 'fixed', inset: '0', width: '100vw', height: '100vh' });
 // (no Civilizations views: the owner, 2026-11-28 — the History in the sidebar's Civilization tab instead; the States
@@ -144,7 +147,7 @@ function generate(seed = Math.floor(Math.random() * SEED_MAX), toggledIndices = 
     // for a world the worker let go, built again for an edit: that one is needed in the worker)
     if (keepEdits) { start(); return; }
     // (the loader says so while it is read: the bar's first part)
-    findWorld(worldKey(code, IS_TOUCH), f => { if (building === 'generate' && asked === mine) bar.opening('Reading it from this browser…', READ_SHARE * f, false); }).then(kept => {
+    findWorld(worldKey(code, IS_TOUCH), f => { if (building === 'generate' && asked === mine) bar.opening('Reading it from this browser…', READ_SHARE * f, false, f); }).then(kept => {
         if (building !== 'generate' || asked !== mine) return;
         if (!kept) { start(); return; }
         const k = kept.world;
@@ -194,14 +197,17 @@ for (const type of ['input', 'change']) $('ui').addEventListener(type, (e) => {
 });
 
 /** A world opened from the world cache: the loader stays, drawing its picture (the Satellite view's styled again, a few
- *  seconds), until that picture is on the globe — not gone over a blank planet. A view that shows no finished picture, or
+ *  seconds; its own %), until that picture is on the globe — not gone over a blank planet. A view that shows no finished picture, or
  *  one that never comes, ends it at once or after a while. */
 const READ_SHARE = 0.8, OPEN_WAIT_MS = 30000;
 function openedShown(w) {
     let t = 0;
-    const end = () => { pv.onShown = null; clearTimeout(t); if (world === w && !building) bar.done(null); };
+    const end = () => { pv.onShown = pv.onPicture = null; clearTimeout(t); if (world === w && !building) bar.done(null); };
     if (!pv.shows(w.fin)) { end(); return; }
-    bar.opening('Drawing the picture…', READ_SHARE);
+    // (its own % from the painter: the Satellite's styled colours, then the painting — view/finished-painter.js)
+    const drawing = f => bar.opening('Drawing the picture…', READ_SHARE + (1 - READ_SHARE) * f, true, f);
+    drawing(0);
+    pv.onPicture = f => { if (world === w && !building) drawing(f); };
     pv.onShown = fin => { if (fin === w.fin || world !== w) end(); };
     t = setTimeout(end, OPEN_WAIT_MS);
 }

@@ -142,6 +142,8 @@ export class PlanetView {
         this.cloudsShown = { on: null, C: undefined, season: null };
         this.satPrep = null; this.satPrepFailed = new WeakSet();
         this.painter = new FinishedPainter();           // (the finished pictures, painted without stalling: finished-painter.js)
+        this.onPicture = null;                          // (called with how much of the picture asked for is painted, 0…1: a world opened from the cache shows it)
+        this.painter.onShare = f => this.onPicture?.(f);
         this.onShown = null;                            // (called with a finished moment once its picture is on screen: a world opened from the cache waits for it)
         this.wire();
         installViewScale(this);                         // (the km bar and the C key's copied place: view/view-scale.js)

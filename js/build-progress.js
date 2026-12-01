@@ -60,7 +60,7 @@ export function buildProgress(steps = 2) {
         },
         /** A world opened from the world cache (js/world-keep.js) instead of built: `text` what it is doing (reading it
          *  from this browser, then drawing its picture), how far along (0 … 1), `behind` whether the planet is on screen. */
-        opening(text, share, behind = true) { show('Opening the saved world', share, text, 'open', null, behind); },
+        opening(text, share, behind = true, own = null) { show('Opening the saved world', share, text, 'open', own, behind); },
         /** The finish's fine detail drawn: zooming in now adds it (said nowhere since 2026-12-01: the owner). */
         zoomReady() {},
         /** The finish over: done (the loader fades a moment later), or `problem` (said a while; the chip keeps it). */

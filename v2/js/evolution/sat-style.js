@@ -831,6 +831,8 @@ export function prepareSatellite(R, season, heightM, hw, rivers, water = null, g
 }
 /** Is a season's styled picture drawn? */
 export function satelliteReady(R, season) { return !!styledJobs.get(R)?.get(season)?.done; }
+/** How much of a season's styled picture is drawn, 0…1 (0 before it starts). */
+export function satelliteShare(R, season) { const J = styledJobs.get(R)?.get(season); return J ? (J.done ? 1 : J.share) : 0; }
 
 /** Each climate picture's jobs, by season: a picture drawn a step at a time. A step that fails drops its job (the next
  *  call starts it afresh) and passes the error on. */
@@ -840,9 +842,9 @@ function styledJob(R, season, heightM, hw, rivers, water, ground) {
     if (!byS) styledJobs.set(R, byS = new Map());
     let J = byS.get(season);
     if (J) return J;
-    const it = jobGen(R, season, heightM, hw, rivers, water, ground);
+    let it = null;
     J = {
-        done: false, out: null,
+        done: false, out: null, share: 0,
         step(budgetMs) {
             const t0 = performance.now();
             try {
@@ -855,6 +857,7 @@ function styledJob(R, season, heightM, hw, rivers, water, ground) {
             return J.done;
         },
     };
+    it = jobGen(R, season, heightM, hw, rivers, water, ground, J);
     byS.set(season, J);
     return J;
 }
@@ -864,20 +867,22 @@ function letGoOnceStyled(R, byS) {
     if (!Object.keys(R.sat).every(s => byS.get(s)?.done)) return;
     for (const c of [shareCache, ripCache, meanCache, macroCache]) c.delete(R);
 }
-function* jobGen(R, season, heightM, hw, rivers, water, ground) {
-    yield* sharesGen(R);
-    yield* riversideGen(R, rivers, water, heightM, hw);
-    yield* landMeansGen(R, heightM, hw);
-    yield* macroGen(R, heightM, hw, rivers, ground);
+function* jobGen(R, season, heightM, hw, rivers, water, ground, J) {
+    // (J.share: how much of it is drawn, 0…1, each step's share from its time at a 4096 picture, 2026-12-01: the shared
+    // fields ~23 %, the rows the rest — the loader's "Drawing the picture…")
+    yield* sharesGen(R); J.share = 0.09;
+    yield* riversideGen(R, rivers, water, heightM, hw); J.share = 0.115;
+    yield* landMeansGen(R, heightM, hw); J.share = 0.145;
+    yield* macroGen(R, heightM, hw, rivers, ground); J.share = 0.185;
     // (the realistic picture's detail: its brightness, and it and the land blurred)
-    const D = yield* detailGen(R, season);
+    const D = yield* detailGen(R, season); J.share = 0.195;
     yield* blurDetailGen(R, D.Yb);
-    yield* blurDetailGen(R, D.L);
+    yield* blurDetailGen(R, D.L); J.share = 0.23;
     const run = styledSetup(R, season, heightM, hw, rivers, water, ground, D);
     yield;
     // (a row or a few at a time: about 4000 pixels, a few ms)
     const band = Math.max(1, (4096 / R.w) | 0);
-    for (let y = 0; y < run.h; y += band) { run.rows(y, Math.min(run.h, y + band)); yield; }
+    for (let y = 0; y < run.h; y += band) { run.rows(y, Math.min(run.h, y + band)); J.share = 0.23 + 0.77 * Math.min(run.h, y + band) / run.h; yield; }
     return run.out;
 }
 

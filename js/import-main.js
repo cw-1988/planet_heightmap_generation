@@ -32,6 +32,9 @@ const $ = (id) => document.getElementById(id);
 const IS_TOUCH = state.isTouchDevice;
 
 // ── the page: the map's frame, the canvas the window's, the bar (no Plates, no Geology) over it ──
+// (the canvas, the map's frame with it, put before the loader: positioned, a later canvas painted over the loader, which
+// covers the planet — it went behind the bare globe from here until a sketch showed, ~0.5 s; the owner, 2026-12-01)
+$('buildOverlay')?.before($('canvas'));
 if (!$('mapCanvas')) { const m = document.createElement('canvas'); m.id = 'mapCanvas'; m.hidden = true; $('canvas').after(m); }
 Object.assign($('canvas').style, { position: 'fixed', inset: '0', width: '100vw', height: '100vh' });
 mountLayerBar({ comes: 'Comes a few seconds after the heightmap', without: ['plates', 'geology'] });

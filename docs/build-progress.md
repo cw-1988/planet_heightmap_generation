@@ -8,7 +8,10 @@ not two). Code: `js/build-progress.js`, wired in `js/main.js` and `js/import-mai
 
 ## Where it shows
 
-- **Step 1**, before there is a planet: the loader as it always was, over the stage.
+- **Step 1**, before there is a planet: the loader as it always was, over the stage, from the page's first paint. (Until
+  2026-12-01 it showed only ~0.5 s in: the globe's canvas came after it in the page, so the bare globe was painted over
+  it until a sketch showed. The canvas, and the map's frame with it, now come before it: `js/main.js`,
+  `js/import-main.js`.)
 - **Step 2 and the history's first steps**, with the planet on screen: the loader see-through over it (its words
   haloed in the stage's colour), its clicks passing to the planet, so you can turn and zoom while it works. On a wider
   screen (over 768 px) it eases down to the bottom right (0.6 s), 280 px wide like the legend, and the legend moves up
@@ -41,7 +44,10 @@ removed on 2026-11-30.)
   *Reading it from this browser…* over the stage, its % from the bytes unpacked (the bar's first 80 %), then *Drawing
   the picture…* see-through in the corner until the view's finished picture is on the globe (`PlanetView.onShown`; the
   Satellite view's styled picture is drawn again on open, a few seconds), or at once on a view with no finished
-  picture, and after 30 s at most.
+  picture, and after 30 s at most. Each shows its own thin bar and % too; the picture's comes from the painter
+  (`FinishedPainter.onShare`, `PlanetView.onPicture`): the Satellite's styled colours ~83 % of it where they are still
+  to draw (`satelliteShare`, `v2/js/evolution/sat-style.js`: its shared fields ~23 %, its rows the rest), then the
+  painting's setup and rows, the shares from their times at a 4096 picture.
 - **Done**: shown, then the loader hides after 2.5 s (8 s with a problem). A failed finish shows its problem, then hides.
 - **Starting the history** (Generate's Civilization tab): the realms' history's first steps, reading the land and
   cutting it into baronies, with its % and bar like the build's steps: the cut's own steps in words (slicing the land

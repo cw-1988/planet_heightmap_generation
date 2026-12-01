@@ -9,7 +9,7 @@
 
 import { heightLutOf } from '../evolution/looks.js';
 import { CLIMATE_LAYERS, finishedClimateColor } from '../evolution/climate-view.js';
-import { prepareSatellite, satelliteReady } from '../evolution/sat-style.js';
+import { prepareSatellite, satelliteReady, satelliteShare } from '../evolution/sat-style.js';
 import { paintFinished, paintSetup } from '../evolution/finish-view.js';
 import { GEOLOGY_LAYERS, finishedGeologyColor } from '../evolution/geology-view.js';
 import { FARMING_LAYERS, finishedFarmingColor, farmPictureKey } from '../evolution/farming-view.js';
@@ -34,6 +34,7 @@ export function paintSpec(view, exaggeration, fin, layer, W) {
         refs: [fin, fin.raster, fin.climate, fin.raster?.geology, fin.raster?.farming],
         opts: { exaggeration: ex, lakes, shaded, keep: true },
         ready: () => !R || satelliteReady(R, season),
+        drawn: () => R ? satelliteShare(R, season) : 1,
         prepare: ms => prepareSatellite(R, season, fin.raster.heightM, fin.raster.w, fin.rivers, fin.raster.water, fin.raster, ms),
         colorAt: () => geo ? finishedGeologyColor(layer, W, fin, deposit, age, ageRes) : farm ? finishedFarmingColor(layer, fin, W)
             : C ? finishedClimateColor(layer, season, C, W, lut, fin) : null,
@@ -48,8 +49,16 @@ function sliced(s, fin, glintWidth, job, alive = () => true) {
     const W = s.W, H = W >> 1, t = { width: W, image: new ImageData(W, H) };
     const glint = s.glinting ? new ImageData(glintWidth, glintWidth >> 1) : null;
     let y = 0, rows = 8, colorAt, setup = null, stopped = false;
+    // (job.onShare(f): how much of it is done, 0…1 — the Satellite's styled colours ~83 % of it where they are still to
+    // draw, then the painting's setup and its rows about half each, from their times at 2048 wide, 2026-12-01)
+    let styled = null;
+    const share = () => {
+        const st = styled, p = 1 - st;
+        return !s.ready() ? st * s.drawn() : y === 0 ? st : st + p * (0.45 + 0.55 * y / H);
+    };
     const step = () => {
         if (stopped || !alive()) return;
+        styled ??= s.ready() ? 0 : 0.83;
         const t0 = performance.now();
         try {
             while (!s.ready() && performance.now() - t0 < SLICE_MS) s.prepare(SLICE_MS);
@@ -72,7 +81,7 @@ function sliced(s, fin, glintWidth, job, alive = () => true) {
             console.warn('[orogen] could not paint the picture:', err);
             return;
         }
-        if (y < H) setTimeout(step, 0); else job.done(t.image, glint);
+        if (y < H) { job.onShare?.(share()); setTimeout(step, 0); } else job.done(t.image, glint);
     };
     setTimeout(step, 0);
     job.cancel = () => { stopped = true; };
@@ -80,7 +89,7 @@ function sliced(s, fin, glintWidth, job, alive = () => true) {
 }
 
 export class FinishedPainter {
-    constructor() { this.pics = []; this.job = null; this.ahead = null; }
+    constructor() { this.pics = []; this.job = null; this.ahead = null; this.onShare = null; }   // (onShare(f): how much of the picture asked for is painted, 0…1)
 
     /** The kept picture of spec `s`, or null (`touch`: made the most recent). */
     find(s, touch = true) {
@@ -105,7 +114,7 @@ export class FinishedPainter {
         if (kept) { this.cancel(); done(kept); return; }
         if (this.job && same(this.job.s, s)) { this.job.then = done; return; }
         this.cancel();
-        const job = { s, then: done, done: (data, glint) => { if (this.job === job) this.job = null; job.then?.(this.keep(s, data, glint)); } };
+        const job = { s, then: done, done: (data, glint) => { if (this.job === job) this.job = null; job.then?.(this.keep(s, data, glint)); }, onShare: f => { if (this.job === job) this.onShare?.(f); } };
         this.job = job;
         // (the same picture being painted ahead: waited for, not painted twice)
         if (this.ahead && same(this.ahead.s, s)) { this.ahead.waiter = job; job.cancel = () => { if (this.ahead?.waiter === job) this.ahead.waiter = null; }; return; }
@@ -120,7 +129,7 @@ export class FinishedPainter {
         if (this.find(s, false) || (this.ahead && same(this.ahead.s, s))) return;
         if (this.ahead?.waiter) return;                                 // (the one ahead is asked for: left to finish)
         this.ahead?.cancel();
-        const a = { s, waiter: null };
+        const a = { s, waiter: null, onShare: f => a.waiter?.onShare(f) };
         a.done = (data, glint) => {
             if (this.ahead === a) this.ahead = null;
             const p = this.keep(s, data, glint), w = a.waiter;
