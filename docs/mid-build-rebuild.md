@@ -13,7 +13,7 @@ Code: `js/main.js` (`generate`, `asked`, `undo`, `cancelBuild`, `rebuildShown`, 
   (not the planet code field) makes it Rebuild (class `restart`). A Ctrl-click Rebuild still reads Building… and does
   nothing.
 - **Cancel build:** the planet worker is terminated and a fresh one started, as for Rebuild. The build's place in the
-  memory budget is let go (`buildEnded`), the overlay and the progress card go, and the page is as it was: the world
+  memory budget is let go (`buildEnded`), the loader and its progress go, and the page is as it was: the world
   shown before (or none, on the first build), its edits given back (the pieces' characters, the brush strokes and cuts,
   kept in `undo` when the build began) and its link. The panel stays as it is now: a change there waits for Build, as
   before the build.

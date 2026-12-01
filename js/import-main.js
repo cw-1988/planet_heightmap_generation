@@ -45,7 +45,7 @@ const finisher = new FinishService();
 const overlay = buildOverlay(), panel = sidePanel();
 const rungs = rungView(pv, overlay, { width: n => finishWidth(n), climate: () => climateOptions() });   // (the Detail ladder's steps: js/rung-view.js)
 const progressive = progressiveSwitch();                               // (off: the chosen Detail alone, no ladder)
-const bar = buildProgress();                                           // (the build's progress, bottom right)
+const bar = buildProgress();                                           // (the build's progress, in the centre loader)
 
 // ── the worker ──
 let worker = null;

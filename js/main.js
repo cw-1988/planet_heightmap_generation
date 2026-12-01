@@ -84,7 +84,7 @@ const shapes = new Map();    // the pieces' characters (js/piece-shapes.js): the
 const shapeList = () => [...shapes].map(([i, s]) => ({ i, c: s.c, lv: s.lv }));
 let hoveredPiece = -1;
 let selectionChanged = () => {};                        // (the edit tools', once mounted: paint keeps to the selection)
-const finisher = new FinishService(), progressive = progressiveSwitch(), bar = buildProgress();   // (Progressive off: Detail N alone, no ladder; bar: the progress card)
+const finisher = new FinishService(), progressive = progressiveSwitch(), bar = buildProgress();   // (Progressive off: Detail N alone, no ladder; bar: the build's progress, in the centre loader)
 onHistoryPrep((t, share, own) => bar.history(t, share, own));   // (the history's first steps show in the build card)
 
 function viewChanged(what) {

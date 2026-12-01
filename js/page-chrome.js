@@ -103,6 +103,7 @@ export function sidePanel() {
 /** The build overlay: shown while a planet is built, with its progress, over the planet only (the controls stay live). */
 export function buildOverlay() {
     const overlay = $('buildOverlay'), fill = $('buildBarFill'), label = $('buildBarLabel');
+    roomForDialogs(overlay);
     const o = {
         active: true,
         progress(pct, text) { if (!o.active) return; fill.style.transform = `scaleX(${pct / 100})`; label.textContent = text; },
@@ -118,6 +119,33 @@ export function buildOverlay() {
         hide() { setTimeout(() => { o.active = false; overlay.classList.add('hidden'); overlay.classList.remove('initial'); setTimeout(() => overlay.classList.remove('over-sketch'), 600); }, 300); },
     };
     return o;
+}
+
+/** A card that opens while the loader shows (What's New, the survey, the tutorial, Export: often at startup, the
+ *  planet still building or finishing): the loader goes over the card's veil, the card just under it, the two centred
+ *  together under the map tabs, beside the panel (owner, 2026-12-01: everything shown at once in one column, the loader
+ *  on top). */
+function roomForDialogs(overlay) {
+    const inner = overlay.querySelector('.build-overlay-inner');
+    const dialogs = ['tutorialOverlay', 'whatsNewOverlay', 'surveyOverlay', 'exportOverlay'].map($).filter(d => d?.firstElementChild);
+    const GAP = 20, EDGE = 12;
+    const place = () => {
+        const shows = !overlay.classList.contains('hidden') || overlay.classList.contains('in-background');
+        const open = shows ? dialogs.find(d => !d.classList.contains('hidden')) : null;
+        overlay.classList.toggle('above-dialog', !!open);
+        for (const d of dialogs) if (d !== open) { const c = d.firstElementChild; c.style.translate = ''; c.style.maxHeight = ''; }
+        if (!open) { inner.style.translate = ''; return; }
+        const card = open.firstElementChild, vh = innerHeight, L = inner.offsetHeight;
+        card.style.maxHeight = `${Math.max(160, vh - 2 * EDGE - L - GAP)}px`;
+        const H = card.offsetHeight, top = Math.max(EDGE, (vh - (L + GAP + H)) / 2);
+        inner.style.translate = `0 ${Math.round(top - (vh - L) / 2)}px`;
+        card.style.translate = `var(--open-shift, 0px) ${Math.round(top + L + GAP - (vh - H) / 2)}px`;
+    };
+    const watch = new MutationObserver(place);
+    for (const el of [overlay, ...dialogs]) watch.observe(el, { attributes: true, attributeFilter: ['class'] });
+    const sizes = new ResizeObserver(place);
+    sizes.observe(inner); for (const d of dialogs) sizes.observe(d.firstElementChild);
+    addEventListener('resize', place);
 }
 
 /**

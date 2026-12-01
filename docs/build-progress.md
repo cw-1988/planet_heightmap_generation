@@ -1,8 +1,20 @@
-# The build card: what the page is doing, bottom right
+# The build's progress: what the page is doing, in the centre loader
 
-A card at the bottom right shows each new world's build from Generate (or an import) to its last layer. Asked for by
-the owner, 2026-11-20, after zooming did nothing for a long time once the waterways were drawn. Code:
-`js/build-progress.js`, wired in `js/main.js` and `js/import-main.js`. Back to [generate-load.md](generate-load.md).
+The centre loader (`#buildOverlay`: the mark, its bar and words) shows each new world's build from Generate (or an
+import) to its last layer. Asked for by the owner, 2026-11-20, after zooming did nothing for a long time once the
+waterways were drawn; first a card at the bottom right, moved into the centre loader on 2026-12-01 (owner: one loader,
+not two). Code: `js/build-progress.js`, wired in `js/main.js` and `js/import-main.js`; the cards beside it in
+`js/page-chrome.js` (`roomForDialogs`). Back to [generate-load.md](generate-load.md).
+
+## Where it shows
+
+- **Step 1**, before there is a planet: the loader as it always was, over the stage.
+- **Step 2 and the history's first steps**, with the planet on screen: the loader see-through over it (its words
+  haloed in the stage's colour), its clicks passing to the planet, so you can turn and zoom while it works.
+- **A card opened meanwhile** (What's New, the survey, the tutorial, Export): the card goes just under the loader and
+  pushes it up, the two centred together; the loader stays crisp over the card's veil.
+- Both, and the cards on their own, are centred on the open area beside the panel, under the map tabs
+  (`--open-shift`, `js/open-area.js`).
 
 ## What it shows
 
@@ -16,18 +28,16 @@ removed on 2026-11-30.)
   detail, the rocks, the farming, the picture; and under the bar a thin one for the stage under way, its % after its
   words ([finish-progress.md](finish-progress.md)).
 - **Zoom in for detail**: "waiting" until the fine detail is drawn, then "ready".
-- **Done**: shown, then the card hides after 2.5 s. A finish that failed keeps the card up with its problem.
+- **Done**: shown, then the loader hides after 2.5 s (8 s with a problem). A failed finish shows its problem, then hides.
 - **Starting the history** (Generate's Civilization tab): the realms' history's first steps, reading the land and
   cutting it into baronies, with its % and bar like the build's steps: the cut's own steps in words (slicing the land
   along the rivers, weighing the ground, growing the baronies, handing out the land left over, moving the borders onto
   the rivers, tidying the corners, counting each barony, drawing them), each given its share of the cut from its time
-  on an Earth-sized land (`PREP` in `v2/js/history/history-worker.js`); the card goes once the baronies are cut and the film begins (owner,
+  on an Earth-sized land (`PREP` in `v2/js/history/history-worker.js`); the loader goes once the baronies are cut and the film begins (owner,
   2026-11-30: that line belonged with the other loading words, not in the History card). The three long steps
   (growing the baronies, moving the borders onto the rivers, tidying the corners) also show their own thin bar and %,
   as the finish's stages do; the others are words alone. A land cut before in this browser skips all of it (the
   [world cache](world-cache.md#the-history)).
-
-The legend card moves up while it shows; on a phone it spans the bottom.
 
 ## Why zooming stalled
 
@@ -41,7 +51,7 @@ to the terrain already shown. `done` then comes without them.
 
 That toggle skips the Detail ladder (step 1's coarse-to-fine terrain). The finish's stages are not a ladder: each needs
 the last (rivers need the surface and climate, the fine detail needs the rivers), so they run with it on or off. The
-card names them, so the wait is readable.
+loader names them, so the wait is readable.
 
 ## The bar's shares
 
@@ -50,6 +60,12 @@ reached 100 % three stages early; they now sum to 1.
 
 ## Checked (browser pane, 2026-11-20)
 
-Generate at 204,000: the card went through every build and finish stage. "Ready" came at "Drawing the fine detail",
+Generate at 204,000: the card (then at the bottom right) went through every build and finish stage. "Ready" came at "Drawing the fine detail",
 ~4 s before Done, and zoomed tiles drew while the finish was still weighing the land for farming. Then Done, then
 hidden.
+
+## Checked (browser pane, 2026-12-01)
+
+Generate: step 1 in the loader; step 2 and the zoom note see-through over the globe; Starting the history shown, then
+gone; What's New on a fresh visit under the loader, both centred under the map tabs with the panel open, and on its own
+once the loader went.

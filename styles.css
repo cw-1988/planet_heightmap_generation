@@ -1223,7 +1223,20 @@ body.edits-pending #hoverInfo { bottom: 112px; }
     background: var(--ui-stage);
 }
 /* a first sketch of the planet under it (js/world-sketch.js): the planet seen and turned, the spinner and bar over it */
-.build-overlay.over-sketch { background: transparent; pointer-events: none; }
+/* (see-through, it is drawn over the planet's canvas, which comes after it, but under everything else that stacks: z-index 1) */
+.build-overlay.over-sketch { background: transparent; pointer-events: none; z-index: 1; }
+/* the finish and the history's first steps, with the planet already on screen (js/build-progress.js): the loader
+   see-through over it, its clicks passing to the planet, shown whether or not the planet's own build hid the overlay */
+.build-overlay.in-background, .build-overlay.hidden.in-background { opacity: 1; background: transparent; pointer-events: none; z-index: 1; }
+/* (a card opened while it shows — What's New, the survey, the tutorial, Export: js/page-chrome.js roomForDialogs — the
+   loader over the card's veil, clicks passing to the card, the card just under it, both centred on the open area
+   beside the panel, under the map tabs (--open-shift, js/open-area.js): moved by their `translate`) */
+.build-overlay.above-dialog, .build-overlay.hidden.in-background.above-dialog { z-index: 201; background: transparent; pointer-events: none; }
+.build-overlay-inner, #tutorialCard, #whatsNewCard, #surveyCard, #exportCard { transition-property: opacity, transform, translate; }
+/* (on their own, too, the cards sit centred on the open area, under the map tabs) */
+#tutorialCard, #whatsNewCard, #surveyCard, #exportCard { translate: var(--open-shift, 0px) 0; }
+/* (over the planet, its words haloed in the stage's colour so they read over land, sea and ice alike) */
+.build-overlay.over-sketch .build-overlay-inner, .build-overlay.in-background .build-overlay-inner, .build-overlay.above-dialog .build-overlay-inner { text-shadow: 0 0 2px var(--ui-stage), 0 0 6px var(--ui-stage), 0 0 12px var(--ui-stage); }
 .build-overlay-inner {
     display: flex; flex-direction: column; align-items: center;
     transform: translateX(var(--open-shift, 0px));   /* (with the planet, js/open-area.js) */
@@ -1255,7 +1268,10 @@ body.edits-pending #hoverInfo { bottom: 112px; }
 .build-error { display: none; }
 .build-overlay.failed .build-overlay-spinner,
 .build-overlay.failed .progress-bar-container,
-.build-overlay.failed .progress-label { display: none; }
+.build-overlay.failed .progress-label,
+.build-overlay.failed .progress-step,
+.build-overlay.failed .progress-task,
+.build-overlay.failed .progress-zoom { display: none; }
 .build-overlay.failed .build-error {
     display: flex; flex-direction: column; align-items: center; gap: 10px;
     max-width: min(360px, calc(100vw - 48px)); margin-top: 18px; text-align: center;
@@ -1270,7 +1286,8 @@ body.edits-pending #hoverInfo { bottom: 112px; }
 }
 .build-error-close:hover, .build-error-close:focus-visible { border-color: var(--ui-select); color: var(--ui-body); outline: none; }
 
-/* The build's progress, bottom right (js/build-progress.js): which step runs, what it does, how far, and when zooming
+/* The build's progress, bottom right: unused since 2026-12-01, when js/build-progress.js moved into the centre loader
+   (kept, with its legend rule, should a corner card come back). Which step runs, what it does, how far, and when zooming
    in adds detail; the legend card moves up over it while it shows */
 .build-progress {
     position: fixed; right: 16px; bottom: 24px; width: 280px; height: 92px; z-index: 21; box-sizing: border-box;
@@ -1322,6 +1339,15 @@ body:has(#buildProgress:not([hidden])) .legend-card { bottom: 126px; max-height:
 .progress-task-fill { height: 100%; background: var(--muted); transform: scaleX(0); transform-origin: left; transition: transform 0.25s linear; }
 .progress-pct { font: 500 12px/1.3 var(--font-ui); color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
 .progress-pct:empty { display: none; }
+/* (the build's steps, js/build-progress.js: which runs, and its %, over the bar; under the words, when zooming in adds detail) */
+.progress-step { display: flex; justify-content: space-between; gap: 12px; width: 240px; margin-top: 14px; font: 600 12px/1.3 var(--font-ui); color: var(--ink); }
+.progress-step:empty, .progress-step-name:empty + .progress-step-pct:empty { display: none; }
+.progress-step-pct { font-variant-numeric: tabular-nums; color: var(--muted); }
+.progress-step + .progress-bar-container { margin-top: 6px; }
+.progress-zoom { font: 500 12px/1.3 var(--font-ui); color: var(--muted); margin-top: 4px; }
+.progress-zoom[data-ready="1"] { color: var(--ui-select); }
+.build-overlay:not([data-kind="finish"]):not([data-kind="done"]) .progress-zoom { display: none; }
+.build-overlay[data-kind="failed"] .progress-label { color: var(--ui-ink-soft); }
 /* (no fraction to give: a short stretch sweeping across) */
 .progress-bar-container.indeterminate .progress-bar-fill { width: 34%; transition: none; animation: barSweep 1.4s ease-in-out infinite; }
 @keyframes barSweep { from { transform: translateX(-100%); } to { transform: translateX(300%); } }

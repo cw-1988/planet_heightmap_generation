@@ -3,13 +3,13 @@
 Asked for by the owner, 2026-11-20: the terrain's progress bar showed how far the whole finish was, but not the step
 running, which could sit still for most of a minute at 10M. Code: `v2/js/finish/stage-clock.js`, read by Evolution's
 Add detail (`v2/js/evolution/evolution-main.js`, its loading screen `loading.js` and the card), and Generate's and
-Import's build card ([build-progress.md](build-progress.md)).
+Import's centre loader ([build-progress.md](build-progress.md)).
 
 ## What shows
 
 - **Evolution's loading screen**: the bar for the whole (each ladder pass by its cost, as before), a thin bar under it
   for the stage under way, and "31 % in all · this step 42 %". The card's line and the Cancel button's tooltip say both.
-- **Generate's and Import's build card**: its bar and % for the whole, a thin bar for the stage, the stage's % after its
+- **Generate's and Import's centre loader**: its bar and % for the whole, a thin bar for the stage, the stage's % after its
   words.
 
 ## Where the step's share comes from
