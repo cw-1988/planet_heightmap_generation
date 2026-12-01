@@ -4,7 +4,7 @@
 
 import { clearBuildError } from './build-error.js';
 import { memoryShare } from './detail-stops.js';
-import { gpuOffered } from '../v2/js/terrain/gpu-surface.js';
+import { gpuOffered, setGpuWanted } from '../v2/js/terrain/gpu-surface.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -45,12 +45,14 @@ export function detailWarning(detail, page) {
  *  reversing the per-step water of 2026-11-20: docs/progressive-water.md). Returns a reader for the build's message
  *  ({progressive, progressiveWater, gpu}). Under it the Use the GPU switch (remembered, on unless switched off), shown
  *  only where the browser has WebGPU and not on a phone or tablet (off there): the planet worker's terrain pool shapes
- *  the surface on the graphics card only while it is on. */
+ *  the surface, and the finish draws the picture's terrain (v2/js/finish/gpu-look.js), on the graphics card only while
+ *  it is on. */
 export function progressiveSwitch() {
     const box = $('progressive'), gpuBox = $('useGpu');
     if (gpuBox) {
         gpuBox.checked = gpuOffered() && store.get('useGpu') !== '0';
-        gpuBox.addEventListener('change', () => store.set('useGpu', gpuBox.checked ? '1' : '0'));
+        setGpuWanted(gpuBox.checked);                    // (the finish's picture: finish-view.js sends it with each finish)
+        gpuBox.addEventListener('change', () => { store.set('useGpu', gpuBox.checked ? '1' : '0'); setGpuWanted(gpuBox.checked); });
         $('gpuRow').hidden = !gpuOffered();
     }
     const gpu = () => (gpuBox ? gpuBox.checked : true);

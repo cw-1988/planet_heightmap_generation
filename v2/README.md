@@ -487,7 +487,9 @@ js/finish/         the Finish step (plans/V2_FINISH_PLAN.md): finish.js (the sta
                    finish-ice (the last ice age), finish-wind (sand seas, dunes, pans, loess), finish-hydro (rivers, their
                    regimes, lakes), finish-cover (the land's cover and its colours from space), finish-drivers (what the detail
                    finer than the mesh is drawn from) and fine-detail (that detail: any window of a detailed moment at any
-                   resolution — plans/V2_FINE_DETAIL_PLAN.md)
+                   resolution — plans/V2_FINE_DETAIL_PLAN.md); terrain-look (the picture's rock, slopes, flow and riverside
+                   over its climate colours) and gpu-look (the same look on the GPU, where Use the GPU is on: f32, so a pixel
+                   may differ by one colour step; the workers draw it otherwise — docs/terrain-look-workers.md)
 js/present/        Generate's present-day world (plans/GENERATE_REDESIGN_PLAN.md, plans/GENERATE_RANGES_PLAN.md):
                    one moment of a believable history with its past in closed form, written as the records Evolution's
                    terrain reads — present-config (its tunables, km / Myr / cm·yr⁻¹), layout (Generate's pieces on the

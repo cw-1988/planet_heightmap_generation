@@ -117,8 +117,13 @@ plate edges only), so: "ok lets do the rift search improvement. Also lets stress
   terrain picture's cells, `located`, kept it there) and each picture started its 8 workers anew (~0.7 s in Chrome). Now
   each band takes or fills its share of `located`, and the workers are kept from picture to picture, started as a finish
   begins. Chrome, Generate at 180K: the terrain's picture ~0.9 → 0.25 s, the finished one 2.4–2.8 → 1.6–1.8 s; the same
-  arrays as one thread. Left: the terrain look's setup on one thread (0.5–0.8 s) and its rows. Proposed, not done: the
-  picture on the GPU (its per-pixel sampling, the look's noise and riverside), pictures then differing slightly by device.
+  arrays as one thread. Left: the terrain look's setup on one thread (0.5–0.8 s) and its rows.
+- **Done: the terrain look on the GPU** (2026-12-01, the owner asked; `v2/js/finish/gpu-look.js`). Where Use the GPU is
+  on, the look's box statistics, riverside and per-pixel tints run as five WGSL kernels (compiled in the background as a
+  finish begins; the workers draw it while they compile, without WebGPU, or on any failure). The setup left on the
+  thread is the rivers' segments and the lakes (~0.1 s). Deno, 180K, 2048 px: 0.8 s on one thread → ~0.25 s; Chrome,
+  Generate at 180K: 0.64 s on the workers → 0.46 s. f32: 0.035 % of colour channels differ, each by one step. Not done:
+  the bands' per-pixel sampling on the GPU (the rest of the picture).
 
 ## Proposed approximations (not implemented — the developer's call)
 

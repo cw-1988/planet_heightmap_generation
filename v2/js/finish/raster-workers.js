@@ -10,6 +10,8 @@ import { SphereIndex } from '../core/sphere-index.js';
 import { lookSetup, lookBand, lookRows } from './terrain-look.js';
 import { FastNoise } from '../core/fast-noise.js';
 import { SHARED, sharedAll } from '../core/shared-memory.js';
+import { gpuWanted } from '../terrain/gpu-surface.js';
+import { gpuTerrainLook } from './gpu-look.js';
 
 /** From this width, the picture is drawn on workers: its cost goes with its pixels (9.7 s at 4096 px on one thread, at
  *  250K cells as at 2.5M), and the copies sent are small on a small mesh. */
@@ -69,7 +71,7 @@ export async function finishRasterAsync(mesh, z, ocean, w, onRow = null, lake = 
     const keep = located && !got ? { c: new Int32Array(P3), w: new Float64Array(P3) } : null;
     // (the bands joined, the small lakes, then the terrain look's rows on the same workers)
     let ok = true;
-    const out = await onWorkers(S, w, lease.workers, onRow, (bands, workers) => rasterFinish(joinBands(bands), S, w, (C, heightM) => lookOnWorkers(workers, C, heightM, w)), got, keep)
+    const out = await onWorkers(S, w, lease.workers, onRow, (bands, workers) => rasterFinish(joinBands(bands), S, w, (C, heightM) => lookGpuOr(C, heightM, w, () => lookOnWorkers(workers, C, heightM, w))), got, keep)
         .catch(() => { ok = false; return null; }).finally(() => lease.release(ok));
     if (out && keep) Object.assign(located, keep);                   // (filled only once every band's came back)
     return out ?? draw();                                            // (no worker starts: on this thread)
@@ -77,6 +79,15 @@ export async function finishRasterAsync(mesh, z, ocean, w, onRow = null, lake = 
 
 /** The terrain on the satellite picture (terrain-look.js) with its rows on the workers: what it reads whole worked out
  *  here and sent to each once, then bands of rows, their sat views written back into C's. */
+/** The terrain on the picture on the GPU where the page's Use the GPU switch is on (gpu-look.js), else — or while its
+ *  kernels compile, or on any failure — `cpu()`, the workers'. */
+async function lookGpuOr(C, heightM, w, cpu) {
+    if (gpuWanted()) {
+        try { await gpuTerrainLook(C, heightM, w); return; } catch { /* (the workers draw it: C untouched) */ }
+    }
+    return cpu();
+}
+
 async function lookOnWorkers(workers, C, heightM, w) {
     const { L, mean, std } = lookSetup(C, heightM, w), cw = C.w, ch = C.h;
     const count = workers.length * BANDS_PER_WORKER, cut = i => Math.round(i * ch / count);

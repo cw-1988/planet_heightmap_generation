@@ -24,12 +24,12 @@ export function terrainLook(C, heightM, w, K = COVER) {
 
 /** What the bands read whole: L {cw, ch, pxKm, hC (heights at the climate's pixels, km), land, tAnnual, pAnnual, segs
  *  (the rivers' ribbons, riverSegments), lakePx (the lakes' pixels)} — and the land's surroundings' mean and spread
- *  over K.valleyKm, read per pixel (a band's slice of them is its own). */
-export function lookSetup(C, heightM, w, K = COVER) {
+ *  over K.valleyKm, read per pixel (a band's slice of them is its own; none with stats false: gpu-look.js's own). */
+export function lookSetup(C, heightM, w, K = COVER, stats = true) {
     const { w: cw, h: ch, koppen, water, tAnnual, pAnnual, noise } = C, f = w / cw, pxKm = 2 * Math.PI * 6371 / cw;
     const hC = new Float32Array(cw * ch), land = new Uint8Array(cw * ch);
     for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const i = y * cw + x; hC[i] = heightM[y * f * w + x * f] / 1000; land[i] = koppen[i] ? 1 : 0; }
-    const { mean, std } = boxStats(hC, land, cw, ch, pxKm, K.valleyKm);
+    const { mean, std } = stats ? boxStats(hC, land, cw, ch, pxKm, K.valleyKm) : {};
     // (the riverside only where it is dry enough for the green to show — most rivers run through green country)
     const dryAt = i => { const T = tAnnual[i] / 100; return 1 - smooth(0.25, 1, pAnnual[i] / Math.max(60, 300 + 55 * T)); };
     const ripOn = !!C.ripSat, segs = ripOn && C.rivers ? riverSegments(C.rivers, hC, land, cw, ch, pxKm, K, noise, dryAt) : null;

@@ -16,7 +16,7 @@ by bands of rows: `v2/js/finish/finish-raster.js` (`rasterBand`, `rasterFinish`)
   row order.
 - What reads the picture whole runs on the finish's thread after the join: the small lakes (`pondRaster`) and the
   terrain look's setup; the terrain look's rows go back to the same workers in a second round
-  ([terrain-look-workers.md](terrain-look-workers.md)).
+  ([terrain-look-workers.md](terrain-look-workers.md)), or, where Use the GPU is on, run on the GPU instead.
 - Below 1024 px (until 2026-11-22: below 300K cells, though the cost goes with the pixels), or where no worker starts,
   `finishRaster` draws it on the finish's own thread, and the result is the same. The pixels' cells (`located`, filled
   by the terrain's picture and reused by the finished one) go with the bands: each band's share sent with it, or filled

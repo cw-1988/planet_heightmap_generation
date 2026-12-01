@@ -50,8 +50,9 @@ export class GpuNotReady extends Error {}
 export const gpuIdle = () => compiling === 0;
 
 /** The kernel's pipeline once compiled; until then GpuNotReady, the compile going on in the background (a build never
- *  waits on it: ~5 s in Chrome the first time on a page, against about a second on the workers). */
-function pipelineFor(device, code) {
+ *  waits on it: ~5 s in Chrome the first time on a page, against about a second on the workers). The picture's
+ *  kernels too (finish/gpu-look.js). */
+export function pipelineFor(device, code) {
     const p = pipelines.get(code);
     if (p?.pipeline) return p;
     if (p?.error) throw p.error;

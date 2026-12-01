@@ -69,7 +69,8 @@ At every Detail the surface is shaped on the GPU where the browser has WebGPU (2
 threads), and on the CPU's threads otherwise; the stats line says "on the GPU". The GPU counts in single precision, so the
 same moment at the same Detail may differ very slightly from one device to another (a height's last digits, a few
 points at a near-tie); its shader compiles in the background the first time on a page, the threads building until it is
-ready. The **Use the GPU** switch under the
+ready. The finished picture's terrain look (rock, slopes, riverside) is drawn there too, a pixel differing by a colour
+step at most. The **Use the GPU** switch under the
 Detail slider (on by default, remembered; shown where the browser has WebGPU, not on phones or tablets, off there) turns it off: the threads then do it, the same on every computer.
 
 One moment is kept in detail at a time. Adding detail to another replaces it once the new one is done, and the card
