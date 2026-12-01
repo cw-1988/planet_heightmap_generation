@@ -1,0 +1,55 @@
+id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_year	where	earth
+llamas_and_alpacas	Llamas and alpacas	Animals	neolithic	herding			unlock_good wool; unlock_good pack_animals	hearth	slow	n		Wild camelid range: dry tropical high mountains	Andes ~4000 BCE
+donkeys	Donkeys	Animals	neolithic	herding			unlock_good pack_animals; modify trade_reach +	hearth	normal	n		Wild ass range: dry warm land	Northeast Africa ~4000 BCE
+milk_and_wool	Milk and wool	Animals	neolithic		herding | cattle		unlock_recipe cheese; unlock_good wool	common	fast	n		Herding peoples	~4000 BCE (Sherratt's "secondary products revolution", a debated idea)
+ground_stone	Ground stone	Craft	neolithic				unlock_recipe polished_stone_tools; modify expand_cost - forest	common	fast	n		Flint, greenstone or jade nearby	—
+pottery	Pottery	Craft	neolithic				unlock_recipe pottery; modify collapse_resist +; modify storage +	common	fast	n		Settled people (farming or rich fishing); clay nearby	Japan (Jōmon) ~14,000 BCE, before farming
+weaving	Weaving	Craft	neolithic		cultivation | milk_and_wool		unlock_recipe cloth	common	fast	n		Flax, cotton or wool	—
+fermenting	Fermenting	Craft	neolithic	cultivation			unlock_recipe wine, ale, mead	common	fast	n		Grain, grapes, honey or fruit	China ~7000 BCE, Georgia (wine) ~6000 BCE
+salt_making	Salt-making	Craft	neolithic				unlock_good salt; unlock_recipe salted_food	common	normal	n		Brine springs, salt lakes, warm coasts	—
+copper_working	Copper working	Craft	neolithic	pottery			unlock_recipe copper_tools	rare	normal	n	-5000	Native copper or rich copper ore	Balkans, Anatolia ~5000 BCE
+sledge	Sledge	Transport	neolithic				modify trade_reach + snow	common	fast	n		Snow and ice, or for hauling stone	—
+wheel	Wheel	Transport	neolithic	cattle			modify trade_reach +; modify army_size +	once	normal	n	-3500	Flat open land	Mesopotamia / steppe ~3500 BCE; known in Mesoamerica only on toys (no draught animals)
+counting_tokens	Counting tokens	Scholarship	neolithic	granaries			modify trade_volume +; modify gather +	rare	normal	n		—	Clay tokens in Mesopotamia ~8000 BCE
+riding	Riding	Animals	bronze	horse_taming			modify trade_reach + steppe; modify expand_cost - steppe	rare	normal	n		Steppe	Steppe ~3000 BCE (debated)
+copper_smelting	Copper smelting	Craft	bronze	copper_working			unlock_good copper	rare	normal	n		Copper ore (most deposit types)	—
+tin_bronze	Tin bronze	Craft	bronze	copper_smelting			unlock_recipe bronze; grant_edge bronze_arms	rare	normal	n	-3000	**owns copper and tin**	~3000 BCE
+lost_wax_casting	Lost-wax casting	Craft	bronze	tin_bronze			modify yield bronze +	rare	normal	n		—	—
+potters_wheel	Potter's wheel	Craft	bronze	pottery			modify yield pottery ++	rare	fast	n		Towns	Mesopotamia ~3500 BCE
+faience_and_glass	Faience and glass	Craft	bronze	pottery copper_smelting			unlock_recipe glass	rare	slow	n		Glass sand + soda	Egypt, Mesopotamia ~1500 BCE
+purple_dye	Purple dye	Craft	bronze	weaving			unlock_good dyes	once	guarded	n		Murex shells on a warm coast	Crete, Phoenicia
+gold_and_silver_working	Gold- and silver-working	Craft	bronze	copper_smelting			unlock_good gold_silver	common	fast	n		Gold or silver deposits	—
+spoked_wheel	Spoked wheel	Transport	bronze	wheel tin_bronze			modify trade_reach +	once	normal	n		—	~2000 BCE
+donkey_caravans	Donkey caravans	Transport	bronze	donkeys			modify trade_reach ++ land	common	fast	n		Dry land	Assyrian tin trade
+weights_and_measures	Weights and measures	Trade	bronze	counting_tokens			modify trade_volume +; unlock_fiscal tolls	rare	fast	n		Towns	—
+seals	Seals	Trade	bronze	weights_and_measures			modify trade_volume +; modify trade_reach +	rare	fast	n		—	Indus seals in Mesopotamia
+palace_stores	Palace stores	Trade	bronze	palaces writing			modify trade_volume ++; modify collapse_resist +; modify storage ++	common	normal	y		—	—
+merchant_colonies	Merchant colonies	Trade	bronze	seals	donkey_caravans | plank_ships		modify trade_reach +++; modify trade_border -	rare	normal	n		—	Assyrian *karum* at Kanesh; later the *funduq* and the Venetian *fondaco*
+breast_strap_harness	Breast-strap harness	Animals	iron	wheel			modify trade_reach + land	rare	normal	n		—	China
+bloomery_iron	Bloomery iron	Craft	iron	copper_smelting			unlock_recipe iron; grant_edge iron_arms	rare	normal	n	-1200	Iron ore (bog iron, ironstone) + charcoal	Anatolia, Levant ~1200 BCE; West Africa independently? (debated)
+cast_iron	Cast iron	Craft	iron	bloomery_iron pottery			modify yield iron +++	rare	guarded	n		A hot kiln tradition	China ~500 BCE, alone for a thousand years
+crucible_steel	Crucible steel	Craft	iron	steel				once	guarded	n		—	South India, Sri Lanka (wootz)
+glassblowing	Glassblowing	Craft	iron	faience_and_glass			modify yield glass +++	once	fast	n		—	Levant ~50 BCE
+lacquer_and_fine_silk_weaving	Lacquer and fine silk weaving	Craft	iron	silk_making				rare	guarded	n		—	—
+drainage_wheels	Drainage wheels	Building	iron	water_mill			modify mine_depth +	rare	slow	n		Mines below the water table	Roman wheels at Rio Tinto, 1st–2nd c. CE
+markets	Markets	Trade	iron	coinage			modify trade_volume ++	common	fast	n		Towns	—
+caravanserais	Caravanserais	Trade	iron	roads	camel_saddle | donkey_caravans		modify trade_reach ++ land	rare	normal	n		Long dry routes	—
+banking	Banking	Trade	iron	coinage writing			modify trade_volume +; unlock_fiscal debt; modify credit +	rare	normal	y		Big towns	—
+trading_colonies	Trading colonies	Trade	iron	merchant_colonies galleys			modify trade_reach +++	rare	normal	n		—	Phoenicians, Greeks
+horseshoes	Horseshoes	Animals	castle	iron_tools			modify trade_reach + land	rare	fast	n		Wet or stony ground	—
+water_powered_forges	Water-powered forges	Craft	castle	water_mill steel			modify yield iron ++	rare	normal	n		Rivers with fall	—
+blast_furnace	Blast furnace	Craft	castle	water_powered_forges cast_iron			modify yield iron +++	rare	normal	n		—	Europe ~1150 (China much earlier)
+spinning_wheel	Spinning wheel	Craft	castle	weaving			modify yield cloth ++	rare	fast	n		—	India ~500–1000 CE
+treadle_loom	Treadle loom	Craft	castle	weaving			modify yield cloth ++	rare	fast	n		—	—
+fulling_mill	Fulling mill	Craft	castle	water_mill			modify yield cloth + wool	rare	normal	n		Wool	—
+porcelain	Porcelain	Craft	castle	potters_wheel			unlock_good porcelain	once	guarded	n		Kaolin clay; a hot kiln tradition	China; copied in Europe only in 1708
+distilling	Distilling	Craft	castle	fermenting faience_and_glass			unlock_recipe spirits	rare	normal	n		—	—
+adits_and_pumps	Adits and pumps	Building	castle	drainage_wheels water_powered_forges			modify mine_depth ++	rare	normal	n		Old mines drowned or worked out	Central European adits; the Erzgebirge and Kutná Hora
+cog	Cog	Transport	castle	sternpost_rudder			modify trade_volume ++ sea	rare	normal	n		Rough northern seas	Hanseatic League
+bills_of_exchange	Bills of exchange	Trade	castle	banking			modify trade_reach ++; modify credit +; modify gather + far	rare	normal	n		—	—
+double_entry_bookkeeping	Double-entry bookkeeping	Trade	castle	hindu_arabic_numerals bills_of_exchange			modify trade_volume +; modify corruption_growth -	rare	normal	n		—	Italy ~1300
+merchant_leagues_and_guilds	Merchant leagues and guilds	Trade	castle	markets charters_and_free_towns			unlock_structure league; modify trade_volume ++; modify trade_border -	rare	normal	n		Towns along one sea or river	Hanseatic League and its *Kontore* in London, Bruges, Bergen and Novgorod
+fairs	Fairs	Trade	castle	markets			modify trade_volume +	common	fast	n		Crossroads of routes	Champagne fairs
+paper_money	Paper money	Trade	castle	paper woodblock_printing civil_service_exams			modify trade_volume +++; unlock_fiscal paper_money	once	slow	y		—	Song China ~1024, Yuan
+sea_insurance	Sea insurance	Trade	castle	bills_of_exchange			modify trade_volume + sea	rare	normal	n		—	—
+charters_and_free_towns	Charters and free towns	Rule	castle	markets feudal_vassalage			modify trade_volume +	rare	normal	n		—	—

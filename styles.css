@@ -910,6 +910,14 @@ body:has(#helpBtn) { --bar-help: 64px; }
 /* a module with several features: they fold away too, under the module's settings */
 .history-card__feats .history-card__mod--feature { margin-left: 0; }
 .history-card__feats .history-card__knobs--feature { margin-left: calc(13px + var(--space-2)); }
+/* each module's techs (history-layer.js): a folded list, each tech's name, era and field, what it needs and does; an
+   effect nothing reads yet is marked "later" */
+.history-card__techs ul { list-style: none; margin: 0; padding: 0; }
+.history-card__techs li { margin: var(--space-1) 0 var(--space-2); font: 400 12.5px/1.35 var(--font-text); color: var(--muted); }
+.history-card__techs li span { display: block; }
+.history-card__techs li b { font: 600 12px/1.35 var(--font-ui); color: var(--ink); }
+.history-card__techs li .history-card__tech-meta { display: inline; font: 500 11px/1.35 var(--font-ui); color: var(--muted); }
+.history-card__techs li i { font: 500 11px/1 var(--font-ui); font-style: normal; color: var(--muted); border: var(--line-hair) solid var(--rule); border-radius: var(--radius-sm); padding: 0 var(--space-1); }
 .history-card__dirty { margin: 0 0 var(--space-1); color: var(--accent); font: 600 12px/1.4 var(--font-ui); }
 .states-labels .sl-sel { fill: none; stroke: var(--map-label); stroke-width: 2px; }
 /* (a picked place's food reach: the land that would sell to it first, washed and outlined) */

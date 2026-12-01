@@ -8,6 +8,7 @@
 import { arcKm } from './math.js';
 import { roll, what } from './roll.js';
 import { newRealm, setHolder, chronicle, CHRONICLE, CULTURE_ROW } from './state.js';
+import { startTechs } from './modules/tech.js';
 
 export function seedPeoples(st) {
     const { B, K, bar } = st, n = st.n;
@@ -38,6 +39,7 @@ export function seedPeoples(st) {
         st.cultures.push(0, -1, s);
         const r = newRealm(st, s);
         setHolder(st, s, r);
+        startTechs(st, r, s);
         bar.people[s] = K.START_PEOPLE; bar.settled[s] = 0;
         chronicle(st, CHRONICLE.FOUNDED, r, -1, 1);
         st.waiting.push(s);

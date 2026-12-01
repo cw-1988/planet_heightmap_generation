@@ -1,6 +1,9 @@
-// A data pack (v2/data/packs/<name>/): the setting the history runs. Phase 1 reads only pack.tsv: the pack's name and
-// span, its modules and their cadences, its features and its knobs (each a placeholder with the range the tuner keeps
-// it in). An extending pack names its parent and only adds or overrides rows.
+// A data pack (v2/data/packs/<name>/): the setting the history runs. pack.tsv holds the pack's name and span, its
+// modules and their cadences, its features and its knobs (each a placeholder with the range the tuner keeps it in).
+// Each module's techs are its own file, techs/<module>.tsv (techs.js), listed in pack.tsv's `techs` row. An extending
+// pack names its parent and only adds or overrides rows (a tech by its id).
+
+import { techOf } from './techs.js';
 
 export const COLUMNS = ['kind', 'id', 'value', 'low', 'high', 'note'];
 export const KINDS = ['meta', 'module', 'feature', 'knob'];
@@ -27,14 +30,22 @@ export async function loadPack(name, readText, root = 'v2/data/packs') {
     for (let n = name, guard = 0; n && n !== 'none'; guard++) {
         if (guard > 8) throw new Error(`pack ${name}: parents loop`);
         const t = parseTsv(await readText(`${root}/${n}/pack.tsv`));
-        chain.unshift({ name: n, ...t });
+        const files = (t.rows.find(r => r.kind === 'meta' && r.id === 'techs')?.value || '').split(',').map(s => s.trim()).filter(Boolean);
+        const techs = [];
+        for (const m of files) techs.push({ module: m, ...parseTsv(await readText(`${root}/${n}/techs/${m}.tsv`)) });
+        chain.unshift({ name: n, ...t, techs });
         n = t.rows.find(r => r.kind === 'meta' && r.id === 'parent')?.value;
     }
     return packOf(chain);
 }
 /** The pack from its files' rows (parents first): later rows override earlier ones. */
 export function packOf(chain) {
-    const pack = { name: chain[chain.length - 1].name, meta: {}, modules: {}, features: {}, knobs: {}, ranges: {}, every: {} };
+    const pack = { name: chain[chain.length - 1].name, meta: {}, modules: {}, features: {}, knobs: {}, ranges: {}, every: {}, techs: [] };
+    const tech = new Map();   // (id → its place in pack.techs: a child's row replaces its parent's in place)
+    for (const { techs = [] } of chain) for (const { module, rows } of techs) for (const r of rows) {
+        const t = techOf(r, module);
+        if (tech.has(t.id)) pack.techs[tech.get(t.id)] = t; else { tech.set(t.id, pack.techs.length); pack.techs.push(t); }
+    }
     for (const { rows } of chain) for (const r of rows) {
         if (r.kind === 'meta') pack.meta[r.id] = r.value;
         else if (r.kind === 'module') {

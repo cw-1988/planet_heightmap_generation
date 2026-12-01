@@ -9,6 +9,35 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ---
 
+## 2026-12-01
+
+### Tech, the groundwork: realms invent and copy techs, a few of them change things
+
+**What changed.** A new core module, Tech (`modules/tech.js`, `techs.js`; [the tech tree](tech/README.md#the-groundwork-built-2026-12-01)).
+Each module lists its techs in its own file, `techs/<module>.tsv` (216 techs in 12 files). Any tech can be learned
+while Tech is on; its effects work only while its own module is on. Each round a realm rolls once against the summed
+yearly odds of every tech it could learn now (needs known, ground held), inventing at `RATE_<invent>` per
+`TECH_PEOPLE` people and copying at `COPY_<spread>` from a realm across its border, both times `TECH_PACE`; on a hit,
+once more for which. Wired effects: the farmers' and herders' cap (Population, Food), the reach of rule (Moods,
+Spreading's mother realm, War's homage bond), the levy and the walls (War), +15 % a step (`TECH_STEP`). Every people
+starts with Cultivation (and Herding on herders' land); a new realm keeps its mother's techs. The first to learn a
+tech goes into the chronicle (Inventions). The settings list every module's techs, built or not, with what is still
+"later".
+
+**What we saw.** Seed 2, 160,000 cells, 2,000 years, one thread. At the first rates every tech was known by
+8000 BCE; the `RATE_*` knobs came down about 500 times. Copying as the README's multiplier on inventing
+(`1 + CONTACT_MAX`) could not carry a `once` tech (the stirrup, paper) beyond its first realm, so it is added instead
+(to be confirmed). A roll per tech made the module a third of the run (119 s against 79 s off); one summed roll per
+realm, the realm table's lookups hoisted and the decide on the pool's helpers brought it to 76 s (the module 6.9 s),
+within the noise of the run without it, with the same results at each step: 45 of 216 techs known somewhere, a realm
+knowing 24.6 on average, the farmers' cap up to ×1.9, reach up to ×1.3, no army tech yet. Not tuned: war elephants and
+longbows turn up around 9000 BCE (the tree is too shallow: few needs between them and the first techs), and copper
+around 8300 BCE.
+
+**What it tells us.** Contact is what moves a rare idea: a tech invented once has to travel, so copying cannot be a
+multiple of a rate that is almost nil. And the tree's depth, not the pace knob, is what keeps the late techs late:
+the realism pass has to give them their real chains of needs.
+
 ## 2026-11-30
 
 ### Fix: the helpers answer a first message before the history waits on them

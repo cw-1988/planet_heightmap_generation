@@ -1,10 +1,13 @@
 # The tech tree
 
-Part of the [empire history design](../README.md). Goes into `techs.tsv`. The techs themselves, era by era:
+Part of the [empire history design](../README.md). Goes into the pack's `techs/<module>.tsv`, one file per module
+(decided 2026-12-01: one central `techs.tsv` was hard to read and to extend). The techs themselves, era by era:
 
 > **Core.** Modules add stats and effects to it (the treasury's `unlock_fiscal`; features' too, like conviction's `rule_bound`); a stat
-> whose module is off is ignored. Each module can also bring its own branch of techs, which hangs off the core and
-> goes when the module is off. See [modules](../modules.md#each-module-brings-its-own-techs).
+> whose module is off is ignored. Each module lists its own techs in its own file. **Any tech can be learned while the
+> tech module is on, whichever module lists it; its effects apply only while its own module is on** (decided
+> 2026-12-01: Trade off, bronze smelting is still learned, so War's bronze weapons can follow). See
+> [modules](../modules.md#each-module-brings-its-own-techs).
 
 - [Neolithic](neolithic.md) (10,000–3,300 BCE)
 - [Bronze Age](bronze-age.md) (3,300–1,200 BCE)
@@ -32,7 +35,7 @@ Earth dates are only a guide for the pack; on a generated world a tech appears w
 Belief is not a field: faiths are their own layer across realms (see [religion](../religion/README.md)). Writing, the
 alphabet, paper and printing lower a faith's drift.
 
-## Columns (`techs.tsv`)
+## Columns (`techs/<module>.tsv`)
 
 | Column | Meaning | Example |
 |---|---|---|
@@ -43,13 +46,18 @@ alphabet, paper and printing lower a faith's drift.
 | `needs` | Prerequisite techs (all needed) | `copper_smelting` |
 | `needs_any` | Alternatives (one needed) | `pack_animals \| plank_ships` |
 | `discover` | Conditions for inventing it locally | `owns copper; owns tin` |
-| `use` | Conditions for its effects to work (if different) | `owns tin` |
+| `use` | Conditions for its effects to work (if different); not in the files yet | `owns tin` |
 | `effects` | From the effect vocabulary below | `unlock_recipe bronze; grant_edge bronze_arms` |
 | `invent` | How hard it is to invent rather than copy: `common` / `rare` / `once` | rare |
 | `spread` | How easily it spreads by contact: `fast` / `normal` / `slow` / `guarded` | normal |
 | `fragile` | Can be lost when a realm collapses (y/n) | n |
-| `module` | The module whose branch it belongs to; empty for core | `treasury` |
 | `target_year` | Marker techs only: the Earth year the pace is tuned to (first appearance anywhere) | -3200 |
+| `where` | The ground it needs, in words, for the coverage pass | Dry land, clay |
+| `earth` | When and where Earth first had it, for the realism pass | Jericho ~8000 BCE |
+
+The module is the file a tech is in (no column). `discover` reads `farmers`, `herders` and `coast` so far (all named
+must be in the realm's own baronies); the owned goods (`owns copper`) wait for the goods. `check-pack.mjs` checks the
+files: the columns, unique ids across files, known fields, eras and classes, needs that exist, effects that parse.
 
 **Discover vs use is what makes the land matter.** A farming realm can learn horse archery from steppe neighbours but
 can't field it well without grass and horses, so Byzantium and China hired steppe peoples. Tin bronze can be known
@@ -182,6 +190,28 @@ monthly, per realm R, per tech T not known in R whose needs are all known in R (
   a few hundred realms.
 - [ ] Before a realm exists, baronies keep their own list (below) and only tamings roll.
 
+### The groundwork built (2026-12-01)
+
+`v2/js/history/modules/tech.js`, `techs.js`. A first slice of the roll above, with the terms not yet built left out:
+
+- **The odds,** yearly, of each tech a realm could learn now (all of `needs`, one of `needs_any`, its `discover`
+  ground held): inventing `TECH_PACE × RATE_<invent> × people / TECH_PEOPLE` (the realm's people, not yet its
+  practitioners; no experience, no scholarship), **plus** copying `TECH_PACE × COPY_<spread>` if a realm across one
+  of its borders knows it (no contact share yet). Copying is added, not the multiplier `1 + CONTACT_MAX` above:
+  times a `once` tech's tiny rate, contact could never carry the stirrup across a continent. To be confirmed.
+- **One roll a realm,** against the sum of those odds, and if it hits one more for which tech (by its share), again
+  until it misses (at most 4 a round): the same odds as a roll per tech, far cheaper. It runs on the tech module's
+  cadence, on the pool's helpers; the learned techs are set after every realm has rolled.
+- **Hearth** (domestications) rolls at `RATE_HEARTH`, as rare as `once`, until the wild ranges are read.
+- **A few effects are wired** (`techs.js` `WIRED`): `pop_cap` (the farmers' and herders' cap), `yield` of a food or of
+  livestock (the same caps), `admin_reach` (the meters' distance, spreading's mother realm, war's homage bond),
+  `army_size` and `defence` (war's levy and walls), each step `TECH_STEP` (+15%), only while its module is on. The rest
+  are listed in the settings as "later".
+- **Every seeded people starts with Cultivation** (and Herding on herders' land), whose effects are already the
+  field shares. A new realm takes its techs from the realm it came from; nothing is forgotten yet.
+- **The settings list every module's techs** (Modules and features, under each module, built or not), with how many
+  are at work, so what is missing shows.
+
 The other ways techs move and fade stay as they were:
 
 1. **Counters.** Edges are measured against the enemy (see [edges](../war/edges.md)): heavy cavalry wins until pikes,
@@ -258,5 +288,5 @@ faster), and `TECH_PACE` scales everything.
 
 | File | Columns |
 |---|---|
-| `techs.tsv` | The columns above, with `target_year` on the marker techs |
-| `pack.tsv` | `RATE` per invent class (derived from `TECH_PACE`), `TECH_PACE`, `SPREAD` per spread class, `CONTACT_MAX` (~4: copying up to five times likelier than inventing), `CONTACT_WEIGHT`, `CONTACT_DAYS` |
+| `techs/<module>.tsv` | The columns above, with `target_year` on the marker techs; the files read are listed in `pack.tsv`'s `meta techs` row |
+| `pack.tsv` | `RATE` per invent class (derived from `TECH_PACE`), `TECH_PACE`, `SPREAD` per spread class, `CONTACT_MAX` (~4: copying up to five times likelier than inventing), `CONTACT_WEIGHT`, `CONTACT_DAYS`. Built (2026-12-01): `TECH_PACE`, `TECH_PEOPLE`, `RATE_COMMON`/`RARE`/`ONCE`/`HEARTH`, `COPY_FAST`/`NORMAL`/`SLOW`/`GUARDED`, `TECH_STEP` |

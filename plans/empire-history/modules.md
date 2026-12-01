@@ -162,9 +162,12 @@ without breaking another.
 
 ## Each module brings its own techs
 
-**By default, a module ships its own branch of the tech tree:** the techs that only make sense with it, in its own block
-of `techs.tsv` (a `module` column; empty means core). Switch the module off and its branch is gone with it, so a Lean
-history isn't full of techs that do nothing.
+**Each module lists its own techs, in its own file** (`techs/<module>.tsv`, decided 2026-12-01, replacing one
+`techs.tsv` with a `module` column). **Any tech can be learned while the tech module is on, whichever module lists it;
+its effects apply only while its own module is on** (decided 2026-12-01). Switching a module off no longer prunes its
+techs: Trade off, bronze smelting is still learned so War's bronze weapons can follow, but its trade effects do nothing.
+The settings list each module's techs under it, built or not, so a module's gaps show. The rules below now say which
+file a tech belongs in.
 
 - **Branches hang off the trunk, never hold it up.** A module's tech may need core techs; a core tech never needs a
   module's tech. Cutting a module prunes leaves and never cuts the trunk. Between modules, a tech may only need techs of

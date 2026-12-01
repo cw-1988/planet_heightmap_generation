@@ -1,0 +1,3 @@
+id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_year	where	earth
+chancery_standard	Chancery standard	Rule	iron	writing provinces_and_governors			modify culture_drift -; modify admin_reach +	rare	normal	y		A realm ruling several peoples	Persia's Imperial Aramaic ~500 BCE; Qin's one script, 221 BCE, which held Chinese together in writing while the spoken varieties drifted far apart
+translation_schools	Translation schools	Scholarship	castle	libraries paper			modify language_barrier -	rare	normal	y		Big towns where several languages meet	Baghdad's House of Wisdom ~830; Toledo's translators ~1150

@@ -5,12 +5,13 @@
 
 import { exp } from '../math.js';
 import { job, par } from '../jobs.js';
+import { capsOf, capAt } from '../state.js';
 
 // (a: dt)
 const GROW = job('population', (st, a, lo, hi) => {
-    const { B, K, bar } = st, dt = a[0], rate = [0, K.R_FARM, K.R_HERD, K.R_FORAGE];
+    const { B, K, bar } = st, dt = a[0], rate = [0, K.R_FARM, K.R_HERD, K.R_FORAGE], caps = capsOf(st);
     for (let b = lo; b < hi; b++) {
-        const p = bar.people[b], cap = st.cap[b];
+        const p = bar.people[b], cap = capAt(caps, b);
         if (!(p > 0) || !(cap > 0)) continue;
         const r = rate[B.way[b]] ?? K.R_FORAGE;
         bar.people[b] = cap / (1 + (cap / p - 1) * exp(-r * dt));

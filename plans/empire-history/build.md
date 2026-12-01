@@ -57,7 +57,10 @@ docs say what the sim does; this file says in what order it comes to exist.
   3. **Succession and titles:** the second way realms split, after revolt; realm lifespans become worth scoring.
      A simplified first slice is built (2026-11-28, `modules/succession.js`): rulers with an age and a dynasty, a
      yearly death chance by age, and the land shared among heirs; see [succession](realms/stability/succession.md#the-simplified-first-slice-built-2026-11-28).
-  4. **Tech:** its gates (iron, cavalry, the fiscal techs) matter once war and rule are real.
+  4. **Tech:** its gates (iron, cavalry, the fiscal techs) matter once war and rule are real. The groundwork is built
+     (2026-12-01, `modules/tech.js`): each module's techs in its own file, realms inventing and copying them, a few
+     effects wired (caps, reach, levy, walls), every tech listed in the settings; see
+     [the tech tree](tech/README.md#the-groundwork-built-2026-12-01). The tree, coverage and realism pass comes next.
   5. **The treasury:** completes the Lean preset.
 
   Each phase is built on real inputs from the ones before it, so its tuning holds. Not chosen: war first (the film gets

@@ -655,20 +655,20 @@ years and then barely changes.
     off at first; Rose up, baronies in revolt breaking away; Conquered, a realm losing its last barony to a conqueror
     or to rebels; Broke free, a vassal winning its freedom, its lords in revolt or grown stronger than its liege; Beaten
     back, a vassal's failed bid; Heirs, a younger heir taking a share of the realm at its ruler's death; New peoples, a people splitting from
-    another; Courts, a new ruler taking up the culture of most of the realm), and **Only realm** narrows it to one realm's entries.
+    another; Courts, a new ruler taking up the culture of most of the realm; Inventions, a realm working out a tech no realm knew before), and **Only realm** narrows it to one realm's entries.
   - **Break-aways, measured** (folded): up to the month shown, how many of each kind of chronicle entry, by how many
     baronies broke away, and the realm they left (its size in baronies, and how deep it sat: 0 a free realm, 1 its
     vassal, …), counted on the worker once a year. For tuning the history by eye.
   - **Modules and features** (folded): a box for each module the history has built (Population, Food, Spreading, Moods,
-    War, Revolt, Succession, Culture) and, under each, its features (War: **Vassals**, a won war making the whole losing realm a vassal, off
+    War, Revolt, Succession, Culture, Tech) and, under each, its features (War: **Vassals**, a won war making the whole losing realm a vassal, off
     so every war takes one barony; **Giving in**, the target giving in when that costs less than fighting, where homage
     costs years of tribute, so a realm gives it only when it would almost surely lose; **Only big realms take vassals**, homage demanded only
     by a realm three times its target's baronies or more (`HOMAGE_RATIO`, a rank's stand-in), a smaller one taking a
     barony; **War weariness**, the dead of a war slowing the next
     one; **Vassals break free**, a vassal that has outgrown its liege, or whose lords are in revolt and that has a fair chance (`BID_ODDS`, 1 in 4), fighting to go free;
     **Loyal vassals**, the liege's other vassals whose lords are not in revolt fighting a break-away on its side). War
-    is tribal while no tech or culture lets a realm reach farther: a realm fights only for baronies within 3 days' walk of its seat
-    (`ARMY_DAYS`), and homage binds only a realm whose seat lies within its reach (3 days), else the demand is a barony.
+    is tribal: a realm fights only for baronies within 3 days' walk of its seat
+    (`ARMY_DAYS`), and homage binds only a realm whose seat lies within its reach (3 days, longer with its rule techs), else the demand is a barony.
     Succession is a simplified first version of the planned module: every realm has a ruler who ages, and dies each
     year with a chance that rises with age (`DEATH_AT_20`, 1.2%, doubling every `DEATH_DOUBLING`, 9 years); a new
     ruler is 15 to 35. Its feature **Shared inheritance** lets the land be shared at a death, as chiefdoms passed it
@@ -684,6 +684,18 @@ years and then barely changes.
     take up the culture of most of the realm, the likelier the less of it shares the court's. The gap between a
     barony's version and its court's lowers its people's mood, and homage across a people's line needs a bigger
     realm, while a vassal of the same people is held a little farther.
+    Tech is the groundwork of the planned module (`modules/tech.js`, `techs.js`; see `plans/empire-history/tech/README.md`):
+    each module lists its techs in the pack's `techs/<module>.tsv`. On its cadence each realm may learn the techs whose
+    needs it knows and whose ground it holds (farmers, herders, a coast): it invents them more often the more people it
+    has (`RATE_*` by how hard the tech is, per `TECH_PEOPLE`), and copies them from a realm across its border
+    (`COPY_*` by how easily it spreads), all scaled by `TECH_PACE`. Any tech is learned while Tech is on; its effects
+    work only while its own module is on. Wired so far: the farmers' and herders' cap (Population, Food), the reach of
+    rule (Moods, Spreading, War's homage), the levy and the walls (War), each step +15 % (`TECH_STEP`). Every people
+    starts with Cultivation (and Herding on herders' land); a new realm keeps its mother realm's techs. The first
+    realm to learn a tech goes into the chronicle as an invention.
+    Under each module, built or not, a folded **Techs** list (its count, and how many already do something) gives each
+    of its techs: its name, era and field, what it needs, and its effects, each one nothing reads yet marked **later**,
+    so what is missing shows.
     A module with several features (War) folds them under **Features**. Under a module or feature, a folded **Settings** list holds first, for a module, **Runs every**: how often it steps (a month, 2, 3, 4 or 6 months, or a year, within the pack's low–high for that module; the defaults are the pack's cadences, and less often is faster, in coarser steps), and then its knobs as sliders (`KNOBS` in
     `v2/js/history/registry.js`), each running over the pack's low–high range with its value beside it (shares in %):
     Population's growth rates, the land the first farmers work and the riverbank their gardens water; Spreading's settlers, front speed and how long
@@ -691,7 +703,7 @@ years and then barely changes.
     losses, and each war feature's own; Revolt's chance and smallest following; Succession's death chance, its
     doubling and the new ruler's age, and Shared inheritance's chance of each further heir and most heirs; Culture's
     drift, pull (and across a border), split distance and size, the court's weight, a new ruler's chance to take up
-    the realm's culture, and its weights on mood, homage and reach.
+    the realm's culture, and its weights on mood, homage and reach; Tech's pace, people per step, rates and copying by class, and its step.
     They start as
     the pack sets them (`pack.tsv`); a change shows "Changed: run again to see it" and applies on **Run again** (its tip
     then reads "Run again with these"). A module off greys its features, and a module or feature off greys its settings. The modules not built

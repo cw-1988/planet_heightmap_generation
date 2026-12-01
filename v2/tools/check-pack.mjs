@@ -1,6 +1,8 @@
 // Checks every data pack in v2/data/packs/ (build.md, Phase 1): the columns and kinds, numbers that are numbers and
 // inside their ranges, modules the registry knows on a cadence that divides 12 (or off), the meta rows the run needs,
 // what each module hard-requires and the world layers it reads, and every knob the history's code reads present.
+// Each module's techs (techs/<module>.tsv, listed in the `techs` meta row): the columns, ids unique across the files,
+// needs that name a tech, a known field, era, invent and spread class, discover words, and effects that read.
 // Silent when clean; prints each problem and exits 1 otherwise.
 //
 //   node v2/tools/check-pack.mjs
@@ -9,16 +11,26 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseTsv, packOf, COLUMNS, KINDS } from '../js/history/pack.js';
 import { MODULE, FEATURE, WORLD_LAYERS } from '../js/history/registry.js';
+import { TECH_COLUMNS, FIELDS, ERAS, INVENT, SPREAD, DISCOVER, techOf } from '../js/history/techs.js';
 
 const ROOT = 'v2/data/packs', CODE = 'v2/js/history', META = ['name', 'parent', 'start_year', 'end_year', 'reads'];
 const bad = [];
-const files = name => { const t = parseTsv(fs.readFileSync(`${ROOT}/${name}/pack.tsv`, 'utf8')); return { name, ...t }; };
+const files = name => {
+    const t = parseTsv(fs.readFileSync(`${ROOT}/${name}/pack.tsv`, 'utf8'));
+    const list = (t.rows.find(r => r.kind === 'meta' && r.id === 'techs')?.value || '').split(',').map(s => s.trim()).filter(Boolean), techs = [];
+    for (const m of list) {
+        const f = `${ROOT}/${name}/techs/${m}.tsv`;
+        if (!fs.existsSync(f)) { bad.push(`${name}: techs lists ${m}, but ${f} is missing`); continue; }
+        techs.push({ module: m, ...parseTsv(fs.readFileSync(f, 'utf8')) });
+    }
+    return { name, ...t, techs };
+};
 const names = fs.readdirSync(ROOT).filter(n => fs.existsSync(`${ROOT}/${n}/pack.tsv`));
 
 // the knobs the code reads
 const used = new Set();
-const walk = d => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else if (f.endsWith('.js')) for (const m of fs.readFileSync(p, 'utf8').matchAll(/\bK\.([A-Z][A-Z0-9_]*)/g)) used.add(m[1]); } };
-walk(CODE);
+const walk = d => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else if (f.endsWith('.js')) for (const m of fs.readFileSync(p, 'utf8').matchAll(/\bK\.([A-Z][A-Z0-9_]+)/g)) used.add(m[1]); } };
+walk(CODE);   // (two letters at least: semi-cells.js's K.L is a table, not a knob)
 
 for (const name of names) {
     const own = files(name), at = r => `${name}/pack.tsv:${r.line}`;
@@ -58,6 +70,33 @@ for (const name of names) {
         for (const q of MODULE[id].requires) if (!pack.modules[q]) bad.push(`${name}: ${id} is on but requires ${q}, which is off`);
         for (const w of MODULE[id].world) if (!reads.includes(w)) bad.push(`${name}: ${id} is on but needs the world's ${w}, which the pack doesn't read`);
     }
+    // the techs, as the run reads them (a child's row replaces its parent's)
+    for (const { module, head, rows } of own.techs) {
+        const at = r => `${name}/techs/${module}.tsv:${r.line}`;
+        if (!MODULE[module]) bad.push(`${name}/techs/${module}.tsv: no module ${module} in the registry`);
+        if (head.join('|') !== TECH_COLUMNS.join('|')) bad.push(`${name}/techs/${module}.tsv: columns are ${head.join(', ')}, not ${TECH_COLUMNS.join(', ')}`);
+        for (const r of rows) if (r.width !== TECH_COLUMNS.length) bad.push(`${at(r)}: ${r.width} fields, not ${TECH_COLUMNS.length}`);
+    }
+    const ids = new Map();
+    for (const { module, rows } of own.techs) for (const r of rows) {
+        if (ids.has(r.id)) bad.push(`${name}/techs/${module}.tsv:${r.line}: ${r.id} is also in ${ids.get(r.id)}`);
+        ids.set(r.id, `techs/${module}.tsv`);
+    }
+    const known = new Set(pack.techs.map(t => t.id));
+    for (const t of pack.techs) {
+        const at = `${t.id} (techs/${t.module}.tsv:${t.line})`;
+        if (!/^[a-z][a-z0-9_]*$/.test(t.id)) bad.push(`${at}: id isn't lower_snake`);
+        if (!t.name) bad.push(`${at}: no name`);
+        if (!FIELDS.includes(t.field)) bad.push(`${at}: field ${t.field}, not one of ${FIELDS.join(', ')}`);
+        if (!ERAS.includes(t.era)) bad.push(`${at}: era ${t.era}, not one of ${ERAS.join(', ')}`);
+        if (!(t.invent in INVENT)) bad.push(`${at}: invent ${t.invent}, not one of ${Object.keys(INVENT).join(', ')}`);
+        if (!(t.spread in SPREAD)) bad.push(`${at}: spread ${t.spread}, not one of ${Object.keys(SPREAD).join(', ')}`);
+        for (const d of t.discover) if (!DISCOVER.includes(d)) bad.push(`${at}: discover ${d}, not one of ${DISCOVER.join(', ')}`);
+        for (const n of [...t.needs, ...t.any]) if (!known.has(n)) bad.push(`${at}: needs ${n}, which is no tech`);
+        if (t.needs.includes(t.id) || t.any.includes(t.id)) bad.push(`${at}: needs itself`);
+        for (const e of t.effects) if (!e.stat) bad.push(`${at}: effect "${e.text}" doesn't read`);
+    }
+    for (const k of [...Object.values(INVENT), ...Object.values(SPREAD), 'TECH_PACE', 'TECH_PEOPLE', 'TECH_STEP']) if (pack.techs.length && !(k in pack.knobs)) bad.push(`${name}: the techs read knob ${k}, which the pack lacks`);
     for (const k of used) if (!(k in pack.knobs)) bad.push(`${name}: the code reads knob ${k}, which the pack lacks`);
     if (pack.knobs.START_PEOPLE < pack.knobs.SETTLE_PEOPLE) bad.push(`${name}: START_PEOPLE below SETTLE_PEOPLE`);
 }

@@ -6,7 +6,7 @@
 //           mismatch: W_CULTURE × the culture gap between the barony and its holder's court (culture.js)
 //   lords:  spoils (what the top realm won lately, a share of its people, fading over SPOILS_YEARS), distance from the
 //           top seat past its reach, and the shame of having yielded
-// Reach is ADMIN_DAYS × ADMIN_REACH (Phase 1 has no tech to raise admin_reach). Then the realms' sums: people, the
+// Reach is ADMIN_DAYS × ADMIN_REACH, × the holder's (or the top's) techs' reach (tech.js). Then the realms' sums: people, the
 // land's room, and the lords' meter (people-weighted), for each realm and for each top realm's whole group.
 //
 // The sums run on every thread (2026-11-30: added up in barony order on one thread, they were a fifth of a month's
@@ -17,7 +17,7 @@
 import { exp, tanh } from '../math.js';
 import { job, par, scratch, slots } from '../jobs.js';
 import { refreshDistances } from '../dist.js';
-import { topsLive } from '../state.js';
+import { topsLive, capsOf, capAt } from '../state.js';
 import { cultureGap } from './culture.js';
 import { packMood, unpackMood, meterBand, gapBandOf, NO_GAP } from '../film.js';
 import { PEOPLE_BAND, LORDS_BAND } from './revolt.js';
@@ -33,6 +33,7 @@ const SUMS = 6;   // per realm and slot: people, room, lords (its own), then its
 // in st.live), sums (slot × realm × SUMS), stamp (the pass each slot was last cleared for)
 const DECIDE = job('meters', (st, a, lo, hi, slot) => {
     const { K, bar, R } = st, reach = a[0], f = a[1], pass = a[2], L = a[3], topOf = st.scratch.tops;
+    const caps = capsOf(st), tReach = R.tReach || null;
     const shown = bar.mood, moved = st.scratch.moved, at = st.scratch.at, S = st.scratch.sums, stamp = st.scratch.stamp;
     const base = slot * L * SUMS;
     if (stamp[slot] !== pass) { S.fill(0, base, base + L * SUMS); stamp[slot] = pass; }
@@ -45,9 +46,9 @@ const DECIDE = job('meters', (st, a, lo, hi, slot) => {
         const cg = st.on.culture ? cultureGap(K, bar.cult[b], bar.lx[b], bar.ly[b], R.cult[h], R.clx[h], R.cly[h]) : 0;
         if (bar.expFood[b] === 0) { bar.expFood[b] = food; bar.expTax[b] = tax; bar.expSpoils[b] = spoils; }
         const pS = mood(K.W_TAX, bar.expTax[b] - tax) + mood(K.W_FOOD, food - bar.expFood[b])
-            - K.W_DIST * Math.max(0, bar.distH[b] / reach - 1)
+            - K.W_DIST * Math.max(0, bar.distH[b] / (tReach ? reach * tReach[h] : reach) - 1)
             - (st.on.culture ? K.W_CULTURE * cg : 0);
-        const lS = mood(K.W_SPOILS, spoils - bar.expSpoils[b]) - K.W_DIST * Math.max(0, bar.distC[b] / reach - 1) - R.shame[h];
+        const lS = mood(K.W_SPOILS, spoils - bar.expSpoils[b]) - K.W_DIST * Math.max(0, bar.distC[b] / (tReach ? reach * tReach[t] : reach) - 1) - R.shame[h];
         bar.pH[b] = 100 * tanh(pS / 100); bar.lH[b] = 100 * tanh(lS / 100);
         bar.expTax[b] += (tax - bar.expTax[b]) * f;
         bar.expFood[b] += (food - bar.expFood[b]) * f;
@@ -57,7 +58,7 @@ const DECIDE = job('meters', (st, a, lo, hi, slot) => {
         const gb = st.on.culture ? gapBandOf(cg, was ? was.gap : -1) : NO_GAP;
         const x = packMood(pb, lb, gb);
         if (x !== shown[b]) { shown[b] = x; moved[b] = 1; }
-        const p = q(bar.people[b]), c = q(st.cap[b]), l = q(bar.people[b] * bar.lH[b]);
+        const p = q(bar.people[b]), c = q(capAt(caps, b)), l = q(bar.people[b] * bar.lH[b]);
         const i = base + at[h] * SUMS, j = base + at[t] * SUMS;
         S[i] += p; S[i + 1] += c; S[i + 2] += l;
         S[j + 3] += p; S[j + 4] += c; S[j + 5] += l;

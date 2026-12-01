@@ -8,6 +8,7 @@
 import { Heap } from './heap.js';
 import { arcKm } from './math.js';
 import { roll, what } from './roll.js';
+import { compileTechs, TECH_FIELDS } from './techs.js';
 
 const W_RULER = what('ruler');
 
@@ -45,7 +46,8 @@ export class List {
 // (other) at its ruler's death (succession.js). PEOPLE: a new people split off (realm = the new culture, other = its
 // parent, size = the barony at its heart); ADOPTED: a court took up its subjects' culture (realm, other = the culture it
 // left, size = the one it took up; culture.js).
-export const CHRONICLE = { FOUNDED: 1, SPLIT: 2, FELL: 3, LEFT_ANGRY: 4, LEFT_STRONG: 5, CRUSHED: 6, PARTED: 7, PEOPLE: 8, ADOPTED: 9 };
+// INVENTED: a tech known nowhere before was worked out (realm, other = the tech's place in pack.techs; tech.js).
+export const CHRONICLE = { FOUNDED: 1, SPLIT: 2, FELL: 3, LEFT_ANGRY: 4, LEFT_STRONG: 5, CRUSHED: 6, PARTED: 7, PEOPLE: 8, ADOPTED: 9, INVENTED: 10 };
 
 export function makeState(B, pack, seed) {
     const n = B.n, K = pack.knobs;
@@ -60,6 +62,12 @@ export function makeState(B, pack, seed) {
         cultures: new List(), cultMoved: new List(), moodMoved: new List(), popMoved: new List(),   // (cultMoved / moodMoved / popMoved: baronies whose culture / shown mood / shown people changed this month, for the film)
         on: Object.fromEntries(Object.entries(pack.modules).map(([k, v]) => [k, v > 0])),
     };
+    // the techs (tech module on): each realm's known techs in words tk0…, its multipliers from them (techs.js), and the
+    // month each tech was first worked out anywhere (-1: not yet)
+    st.T = st.on.tech && pack.techs?.length ? compileTechs(pack.techs, K) : null;
+    st.tk = st.T ? Array.from({ length: st.T.W }, (_, i) => `tk${i}`) : [];
+    st.fields = [[[...I32, ...st.tk], Int32Array], [[...F64, ...(st.T ? TECH_FIELDS : [])], Float64Array], [U8, Uint8Array]];
+    st.techFirst = new Int32Array(st.T ? st.T.n : 0).fill(-1);
     for (const f of BAR_F64) st.bar[f] = new Float64Array(n);
     for (const f of BAR_F32) st.bar[f] = new Float32Array(n);
     for (const f of BAR_I32) st.bar[f] = new Int32Array(n).fill(-1);
@@ -76,9 +84,10 @@ export function makeState(B, pack, seed) {
     return st;
 }
 
+const realmFields = st => st.fields.flatMap(([list]) => list);
 function growRealms(st, cap) {
     const R = st.R, old = R.size;
-    for (const [list, T] of [[I32, Int32Array], [F64, Float64Array], [U8, Uint8Array]]) for (const f of list) {
+    for (const [list, T] of st.fields) for (const f of list) {
         const A = new T(cap);
         if (T === Int32Array) A.fill(-1);
         if (old) A.set(R[f].subarray(0, old));
@@ -101,6 +110,13 @@ export function newRealm(st, seat) {
     // its court's culture: its seat's (an heir's court takes its parent's instead, succession.js)
     R.cult[r] = st.bar.cult[seat]; R.clx[r] = st.bar.lx[seat]; R.cly[r] = st.bar.ly[seat];
     R.dynasty[r] = r; R.rulerBorn[r] = st.m - Math.round(12 * ((st.K.HEIR_AGE ?? 25) - 10 + 20 * roll(st.seed, st.m, W_RULER, r)));
+    // its techs: those of the realm its seat is taken from, or (a new village) of the realm its settlers came from;
+    // none for a seeded people (seed-peoples.js gives them theirs)
+    if (st.T) {
+        const bar = st.bar, from = bar.holder[seat] >= 0 ? bar.holder[seat] : bar.from[seat] >= 0 ? bar.holder[bar.from[seat]] : -1;
+        for (const f of st.tk) R[f][r] = from >= 0 ? R[f][from] : 0;
+        for (const f of TECH_FIELDS) R[f][r] = from >= 0 ? R[f][from] : 1;
+    }
     return r;
 }
 
@@ -208,13 +224,13 @@ export function fall(st, r, by = -1, how = 0) {
 /** A copy of everything that changes (a keyframe). */
 export function snapshot(st) {
     const R = {};
-    for (const f of [...I32, ...F64, ...U8]) R[f] = st.R[f].slice(0, st.R.n);
+    for (const f of realmFields(st)) R[f] = st.R[f].slice(0, st.R.n);
     const bar = {};
     for (const f in st.bar) bar[f] = st.bar[f].slice();
     const list = l => l.a.slice(0, l.n);
     return {
         m: st.m, Rn: st.R.n, R, bar, src: list(st.src), dst: list(st.dst), waiting: list(st.waiting), chronicle: list(st.chronicle), cultures: list(st.cultures),
-        heap: { k: st.heap.k.slice(0, st.heap.n), v: st.heap.v.slice(0, st.heap.n) },
+        heap: { k: st.heap.k.slice(0, st.heap.n), v: st.heap.v.slice(0, st.heap.n) }, techFirst: st.techFirst.slice(),
     };
 }
 /** The state back at a keyframe, its chronicle too. */
@@ -227,6 +243,7 @@ export function restore(st, s) {
     const put = (l, a) => { if (l.a.length < a.length) l.a = new Int32Array(a.length * 2); l.a.set(a); l.n = a.length; };
     put(st.src, s.src); put(st.dst, s.dst); put(st.waiting, s.waiting);
     put(st.chronicle, s.chronicle); put(st.cultures, s.cultures);
+    if (s.techFirst) st.techFirst.set(s.techFirst);
     if (st.heap.k.length < s.heap.k.length) { st.heap.k = new Float64Array(s.heap.k.length); st.heap.v = new Int32Array(s.heap.k.length); }
     st.heap.k.set(s.heap.k); st.heap.v.set(s.heap.v); st.heap.n = s.heap.k.length;
     st.changed.n = 0; st.mark.fill(0); st.lieged.n = 0; st.cultMoved.n = 0; st.moodMoved.n = 0; st.popMoved.n = 0;
@@ -239,8 +256,24 @@ export function stateHash(st) {
     let h = 0x811c9dc5;
     const eat = a => { const u = new Uint8Array(a.buffer, a.byteOffset, a.byteLength); for (let i = 0; i < u.length; i++) h = Math.imul(h ^ u[i], 0x01000193); };
     for (const f in st.bar) eat(st.bar[f]);
-    for (const f of [...I32, ...F64, ...U8]) eat(st.R[f].subarray(0, st.R.n));
+    for (const f of realmFields(st)) eat(st.R[f].subarray(0, st.R.n));
+    if (st.T) eat(st.techFirst);
     eat(st.chronicle.a.subarray(0, st.chronicle.n));
     eat(st.cultures.a.subarray(0, st.cultures.n));
     return h >>> 0;
 }
+
+/** What barony b's land feeds under its holder's techs: st.cap × the holder's farmers' or herders' multiplier (tech.js;
+ *  st.cap alone with techs off or no holder). Runs on the pool's helpers too: it reads only shared arrays. In a loop
+ *  over the baronies, take capsOf(st) once and call capAt (the realm table's lookups are slow, done per barony). */
+export const capsOf = st => ({ cap: st.cap, holder: st.bar.holder, way: st.B.way, farm: st.R.tFarm || null, herd: st.R.tHerd || null });
+export function capAt(c, b) {
+    const h = c.holder[b];
+    return h < 0 || !c.farm ? c.cap[b] : c.cap[b] * (c.way[b] === 2 ? c.herd : c.farm)[h];
+}
+export const capOf = (st, b) => capAt(capsOf(st), b);
+/** How far realm r rules, days of travel: ADMIN_DAYS × ADMIN_REACH × its reach multiplier (tech.js). */
+export const reachOf = (st, r) => st.K.ADMIN_DAYS * st.K.ADMIN_REACH * (st.R.tReach && r >= 0 ? st.R.tReach[r] : 1);
+/** Realm r's techs' multiplier on its levy (army) or on its strength when attacked (walls); 1 with techs off. */
+export const levyOf = (st, r) => st.R.tArmy ? st.R.tArmy[r] : 1;
+export const wallsOf = (st, r) => st.R.tDef ? st.R.tDef[r] : 1;

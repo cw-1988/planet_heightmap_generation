@@ -1,0 +1,23 @@
+id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_year	where	earth
+dugout_canoe	Dugout canoe	Transport	neolithic	ground_stone			modify trade_reach + rivers; modify sea_reach =80; modify sail_km_per_day =40	common	fast	n		Rivers, lakes, sheltered coasts with big trees	—
+outrigger_canoe	Outrigger canoe	Transport	neolithic	dugout_canoe			modify sea_reach =400; modify sail_km_per_day =80; unlock_way_of_life island_seafarers	once	slow	n		Warm coasts and islands	Austronesians ~3000 BCE
+date_palms	Date palms	Food	bronze	cultivation			unlock_good oil_fruit; modify expand_cost - desert oasis	rare	normal	n		Hot-desert oases	Mesopotamia, Arabia
+bactrian_camel	Bactrian camel	Animals	bronze	herding			unlock_good pack_animals; modify expand_cost - cold desert	hearth	slow	n		Wild camel range: cold desert	Central Asia ~2500 BCE
+square_sail	Square sail	Transport	bronze	dugout_canoe			modify sea_reach =150; modify sail_km_per_day =80; modify trade_reach ++ sea	rare	normal	n		Coasts, big rivers with steady wind	Nile ~3500 BCE
+plank_ships	Plank ships	Transport	bronze	square_sail tin_bronze			unlock_recipe ships; grant_edge navy; modify sea_reach =500; modify sail_km_per_day =90	rare	normal	n		Ship timber	—
+wayfinding	Wayfinding	Transport	bronze	outrigger_canoe			modify sea_reach =1500	once	slow	n		Island seas	Austronesian, later Polynesian voyages
+dromedary	Dromedary	Animals	iron	herding			unlock_good pack_animals; modify expand_cost - desert	hearth	slow	n		Wild dromedary range: hot desert	Southern Arabia ~1000 BCE (earlier dates are debated)
+galleys	Galleys	Transport	iron	plank_ships iron_tools			modify sail_km_per_day =100; grant_edge navy	common	fast	n		Enclosed seas	—
+merchant_ships	Merchant ships	Transport	iron	plank_ships coinage			modify trade_volume ++ sea; modify sea_reach =1000; modify sail_km_per_day =110; modify storage +	rare	fast	n		—	Grain ships to Rome; wine and oil amphorae across the Mediterranean
+monsoon_sailing	Monsoon sailing	Transport	iron	square_sail astronomy			modify trade_reach +++ sea; modify sea_reach =2500	once	normal	n		**Coasts with reversing monsoon winds**	Red Sea–India ~100 BCE
+harbours_and_lighthouses	Harbours and lighthouses	Transport	iron	stone_fortifications			modify trade_volume + sea; modify sea_reach +	rare	normal	y		Coast	Pharos of Alexandria
+maps	Maps	Scholarship	iron	geometry_and_engineering astronomy			modify sea_reach +; modify admin_reach +	rare	normal	n		—	—
+voyaging_canoe	Voyaging canoe	Transport	castle	outrigger_canoe wayfinding			modify sea_reach =4000; modify sail_km_per_day =120	once	slow	n		Island seas	Double-hulled canoes; East Polynesia settled ~1000–1200 CE, Hawaii, Rapa Nui, Aotearoa
+lateen_sail	Lateen sail	Transport	castle	square_sail			modify sail_km_per_day =120	rare	fast	n		Warm seas	Indian Ocean, Mediterranean
+sternpost_rudder	Sternpost rudder	Transport	castle	plank_ships			modify sea_reach =1500	rare	normal	n		—	China ~100 CE, Europe ~1200
+dhow	Dhow	Transport	castle	lateen_sail monsoon_sailing			modify trade_reach ++ sea; modify sail_km_per_day =130	rare	normal	n		—	—
+junk_with_watertight_bulkheads	Junk with watertight bulkheads	Transport	castle	sternpost_rudder			modify sea_reach =3000; modify sail_km_per_day =130; modify trade_volume + sea	rare	guarded	n		—	Song China; Zheng He's voyages ~1405
+compass	Compass	Transport	castle	maps			modify sea_reach ++	once	normal	n	1040	**owns lodestone** (magnetite)	China ~1040, Europe ~1190
+portolan_charts	Portolan charts	Transport	castle	compass maps			modify sea_reach +	rare	normal	n		—	—
+carrack	Carrack	Transport	castle	cog lateen_sail			modify sea_reach =5000; modify sail_km_per_day =150	rare	normal	n	1400	—	~1400
+astrolabe	Astrolabe	Scholarship	castle	astronomy geometry_and_engineering			modify sea_reach +	rare	normal	n		—	—

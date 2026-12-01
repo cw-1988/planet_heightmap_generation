@@ -10,6 +10,7 @@ import war from './modules/war.js';
 import revolt from './modules/revolt.js';
 import succession from './modules/succession.js';
 import culture from './modules/culture.js';
+import tech from './modules/tech.js';
 
 export const PHASES = ['world', 'land', 'economy', 'meters', 'events', 'tech'];
 
@@ -24,7 +25,7 @@ export const MODULES = [
     empty('treasury', 'economy'), empty('trade', 'economy'),
     meters, empty('traits', 'meters'),
     war, revolt, succession,
-    empty('tech', 'tech'),
+    tech,
 ];
 export const MODULE = Object.fromEntries(MODULES.map(m => [m.id, m]));
 /** Each module's name and what it does, for the Civilization tab's module picker (history-layer.js). */
@@ -36,7 +37,7 @@ export const ABOUT = {
     war: ['War', 'Realms demand land or loyalty from their neighbours, who give in or fight.'],
     revolt: ['Revolt', 'Unhappy baronies break away and become realms of their own.'],
     succession: ['Succession', 'Rulers grow old and die, and their children inherit. A simplified first version.'],
-    tech: ['Technology', 'Not built yet.'], treasury: ['Treasury', 'Not built yet.'], traits: ['Traits', 'Not built yet.'],
+    tech: ['Technology', "Realms work out new techniques, more often the more people they have, and copy what their neighbours know. A few of each module's techs already change things; the rest are listed for later."], treasury: ['Treasury', 'Not built yet.'], traits: ['Traits', 'Not built yet.'],
     trade: ['Trade', 'Not built yet.'], religion: ['Religion', 'Not built yet.'], clergy: ['Clergy', 'Not built yet.'],
     culture: ['Culture', "Peoples drift apart in how they speak; far branches become new peoples, and courts can take up their subjects' culture."], disease: ['Disease', 'Not built yet.'], shocks: ['Climate shocks', 'Not built yet.'],
     foragers: ['Foragers', 'Not built yet.'], nomads: ['Nomads', 'Not built yet.'], slavery: ['Slavery', 'Not built yet.'],
@@ -70,6 +71,10 @@ export const KNOBS = {
         ['NATIVE', "Chance a ruler takes up the subjects' culture", '%'], ['W_CULTURE', 'How much a foreign ruler upsets people'],
         ['HOMAGE_FOREIGN', 'How much harder a foreign vassal is to take, ×'], ['KIN_REACH', 'How much farther a realm reaches for its own people', '%'],
         ['SOUND_DRIFT', 'Sounds a new people changes in its names']],
+    tech: [['TECH_PACE', 'How fast techs come, ×'], ['TECH_PEOPLE', 'People per inventing chance'], ['RATE_COMMON', 'Common techs: yearly chance per that many'],
+        ['RATE_RARE', 'Rare techs: yearly chance'], ['RATE_ONCE', 'Once-only techs: yearly chance'], ['RATE_HEARTH', 'Domestications: yearly chance'],
+        ['COPY_FAST', 'Copying a fast tech from a neighbour, a year', '%'], ['COPY_NORMAL', 'Copying a normal tech, a year', '%'], ['COPY_SLOW', 'Copying a slow tech, a year', '%'],
+        ['COPY_GUARDED', 'Copying a guarded tech, a year', '%'], ['TECH_STEP', 'What each + of a tech adds', '%']],
     succession: [['DEATH_AT_20', 'Yearly chance a ruler dies at 20', '%'], ['DEATH_DOUBLING', 'Years until that chance doubles'], ['HEIR_AGE', 'Age of a new ruler (± 10)']],
     'succession.split': [['HEIR_MORE', 'Chance of each extra heir', '%'], ['HEIRS_MAX', 'Most heirs']],
 };

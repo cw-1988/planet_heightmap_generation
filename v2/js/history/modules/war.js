@@ -24,9 +24,10 @@
 // war.weariness (off: no weariness), war.leave (off: vassals never break away) and war.loyal (off: a liege fights a
 // break-away alone).
 //
-// The core is tribal: no tech, culture or nobility yet lets a realm reach far. A realm fights only within ARMY_DAYS of
-// its seat (a few days' walk, as tribes did), and homage binds only a realm whose seat is within the reach,
-// ADMIN_DAYS × ADMIN_REACH, seat to seat over the two realms' land; farther, the demand is a barony.
+// The core is tribal: no culture or nobility yet lets a realm reach far. A realm fights only within ARMY_DAYS of its
+// seat (a few days' walk, as tribes did), and homage binds only a realm whose seat is within the reach,
+// ADMIN_DAYS × ADMIN_REACH × its techs' tReach (state.js reachOf), seat to seat over the two realms' land; farther, the
+// demand is a barony. Its techs also raise its levy (tArmy, levyOf) and its walls (tDef, wallsOf: a target's strength).
 //
 // Phase 1: the target's guess of the odds is the true odds; vassals don't start wars of their own.
 
@@ -34,7 +35,7 @@ import { exp, ln } from '../math.js';
 import { roll, what } from '../roll.js';
 import { job, par, scratch } from '../jobs.js';
 import { refreshDistances } from '../dist.js';
-import { top, topsOf, topsLive, group, setHolder, setLiege, fall, chronicle, CHRONICLE } from '../state.js';
+import { top, topsOf, topsLive, group, setHolder, setLiege, fall, chronicle, CHRONICLE, levyOf, wallsOf, reachOf } from '../state.js';
 import { cultureGap } from './culture.js';
 
 const W_WAR = what('war'), W_BATTLE = what('battle');
@@ -133,7 +134,7 @@ export default {
         armies.length = 0;
         const armyOf = r => {
             if (armyAt[r] === now) return armies[armyIx[r]];
-            const list = inRange(st, r), v = { list, S: levy(st, list) };
+            const list = inRange(st, r), v = { list, S: levy(st, list) * levyOf(st, r) };
             armyAt[r] = now; armyIx[r] = armies.length; armies.push(v);
             return v;
         };
@@ -151,7 +152,7 @@ export default {
                 if (h < 0 || bar.distC[b] + g.days[e] > K.ARMY_DAYS) continue;   // (the target itself lies within the army's reach)
                 const t = stale ? top(st, h) : tops[h];
                 if (t === r || busy(t)) continue;
-                if (oddsAt[t] !== sid) { oddsAt[t] = sid; oddsOf[t] = odds(A.S, armyOf(t).S, K.BATTLE_GAMMA); }
+                if (oddsAt[t] !== sid) { oddsAt[t] = sid; oddsOf[t] = odds(A.S, armyOf(t).S * wallsOf(st, t), K.BATTLE_GAMMA); }
                 const p = oddsOf[t], s = p * bar.people[c];
                 if (s > best || s === best && (t < T || t === T && c < q)) { best = s; T = t; q = c; pw = p; apart = bar.distC[b] + g.days[e] + bar.distC[c]; }
             }
@@ -165,7 +166,7 @@ export default {
             // "The bond across a culture line"; culture module on)
             const gap = st.on.culture ? cultureGap(K, R.cult[r], R.clx[r], R.cly[r], R.cult[T], R.clx[T], R.cly[T]) : 0;
             const ratio = K.HOMAGE_RATIO * (st.on.culture ? 1 + K.HOMAGE_FOREIGN * gap : 1);
-            const bond = K.ADMIN_DAYS * K.ADMIN_REACH * (st.on.culture ? 1 + K.KIN_REACH * (1 - gap) : 1);
+            const bond = reachOf(st, r) * (st.on.culture ? 1 + K.KIN_REACH * (1 - gap) : 1);
             if (kind === HOMAGE && st.F['war.rank'] && sizeOf(st, r) < ratio * sizeOf(st, T)) kind = TITLE;   // (a rank's stand-in; no tribute treaties yet)
             if (kind === HOMAGE && apart > bond) kind = TITLE;   // (no bond holds past the reach: seat to seat)
             const tribute = K.TRIBUTE_SHARE * R.gPeople[T];

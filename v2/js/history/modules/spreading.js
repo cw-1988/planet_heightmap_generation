@@ -12,7 +12,7 @@
 // 2026-11-29: settlers passed the riverbanks by, since a source armed every neighbour at once and the nearest seat
 // came first. Pushes happen in barony order, so ties pop the same way every run.
 
-import { newRealm, setHolder, chronicle, CHRONICLE } from '../state.js';
+import { newRealm, setHolder, chronicle, CHRONICLE, reachOf } from '../state.js';
 import { refreshDistances } from '../dist.js';
 
 const RETRY = 12;   // months before an arrival tries again (fixed)
@@ -50,7 +50,7 @@ export default {
             const M = bar.holder[a];
             let days = Infinity;
             for (let e = g.off[a]; e < g.off[a + 1]; e++) if (g.to[e] === b) { days = bar.distH[a] + g.days[e]; break; }
-            if (days <= K.ADMIN_DAYS * K.ADMIN_REACH) setHolder(st, b, M);
+            if (days <= reachOf(st, M)) setHolder(st, b, M);
             else {
                 const r = newRealm(st, b);
                 setHolder(st, b, r);

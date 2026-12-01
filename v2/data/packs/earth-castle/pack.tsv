@@ -7,6 +7,7 @@ meta	parent	none			no parent: the base pack
 meta	start_year	-10000			10,000 BCE
 meta	end_year	1450			1450 CE
 meta	reads	people,koppen,height,ocean,lake,rivers			the world fields the history reads
+meta	techs	culture,disease,food,meters,population,slavery,spreading,succession,tech,trade,treasury,war			each module's techs, techs/<module>.tsv (any is learned while tech is on; its effects count while its module is on)
 module	population	3	1	12	core: growth to the land (phase 2)
 module	food	1	1	12	core: the harvest against need (phase 2)
 module	spreading	1	1	12	core stub: the farming front (phase 2)
@@ -14,7 +15,7 @@ module	meters	3	1	12	core: the two mood meters (phase 4)
 module	war	1	1	12	core: pressure, demand, yield or fight (phase 5)
 module	revolt	3	1	12	core: bands, banners, breakaways (phase 5)
 module	succession	12	1	12	core, simplified: rulers age and die, heirs share the land (phase 5)
-module	tech	12	1	12	core: empty in Phase 1 (phase 6)
+module	tech	12	1	12	core, groundwork: realms invent and copy the techs; a few effects wired (phase 6)
 module	treasury	12	1	12	Lean: empty in Phase 1 (phase 3)
 module	traits	off			empty hook
 module	trade	off			empty hook (cadence 3 when built)
@@ -110,4 +111,15 @@ knob	W_CULTURE	20	0	60	people's meter per unit of culture gap to their holder's 
 knob	HOMAGE_FOREIGN	1	0	2	homage across a culture line needs this much more strength, × (vassals.md; placeholder)
 knob	KIN_REACH	0.5	0	1	a realm of the same people reaches this much farther for homage, × (vassals.md; placeholder)
 knob	SOUND_DRIFT	3	1	6	culture: sounds a people that splits off trades from its parent's set, so its names sound related (names.js; the page only, the run is unchanged)
+knob	TECH_PACE	1	0.25	4	tech: every tech's yearly odds, × (placeholder)
+knob	TECH_PEOPLE	1000	100	10000	tech: people a realm's inventing odds are given per (an invent rate is per this many people a year; placeholder)
+knob	RATE_COMMON	1e-6	1e-7	1e-5	tech: yearly odds of inventing a common tech, per TECH_PEOPLE people (placeholder: with a few million people on Earth, one somewhere every few centuries)
+knob	RATE_RARE	1e-7	1e-8	1e-6	tech: the same, a rare tech (placeholder)
+knob	RATE_ONCE	1e-8	1e-9	1e-7	tech: the same, a tech invented once or twice on Earth (placeholder)
+knob	RATE_HEARTH	1e-8	1e-9	1e-7	tech: the same, a domestication (where its wild ancestor grows: not read yet; placeholder)
+knob	COPY_FAST	0.1	0.03	0.3	tech: yearly odds of copying a fast-spreading tech a realm across the border knows (placeholder)
+knob	COPY_NORMAL	0.03	0.01	0.1	tech: the same, a normal tech (placeholder)
+knob	COPY_SLOW	0.01	0.003	0.03	tech: the same, a slow tech (placeholder)
+knob	COPY_GUARDED	0.002	0.0005	0.01	tech: the same, a guarded tech (placeholder)
+knob	TECH_STEP	0.15	0.05	0.3	tech: what one + of an effect adds to its multiplier (cap, reach, army, walls; placeholder)
 knob	KEY_SECONDS	2	1	5	compute seconds between keyframes

@@ -14,6 +14,7 @@
 
 import { loadPack, withOverrides } from './pack.js';
 import { MODULES, ABOUT, KNOBS } from './registry.js';
+import { ERAS } from './techs.js';
 import { landOf } from './land.js';
 import { drawnRiverLine } from '../evolution/river-draw.js';
 import { List, CHRONICLE } from './state.js';
@@ -135,6 +136,7 @@ async function start(fin, seed, riverQ, fresh = false) {
     r.cultureOn = pack.modules.culture > 0;
     r.names = makeNames(seed, pack.knobs.SOUND_DRIFT ?? 3, r.cultureOn ? r.cults : null,
         b => (r.firstCult ? r.firstCult[b] : -1), x => (x < r.home.n ? r.home.a[x] : -1), x => (x < r.nth.n ? r.nth.a[x] : 0));
+    r.names.tech = t => pack.techs[t]?.name ?? `tech ${t}`;   // (the chronicle's inventions, chronicle.js)
     r.w = L.w; r.h = L.h; r.start = Number(pack.meta.start_year); r.months = (Number(pack.meta.end_year) - r.start) * 12;
     r.status = 'Cutting the land into baronies…'; prep(r, r.status, 0);
     r.worker = new Worker(new URL('./history-worker.js', import.meta.url), { type: 'module' });
@@ -472,7 +474,7 @@ function swatch(p) {
 // the chronicle's filter: which kinds of entry, and one realm or all (the foundings are thousands: off at first)
 const KINDS = [['Founded', [CHRONICLE.FOUNDED]], ['Rose up', [CHRONICLE.SPLIT]], ['Conquered', [CHRONICLE.FELL]],
     ['Broke free', [CHRONICLE.LEFT_ANGRY, CHRONICLE.LEFT_STRONG]], ['Beaten back', [CHRONICLE.CRUSHED]], ['Heirs', [CHRONICLE.PARTED]],
-    ['New peoples', [CHRONICLE.PEOPLE]], ['Courts', [CHRONICLE.ADOPTED]]];
+    ['New peoples', [CHRONICLE.PEOPLE]], ['Courts', [CHRONICLE.ADOPTED]], ['Inventions', [CHRONICLE.INVENTED]]];
 const SHOWN = new Set(KINDS.slice(1).flatMap(k => k[1]));
 let pickRealm = -1;
 function filterHTML() {
@@ -543,8 +545,26 @@ function modsHTML(pack) {
         const list = (m.features || []).map(x => box(`f:${m.id}.${x.id}`, !!pack.features[`${m.id}.${x.id}`], x.name, x.desc, true) + knobs(`${m.id}.${x.id}`, true)).join('');
         return (m.features || []).length > 1 ? `<details class="history-card__knobs history-card__feats"><summary>Features (${m.features.length})</summary>${list}</details>` : list;
     };
-    return built.map(m => box(`m:${m.id}`, pack.modules[m.id] > 0, ...(ABOUT[m.id] || [m.id, ''])) + knobs(m.id) + feats(m)).join('')
-        + `<p class="history-card__note">Not built yet: ${later.map(m => esc((ABOUT[m.id] || [m.id])[0])).join(', ')}.</p>`;
+    // (each module's techs, folded: the techs/<module>.tsv rows, by era, each with what it needs and does; an effect
+    // nothing reads yet says "later", so what is missing shows)
+    const ERA = { neolithic: 'Neolithic', bronze: 'Bronze Age', iron: 'Iron Age', castle: 'Castle age' };
+    const named = new Map(pack.techs.map(t => [t.id, t.name]));
+    const names = ids => ids.map(id => esc(named.get(id) || id));
+    const effect = e => `${esc(e.text.replace(/^modify\s+/, '').replace(/_/g, ' '))}${e.fields.length ? '' : ' <i>later</i>'}`;
+    const techs = (id, label = 'Techs') => {
+        const list = pack.techs.filter(t => t.module === id).sort((a, b) => ERAS.indexOf(a.era) - ERAS.indexOf(b.era));
+        if (!list.length) return '';
+        const working = list.filter(t => t.effects.some(e => e.fields.length)).length;
+        return `<details class="history-card__knobs history-card__techs"><summary>${esc(label)} (${list.length}, ${working} at work)</summary><ul>${list.map(t => {
+            const needs = [t.needs.length ? names(t.needs).join(', ') : '', t.any.length ? `one of ${names(t.any).join(', ')}` : ''].filter(Boolean).join('; ');
+            return `<li><b>${esc(t.name)}</b> <span class="history-card__tech-meta">${ERA[t.era] || esc(t.era)} · ${esc(t.field)}</span>`
+                + (needs ? `<span>Needs ${needs}</span>` : '')
+                + `<span>${t.effects.length ? t.effects.map(effect).join('; ') : 'No effects listed'}</span></li>`;
+        }).join('')}</ul></details>`;
+    };
+    return built.map(m => box(`m:${m.id}`, pack.modules[m.id] > 0, ...(ABOUT[m.id] || [m.id, ''])) + knobs(m.id) + feats(m) + techs(m.id)).join('')
+        + `<p class="history-card__note">Not built yet: ${later.map(m => esc((ABOUT[m.id] || [m.id])[0])).join(', ')}.</p>`
+        + later.map(m => techs(m.id, `${(ABOUT[m.id] || [m.id])[0]}'s techs`)).join('');
 }
 function mountMods() {
     packOnce().then(pack => {

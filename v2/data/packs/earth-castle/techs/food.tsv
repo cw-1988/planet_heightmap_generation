@@ -1,0 +1,40 @@
+id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_year	where	earth
+cultivation	Cultivation	Food	neolithic				unlock_way_of_life farming; unlock_good grain; unlock_chip flood_farming 1; modify pop_cap +; modify lethality crops -	hearth	slow	n	-9500	Wild big-seeded grasses in a seasonal climate (wild grain range)	Fertile Crescent ~9500 BCE; also China, New Guinea, Mesoamerica, Andes, Sahel
+wet_rice	Wet rice	Food	neolithic	cultivation			modify yield grain ++ floodplain	hearth	slow	n		Wild rice range: monsoon floodplains	Yangtze ~7000 BCE
+maize	Maize	Food	neolithic	cultivation			unlock_good grain	hearth	slow	n		Wild maize-ancestor range: seasonal tropical highlands	Mexico ~7000 BCE
+root_crops	Root crops	Food	neolithic				unlock_way_of_life farming; modify yield roots	hearth	slow	n		Wild tuber range: wet tropics, tropical highlands	New Guinea taro, Andean potato
+irrigation_ditches	Irrigation ditches	Food	neolithic	cultivation			unlock_chip canals 1; modify yield grain + dry river land	common	normal	n		Dry land beside a river	Mesopotamia ~6000 BCE
+terraces	Terraces	Food	neolithic	cultivation			unlock_chip terraces; modify expand_cost - mountain; modify yield + slopes	common	normal	n		Steep farmed slopes	Andes, China, Levant
+fallow_and_manuring	Fallow and manuring	Food	neolithic	cultivation herding			modify yield grain +; modify outbreak_odds crops -	common	fast	n		Mixed farming and herding	—
+pits_and_drying	Pits and drying	Food	neolithic				modify storage +; modify collapse_resist +	common	fast	n		Seasonal lands: a long winter or a dry season (storage experience)	Natufian pits in the Levant, before 10,000 BCE; the salmon-drying peoples
+herding	Herding	Animals	neolithic				unlock_way_of_life herding; unlock_good livestock	hearth	normal	n		Wild sheep and goat range: dry hills	Zagros ~9000 BCE
+cattle	Cattle	Animals	neolithic	herding			unlock_good livestock	hearth	normal	n		Wild cattle range: grassland, open woodland	Near East, India ~8000 BCE
+pigs	Pigs	Animals	neolithic				unlock_good livestock	hearth	normal	n		Wild boar range: forest	Anatolia, China
+horse_taming	Horse taming	Animals	neolithic	herding			unlock_good horses	hearth	normal	n		Wild horse range: steppe	Pontic-Caspian steppe ~3500 BCE
+transhumance	Transhumance	Animals	neolithic		herding | cattle		modify outbreak_odds herds - vector; modify yield livestock +	common	normal	n		Herders with hills or mountains beside lowlands (herd losses suffered)	Alpine and Zagros herding (how early is debated); East African herders' moves away from the tsetse
+sky_calendar	Sky calendar	Scholarship	neolithic	cultivation			modify yield grain +	common	fast	n		—	—
+ard_plough	Ard plough	Food	bronze	cultivation cattle			modify yield grain ++; modify pop_cap +	rare	normal	n		Light soils	Mesopotamia ~4000–3000 BCE
+canal_irrigation	Canal irrigation	Food	bronze	irrigation_ditches writing			unlock_chip canals 2, flood_farming 2; modify yield grain +++ dry river land; modify cohesion +	rare	normal	y		One big river through dry land	Mesopotamia, Egypt, Indus
+shaduf	Shaduf	Food	bronze	irrigation_ditches			modify yield grain +	common	fast	n		Dry river land	~2000 BCE
+orchards_and_vines	Orchards and vines	Food	bronze	cultivation			unlock_good oil_fruit; modify yield wine +	rare	normal	n		Mediterranean-type climate (Cs)	Levant, Aegean
+raised_fields	Raised fields	Food	bronze	cultivation			unlock_chip raised_fields; modify expand_cost - marsh; modify yield +	rare	slow	n		Wet lowlands, lake shores	Lake Titicaca, Maya lowlands
+silk_making	Silk-making	Animals	bronze	weaving			unlock_good silk	once	guarded	n		Mulberry range (Cfa, Cwa)	China ~3000 BCE
+chariot_horses	Chariot horses	Animals	bronze	riding spoked_wheel			unlock_recipe chariots	once	normal	n		Steppe edge	Sintashta ~2000 BCE
+knot_records	Knot records	Rule	bronze	chiefdom			modify gather +	rare	slow	y		No writing nearby	Inca *quipu*
+astronomy	Astronomy	Scholarship	bronze	sky_calendar writing			modify yield grain +; modify sea_reach +	rare	normal	n		—	—
+iron_tools	Iron tools	Food	iron	bloomery_iron			modify expand_cost -- forest; modify yield grain +	common	fast	n		—	—
+water_lifting	Water-lifting	Food	iron	shaduf geometry_and_engineering			unlock_chip canals 3; modify yield grain ++ dry river land	rare	normal	n		Dry river land	Archimedes' screw, the noria, the sakia
+qanats	Qanats	Food	iron	iron_tools			modify expand_cost -- desert foothills; modify yield +	rare	normal	n		Dry land under mountains (groundwater)	Persia ~800 BCE
+chinampas	Chinampas	Food	iron	raised_fields			unlock_chip raised_fields; modify yield +++ lake; modify pop_cap ++	once	slow	n		Shallow lake basins	Valley of Mexico
+rotary_quern	Rotary quern	Food	iron	iron_tools			modify yield grain +	common	fast	n		—	—
+water_mill	Water mill	Food	iron	rotary_quern geometry_and_engineering			modify yield grain ++ river	rare	normal	n		Rivers with fall	~300 BCE
+two_field_rotation	Two-field rotation	Food	iron	fallow_and_manuring			modify yield grain +; modify outbreak_odds crops -	common	fast	n		—	—
+grafted_orchards	Grafted orchards	Food	iron	orchards_and_vines			modify yield oil_fruit +; modify yield wine +	rare	normal	n		—	—
+camel_saddle	Camel saddle	Animals	iron		bactrian_camel | dromedary		modify trade_reach +++ desert; grant_edge camel_corps; unlock_way_of_life desert_nomads	once	normal	n		Hot desert	North Arabian saddle ~500 BCE
+heavy_plough	Heavy plough	Food	castle	ard_plough iron_tools			modify yield grain +30% clay; modify expand_cost - forest clay	rare	normal	n		Heavy, wet clay soils (cool and wet: Cfb, Dfb)	Northern Europe ~600–900 CE
+three_field_rotation	Three-field rotation	Food	castle	two_field_rotation heavy_plough			modify yield grain ++; modify yield livestock +; modify outbreak_odds crops -	rare	normal	n		Summer rain	—
+horse_collar	Horse collar	Food	castle	breast_strap_harness			modify yield grain +; modify trade_reach + land	once	normal	n		—	China, then Europe ~1000 CE
+windmill	Windmill	Food	castle	water_mill			modify yield grain + flat dry	rare	normal	n		Windy, flat, few rivers	Persia (vertical axle) ~900, Europe (post mill) ~1180
+fast_ripening_rice	Fast-ripening rice	Food	castle	wet_rice			modify yield grain +++ floodplain; modify pop_cap ++	once	normal	n		—	Champa rice in Song China ~1012
+crop_spread	Crop spread	Food	castle	markets irrigation_ditches				rare	fast	n		Realms joined by trade across climates	Watson's "Arab agricultural revolution" (a contested idea)
+kayak_and_toggling_harpoon	Kayak and toggling harpoon	Animals	castle				unlock_way_of_life arctic_hunters; modify sea_reach + ice coasts	once	normal	n		Sea-ice coasts (seals, whales)	The Thule, ~1000 CE, from Alaska to Greenland
