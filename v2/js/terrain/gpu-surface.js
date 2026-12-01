@@ -1,5 +1,5 @@
 // The tectonic surface on the GPU (WebGPU): synth/surface.js's pass over the terrain points as one compute kernel
-// (gpu/), for the big meshes where it pays (terrain-pool.js runHeld: 640K points and up). The plan is built on the CPU
+// (gpu/), at every size (terrain-pool.js runHeld; the workers while its kernel compiles). The plan is built on the CPU
 // as before (preparePlan, on a terrain worker) and packed into two storage buffers (gpu/plan-pack.js); the kernel runs
 // one invocation a point, in chunks, and its output channels are read back into the same arrays the workers fill. f32 all the way, so a
 // height may differ from the CPU's in its last digits, and from one GPU to another; never in what it shows.
@@ -10,12 +10,17 @@ import { surfaceWGSL } from './gpu/surface.js';
 import { outLayout } from './gpu/out.js';
 import { warpInPlace } from './surface-warp.js';
 
-export const GPU_MIN_POINTS = 640000;
+// From the first Detail: never slower, warm (Chrome, 180K: 0.9 s against the workers' 1.45 s; Deno, lab history scene:
+// a tie to 55K, ahead from 120K). The compile is what costs (~5 s in Chrome), and no build waits on it: see gpuReady.
+export const GPU_MIN_POINTS = 0;
 
 let wanted = true;
 /** Whether the GPU may shape the surface (Add detail's "Use the GPU" switch; the finish worker gets it with each job). */
 export const gpuWanted = () => wanted;
 export function setGpuWanted(on) { wanted = on !== false; }
+/** Whether the page offers the Use the GPU switch: WebGPU there, and not a phone or tablet (a touch device's graphics are
+ *  untested with this kernel: off there, and the switch hidden). */
+export const gpuOffered = () => !!globalThis.navigator?.gpu && !(typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
 const CHUNK = 1 << 19, WG = 64;
 
 let devicePromise = null;
@@ -38,9 +43,27 @@ export function gpuDevice() {
 const pipelines = new Map();          // WGSL source → { pipeline, layout }
 const positions = new WeakMap();      // terrain mesh → its (warped) positions on the GPU
 
-async function pipelineFor(device, code) {
-    let p = pipelines.get(code);
-    if (p) return p;
+let compiling = 0;
+/** Not ready yet: the kernel for this build is still compiling (the caller lets the workers build this one). */
+export class GpuNotReady extends Error {}
+/** Whether no kernel is compiling (while one is, builds skip the GPU rather than pack a plan for it). */
+export const gpuIdle = () => compiling === 0;
+
+/** The kernel's pipeline once compiled; until then GpuNotReady, the compile going on in the background (a build never
+ *  waits on it: ~5 s in Chrome the first time on a page, against about a second on the workers). */
+function pipelineFor(device, code) {
+    const p = pipelines.get(code);
+    if (p?.pipeline) return p;
+    if (p?.error) throw p.error;
+    if (!p) {
+        const entry = {};
+        pipelines.set(code, entry); compiling++;
+        compile(device, code).then(q => { entry.pipeline = q.pipeline; }, err => { entry.error = err; }).finally(() => { compiling--; });
+    }
+    throw new GpuNotReady('surface kernel compiling');
+}
+
+async function compile(device, code) {
     device.pushErrorScope('validation');
     const module = device.createShaderModule({ code });          // (an error scope: some runtimes report it only here)
     const modErr = await device.popErrorScope();
@@ -52,8 +75,7 @@ async function pipelineFor(device, code) {
     const pipeline = await device.createComputePipelineAsync({ layout: 'auto', compute: { module, entryPoint: 'main' } });
     const err = await device.popErrorScope();
     if (err) throw new Error(`surface kernel: ${err.message}`);
-    pipelines.set(code, p = { pipeline });
-    return p;
+    return { pipeline };
 }
 
 function storage(device, data, usage = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST) {
@@ -79,7 +101,7 @@ function positionsOf(device, tMesh) {
 export async function gpuSurface(device, packed, cfg, tMesh, out, report = () => {}) {
     const n = tMesh.numCells;
     const L = outLayout({ parts: !!out.parts, carve: !!out.carve, kAlt: !!out.carve?.kAlt, rec: !!out.recCell, sampler: !!out.sampler });
-    const { pipeline } = await pipelineFor(device, surfaceWGSL(cfg, packed.prelude, L));
+    const { pipeline } = pipelineFor(device, surfaceWGSL(cfg, packed.prelude, L));
     const fBuf = storage(device, packed.F), iBuf = storage(device, packed.I), pos = positionsOf(device, tMesh);
     const chunk = Math.min(CHUNK, n), bytes = chunk * L.stride * 4;
     const slots = [0, 1].map(() => {

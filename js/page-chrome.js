@@ -3,8 +3,8 @@
 // desktop, a bottom sheet dragged on a phone), the build overlay with its progress, and the tutorial.
 
 import { clearBuildError } from './build-error.js';
-import { memoryShare, maxStop, DETAIL_STOPS } from './detail-stops.js';
-import { GPU_MIN_POINTS } from '../v2/js/terrain/gpu-surface.js';
+import { memoryShare } from './detail-stops.js';
+import { gpuOffered } from '../v2/js/terrain/gpu-surface.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -44,14 +44,14 @@ export function detailWarning(detail, page) {
  *  on unless switched off. The coarse steps are bare ground: rivers only at the chosen Detail (the owner, 2026-11-22,
  *  reversing the per-step water of 2026-11-20: docs/progressive-water.md). Returns a reader for the build's message
  *  ({progressive, progressiveWater, gpu}). Under it the Use the GPU switch (remembered, on unless switched off), shown
- *  only where the browser has WebGPU and the Detail reaches the GPU surface's 640K: the planet worker's terrain pool
- *  shapes the surface on the graphics card only while it is on. */
-export function progressiveSwitch(page = 'generate') {
+ *  only where the browser has WebGPU and not on a phone or tablet (off there): the planet worker's terrain pool shapes
+ *  the surface on the graphics card only while it is on. */
+export function progressiveSwitch() {
     const box = $('progressive'), gpuBox = $('useGpu');
     if (gpuBox) {
-        gpuBox.checked = store.get('useGpu') !== '0';
+        gpuBox.checked = gpuOffered() && store.get('useGpu') !== '0';
         gpuBox.addEventListener('change', () => store.set('useGpu', gpuBox.checked ? '1' : '0'));
-        $('gpuRow').hidden = !globalThis.navigator?.gpu || DETAIL_STOPS[maxStop(page)] < GPU_MIN_POINTS;
+        $('gpuRow').hidden = !gpuOffered();
     }
     const gpu = () => (gpuBox ? gpuBox.checked : true);
     if (!box) return () => ({ progressive: true, progressiveWater: false, gpu: gpu() });

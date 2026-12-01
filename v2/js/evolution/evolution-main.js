@@ -24,7 +24,7 @@ import { GEOLOGY_LAYERS } from './geology-view.js';
 import { GEO_FRAME_FIELDS, GEOLOGY_READS } from '../tectonics/model/geology.js';
 import { FARMING_LAYERS } from './farming-view.js';
 import { FRAME_FIELDS } from '../terrain/terrain-pool.js';
-import { GPU_MIN_POINTS, setGpuWanted } from '../terrain/gpu-surface.js';
+import { gpuOffered, setGpuWanted } from '../terrain/gpu-surface.js';
 import { stageClock, pctWords } from '../finish/stage-clock.js';   // (Add detail's progress: the whole, and the stage under way)
 import { stageWords } from '../finish/stage-words.js';   // (Add detail's stages, as the loading screen and the card say them)
 import { lakesLabel } from '../finish/lake-amount.js';
@@ -1099,14 +1099,15 @@ const detailLabel = () => { const c = detailCells(); $('vDetail').textContent = 
 $('finishCells').addEventListener('input', detailLabel);
 $('finishCells').addEventListener('change', () => updateCard());
 detailLabel();
-// (Use the GPU: the surface from 640K cells on the graphics card — terrain/gpu-surface.js; shown where there is WebGPU and
-// the Detail reaches 640K, remembered where the browser allows)
+// (Use the GPU: the surface on the graphics card — terrain/gpu-surface.js; shown where there is WebGPU and not on a phone or
+// tablet (off there), remembered where the browser allows)
 {
     const GPU_KEY = 'orogen.evolution.gpu', box = $('chkGpu');
     let on = true;
     try { on = localStorage.getItem(GPU_KEY) !== '0'; } catch { /* (on, then) */ }
+    $('gpuRow').hidden = !gpuOffered();
+    if (!gpuOffered()) on = false;
     box.checked = on; setGpuWanted(on);
-    $('gpuRow').hidden = !globalThis.navigator?.gpu || DETAIL_STOPS[maxStop('evolution')] < GPU_MIN_POINTS;
     box.addEventListener('change', () => {
         setGpuWanted(box.checked);
         try { localStorage.setItem(GPU_KEY, box.checked ? '1' : '0'); } catch { /* (for this page only) */ }

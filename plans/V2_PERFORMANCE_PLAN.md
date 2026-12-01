@@ -99,7 +99,7 @@ plate edges only), so: "ok lets do the rift search improvement. Also lets stress
   new frame repaints the map texture on the page's thread — paintHeights ~20 ms at 2048, paintSea ~4 ms — the stutter
   playing (24 slow frames in 8 s) and scrubbing (43 of 202). Proposed: draw the terrain mesh's triangles into the texture
   on the GPU (its rasterising is the table's blending), heights and shade the only upload.
-- **Not done**: B; GPU terrain below 640K (the noise is ~30 % of a 160K frame).
+- **Not done**: B.
 - **Done: WebGPU surface for 640K and up** (terrain-pool.js runHeld → gpu-surface.js, kernel in v2/js/terrain/gpu/;
   the CPU workers the fallback). Deno on an RTX 4070 Laptop, the lab's history scene, warm: 2.5M 3.09 s (8 workers) →
   1.39 s (packing the plan ~0.2 s on a worker, kernel and readback ~0.6 s, the rest records and handing over); 640K
@@ -107,6 +107,12 @@ plate edges only), so: "ok lets do the rift search improvement. Also lets stress
   compiler not measured). f32: heights over 5 m off on 0.1 % of points, mostly cones' bases (the CPU raises the ground
   to a volcano's base wherever an arm's Gaussian is still above f64's zero; f32 reaches zero sooner) and sampler
   near-ties. The accepted cost: the same link may carve slightly different rivers on two devices at 640K and up.
+- **Done: the GPU surface at every size** (2026-12-01, the owner asked). Warm, it is never slower: Deno, lab history
+  scene, 8 workers against the GPU, 20K 653/710 ms, 55K 692/691, 120K 702/639, 180K 819/727, 270K 852/728, 410K
+  1,028/821, 610K 1,240/760 (both carry the frame's ~0.6 s setup); Chrome, Generate at 180K, the surface 1.45 s on the
+  threads → 0.41–0.5 s. What cost was the first compile, ~5 s in Chrome, which a 180K first build waited on (its first
+  picture 13.1 s). Now no build waits: the kernel compiles in the background (gpu-surface.js pipelineFor, GpuNotReady)
+  and the workers build until it is ready (first picture 7.6 s). Phones and tablets keep the GPU off (untested there).
 
 ## Proposed approximations (not implemented — the developer's call)
 

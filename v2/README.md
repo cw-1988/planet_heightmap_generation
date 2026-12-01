@@ -458,7 +458,8 @@ js/terrain/        heights from a Frame (Phase 8), in km, on a terrain mesh of a
                    once, by the first worker, and handed to the others over message ports; mesh-worker builds a
                    terrain mesh off the page's thread; shade-worker hillshades the frame shown, so the page's thread
                    only paints
-  gpu-surface      the same surface on the GPU (WebGPU compute) for 640K terrain points and up: the plan built and packed
+  gpu-surface      the same surface on the GPU (WebGPU compute) at every size (its kernel compiled in the background, the
+                   workers building until it is ready): the plan built and packed
                    on a terrain worker (gpu/plan-pack.js), one invocation a point in chunks of 512K, read back into the
                    workers' arrays; f32, so heights may differ from the CPU's (and between GPUs) in their last digits and
                    at near-ties (a sampler cell, a cone's edge: ~0.1 % of points). No WebGPU or any failure → the

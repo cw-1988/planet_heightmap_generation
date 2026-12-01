@@ -9,7 +9,7 @@
 import { preparePlan, carveLadder, ladderCells, carveSettings, carveInputs, surfaceParts } from './synthesize.js';
 import { terrainMeshAsync } from './terrain-mesh.js';
 import { report } from '../core/progress.js';
-import { GPU_MIN_POINTS, gpuDevice, gpuSurface, gpuWanted } from './gpu-surface.js';
+import { GPU_MIN_POINTS, GpuNotReady, gpuDevice, gpuIdle, gpuSurface, gpuWanted } from './gpu-surface.js';
 
 const IS_NODE = typeof window === 'undefined' && typeof process !== 'undefined' && !!process.versions?.node;
 // more chunks than workers, dealt round-robin: land and sea even out between workers — 8 a worker, and up to 32 on a fine
@@ -255,11 +255,14 @@ export class TerrainPool {
 
     async runHeld(frame, tMesh, { cfg, seed, wantParts, records, carveInputs: wantCarve, recCells: wantRec }, started, W, n) {
         // a big mesh on the GPU when there is one (gpu-surface.js); any failure, and the workers do it from then on
-        if (n >= GPU_MIN_POINTS && gpuWanted() && !this.gpuFailed && !IS_NODE) {
+        // (while its kernel compiles, the workers build: no build waits on the compile)
+        if (n >= GPU_MIN_POINTS && gpuWanted() && gpuIdle() && !this.gpuFailed && !IS_NODE) {
             const device = await gpuDevice();
             if (device) {
                 try { return await this.runGpu(device, frame, tMesh, { cfg, seed, wantParts, records, wantCarve, wantRec }, started, n); }
-                catch (err) { this.gpuFailed = true; console.warn('The surface on the GPU failed; the terrain workers build it instead.', err); }
+                catch (err) {
+                    if (!(err instanceof GpuNotReady)) { this.gpuFailed = true; console.warn('The surface on the GPU failed; the terrain workers build it instead.', err); }
+                }
             }
         }
         let mesh = this.meshes.get(tMesh);
