@@ -74,8 +74,10 @@ a rebuild, never a wrong world passed off as today's.
   page. The ZIP's checksums are read 8 bytes at a time and the read pauses every 8 ms. The work the first picture needs
   on the page's own thread (the raster with its lakes, the shore and beach distances, the rivers' valley lines and
   segments) is done a slice at a time between frames. It runs as generators in `v2/js/core/steps.js`: run straight
-  through, the same generator is the plain function, so the result is the same either way. The picture without its
-  rivers shows first, and the zoomed-in tiles wait for the rivers' lines; every tile shares one making of them. Opening
+  through, the same generator is the plain function, so the result is the same either way. The rivers are traced in
+  those slices while the picture paints, and the picture goes up once, with them on it (it used to show bare and then
+  again with its rivers ~0.4 s later, after "Every layer is ready", which looked like a second change of view). The
+  zoomed-in tiles wait for the rivers' lines; every tile shares one making of them. Opening
   the kept 10M test world now blocks the page for about 0.8 s in all, in pieces of at most ~0.15 s. Before, it was about
   8 s, with single freezes of up to 2 s.
 - Data fetched at run time from a path built in code (not a quoted relative path) is outside the fingerprint. The

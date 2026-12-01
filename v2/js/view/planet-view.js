@@ -44,6 +44,8 @@ const TILE_CTX = { willReadFrequently: true };
 
 const $ = id => document.getElementById(id);
 const SEASONS = ['year', 'jan', 'jul'];
+/** The layers that draw the rivers' lines over a finished moment's picture (showFinished). */
+const RIVER_LAYERS = new Set(['terrain', 'farmLand', 'satellite']);
 // (a slice of the Satellite view drawn ahead, ~PREP_MS every PREP_EVERY_MS: the globe draws all the time, so the page is
 // seldom idle — a steady slice, short enough that its frames keep coming)
 const PREP_MS = 7, PREP_EVERY_MS = 16;
@@ -286,6 +288,7 @@ export class PlanetView {
      */
     paintLive({ T, tMesh, table = null, C = null, cells = null, sharpTable = null, legendHead = '' }) {
         this.underOf = null;                                                            // (relayLines: no finished picture now)
+        this.riverToken = null;                                                         // (a finished picture waiting on its rivers: not wanted now)
         this.painter.cancel();                                                          // (a finished picture under way: not wanted now)
         const view = this.view, out = this.cellRgb?.length === 3 * tMesh.numCells ? this.cellRgb : (this.cellRgb = new Uint8Array(3 * tMesh.numCells));
         const shade = view.shaded ? T.shade : this.flatShade(tMesh.numCells);
@@ -391,6 +394,10 @@ export class PlanetView {
         // the picture before it shown meanwhile: view/finished-painter.js; the legend at once, as the tab)
         this.finishedLegend(fin, s, id);
         this.standIn = null;
+        this.riverToken = null;                         // (a picture before it waiting on its rivers: not wanted now)
+        // (its rivers traced meanwhile, in slices between the picture's — a kept world's first paint, ~0.4 s at 910K cells —
+        // so the picture can go up with them on it: showFinished)
+        if (view.water && RIVER_LAYERS.has(view.layer) && fin.rivers && !fin.paths?.has(view.riverQ)) riversSoon(fin, view.riverQ);
         // (the Satellite's styled colours still to draw — a world opened from the cache, ~9 s — and none of this moment's
         // pictures on screen: its Terrain picture painted first, ~1 s, as a new build shows its terrain first, so the globe
         // isn't bare meanwhile; then the Satellite's over it. The owner, 2026-12-01: "the satellite view shows nothing
@@ -414,8 +421,18 @@ export class PlanetView {
 
     /** A finished moment's picture `pic` (of spec `s`) put on screen, the rivers and lines over it; then its Satellite
      *  picture painted ahead. */
-    showFinished(fin, sharp, s, pic, standIn = false) {
+    showFinished(fin, sharp, s, pic, standIn = false, waited = false) {
         const view = this.view, t = sharp ? (this.tex.sharp ??= texture(this.SHARP_WIDTH)) : this.tex.lo, C = s.C;
+        // (the picture asked for, its rivers still being traced: put up once they are, with them on it — not up bare and
+        // then again with its rivers, which looked like a second change of view after "Every layer is ready" (the owner,
+        // 2026-12-01: "the world seems to transition to satellite view even satellite view is already shown"))
+        const riversOn = view.water && RIVER_LAYERS.has(view.layer) && fin.rivers;
+        if (riversOn && !standIn && !waited && !fin.segments?.has(view.riverQ) && !fin.paths?.has(view.riverQ)) {
+            const wait = (this.riverToken = {});
+            const go = () => setTimeout(() => { if (this.riverToken === wait) this.showFinished(fin, sharp, s, pic, false, true); }, 0);
+            riversSoon(fin, view.riverQ).then(go, go);
+            return;
+        }
         this.glint(s.glinting);
         if (this.glinting && pic.glint) { this.seaMask.ctx.putImageData(pic.glint, 0, 0); this.globe.seaMaskChanged(); }
         t.ctx.putImageData(pic.image, 0, 0);
@@ -426,7 +443,7 @@ export class PlanetView {
         const drawRiversOn = () => { const k = t.width / this.MAP_WIDTH * (this.MAP_WIDTH / 2048); t.ctx.save(); t.ctx.scale(k, k); drawRivers(t.ctx, riverPaths(fin, q), view.byRegime && view.layer === 'terrain', view.riverWidth, view.layer === 'satellite'); t.ctx.restore(); };
         // (a moment's rivers not yet traced — the first paint of a world landing, ~110 ms — are drawn a frame later, so the
         // picture shows first and the page doesn't stall for both)
-        const later = rivers && !fin.paths?.has(q), token = (this.riverToken = {});
+        const later = rivers && !waited && !fin.segments?.has(q) && !fin.paths?.has(q), token = (this.riverToken = {});
         if (rivers && !later) drawRiversOn();
         // (the picture kept without the lines, so lines alone changing — a hover, a choice — draw over it again: relayLines)
         const under = (this.under ??= document.createElement('canvas'));

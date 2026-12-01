@@ -33,8 +33,9 @@ one.
 
 ## The page's long tasks left
 
-- **The terrain landing**: ~90 ms for the picture, then ~60 ms a frame later for the rivers (`planet-view.js`
-  paintFinished: rivers not yet traced for a moment are drawn on the next frame). It replaces one ~260 ms task, and before
+- **The terrain landing**: ~90 ms for the picture, then ~60 ms for its rivers, traced in slices while the picture
+  paints (`planet-view.js` paintFinished). A picture whose rivers are still being traced waits for them and goes up
+  once, with them on it (showFinished), rather than bare and then again. It replaces one ~260 ms task, and before
   that the old ~440 ms freeze.
 - **The finished world**: the zoomed tiles' first crops (~40 ms); the valley lines (~120 ms on the page before) now come
   from the worker.
