@@ -16,7 +16,9 @@ const narrow = matchMedia('(max-width: 768px)');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const listeners = [];
 let panel = null, left = 0, room = 0, shift = 0, target = 0, settled = false, frame = 0, lastT = 0;
-let widthOf = () => 0;
+// (until the page says, the planet taken to fill the room it has — the globe at home zoom mostly does — so the loader,
+// shown before the planet, sits where it will stay, beside the panel: the stylesheet's default too, styles.css)
+let widthOf = () => Infinity;
 
 const smoothstep = (x) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
 

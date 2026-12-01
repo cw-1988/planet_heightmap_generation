@@ -160,8 +160,24 @@ function roomForDialogs(overlay) {
         }
         return b || 128;
     };
+    // (fading out from the corner, or from under the globe, it stays there while it fades — it slid back over the planet;
+    //  the owner, 2026-12-01 — and is put back in the middle only once it is out of sight, without a slide)
+    const FADE_MS = 550;
+    let reset = 0;
     const place = () => {
+        clearTimeout(reset);
         const shows = !overlay.classList.contains('hidden') || overlay.classList.contains('in-background');
+        if (!shows && (overlay.classList.contains('corner') || overlay.classList.contains('compact'))) {
+            root.removeProperty('--loader-room');
+            reset = setTimeout(() => {
+                inner.style.transition = 'none';
+                overlay.classList.remove('corner', 'compact');                   // (place() runs again, from the observer)
+                inner.style.translate = '';
+                void inner.offsetWidth;
+                inner.style.transition = '';
+            }, FADE_MS);
+            return;
+        }
         const open = shows ? dialogs.find(d => !d.classList.contains('hidden')) : null;
         overlay.classList.toggle('above-dialog', !!open);
         const turnable = !overlay.classList.contains('failed')

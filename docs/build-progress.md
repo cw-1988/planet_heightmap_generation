@@ -23,7 +23,11 @@ not two). Code: `js/build-progress.js`, wired in `js/main.js` and `js/import-mai
   stays there, crisp over the card's veil, and the card is centred on its own. Otherwise (a phone, or before there is
   a planet) the loader, full size, and the card are centred together, the card just under it.
 - Both, and the cards on their own, are centred on the open area beside the panel, under the map tabs
-  (`--open-shift`, `js/open-area.js`).
+  (`--open-shift`, `js/open-area.js`). From the first paint, before the page has measured, the loader already sits
+  where the planet will, beside the open panel (the stylesheet's default `--open-shift`, and `open-area.js` taking the
+  planet to fill its room until the page says), so it no longer slides over a moment in. Fading out from the bottom
+  right (or from under the globe on a phone), it stays there until it is gone, then goes back to the centre unseen
+  (`js/page-chrome.js`; owner, 2026-12-01).
 
 ## What it shows
 

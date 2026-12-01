@@ -1214,6 +1214,9 @@ body.edits-pending #hoverInfo { bottom: 112px; }
 }
 .btn-primary:hover { filter: brightness(1.15); }
 
+/* (where the planet will sit, before js/open-area.js has measured: centred beside the open panel — #ui, 16px in — so the
+   loader, shown from the first paint, doesn't slide over once it has; the owner, 2026-12-01) */
+@media (min-width: 769px) { :root { --open-shift: calc((16px + var(--size-panel)) / 2); } }
 /* Build overlay — unified loading / generation screen. It covers the planet only: the panel, the bars over the planet
    and the buttons stay in view on top of it (z-index 0, and first in the page, so every positioned element after it is
    drawn over it), held while the build runs (js/build-error.js holdControls) */
