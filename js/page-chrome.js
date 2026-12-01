@@ -143,21 +143,43 @@ function roomForDialogs(overlay) {
     // (the planet turnable under it — a first sketch, the finish, the history's first steps — the loader eases down to
     //  the bottom right, where the legend sits, the legend moving up over it: the planet left clear (owner, 2026-12-01).
     //  A card opened meanwhile leaves it there, over the card's veil, the card centred on its own (owner, 2026-12-01).
-    //  Not on a phone, where the bottom sheet holds that corner; not with a failure to read)
-    const CORNER_RIGHT = 16, CORNER_BOTTOM = 24, CORNER_GAP = 12;
+    //  On a phone, where the bottom sheet holds that corner, it goes compact under the globe instead: just above the round
+    //  buttons, or above the readout (#hoverInfo) while that shows (owner, 2026-12-01); with a card open there it stacks
+    //  over the card as before. Neither with a failure to read)
+    const CORNER_RIGHT = 16, CORNER_BOTTOM = 24, CORNER_GAP = 12, COMPACT_GAP = 8;
     const narrow = matchMedia('(max-width: 768px)'), root = document.documentElement.style;
+    const readout = $('hoverInfo'), fabs = ['refreshFab', 'editToggle'].map($).filter(Boolean);
+    // (a phone's compact loader: how far up from the window's bottom its own bottom goes)
+    const compactBottom = () => {
+        const vh = innerHeight;
+        let b = 0;
+        for (const f of fabs) { const r = f.getBoundingClientRect(); if (r.height) b = Math.max(b, vh - r.top + COMPACT_GAP); }
+        if (readout) {
+            const r = readout.getBoundingClientRect();
+            b = Math.max(b, r.height ? vh - r.top + COMPACT_GAP : parseFloat(getComputedStyle(readout).bottom) || 0);
+        }
+        return b || 128;
+    };
     const place = () => {
         const shows = !overlay.classList.contains('hidden') || overlay.classList.contains('in-background');
         const open = shows ? dialogs.find(d => !d.classList.contains('hidden')) : null;
         overlay.classList.toggle('above-dialog', !!open);
-        const corner = !narrow.matches && !overlay.classList.contains('failed')
+        const turnable = !overlay.classList.contains('failed')
             && (overlay.classList.contains('over-sketch') || overlay.classList.contains('in-background'));
+        const corner = turnable && !narrow.matches, compact = turnable && narrow.matches && !open;
         overlay.classList.toggle('corner', corner);
+        overlay.classList.toggle('compact', compact);
         for (const d of dialogs) if (d !== open || corner) { const c = d.firstElementChild; c.style.translate = ''; c.style.maxHeight = ''; }
         if (corner) {
             const W = inner.offsetWidth, H = inner.offsetHeight;
             inner.style.translate = `${Math.round(innerWidth / 2 - CORNER_RIGHT - W / 2)}px ${Math.round(innerHeight / 2 - CORNER_BOTTOM - H / 2)}px`;
             root.setProperty('--loader-room', `${H + CORNER_GAP}px`);
+            return;
+        }
+        if (compact) {
+            const H = inner.offsetHeight;
+            inner.style.translate = `0 ${Math.round(innerHeight / 2 - compactBottom() - H / 2)}px`;
+            root.removeProperty('--loader-room');
             return;
         }
         root.removeProperty('--loader-room');
@@ -169,9 +191,14 @@ function roomForDialogs(overlay) {
         card.style.translate = `var(--open-shift, 0px) ${Math.round(top + L + GAP - (vh - H) / 2)}px`;
     };
     const watch = new MutationObserver(place);
-    for (const el of [overlay, ...dialogs]) watch.observe(el, { attributes: true, attributeFilter: ['class'] });
+    for (const el of [overlay, ...dialogs, document.body]) watch.observe(el, { attributes: true, attributeFilter: ['class'] });
     const sizes = new ResizeObserver(place);
     sizes.observe(inner); for (const d of dialogs) sizes.observe(d.firstElementChild);
+    if (readout) {                                                     // (the readout shown, gone or resized: only a phone's compact loader minds)
+        const onPhone = () => { if (overlay.classList.contains('compact')) place(); };
+        new MutationObserver(onPhone).observe(readout, { attributes: true, attributeFilter: ['style'] });
+        new ResizeObserver(onPhone).observe(readout);
+    }
     addEventListener('resize', place);
 }
 

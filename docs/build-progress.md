@@ -13,10 +13,12 @@ not two). Code: `js/build-progress.js`, wired in `js/main.js` and `js/import-mai
   haloed in the stage's colour), its clicks passing to the planet, so you can turn and zoom while it works. On a wider
   screen (over 768 px) it eases down to the bottom right (0.6 s), 280 px wide like the legend, and the legend moves up
   over it (`--loader-room`), so the planet stays clear (owner, 2026-12-01). The same while a first sketch of the planet
-  shows under step 1. On a phone it stays in the centre (the bottom sheet holds that corner).
+  shows under step 1. On a phone (the bottom sheet holds that corner) it goes compact under the globe instead: the
+  mark small beside the step and its %, then the bar and one line of words (no title, no zoom note), just above the
+  round buttons, or 8 px above the readout (`#hoverInfo`) while a tap's readout shows.
 - **A card opened meanwhile** (What's New, the survey, the tutorial, Export): with the loader in the bottom right, it
-  stays there, crisp over the card's veil, and the card is centred on its own. With the loader in the centre (a phone,
-  or before there is a planet), the card goes just under it and pushes it up, the two centred together.
+  stays there, crisp over the card's veil, and the card is centred on its own. Otherwise (a phone, or before there is
+  a planet) the loader, full size, and the card are centred together, the card just under it.
 - Both, and the cards on their own, are centred on the open area beside the panel, under the map tabs
   (`--open-shift`, `js/open-area.js`).
 

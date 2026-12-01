@@ -1258,6 +1258,21 @@ body.edits-pending #hoverInfo { bottom: 112px; }
 .legend-card { transition: bottom 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
 body:has(.build-overlay.corner) .legend-card { bottom: calc(24px + var(--loader-room, 0px)); max-height: calc(100vh - 240px - var(--loader-room, 0px)); }
 @media (prefers-reduced-motion: reduce) { .build-overlay-inner, .legend-card { transition-duration: 0.01s; } }
+/* (on a phone, the planet turnable under it: compact, under the globe — the mark small beside the step and its %, then
+   the bar and one line of words; no title, no zoom note — above the round buttons, or above the readout while it shows:
+   js/page-chrome.js roomForDialogs places it) */
+.build-overlay.compact .build-overlay-inner {
+    transform: none; width: min(320px, calc(100vw - 32px));
+    display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 8px; align-items: center;
+}
+.build-overlay.compact .build-overlay-spinner { width: 20px; height: 20px; grid-column: 1; grid-row: 1; }
+.build-overlay.compact .build-overlay-title, .build-overlay.compact .progress-zoom { display: none; }
+.build-overlay.compact .progress-step { grid-column: 2; grid-row: 1; width: auto; margin-top: 0; }
+.build-overlay.compact .progress-step-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.build-overlay.compact .progress-bar-container, .build-overlay.compact .progress-task,
+.build-overlay.compact .progress-label { grid-column: 1 / -1; width: 100%; }
+.build-overlay.compact .progress-bar-container { margin-top: 6px; }
+.build-overlay.compact .progress-label { max-width: none; margin-top: 4px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* the spinner is the mark: its three stripes still, its ring turning (an arc running round a faint track) */
 .build-overlay-spinner { width: 60px; height: 60px; }
 .build-overlay-spinner svg { display: block; width: 100%; height: 100%; }
