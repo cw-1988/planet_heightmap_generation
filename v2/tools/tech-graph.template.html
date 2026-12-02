@@ -82,7 +82,7 @@ h1 { font-family: var(--font-display); font-weight: 600; font-size: 2rem; margin
 .tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 8px 10px; max-width: 380px; font-size: 14px; line-height: 1.35; box-shadow: 0 4px 14px rgb(0 0 0 / .15); }
 .tip .k { font-family: var(--font-ui); font-size: 11px; color: var(--muted); }
 .legend { font-family: var(--font-ui); font-size: 12px; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
-.legend svg { vertical-align: middle; }
+.legend svg { vertical-align: middle; } .legend .chip { padding: 2px 10px; min-height: 28px; font-size: 12px; }
 /* Table: one section per module (a sub-section per group, as the graph's rows), the era as the row's left edge */
 #tableView { position: absolute; inset: 0; overflow: auto; border-top: 1px solid var(--rule); }
 body.tbl .legend { display: none; }
@@ -170,7 +170,7 @@ td .fx i { display: none; }   /* in the table, a dashed box is "not wired yet" (
     <span id="eras" role="group" aria-label="Era"></span>
     <select id="mod" aria-label="Module"><option value="">All modules</option></select>
   </div>
-  <div class="legend"><span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="var(--muted)"/></svg> needs</span><span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="var(--muted)" stroke-dasharray="3 3"/></svg> one of</span></div>
+  <div class="legend"><span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="var(--muted)"/></svg> needs</span><span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="var(--muted)" stroke-dasharray="3 3"/></svg> one of</span><span>◌ not wired yet</span><span>invented (chance a year per 1,000 people) · copied (chance a year from a neighbour)</span><button class="chip" id="earthT" aria-pressed="false">On Earth</button></div>
   <div class="trace" id="trace">Click a tech to open it.</div>
 </div>
 <div class="main">
@@ -190,7 +190,7 @@ const nd = t => t.nd ? t.nd.split(' ').filter(Boolean) : [], na = t => t.na ? t.
 const kids = {}; for (const t of T) for (const n of [...nd(t), ...na(t)]) (kids[n] ||= []).push(t.id);
 const name = id => byId[id] ? byId[id].n : id;
 const fmtY = y => y === '' || y == null ? '' : Number(y) < 0 ? `${-y} BCE` : `${y} CE`;
-const fxHtml = t => t.fx.length ? t.fx.map(x => `<span class="fx${x.live ? ' live' : ''}" title="${esc(x.raw)}">${esc(x.t)}${x.live ? '' : ' <i>(not wired yet)</i>'}</span>`).join('') : '<span class="root">no effect of its own: a step to what it leads to</span>';
+const fxHtml = t => t.fx.length ? t.fx.map(x => `<span class="fx${x.live ? ' live' : ''}" title="${esc(x.raw)}">${esc(x.t)}${x.live ? '' : ' <i title="not wired yet" aria-label="not wired yet">◌</i>'}</span>`).join('') : '<span class="root">no effect of its own: a step to what it leads to</span>';
 const pace = t => `invented: ${t.inv} (${t.ir} a year per 1,000 people) · copied from a neighbour: ${t.sp} (${t.cr} a year)${t.fr ? ' · can be lost' : ''}`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -238,9 +238,10 @@ const open = new Set();
 const cardHtml = t => {   // what it needs and leads to are the lines, so the card leaves them out
   const row = (label, html, cls = '') => `<dt>${label}</dt><dd${cls ? ` class="${cls}"` : ''}>${html}</dd>`;
   return `<b class="nm">${esc(t.n)}</b><dl>` + row('Does', `<div class="fxl">${fxHtml(t)}</div>`)
-    + (t.ea && t.ea !== '—' ? row('On Earth', esc(t.ea)) : '')
-    + row('Invented', `${esc(t.inv)} (${esc(t.ir)} a year per 1,000 people)`, 'k')
-    + row('Copied', `${esc(t.sp)} from a neighbour (${esc(t.cr)} a year)${t.fr ? '; can be lost' : ''}`, 'k') + '</dl>'; };
+    + (showEarth && t.ea && t.ea !== '—' ? row('On Earth', esc(t.ea)) : '')
+    + row('Invented', `${esc(t.inv)} (${esc(t.ir)})`, 'k')
+    + row('Copied', `${esc(t.sp)} (${esc(t.cr)})${t.fr ? ' · can be lost' : ''}`, 'k') + '</dl>'; };
+let showEarth = false;   // the cards' Earth notes, switched on from the key
 let W = 0, H = 0;
 function layout() {
   const meas = document.getElementById('measure');
@@ -377,6 +378,8 @@ const eras = document.getElementById('eras');
 for (const e of ERAS) { const b = document.createElement('button'); b.className = 'chip'; b.setAttribute('aria-pressed', 'true'); b.innerHTML = `<span class="dot" style="background:${ECOL(e)}"></span>${ERA_NAME[e]}`; b.onclick = () => { eraOn.has(e) ? eraOn.delete(e) : eraOn.add(e); b.setAttribute('aria-pressed', eraOn.has(e)); draw(); }; eras.append(b); }
 for (const m of [...new Set(T.map(t => t.m))].sort()) mod.append(new Option(m, m));
 mod.onchange = () => draw(); q.oninput = () => draw(true);
+const earthT = document.getElementById('earthT');
+earthT.onclick = () => { showEarth = !showEarth; earthT.setAttribute('aria-pressed', showEarth); layout(); render(); apply(); draw(); };
 const passes = t => eraOn.has(t.e) && (!mod.value || t.m === mod.value);
 const matches = t => { const s = q.value.trim().toLowerCase(); return s && (t.n + ' ' + t.id).toLowerCase().includes(s); };
 function select(id) { sel = id; draw(); }
