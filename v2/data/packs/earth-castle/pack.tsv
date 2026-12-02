@@ -133,4 +133,5 @@ knob	COPY_NORMAL	0.015	0.005	0.05	tech: the same, a normal tech (placeholder)
 knob	COPY_SLOW	0.005	0.0015	0.015	tech: the same, a slow tech (placeholder)
 knob	COPY_GUARDED	0.001	0.00025	0.005	tech: the same, a guarded tech (placeholder)
 knob	TECH_STEP	0.15	0.05	0.3	tech: what one + of an effect adds to its multiplier (cap, reach, army, walls; placeholder)
+knob	TRADE_DAYS	20	5	40	tech: days past its border a realm's contact reaches per 1 its trade_reach techs add to their multiplier (each + adds TECH_STEP: 3 days at the defaults; placeholder)
 knob	KEY_SECONDS	2	1	5	compute seconds between keyframes

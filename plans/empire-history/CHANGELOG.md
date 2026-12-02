@@ -11,6 +11,22 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### Trade carries techs past the border
+
+**What changed.** `trade_reach` and `trade_volume` are wired (`techs.js` `WIRED`), under the tech module while no goods
+flow: as tech/README.md decided, trade's techs widen contact for tech spread when the trade module is off.
+- `trade_reach` (`tTrade`): a realm copies not only from the realms across its border but from every realm whose
+  baronies lie within `TRADE_DAYS` × (`tTrade` − 1) days of its own land, walked over the barony graph through anyone's
+  land (`tech.js` `tradeContact`). Before any trade tech that is nothing, so nothing changes; Donkey caravans' `+`
+  reaches 3 days at the defaults (new knob `TRADE_DAYS` 20, 5–40).
+- `trade_volume` (`tVolume`): the realm's copying odds × it, with `spread`'s.
+`trade_border` (Merchant colonies, Merchant leagues) waits for trade proper.
+
+**What we saw.** Not measured.
+
+**What it tells us.** Ideas travelled with merchants, not only across fences: bronze, writing and the alphabet reached
+peoples who never bordered their makers, along the caravan and sea routes.
+
 ### Foragers' land has a multiplier of its own
 
 **What changed.** `wild_cap` is wired (`techs.js` `WIRED`, the population module): a barony that lives by gathering

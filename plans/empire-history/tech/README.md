@@ -272,7 +272,9 @@ monthly, per realm R, per tech T not known in R whose needs are all known in R (
   the holder's cohesion) and `culture_drift` (culture: the random step of a barony's version × its holder's
   multiplier, at least half), `scholarship` (tech: × the realm's inventing) and `spread` (tech: × its copying from
   a neighbour). Then `wild_cap` (population: the cap of a barony that lives by gathering, its own
-  multiplier `tWild`, which farming's yields no longer raise; `pop_cap` raises it too).
+  multiplier `tWild`, which farming's yields no longer raise; `pop_cap` raises it too); `trade_reach` and `trade_volume` (tech, trade as contact
+  until goods flow: a realm also copies from realms within `TRADE_DAYS` × (`tTrade` − 1) days of its land over the
+  barony graph, through anyone's land, and its copying odds × `tVolume`).
 - **Every seeded people starts with Cultivation** (and Herding on herders' land), whose effects are already the
   field shares. A new realm takes its techs from the realm it came from; nothing is forgotten yet.
 - **The settings list every module's techs** (Modules and features, under each module, built or not), with how many

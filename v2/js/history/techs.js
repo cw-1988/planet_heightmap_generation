@@ -51,7 +51,7 @@ export const LANDS = ['tropical_forest', 'savanna', 'desert', 'steppe', 'mediter
 /** The realm multipliers the wired effects build (state.js makes them when techs are on). Two are not multipliers:
  *  tSpan counts the span's steps (each `span +` one, `-` one off; vassals.md, the span: SPAN_BASE × SPAN_STEP^steps) and
  *  tRank is the highest title tier the realm's Rule techs unlock (TIERS; vassals.md, the rank gate). */
-export const TECH_FIELDS = ['tFarm', 'tHerd', 'tReach', 'tArmy', 'tDef', 'tSpan', 'tRank', 'tSiege', 'tExpand', 'tCoh', 'tDrift', 'tSchol', 'tSpread', 'tWild'];
+export const TECH_FIELDS = ['tFarm', 'tHerd', 'tReach', 'tArmy', 'tDef', 'tSpan', 'tRank', 'tSiege', 'tExpand', 'tCoh', 'tDrift', 'tSchol', 'tSpread', 'tWild', 'tTrade', 'tVolume'];
 /** Each field's value before any tech: 1 for a multiplier, no span steps, rank 1 (one barony, no vassals). */
 export const TECH_START = { tSpan: 0, tRank: 1 };
 export const techStart = f => TECH_START[f] ?? 1;
@@ -80,6 +80,10 @@ const WIRED = [
     ['culture_drift', g => g === '', ['tDrift'], 'culture'],   // (drift.js: × the random step, at least half)
     ['scholarship', g => g === '', ['tSchol'], 'tech'],         // (tech.js: × its inventing)
     ['spread', g => g === '', ['tSpread'], 'tech'],             // (tech.js: × its copying from a neighbour)
+    // (2026-12-02: with no goods flowing yet, trade is contact: its reach carries a realm's copying past its border, its
+    // volume raises the odds; tech/README.md, "Trade has none": they widen contact for tech spread when trade is off)
+    ['trade_reach', g => g === '', ['tTrade'], 'tech'],         // (tech.js: TRADE_DAYS × (tTrade − 1) days past the border)
+    ['trade_volume', g => g === '', ['tVolume'], 'tech'],       // (tech.js: × its copying)
 ];
 
 /** One effect read: { text, verb, stat, good, steps, pct, where, fields, module } (fields empty: not wired yet). */

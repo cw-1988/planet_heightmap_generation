@@ -5,7 +5,8 @@
 //   inventing: TECH_PACE × the tech's invent class rate (RATE_*) × the realm's people / TECH_PEOPLE, if one of its
 //              baronies has one of the tech's kinds of `land` (none listed: anywhere)
 //   copying:   TECH_PACE × the tech's spread class rate (COPY_*), if a realm across one of its borders knows it and
-//              does its practice too (whatever its land: a copy ignores it)
+//              does its practice too (whatever its land: a copy ignores it); with trade reach (tTrade), also a realm
+//              within TRADE_DAYS × (tTrade − 1) days of its land over the barony graph; × its spread and trade volume
 // Copying is added, not a multiplier on inventing as the README has it (1 + CONTACT_MAX): times a `once` tech's tiny
 // rate, contact could never carry the stirrup or paper across a continent. To be confirmed by the owner (CHANGELOG
 // 2026-12-01). Since copying needs the practice on both sides, a belt of realms that doesn't do the work holds a tech
@@ -34,6 +35,7 @@ import { chronicle, CHRONICLE } from '../state.js';
 import { TECH_FIELDS, PRACTICE, LANDS } from '../techs.js';
 import { exp } from '../math.js';
 import { job, par, scratch } from '../jobs.js';
+import { Heap } from '../heap.js';
 
 const W_TECH = what('tech');
 const START = ['cultivation', 'herding'];   // (the starting kit: its effects are already in FIELD_SHARE)
@@ -112,6 +114,31 @@ function readyOf(T, words, r, p, kinds, gp) {
     }
 }
 
+// (the trade walk's memory, on each thread: the realm a barony was last reached for and its days)
+const H = new Heap(1 << 10);
+let seenBy = new Int32Array(0), seenDays = new Float64Array(0), walkTag = 0;
+/** Realm r's contact by trade (tTrade): the realms whose baronies lie within `days` of its own over the barony graph,
+ *  through anyone's land, their practised techs ORed into near (m: the techs each practice set does, doneBy). */
+function tradeContact(st, r, days, near, words, prac, T) {
+    const { bar } = st, g = st.B.graph, holder = bar.holder, n = st.n, W = T.W;
+    if (seenBy.length < n) { seenBy = new Int32Array(n); seenDays = new Float64Array(n); walkTag = 0; }
+    const t = ++walkTag;
+    H.clear();
+    for (let b = st.R.head[r]; b >= 0; b = bar.next[b]) { seenBy[b] = t; seenDays[b] = 0; H.push(0, b); }
+    let last = r;
+    while (H.n) {
+        const k = H.k[0], b = H.pop();
+        if (k > seenDays[b]) continue;
+        const q = holder[b];
+        if (q >= 0 && q !== r && q !== last) { last = q; const m = doneBy(T, prac[q]); for (let w = 0; w < W; w++) near[w] |= words[w][q] & m[w]; }
+        for (let e = g.off[b]; e < g.off[b + 1]; e++) {
+            const c = g.to[e], d = k + g.days[e];
+            if (d > days || seenBy[c] === t && d >= seenDays[c]) continue;
+            seenBy[c] = t; seenDays[c] = d; H.push(d, c);
+        }
+    }
+}
+
 const PICKS = 4;   // (the most techs a realm learns in one round; at the odds a round gives, more is never reached)
 
 // decide, over the living realms (st.live's places): each realm's odds of learning anything (the sum over the techs it
@@ -144,8 +171,12 @@ const DECIDE = job('tech', (st, a, lo, hi) => {
             const m = doneBy(T, prac[q]);
             for (let k = 0; k < W; k++) near[k] |= words[k][q] & m[k];
         }
-        // (its scholarship techs raise its inventing, its spread techs its copying: writing, printing)
-        const inv = people[r] * per * (R.tSchol ? R.tSchol[r] : 1), cp = R.tSpread ? R.tSpread[r] : 1, ready = c.ready, own = c.own;
+        // (its trade reach carries contact past the border: caravans, merchant colonies)
+        const far = R.tTrade ? K.TRADE_DAYS * (R.tTrade[r] - 1) : 0;
+        if (far > 0) tradeContact(st, r, far, near, words, prac, T);
+        // (its scholarship techs raise its inventing, its spread and trade volume techs its copying: writing, printing, markets)
+        const inv = people[r] * per * (R.tSchol ? R.tSchol[r] : 1), ready = c.ready, own = c.own;
+        const cp = (R.tSpread ? R.tSpread[r] : 1) * (R.tVolume ? R.tVolume[r] : 1);
         // (a tech's odds: inventing where its land allows, copying where a neighbour has it in use)
         const oddsOf = (k, j) => ((own[r * W + k] >>> (j & 31)) & 1 ? T.rate[j] * inv : 0) + ((near[k] >>> (j & 31)) & 1 ? T.copy[j] * cp : 0);
         let left = 0;

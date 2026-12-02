@@ -81,7 +81,8 @@ export const KNOBS = {
     tech: [['TECH_PACE', 'How fast techs come, ×'], ['TECH_PEOPLE', 'People per inventing chance'], ['RATE_COMMON', 'Common techs: yearly chance per that many'],
         ['RATE_RARE', 'Rare techs: yearly chance'], ['RATE_ONCE', 'Once-only techs: yearly chance'], ['RATE_HEARTH', 'Domestications: yearly chance'],
         ['COPY_FAST', 'Copying a fast tech from a neighbour, a year', '%'], ['COPY_NORMAL', 'Copying a normal tech, a year', '%'], ['COPY_SLOW', 'Copying a slow tech, a year', '%'],
-        ['COPY_GUARDED', 'Copying a guarded tech, a year', '%'], ['TECH_STEP', 'What each + of a tech adds', '%']],
+        ['COPY_GUARDED', 'Copying a guarded tech, a year', '%'], ['TECH_STEP', 'What each + of a tech adds', '%'],
+        ['TRADE_DAYS', 'How far trade carries techs, days for each + of reach']],
     succession: [['DEATH_AT_20', 'Yearly chance a ruler dies at 20', '%'], ['DEATH_DOUBLING', 'Years until that chance doubles'], ['HEIR_AGE', 'Age of a new ruler (± 10)']],
     'succession.split': [['HEIR_MORE', 'Chance of each extra heir', '%'], ['HEIRS_MAX', 'Most heirs']],
 };
