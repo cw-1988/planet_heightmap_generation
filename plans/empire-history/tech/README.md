@@ -274,8 +274,8 @@ and five lists came in for what had no home (each module "Not built yet", off in
 
 | List | What it holds |
 |---|---|
-| **Agriculture** | Crops and fields: Cultivation, the ploughs, irrigation, terraces, rotations, mills, orchards, date palms |
-| **Husbandry** | Tamed animals: herds, horses, camels, llamas, donkeys, riding, silk, elephants, warhorses |
+| **Agriculture** | Crops and fields: Cultivation, the ploughs, irrigation, terraces, rotations, mills, orchards, date palms. Its plants are its own list, not techs ([land](../land/README.md)) |
+| **Husbandry** | Tamed animals: herds, horses, camels, llamas, donkeys, riding, silk, elephants, warhorses. Its animals are its own list, not techs ([land](../land/README.md)) |
 | **Administration** | How a realm is ruled: elders, chiefs, kings and emperors, writing and scribes, law codes, tribute, palaces, governors, relay posts, assemblies, vassals, exams, parliaments |
 | **Industry** | Crafts that make goods: stone, pots and kilns, glass, metals from copper to the blast furnace, cloth, dye, mines |
 | **Transport** | Moving people and goods: sledge, wheels, harness, roads, bridges, canals, every boat, sail and navigator's tool |

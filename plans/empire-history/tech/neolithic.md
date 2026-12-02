@@ -66,6 +66,12 @@ the crowding curve, and the richness weights per source in `sources.tsv`.
 
 ## Food
 
+> **Species leave the tech lists (decided 2026-12-02).** Maize, Root crops, Cattle, Pigs, Llamas and alpacas, Donkeys and
+> Horse taming below (and Dromedary, Bactrian camel, Elephant taming, Date palms, Fast-ripening rice and Crop spread in
+> later eras) become rows in agriculture's and husbandry's own species lists, tamed per species by the hearth roll
+> and spread with people ([land](../land/README.md)). Wet rice becomes Paddy fields; techs that needed a species ask for
+> a role. The tables keep them until the lists are built.
+
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
 | Cultivation | — | Wild big-seeded grasses in a seasonal climate (wild grain range) | `unlock_way_of_life farming`; `unlock_good grain`; `unlock_chip flood_farming 1`; `modify pop_cap +`; `modify lethality crops −` (seed picked from the fields that held) | hearth roll / slow | Fertile Crescent ~9500 BCE; also China, New Guinea, Mesoamerica, Andes, Sahel |

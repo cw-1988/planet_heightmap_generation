@@ -11,6 +11,23 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### Agriculture and husbandry: species on the map, not in the tech lists
+
+**What changed.** Agriculture and husbandry each own a list of Earth species: `plants.tsv` and `animals.tsv`.
+- Each list is placed wild across the natural regions the Regions switch highlights. A species lives in a region where enough of the land meets its conditions.
+- The regions become a new world layer.
+- Each species is tamed on its own by the hearth roll, and spreads only with people, trade and conquest.
+- Techs that needed a species ask for a role instead (a draught animal, a mount, a pack animal, a war beast).
+- The 13 species tokens leave the tech lists, and Wet rice becomes Paddy fields.
+
+See [land](land/README.md). Design only; the tech tables keep the tokens until the lists are built.
+
+**What we saw.** Not measured. The two tech lists held 13 species (Maize, Cattle, Dromedary and others) standing in as
+techs.
+
+**What it tells us.** Who got ploughs, cavalry and caravans depended on what lived wild where they lived, and what
+reached them later with people. That belongs to the map, not to research.
+
 ### Religion: a folk faith moves with its people
 
 **What changed.** A faith with no steps follows its culture. Its share in each barony moves with the share of the

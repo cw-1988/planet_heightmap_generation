@@ -5,6 +5,9 @@ draft, to confirm.** This is the first version of the life layer: a fixed list o
 land allows, that the history reads as resources. The full design, where each world rolls its own life, is parked in
 [rolled life](rolled.md) as the later target.
 
+> **2026-12-02:** these lists are the inspiration, not the home: agriculture and husbandry own their species lists
+> ([land](../land/README.md)).
+
 ## Scope (decided 2026-11-28)
 
 - [ ] **Earth species only.** Nothing made up, nothing evolving. About 40 animals and 40 plants, plus the cash crops

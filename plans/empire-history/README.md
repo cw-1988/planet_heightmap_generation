@@ -26,7 +26,8 @@ the tables live beside it, one topic per file:
 | `religion/` | [README.md](religion/README.md) | `doctrines.tsv` | Faiths: a layer across realms, drift on doctrine axes, institutions earned as a faith grows, clergies on three fronts (other faiths, drift, hollowness) |
 | `disease/` | [README.md](disease/README.md) | (pack weights) | Disease: a layer across realms, crowd diseases, spread along trade, immunity and virgin soil |
 | `nomads/` | [README.md](nomads/README.md) | — | **Designed:** steppe and desert peoples as a module: rank by riders, pastures, the Pasture demand, the unifier |
-| `life/` | [README.md](life/README.md), [rolled.md](life/rolled.md) | — | **In design:** Earth life first, a fixed list of Earth plants and animals placed by climate as regional resources; rolled life parked as the later target |
+| `land/` | [README.md](land/README.md) | `animals.tsv`, `plants.tsv` | **Decided 2026-12-02:** agriculture and husbandry each own a list of Earth species, placed wild across the natural regions, tamed at hearths, spread only with people; techs ask for roles |
+| `life/` | [README.md](life/README.md), [rolled.md](life/rolled.md) | — | **In design:** Earth life first, a fixed list of Earth plants and animals placed by climate as regional resources (the inspiration for [land](land/README.md)'s lists); rolled life parked as the later target |
 | `slavery/` | [README.md](slavery/README.md) | — | **Designed:** the unfree as a share of a barony's people, made where land is cheap and labour scarce; captives, debt and birth; sold along trade's routes; fades by its causes (trimmed 2026-11-26) |
 | `world/` | [shocks.md](world/shocks.md) | (pack rates) | Climate shocks: volcanic winters from the world's own volcanoes, slow warm and cold centuries |
 | `world/` | [sea.md](world/sea.md) | (pack rates) | The sea: one travel graph for land and water, lanes gated by tech, seasonal winds, fleet strength |
