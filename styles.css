@@ -876,6 +876,18 @@ body:has(#helpBtn) { --bar-help: 64px; }
 .history-card__peoples { list-style: none; margin: 0 0 var(--space-1); padding: 0; }
 .history-card__peoples li { display: flex; align-items: center; gap: var(--space-2); padding: 2px 0; font: 400 13.5px/1.35 var(--font-text); color: var(--body); }
 .history-card__peoples li b { color: var(--ink); font-weight: 600; }
+/* (the Info panel's fold-outs, Peoples and Techs: a row like the census's, its count showing while closed) */
+.history-card__fold { border-top: var(--line-hair) solid var(--rule); }
+.history-card__fold summary { display: grid; grid-template-columns: 76px 1fr auto; gap: 8px; align-items: baseline; padding: 4px 0; cursor: pointer; list-style: none; }
+.history-card__fold summary::-webkit-details-marker { display: none; }
+.history-card__fold summary::after { content: '+'; font: 500 12px/1 var(--font-ui); color: var(--muted); }
+.history-card__fold[open] summary::after { content: '\2013'; }
+.history-card__fold summary > b { font-weight: 600; color: var(--muted); }
+.history-card__fold summary > span { font: 400 13.5px/1.4 var(--font-text); color: var(--body); }
+.history-card__fold summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.history-card__techshare { list-style: none; margin: 0 0 var(--space-1); padding: 0; max-height: 240px; overflow-y: auto; }
+.history-card__techshare li { display: grid; grid-template-columns: 1fr auto; gap: var(--space-2); padding: 2px 0; font: 400 13.5px/1.35 var(--font-text); color: var(--body); }
+.history-card__techshare li > span + span { font: 500 12px/1.35 var(--font-ui); color: var(--ink); font-variant-numeric: tabular-nums; }
 .history-card__swatch { flex: none; width: 20px; height: 20px; color: var(--ink); border: var(--line-hair) solid var(--rule); border-radius: var(--radius-sm); }
 /* (Generate: in the panel's Civilization tab, not docked — the panel is its card) */
 .states-card.history-card--panel { position: static; width: auto; max-height: none; overflow: visible; background: none; border: 0; box-shadow: none; padding: 0; }
@@ -946,6 +958,7 @@ body:has(#helpBtn) { --bar-help: 64px; }
     .history-card__mod { min-height: 44px; align-items: center; }
     .history-card__mods-box summary { min-height: 44px; display: flex; align-items: center; }
     .history-card__knobs summary, .history-card__lines summary { min-height: 44px; display: flex; align-items: center; }
+    .history-card__fold summary { min-height: 44px; align-items: center; }
     .history-card__knob input { min-height: 44px; }
     .history-card__chron { max-height: 160px; }
     /* the Food row's views: in the layer list too (as the Geology row's, below); its legend's chips and choices 44 px */

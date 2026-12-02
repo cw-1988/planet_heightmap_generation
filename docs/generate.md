@@ -646,8 +646,11 @@ years and then barely changes.
   - **The scrub bar**: any month already simulated; the playhead never runs past the simulation. Its track is
     filled up to the playhead, then tinted as far as the history is built, so it shows how far the worker has got.
   - **The year and the census** (the census in the Info foldout, closed by default): free realms, vassals, baronies held, the biggest realm, people, and everyone killed
-    in war so far; with the Culture module, how many peoples, and the six largest by baronies held, each with its
-    pattern as a swatch and the people it split from. Realms, peoples and baronies have names: each people has its own
+    in war so far; with the Culture module, how many peoples, and in its own fold-out (the count shows while it is
+    closed) the six largest by baronies held, each with its pattern as a swatch and the people it split from; with the
+    Technology module, a Techs fold-out: how many techs some realm knows, and each one's share of the realms holding
+    land that know it, most widespread first (counted by the worker once a simulated year). Fold-outs stay as the reader
+    left them while the census refreshes. Realms, peoples and baronies have names: each people has its own
     sounds (a people that splits off keeps most of its parent's), a barony is named by its first settlers and keeps the
     name, and a realm takes the name of the barony it was founded on (a later realm founded there gets a numeral,
     "Varnek II", counting on with no cap: "Varnek XXIV"). The census, the chronicle and the hover use them.

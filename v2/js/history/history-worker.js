@@ -2,7 +2,8 @@
 // cut on the page, baronies.js, and the loaded pack), or { L, pack, seed } (the land, land.js, with L.riverXY the drawn
 // rivers' segments: the cells sliced by them, semi-cells.js, on a worker of their own while the baronies grow, the baronies cut, and sent back first as { type:
 // 'baronies', n, owner, lat, lon, graph: { off, to, days }, grid, gridRows }, what the page draws them with: grid the
-// shader's, semi-cells.js semiTexture). Out, once a year of sim: { type: 'year', from, m, people, dead, tally (tally.js), offsets, frames,
+// shader's, semi-cells.js semiTexture). Out, once a year of sim: { type: 'year', from, m, people, dead, tally (tally.js), techs
+// (each tech's share of the realms, techShares), offsets, frames,
 // chronicle, cultures, keys }: months [from, m) of the film (offsets into frames, one per month), the chronicle's new records
 // (5 ints each, chronicle.js), the new peoples (3 ints each, state.js CULTURE_ROW) and any new keyframes, as maps only
 // ({ m, Rn, R: { liege }, bar: { holder, cult, mood, pop } }, what
@@ -122,11 +123,11 @@ async function go({ B, L, pack, seed, keep, fresh }) {
             let people = 0;
             for (let b = 0; b < st.n; b++) people += st.bar.people[b];
             tallyNew(st, tally, tallyC);
-            years.push({ m: st.m, people, dead: st.dead, tally: tally.slice() });
+            years.push({ m: st.m, people, dead: st.dead, tally: tally.slice(), techs: techShares(st) });
         }
         const y = years[years.length - 1];
         self.postMessage({
-            type: 'year', from: fromM, m: st.m, people: y.people, dead: y.dead, tally: y.tally, past: resumed ? years.slice(0, -1) : undefined,
+            type: 'year', from: fromM, m: st.m, people: y.people, dead: y.dead, tally: y.tally, techs: y.techs, past: resumed ? years.slice(0, -1) : undefined,
             offsets: film.off.a.slice(fromM, st.m).map(o => o - base),
             frames: film.data.a.slice(base, film.data.n),
             chronicle: st.chronicle.a.slice(fromC, st.chronicle.n),
@@ -151,4 +152,21 @@ async function go({ B, L, pack, seed, keep, fresh }) {
     if (fromM < st.m) send(st, film, keys);
     if (id && st.m !== R?.snap.m) { await keeping; await checkpoint(st, film, keys); }
     self.postMessage({ type: 'done', m: st.m, hash: stateHash(st) });
+}
+
+/** Each tech's share of the living realms that hold land and know it, in hundredths of a percent (the Info panel's
+ *  techs; null with techs off). Walks only the bits set. */
+function techShares(st) {
+    if (!st.T) return null;
+    const { R, T } = st, n = new Int32Array(T.n);
+    let all = 0;
+    for (let i = 0; i < st.live.n; i++) {
+        const r = st.live.a[i];
+        if (!R.alive[r] || R.count[r] <= 0) continue;
+        all++;
+        for (let w = 0; w < T.W; w++) { let x = R[st.tk[w]][r]; while (x) { const lo = x & -x; n[(w << 5) + 31 - Math.clz32(lo)]++; x ^= lo; } }
+    }
+    const out = new Uint16Array(T.n);
+    if (all) for (let j = 0; j < T.n; j++) out[j] = Math.round(10000 * n[j] / all);
+    return out;
 }

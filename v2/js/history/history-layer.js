@@ -182,7 +182,7 @@ function onYear(r, d) {
     append(r.chron, d.chronicle);
     if (d.cultures) append(r.cults, d.cultures);
     if (d.past) for (const y of d.past) r.people.push(y);   // (a kept history gone on from: each year's count before)
-    r.people.push({ m: d.m, people: d.people, dead: d.dead, tally: d.tally });
+    r.people.push({ m: d.m, people: d.people, dead: d.dead, tally: d.tally, techs: d.techs });
     while (r.headM < d.m) {
         const to = Math.min(d.m, (Math.floor(r.headM / CHECK) + 1) * CHECK);
         playTo(r.film, r.headMap, r.headM, to); r.headM = to;
@@ -429,15 +429,32 @@ function censusHTML(r, map, m) {
     const alive = new Uint8Array(map.n);
     for (let b = 0; b < r.B.n; b++) if (map.holder[b] >= 0) { held++; alive[map.holder[b]] = 1; }
     for (let i = 0; i < map.n; i++) if (alive[i] && map.liege[i] >= 0) vassals++;
-    let p = null, dead = null;
-    for (const e of r.people) { if (e.m > m) break; p = e.people; dead = e.dead; }
+    let p = null, dead = null, techs = null;
+    for (const e of r.people) { if (e.m > m) break; p = e.people; dead = e.dead; techs = e.techs; }
     const rows = [['Free realms', fmt.format(free)], ['Vassals', fmt.format(vassals)],
         ['Baronies', `${fmt.format(held)} held of ${fmt.format(r.B.n)}`],
         ['Biggest', biggest < 0 ? '—' : `${esc(r.names.realm(biggest))}, ${fmt.format(sizes[biggest])} baronies`],
         ['People', p == null ? '—' : big(p)], ['Killed in war', dead == null ? '—' : big(dead)]];
     let html = rows.map(([a, b]) => `<div class="states-card__row"><b>${a}</b><span>${b}</span></div>`).join('');
     if (r.cultureOn && r.csize) html += peoplesHTML(r);
+    if (techs) html += techsHTML(r, techs);
     return html;
+}
+// the Info panel's fold-outs (Peoples, Techs): a summary row that keeps its count while closed; open or shut stays as
+// the reader left it, since the panel is drawn afresh each year (folds; the census's toggle listener)
+const folds = new Set();
+const fold = (key, label, count, body) => `<details class="history-card__fold" data-fold="${key}"${folds.has(key) ? ' open' : ''}>`
+    + `<summary><b>${label}</b><span>${count}</span></summary>${body}</details>`;
+// (each tech's share of the realms holding land that know it, as the worker counted it at the year shown; the known ones,
+// most widespread first)
+function techsHTML(r, techs) {
+    const list = [];
+    for (let j = 0; j < techs.length; j++) if (techs[j]) list.push(j);
+    list.sort((a, b) => techs[b] - techs[a] || a - b);
+    const pct = v => (v >= 1000 ? `${Math.round(v / 100)}%` : v >= 10 ? `${(v / 100).toFixed(1)}%` : '&lt;0.1%');
+    const rows = list.map(j => `<li><span>${esc(r.names.tech(j))}</span><span>${pct(techs[j])}</span></li>`).join('');
+    return fold('techs', 'Techs', `${fmt.format(list.length)} known`,
+        `<ul class="history-card__techshare" aria-label="Share of the realms that know each tech">${rows || '<li class="history-card__none">None yet</li>'}</ul>`);
 }
 // (the largest peoples, by baronies held, each with its pattern as the map draws it; the rest counted)
 const PEOPLE_ROWS = 6;
@@ -450,8 +467,8 @@ function peoplesHTML(r) {
         return `<li>${swatch(r.cpat[c])}<span><b>${esc(r.names.people(c))}</b>${parent >= 0 ? `, from the ${esc(r.names.people(parent))}` : ''} · ${fmt.format(size[c])} baronies</span></li>`;
     }).join('');
     const rest = list.length - PEOPLE_ROWS;
-    return `<div class="states-card__row"><b>Peoples</b><span>${fmt.format(list.length)}</span></div>
-        <ul class="history-card__peoples" aria-label="The largest peoples">${rows}${rest > 0 ? `<li class="history-card__none">and ${fmt.format(rest)} more</li>` : ''}</ul>`;
+    return fold('peoples', 'Peoples', fmt.format(list.length),
+        `<ul class="history-card__peoples" aria-label="The largest peoples">${rows}${rest > 0 ? `<li class="history-card__none">and ${fmt.format(rest)} more</li>` : ''}</ul>`);
 }
 /** A people's pattern as a small picture, in the ink of the text around it (histBand's sixteen, simplified). */
 function swatch(p) {
@@ -760,6 +777,8 @@ function mountCard() {
         </div>`;
     (host ?? document.body).append(card);
     ui = Object.fromEntries([...card.querySelectorAll('[data-h]')].map(e => [e.dataset.h, e]));
+    // (the Info panel's fold-outs remember being open: the panel is drawn afresh each year; toggle doesn't bubble)
+    ui.census.addEventListener('toggle', e => { const k = e.target.dataset?.fold; if (k) { if (e.target.open) folds.add(k); else folds.delete(k); } }, true);
     // (the controls start at the remembered look)
     for (const x of ui.layers.children) { const on = (x.dataset.l === '1') === stripeLook.on; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }
     ui.alpha.value = stripeLook.alpha; ui.stripeKm.value = stripeLook.km; ui.stripeDuty.value = stripeLook.duty;
