@@ -97,6 +97,7 @@ them exist. Details and Earth examples: [economy/trade.md](economy/trade.md).
 | [engine/time.md](engine/time.md) | A month per tick, module cadences, the speed slider, keyframes, workers |
 | [engine/tick.md](engine/tick.md) | What happens each step, in order |
 | [engine/playback.md](engine/playback.md) | Watching it: running ahead, following realms, notifications and auto-slow, frames and keyframes |
+| [engine/memory.md](engine/memory.md) | A whole run in one tab: what grows with the years, the 2 GB budget, the steps to it |
 | [engine/scorecard.md](engine/scorecard.md) | Judging a history: health checks, recurring patterns, continents as experiments, Earth as one draw; the tuner and its guards |
 | [modules.md](modules.md) | Core and modules, phases, decide-then-join |
 
