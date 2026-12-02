@@ -28,6 +28,22 @@ import { lanesOf } from '../sea.js';
 
 const W_OUT = what('outbreak'), W_CATCH = what('catch'), W_SEV = what('severity');
 const LN2 = 0.6931471805599453, OVER = 0.05;
+// (the dead of the last RING steps, per barony, kept beside the state, never part of it or of a kept run: the hover
+// readout asks how many an epidemic is killing there now (owner, 2026-12-02: "when hovering over baronies that have a
+// disease going on i want to see how many people are dying this tick"); st.sickDead: { m: each step's first month,
+// months: its length, dead: Float32Array per step, at: the next slot })
+const RING = 8;
+/** The dead of disease in barony b in the step that covers month m (−1 when no kept step covers it), and that step's
+ *  first month and length in months. */
+export function sickDeadAt(st, b, m) {
+    const R = st.sickDead;
+    if (!R) return null;
+    for (let i = 0; i < RING; i++) {
+        const k = R.m[i];
+        if (k >= 0 && m >= k && m < k + R.months[i]) return { dead: R.dead[i][b], m: k, months: R.months[i] };
+    }
+    return null;
+}
 
 // a: dt; scratch: dSick, dSev, dImm (out)
 const STEP = job('disease', (st, a, lo, hi) => {
@@ -83,6 +99,11 @@ export default {
         let s = 0;
         for (let b = 0; b < n; b++) s += lost[b];
         st.dead[DEAD.DISEASE] += s;
+        const R = st.sickDead ??= { m: new Int32Array(RING).fill(-1), months: new Int32Array(RING), dead: [], at: 0 };
+        const i = R.at;
+        if (!R.dead[i] || R.dead[i].length < n) R.dead[i] = new Float32Array(n);
+        for (let b = 0; b < n; b++) R.dead[i][b] = lost[b];
+        R.m[i] = st.m; R.months[i] = Math.round(dt * 12); R.at = (i + 1) % RING;
         st.bar.sick.set(S.subarray(0, n)); st.bar.sev.set(V.subarray(0, n)); st.bar.immune.set(I.subarray(0, n));
     },
 };

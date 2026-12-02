@@ -18,7 +18,7 @@ import { MODULES, ABOUT, KNOBS } from './registry.js';
 import { ERAS } from './techs.js';
 import { landOf } from './land.js';
 import { drawnRiverLine } from '../evolution/river-draw.js';
-import { List, CHRONICLE } from './state.js';
+import { List, CHRONICLE, DEAD } from './state.js';
 import { mapOf, playTo, topsOn, CULT, MOOD, unpackMood, NO_GAP } from './film.js';
 import { makeNames } from './names.js';
 import { words } from './chronicle.js';
@@ -201,6 +201,7 @@ async function start(fin, seed, riverQ, fresh = false) {
             r.fill = new Uint8Array(4 * SW * rows); r.hold = new Uint8Array(4 * SW * rows); r.extra = new Uint8Array(4 * SW * rows);
         } else if (d.type === 'film') takeFilm(r, d);   // (a kept run's film, in pieces, before its first year)
         else if (d.type === 'year') onYear(r, d);
+        else if (d.type === 'sickDead') { r.sickDeadAnswer = { k: `${d.b}:${d.m}`, at: d.at }; if (r.sickDeadAsked === r.sickDeadAnswer.k) r.sickDeadAsked = null; readoutHook?.(); }
         else if (d.type === 'techsOf') { if (!d.known) { r.techAsked = null; return; } r.techAnswer = { k: `${d.r}:${d.m}`, t: d.r, list: d.list }; if (r.techAsked === r.techAnswer.k) r.techAsked = null; if (ui?.goto && Number(ui.goto.dataset.goto) === d.r) gotoTip(r, d.r); }
         else if (d.type === 'failed') { r.status = `The history stopped: ${d.message}. Run again starts it afresh.`; if (r.prep) prep(r, null); }
         else if (d.type === 'done') { r.done = true; r.status = `Done: ${yearText(r.start + Math.floor(r.months / 12) - 1)} reached in ${fmt.format(Math.round((performance.now() - r.began) / 1000))} s`; }
@@ -1179,6 +1180,15 @@ function techsAt(r, t, m) {
     if (r.techAsked !== k) { r.techAsked = k; r.worker.postMessage({ type: 'techsOf', r: t, m }); }
     return a?.t === t ? a.list : null;   // (while it plays, the realm's last answer until this month's comes: no flicker)
 }
+/** The dead of disease in barony b in the step that covers month m ({ dead, m, months }; null when the history thread
+ *  no longer keeps that step, undefined until it has answered): asked one question at a time, as the techs are. */
+function sickDeadAt(r, b, m) {
+    if (!r.worker) return null;
+    const k = `${b}:${m}`, a = r.sickDeadAnswer;
+    if (a?.k === k) return a.at;
+    if (r.sickDeadAsked !== k) { r.sickDeadAsked = k; r.worker.postMessage({ type: 'sickDead', b, m }); }
+    return undefined;
+}
 let readoutHook = null;
 /** fn(): draw the hover readout again (main.js), once a line it lacked has come. */
 export function onHistoryReadout(fn) { readoutHook = fn; }
@@ -1191,7 +1201,13 @@ export function historyLinesAt(uv) {
     const map = r.shown.map, N = r.names, h = map.holder[b], first = r.firstCult ? r.firstCult[b] : -1;
     const L = (k, t) => `<span class="hi-label">${k}</span> ${t}`, out = [];
     out.push(L('Barony', `<b>${esc(N.barony(b))}</b>${r.cultureOn && first >= 0 ? `, first settled by the ${esc(N.people(first))}` : ''}`));
-    if (map.sick && map.sick[b] > 0) out.push(L('Epidemic', SICK_WORDS[map.sick[b]]));
+    if (map.sick && map.sick[b] > 0) {
+        // (and how many it is killing: the dead of the disease step covering the month shown, while the history thread
+        // still keeps it, the last eight steps; further back, the band alone)
+        const a = sickDeadAt(r, b, r.drawnM), span = a ? (a.months === 1 ? 'this month' : `these ${a.months} months`) : '';
+        const dying = a === undefined ? ' · counting the dead…' : a ? ` · ${aboutPeople(Math.round(a.dead))} dying ${span}` : '';
+        out.push(L('Epidemic', SICK_WORDS[map.sick[b]] + dying));
+    }
     if (h < 0) { out.push(L('Realm', 'held by no one')); return out; }
     let t = h;
     for (let i = 0; i < 64 && map.liege[t] >= 0; i++) t = map.liege[t];
@@ -1204,6 +1220,39 @@ export function historyLinesAt(uv) {
     if (folk.length) out.push(L('People', folk.join(' · ')));
     if (md) out.push(L('Mood', `people ${MOOD_WORDS[md.people]} · lords ${MOOD_WORDS[md.lords]}`));
     return out;
+}
+
+// ── a read-only window onto the running history, for the developer's tools (owner, 2026-12-02: "create an api where
+// you can read from the state of my tab"): window.orogenHistory.state() and .at(u, v) only read what the page already
+// holds (no stepping, no replay, no reload; .at asks the history thread one small question for an epidemic's dead, as the hover does), so reading them never disturbs a run.
+const plain = h => String(h ?? '').replace(/<(li|br|tr)[^>]*>/g, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\n\s*\n+/g, '\n').trim();
+const DEAD_KEYS = Object.keys(DEAD).map(k => k.toLowerCase());
+const at = (r, m) => (m < 0 ? null : `${MONTHS[m % 12]} ${yearText(r.start + Math.floor(m / 12))}`);
+function historyState() {
+    const r = run;
+    if (!r) return { running: false, overlay: historyOverlay.on };
+    const y = r.people[r.people.length - 1] ?? null, mem = performance.memory;
+    return {
+        running: true, overlay: historyOverlay.on, status: r.status, done: r.done, building, playing: r.playing, speed,
+        start: yearText(r.start), end: yearText(r.start + Math.floor(r.months / 12)), months: r.months,
+        built: { m: r.headM, at: at(r, r.headM) }, shown: { m: r.drawnM, at: at(r, r.drawnM) },
+        modules: Object.fromEntries(Object.entries(choice.modules)), knobs: { ...choice.knobs }, features: { ...choice.features },
+        baronies: r.shown?.map?.holder?.length ?? null,
+        film: { pairs: r.film.data.n / 2, months: r.film.off.n, mb: +(4 * (r.film.data.a.length + r.film.off.a.length) / 2 ** 20).toFixed(1) },
+        lastYear: y && { at: at(r, y.m - 1), people: Math.round(y.people), dead: Object.fromEntries(DEAD_KEYS.map((k, i) => [k, Math.round(y.dead?.[i] ?? 0)])), top: y.top, now: y.now },
+        pick: r.pick, follow, followBy: bigBy, census: plain(r.census),
+        heapMb: mem ? { used: Math.round(mem.usedJSHeapSize / 2 ** 20), limit: Math.round(mem.jsHeapSizeLimit / 2 ** 20) } : null,
+    };
+}
+if (typeof window !== 'undefined') {
+    window.orogenHistory = Object.freeze({
+        /** The run as the page holds it: status, years built and shown, modules, film size, the last year's count. */
+        state: historyState,
+        /** The hover readout's lines (plain text) at [u, v], 0 … 1 each, at the month shown. */
+        at: (u, v) => historyLinesAt([u, v]).map(plain),
+        /** The census card's text at the month shown. */
+        census: () => plain(run?.census),
+    });
 }
 
 /** Each frame (the page's tick): fin the planet shown (null while none is finished), seed the world's, g the GlobeView

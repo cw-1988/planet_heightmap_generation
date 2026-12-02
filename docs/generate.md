@@ -572,6 +572,7 @@ planet shown, from 10,000 BCE to 1450 CE, one month per step, and plays it as it
 skeleton: its numbers are placeholders (`v2/data/packs/earth-castle/pack.tsv`), so the world fills within a few thousand
 years and then barely changes.
 
+- **Reading a run from the console** (for development): `window.orogenHistory.state()` gives the run as the page holds it (status, the months built and shown, the modules and knobs, the film's size, the last year's people and dead, the census, the page's memory); `.at(u, v)` the hover readout's lines at a place (0 … 1 each); `.census()` the census card's text. They only read: nothing is stepped, replayed or reloaded.
 - **Start**: the first time the Civilization tab is opened, Show the history pressed over a finished planet. The land and its people are read off the planet on the
   page; the baronies are cut and the history run in a worker (`v2/js/history/history-worker.js`), so the page stays
   live. The history's per-barony and per-realm work is shared with up to 7 helper threads (one fewer than the cores;
@@ -633,7 +634,7 @@ years and then barely changes.
   cells wobble a little everywhere, so no border runs along the grid in straight steps; **Epidemics** (with the Disease module on; on by default) lays a
   slow drifting mottle, greyed and darkened, over the land where an epidemic is passing through, stronger the harder it
   strikes (fading, passing through, raging, the band the history films, so an outbreak reads as a wave spreading and
-  fading; still under the system's reduced-motion setting); a barony's readout names it (Epidemic: raging); **People names** (with the Culture
+  fading; still under the system's reduced-motion setting); a barony's readout names it and how many it is killing there in the disease step shown, while the history thread still keeps that step, its last eight (Epidemic: raging · ~1,200 dying these 3 months); **People names** (with the Culture
   module on; on by default) writes each people's name across its land as an atlas letters a country, in white italic
   capitals over a dark halo, laid as the old States overlay laid a state's name (along the land's long way, letter-spaced
   up to 2.5 ems to fill it, every letter on the people's own land or on open land beside it: the wild (mountains, deserts, ice), baronies no

@@ -22,6 +22,7 @@ import { cutSteps } from './baronies.js';
 import { semiCells, semiTexture } from './semi-cells.js';
 import { makeTally, tallyNew } from './tally.js';
 import { snapshot } from './state.js';
+import { sickDeadAt } from './modules/disease.js';
 import { HistoryPool } from './pool.js';
 import { historyId, findHistory, keepCut, keepRun, dropRun } from './history-keep.js';
 
@@ -42,6 +43,7 @@ const breathe = () => new Promise(res => { const c = new MessageChannel(); c.por
 // its techs at a month are those got by then. got[r]: [month, tech, month, tech, …]; seen[w]: the words already noted.
 // A run resumed from a kept checkpoint notes what each realm knew there as got at month -1, known all along.)
 let got = [], seen = [], watched = null;
+let liveSt = null;   // (the running state, for the hover's questions: the dead of an epidemic, modules/disease.js sickDeadAt)
 function watchTechs(st, m) {
     if (!st.T) return;
     const R = st.R, W = st.T.W;
@@ -67,6 +69,7 @@ function techsOf(r, m) {
 
 self.onmessage = ({ data }) => {
     if (data.type === 'techsOf') { const list = techsOf(data.r, data.m); self.postMessage({ type: 'techsOf', r: data.r, m: data.m, known: !!watched, list }, [list.buffer]); return; }
+    if (data.type === 'sickDead') { const a = liveSt ? sickDeadAt(liveSt, data.b, data.m) : null; self.postMessage({ type: 'sickDead', b: data.b, m: data.m, at: a }); return; }
     if (data.type === 'pause') { paused = true; return; }
     if (data.type === 'resume') { paused = false; wake?.(); wake = null; return; }
     paused = !!data.paused;
@@ -165,6 +168,7 @@ async function go({ B, L, pack, seed, keep, fresh }) {
             fromM = to;
         }
         const base = film.off.a[fromM];
+        liveSt = st;
         watchTechs(st, resumed ? -1 : fromM === 0 ? 0 : st.m);   // (a year's techs as got at its end; the first year's, the starting ones, from month 0)
         if (!resumed) {
             let people = 0;
