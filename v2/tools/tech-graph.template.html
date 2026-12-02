@@ -54,6 +54,15 @@ h1 { font-family: var(--font-display); font-weight: 600; font-size: 2rem; margin
 .n.up rect { fill: var(--hi); }
 .n.down rect { fill: var(--down); }
 .n.match rect { stroke: var(--accent); stroke-width: 2; }
+/* an open tech unfolds in place into a card with its details; its row grows and pushes the rows below down */
+.n.open rect { stroke: var(--muted); }
+.card { box-sizing: border-box; width: 168px; padding: 4px 8px 8px 11px; font-family: var(--font-ui); font-size: 11px; line-height: 1.35; color: var(--ink); }
+.card .nm { display: block; font-weight: 600; padding-top: 1px; }
+.card dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 6px; margin: 6px 0 0; }
+.card dt { color: var(--muted); font-size: 10px; padding-top: 1px; }
+.card dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.card .fxl { margin: 0; gap: 3px; } .card .fx { font-size: 10px; padding: 0 4px; } .card .k { color: var(--muted); }
+#measure { position: absolute; left: -9999px; top: 0; visibility: hidden; }
 .dim { opacity: .14; }
 .e { fill: none; stroke: var(--edge); stroke-width: 1; }
 .e.any { stroke-dasharray: 3 3; }
@@ -148,7 +157,7 @@ td .fx i { display: none; }   /* in the table, a dashed box is "not wired yet" (
 .info dt { font-family: var(--font-ui); font-size: 11px; color: var(--muted); padding-top: 2px; }
 .info dd { margin: 0; min-width: 0; } .info dd .fxl { margin: 0; } .info dd.k { font-size: 12px; }
 .info .hd .x { margin-left: auto; font: inherit; border: 0; background: none; color: var(--accent); cursor: pointer; padding: 4px 6px; min-height: 32px; }
-@media (hover: none) { .tip { display: none !important; } }   /* on touch the card below does the hover box's job */
+@media (hover: none) { .tip { display: none !important; } }   /* on touch an opened tech's card does the hover box's job */
 .info .k { font-family: var(--font-ui); font-size: 11px; color: var(--muted); }
 .any { color: var(--muted); } .root { font-family: var(--font-ui); font-size: 11px; color: var(--muted); }
 </style>
@@ -162,13 +171,13 @@ td .fx i { display: none; }   /* in the table, a dashed box is "not wired yet" (
     <select id="mod" aria-label="Module"><option value="">All modules</option></select>
   </div>
   <div class="legend"><span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="var(--muted)"/></svg> needs</span><span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="var(--muted)" stroke-dasharray="3 3"/></svg> one of</span></div>
-  <div class="trace" id="trace">Click a tech to trace it.</div>
-  <div class="info" id="info" hidden><div class="hd"></div><dl class="body"></dl></div>
+  <div class="trace" id="trace">Click a tech to open it.</div>
 </div>
 <div class="main">
   <div id="graph"><svg id="svg"><g id="vp"></g></svg>
     <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Fit all">⤢</button></div>
     <div class="tip" id="tip" hidden></div>
+    <div class="card" id="measure"></div>
   </div>
   <div id="tableView" hidden><div class="tkey"><span><span class="fx live">teal</span> wired and working</span><span><span class="fx" style="border-style:dashed">dashed</span> written in, not wired yet</span><span>each + is +15% (TECH_STEP) · a row's left edge is its era · click a row to trace it</span></div><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
 </div>
@@ -224,28 +233,46 @@ const cap = s => s[0].toUpperCase() + s.slice(1);
 const laneTitle = (m, g) => g ? NAME[`${m}/${g}`] || cap(g).replace(/_/g, ' ') : NAME[m] || cap(m);
 const vertLen = s => s.length * 6.4 + 16;   // the height a vertical name needs (13px serif)
 const MODS = [...ORDER.filter(m => T.some(t => topOf(t) === m)), ...[...new Set(T.map(topOf))].filter(m => !ORDER.includes(m)).sort()];
-const XY = {}, LANES = [], HEADS = [];
-let yTop = 36;
-for (const m of MODS) {
-  const mine = T.filter(t => topOf(t) === m), found = [...new Set(mine.map(sub))];
-  const subs = found.length > 1 || found[0] ? [...(SUBS[m] || []).filter(g => found.includes(g)), ...found.filter(g => !(SUBS[m] || []).includes(g)).sort()] : [''];
-  if (subs[0] !== '') { HEADS.push({ m, y: yTop, n: mine.length }); yTop += HEAD; }
-  for (const g of subs) {
-    const cells = cols.map(c => c.filter(id => topOf(byId[id]) === m && sub(byId[id]) === g));   // already in barycentre order
-    const rows = Math.max(...cells.map(c => c.length));
-    cells.forEach((c, d) => c.forEach((id, i) => XY[id] = { x: LX + d * CX, y: yTop + PAD + i * RY }));
-    const h = Math.max(rows * RY + PAD * 2 - (RY - NH), NARROW ? vertLen(`${laneTitle(m, g)} ${cells.flat().length}`) : 0);
-    LANES.push({ m, g, y: yTop, h, n: cells.flat().length });
-    yTop += h + 4;
+const XY = {}, LANES = [], HEADS = [], HT = {};   // HT: each tech's height (an open one is as tall as its card)
+const open = new Set();
+const cardHtml = t => { const needs = nd(t).map(name).join(', '), any = na(t).map(name).join(' or ');
+  const row = (label, html, cls = '') => `<dt>${label}</dt><dd${cls ? ` class="${cls}"` : ''}>${html}</dd>`;
+  return `<b class="nm">${esc(t.n)}</b><dl>` + row('Does', `<div class="fxl">${fxHtml(t)}</div>`)
+    + row('Needs', `${needs ? esc(needs) : 'nothing'}${any ? `${needs ? '; ' : ''}one of ${esc(any)}` : ''}`)
+    + row('Leads to', (kids[t.id] || []).map(name).map(esc).join(', ') || 'nothing yet')
+    + (t.ea && t.ea !== '—' ? row('On Earth', esc(t.ea)) : '')
+    + row('Invented', `${esc(t.inv)} (${esc(t.ir)} a year per 1,000 people)`, 'k')
+    + row('Copied', `${esc(t.sp)} from a neighbour (${esc(t.cr)} a year)${t.fr ? '; can be lost' : ''}`, 'k') + '</dl>'; };
+let W = 0, H = 0;
+function layout() {
+  const meas = document.getElementById('measure');
+  for (const t of T) { if (open.has(t.id)) { meas.innerHTML = cardHtml(t); HT[t.id] = Math.max(NH, Math.ceil(meas.offsetHeight)); } else HT[t.id] = NH; }
+  LANES.length = 0; HEADS.length = 0; let yTop = 36;
+  for (const m of MODS) {
+    const mine = T.filter(t => topOf(t) === m), found = [...new Set(mine.map(sub))];
+    const subs = found.length > 1 || found[0] ? [...(SUBS[m] || []).filter(g => found.includes(g)), ...found.filter(g => !(SUBS[m] || []).includes(g)).sort()] : [''];
+    if (subs[0] !== '') { HEADS.push({ m, y: yTop, n: mine.length }); yTop += HEAD; }
+    for (const g of subs) {
+      const cells = cols.map(c => c.filter(id => topOf(byId[id]) === m && sub(byId[id]) === g));   // already in barycentre order
+      const rows = Math.max(...cells.map(c => c.length));
+      let y = yTop + PAD;   // a row is as tall as its tallest tech
+      for (let i = 0; i < rows; i++) { const rh = Math.max(NH, ...cells.map(c => c[i] ? HT[c[i]] : 0));
+        cells.forEach((c, d) => { if (c[i]) XY[c[i]] = { x: LX + d * CX, y }; }); y += rh + (RY - NH); }
+      const h = Math.max(y - (RY - NH) + PAD - yTop, NARROW ? vertLen(`${laneTitle(m, g)} ${cells.flat().length}`) : 0);
+      LANES.push({ m, g, y: yTop, h, n: cells.flat().length });
+      yTop += h + 4;
+    }
   }
+  W = LX + maxD * CX + NW + 20; H = yTop + 10;
 }
-const W = LX + maxD * CX + NW + 20, H = yTop + 10;
 
 const NS = 'http://www.w3.org/2000/svg', vp = document.getElementById('vp');
 const mk = (tag, attrs, parent) => { const el = document.createElementNS(NS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); parent && parent.append(el); return el; };
-const gL = mk('g', {}, vp), laneLabels = [];
+let gL, gE, gN, headBars = [], laneLabels = [], colHead, corner, edges = [], nodes = {};
+function render() {
+vp.textContent = ''; laneLabels = []; edges = []; nodes = {}; gL = mk('g', {}, vp);
 // a module's heading bar sticks under the step row while its groups scroll past (placed over the boxes below)
-const headBars = HEADS.map(H => {
+headBars = HEADS.map(H => {
   const g = mk('g', {}); mk('rect', { x: 0, y: H.y, width: W, height: HEAD - 4, class: 'grouphead' }, g);
   const lab = mk('g', {}, g);
   const a = mk('text', { x: 12, y: H.y + 19, class: 'lanet' }, lab); a.textContent = `${NAME[H.m] || cap(H.m)} `;
@@ -273,29 +300,34 @@ HEADS.forEach(H => {
   laneLabels.push(g);
 });
 // the step headers stay at the top while panning down (like a table's sticky header row), over a band of their own
-const colHead = mk('g', {}), corner = mk('g', {});
+colHead = mk('g', {}); corner = mk('g', {});
 mk('rect', { x: 0, y: 0, width: W, height: 32, class: 'colband' }, colHead);
 cols.forEach((c, d) => { const t = mk('text', { x: LX + d * CX, y: 22, class: 'colh' }, colHead); t.textContent = d === 0 ? 'Needs nothing' : `Step ${d}`; });
 mk('rect', { x: 0, y: 0, width: LX - GAP, height: 32, class: 'colband' }, corner);   // the top-left cell, fixed both ways
-const gE = mk('g', {}, vp), gN = mk('g', {}, vp), edges = [], nodes = {};
+gE = mk('g', {}, vp); gN = mk('g', {}, vp);
 for (const t of T) for (const [list, any] of [[nd(t), false], [na(t), true]]) for (const n of list) {
   const a = XY[n], b = XY[t.id], x1 = a.x + NW, y1 = a.y + NH / 2, x2 = b.x, y2 = b.y + NH / 2, mx = (x1 + x2) / 2;
   edges.push({ from: n, to: t.id, el: mk('path', { d: `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`, class: 'e' + (any ? ' any' : '') }, gE) });
 }
 for (const t of T) {
   const g = mk('g', { class: 'n', transform: `translate(${XY[t.id].x},${XY[t.id].y})`, tabindex: 0 }, gN);
-  mk('rect', { width: NW, height: NH, rx: 4 }, g);
-  mk('rect', { width: 5, height: NH, rx: 2, class: 'bar-era', style: `fill:${ECOL(t.e)}` }, g);
-  const tx = mk('text', { x: 11, y: 15 }, g); tx.textContent = t.n.length > 26 ? t.n.slice(0, 25) + '…' : t.n;
-  g.onclick = ev => { ev.stopPropagation(); select(sel === t.id ? null : t.id); };
-  g.onkeydown = ev => { if (ev.key === 'Enter') select(sel === t.id ? null : t.id); };
-  g.onmouseenter = ev => showTip(t, ev); g.onmousemove = ev => moveTip(ev); g.onmouseleave = () => tip.hidden = true;
+  const h = HT[t.id];
+  mk('rect', { width: NW, height: h, rx: 4 }, g);
+  mk('rect', { width: 5, height: h, rx: 2, class: 'bar-era', style: `fill:${ECOL(t.e)}` }, g);
+  if (open.has(t.id)) { const fo = mk('foreignObject', { width: NW, height: h }, g), c = document.createElement('div'); c.className = 'card'; c.innerHTML = cardHtml(t); fo.append(c); }
+  else { const tx = mk('text', { x: 11, y: 15 }, g); tx.textContent = t.n.length > 26 ? t.n.slice(0, 25) + '…' : t.n; }
+  g.onclick = ev => { ev.stopPropagation(); toggle(t.id); };
+  g.onkeydown = ev => { if (ev.key === 'Enter') toggle(t.id); };
+  g.onmouseenter = ev => { if (!open.has(t.id)) showTip(t, ev); }; g.onmousemove = ev => moveTip(ev); g.onmouseleave = () => tip.hidden = true;
   nodes[t.id] = g;
 }
 
 laneLabels.forEach(g => vp.append(g));   // over the lines and boxes, so they stay readable while panning
 headBars.forEach(b => vp.append(b.g));
 vp.append(colHead, corner);
+gN.addEventListener('click', ev => { if (moved) ev.stopPropagation(); }, true);
+}
+layout(); render();
 // pan and zoom
 const box = document.getElementById('graph'); let k = 1, tx = 0, ty = 0;
 // panning stops at the edges, so the module column stays pinned left and the step row pinned top, as in a table
@@ -321,8 +353,6 @@ box.addEventListener('pointermove', ev => { if (!pts.has(ev.pointerId)) return; 
   const dx = ev.clientX - last.x, dy = ev.clientY - last.y; if (Math.abs(dx) + Math.abs(dy) > 2) moved = true; tx += dx; ty += dy; last = { x: ev.clientX, y: ev.clientY }; apply(); });
 const up = ev => { pts.delete(ev.pointerId); if (pts.size < 2) pinch = null; box.classList.remove('drag'); };
 box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
-box.addEventListener('click', ev => { if (!moved && ev.target.closest('.n') == null) select(null); }, true);
-gN.addEventListener('click', ev => { if (moved) ev.stopPropagation(); }, true);
 document.getElementById('zin').onclick = () => { const r = box.getBoundingClientRect(); zoomAt(1.3, r.width / 2, r.height / 2); };
 document.getElementById('zout').onclick = () => { const r = box.getBoundingClientRect(); zoomAt(1 / 1.3, r.width / 2, r.height / 2); };
 document.getElementById('zfit').onclick = fit;
@@ -352,12 +382,17 @@ mod.onchange = () => draw(); q.oninput = () => draw(true);
 const passes = t => eraOn.has(t.e) && (!mod.value || t.m === mod.value);
 const matches = t => { const s = q.value.trim().toLowerCase(); return s && (t.n + ' ' + t.id).toLowerCase().includes(s); };
 function select(id) { sel = id; draw(); }
+// tapping a tech opens or closes it, any number at once; the trace follows the last one opened
+function toggle(id) { tip.hidden = true;
+  if (open.has(id)) { open.delete(id); if (sel === id) sel = [...open].pop() || null; } else { open.add(id); sel = id; }
+  layout(); render(); apply(); draw(); }
+const closeAll = () => { open.clear(); sel = null; layout(); render(); apply(); draw(); };
 function draw(pan) {
   const upS = sel ? chain(sel, false) : null, downS = sel ? chain(sel, true) : null;
   let firstMatch = null;
   for (const t of T) {
-    const g = nodes[t.id], lit = !sel || t.id === sel || upS.has(t.id) || downS.has(t.id);
-    g.setAttribute('class', 'n' + (t.id === sel ? ' sel' : sel && upS.has(t.id) ? ' up' : sel && downS.has(t.id) ? ' down' : '') + (matches(t) ? ' match' : '') + (!passes(t) || !lit ? ' dim' : ''));
+    const g = nodes[t.id], lit = !sel || open.has(t.id) || t.id === sel || upS.has(t.id) || downS.has(t.id);
+    g.setAttribute('class', 'n' + (open.has(t.id) ? ' open' : '') + (t.id === sel ? ' sel' : sel && upS.has(t.id) ? ' up' : sel && downS.has(t.id) ? ' down' : '') + (matches(t) ? ' match' : '') + (!passes(t) || !lit ? ' dim' : ''));
     if (!firstMatch && matches(t)) firstMatch = t.id;
   }
   for (const e of edges) {
@@ -366,21 +401,10 @@ function draw(pan) {
   }
   if (pan && firstMatch) { const r = box.getBoundingClientRect(), p = XY[firstMatch]; if (k < 0.8) k = 0.9; tx = r.width / 2 - (p.x + NW / 2) * k; ty = r.height / 2 - (p.y + NH / 2) * k; apply(); }
   const tr = document.getElementById('trace');
-  const info = document.getElementById('info');
-  if (sel) { const t = byId[sel], needs = nd(t).map(name).join(', '), any = na(t).map(name).join(' or ');
-    tr.innerHTML = `<b>${esc(t.n)}</b>: ${upS.size} in its chain of needs, ${downS.size} build on it`;
-    info.querySelector('.hd').innerHTML = `<b>${esc(t.n)}</b><button class="x" aria-label="Clear the selection">Clear</button>`;
-    const row = (label, html, cls = '') => `<dt>${label}</dt><dd${cls ? ` class="${cls}"` : ''}>${html}</dd>`;
-    info.querySelector('.body').innerHTML = row('Does', `<div class="fxl">${fxHtml(t)}</div>`)
-      + row('Needs', `${needs ? esc(needs) : 'nothing'}${any ? `${needs ? '; ' : ''}one of ${esc(any)}` : ''}`)
-      + row('Leads to', (kids[t.id] || []).map(name).map(esc).join(', ') || 'nothing yet')
-      + (t.ea && t.ea !== '—' ? row('On Earth', esc(t.ea)) : '')
-      + row('Invented', `${esc(t.inv)} (${esc(t.ir)} a year per 1,000 people)`, 'k')
-      + row('Copied', `${esc(t.sp)} from a neighbour (${esc(t.cr)} a year)${t.fr ? '; can be lost' : ''}`, 'k');
-    info.scrollTop = 0;
-    info.querySelector('.x').onclick = () => select(null);
-    info.hidden = false; }
-  else { tr.textContent = 'Click a tech to trace it.'; info.hidden = true; }
+  const shut = open.size ? ` <button id="shut">Close all ${open.size}</button>` : '';
+  if (sel) tr.innerHTML = `<b>${esc(byId[sel].n)}</b>: ${upS.size} in its chain of needs, ${downS.size} build on it${shut}`;
+  else tr.innerHTML = `Click a tech to open it; click again to close it.${shut}`;
+  if (open.size) document.getElementById('shut').onclick = closeAll;
   drawTable(upS, downS);
 }
 
