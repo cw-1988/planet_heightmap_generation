@@ -37,7 +37,36 @@ const hold = () => new Promise(res => { wake = res; });
 // (a yield to the message queue, faster than setTimeout's clamp)
 const breathe = () => new Promise(res => { const c = new MessageChannel(); c.port1.onmessage = () => res(); c.port2.postMessage(0); });
 
+// (each realm's techs and the month it got each, for the hover readout's Techs line: watched here, once a year, off the
+// state's tech words, never part of the state or the kept run. A realm only gains techs, nothing is forgotten yet, so
+// its techs at a month are those got by then. got[r]: [month, tech, month, tech, …]; seen[w]: the words already noted.
+// A run resumed from a kept checkpoint notes what each realm knew there as got at month -1, known all along.)
+let got = [], seen = [], watched = null;
+function watchTechs(st, m) {
+    if (!st.T) return;
+    const R = st.R, W = st.T.W;
+    watched = st;
+    for (let w = 0; w < W; w++) if (!seen[w] || seen[w].length < R.size) { const a = new Int32Array(R.size); if (seen[w]) a.set(seen[w]); seen[w] = a; }
+    for (let i = 0; i < st.live.n; i++) {
+        const r = st.live.a[i];
+        for (let w = 0; w < W; w++) {
+            let x = R[st.tk[w]][r] & ~seen[w][r];
+            if (!x) continue;
+            seen[w][r] |= x;
+            const list = got[r] ??= [];
+            while (x) { const lo = x & -x; list.push(m, (w << 5) + 31 - Math.clz32(lo)); x ^= lo; }
+        }
+    }
+}
+/** Realm r's techs at month m, the latest got first (an Int32Array of their places in pack.techs). */
+function techsOf(r, m) {
+    const list = got[r] ?? [], out = [];
+    for (let i = list.length - 2; i >= 0; i -= 2) if (list[i] <= m) out.push(list[i + 1]);
+    return Int32Array.from(out);
+}
+
 self.onmessage = ({ data }) => {
+    if (data.type === 'techsOf') { const list = techsOf(data.r, data.m); self.postMessage({ type: 'techsOf', r: data.r, m: data.m, known: !!watched, list }, [list.buffer]); return; }
     if (data.type === 'pause') { paused = true; return; }
     if (data.type === 'resume') { paused = false; wake?.(); wake = null; return; }
     paused = !!data.paused;
@@ -135,6 +164,7 @@ async function go({ B, L, pack, seed, keep, fresh }) {
             fromM = to;
         }
         const base = film.off.a[fromM];
+        watchTechs(st, resumed ? -1 : fromM === 0 ? 0 : st.m);   // (a year's techs as got at its end; the first year's, the starting ones, from month 0)
         if (!resumed) {
             let people = 0;
             for (let b = 0; b < st.n; b++) people += st.bar.people[b];

@@ -728,7 +728,8 @@ years and then barely changes.
   the barony's name and its first settlers; its realm, with "vassal of" its liege and the top realm; its people: first
   how many (to two figures, as the film last showed them: it shows a barony's count again when it moves by a tenth),
   then with the Culture module who they are and how close its speech is to its court's (the court's own speech, a dialect, a far dialect,
-  another tongue); and the mood of its people and its lords (content, uneasy, angry, in revolt). The **Coord** line ends with the month drawn (June 1203 CE), so a place and
+  another tongue); the mood of its people and its lords (content, uneasy, angry, in revolt); and with the Tech module
+  the techs its free realm knows at the month drawn, how many and each by name, the latest first. The **Coord** line ends with the month drawn (June 1203 CE), so a place and
   its moment can be found again.
 - **Not yet**: clicking a realm on the planet; export.
 

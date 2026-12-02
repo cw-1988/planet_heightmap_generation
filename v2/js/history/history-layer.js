@@ -175,6 +175,7 @@ async function start(fin, seed, riverQ, fresh = false) {
             r.fill = new Uint8Array(4 * SW * rows); r.hold = new Uint8Array(4 * SW * rows);
         } else if (d.type === 'film') takeFilm(r, d);   // (a kept run's film, in pieces, before its first year)
         else if (d.type === 'year') onYear(r, d);
+        else if (d.type === 'techsOf') { if (!d.known) { r.techAsked = null; return; } r.techAnswer = { k: `${d.r}:${d.m}`, t: d.r, list: d.list }; if (r.techAsked === r.techAnswer.k) r.techAsked = null; readoutHook?.(); }
         else if (d.type === 'failed') { r.status = `The history stopped: ${d.message}. Run again starts it afresh.`; if (r.prep) prep(r, null); }
         else if (d.type === 'done') { r.done = true; r.status = `Done: ${yearText(r.start + Math.floor(r.months / 12) - 1)} reached in ${fmt.format(Math.round((performance.now() - r.began) / 1000))} s`; }
     };
@@ -954,6 +955,19 @@ export function historyYearAt() {
     if (!historyOverlay.on || !r || r.drawnM < 0) return '';
     return `${MONTHS[r.drawnM % 12]} ${yearText(r.start + Math.floor(r.drawnM / 12))}`;
 }
+/** Realm t's techs at month m (an Int32Array, the latest first), or null until the worker has answered (asked here,
+ *  one question at a time; null with techs off). */
+function techsAt(r, t, m) {
+    if (!r.techTips?.length || !r.worker) return null;
+    const k = `${t}:${m}`;
+    const a = r.techAnswer;
+    if (a?.k === k) return a.list;
+    if (r.techAsked !== k) { r.techAsked = k; r.worker.postMessage({ type: 'techsOf', r: t, m }); }
+    return a?.t === t ? a.list : null;   // (while it plays, the realm's last answer until this month's comes: no flicker)
+}
+let readoutHook = null;
+/** fn(): draw the hover readout again (main.js), once a line it lacked has come. */
+export function onHistoryReadout(fn) { readoutHook = fn; }
 export function historyLinesAt(uv) {
     const r = run;
     if (!historyOverlay.on || !r || !r.B || !r.shown || r.drawnM < 0 || !uv) return [];
@@ -968,6 +982,10 @@ export function historyLinesAt(uv) {
     for (let i = 0; i < 64 && map.liege[t] >= 0; i++) t = map.liege[t];
     const lg = map.liege[h];
     out.push(L('Realm', `${esc(N.realm(h))}${lg >= 0 ? `, vassal of ${esc(N.realm(lg))}${t !== lg ? `, under ${esc(N.realm(t))}` : ''}` : ''}`));
+    // (the free realm's techs at the month shown, the latest first: asked of the worker, which keeps when each realm got
+    // each, history-worker.js techsOf; the line comes once it answers, the readout drawn again then)
+    const tl = techsAt(r, t, r.drawnM);
+    if (tl) out.push(L('Techs', `${lg >= 0 ? `of ${esc(N.realm(t))} · ` : ''}${tl.length ? `${tl.length}: ${tl.map(j => esc(N.tech(j))).join(', ')}` : 'none yet'}`));
     const md = unpackMood(map.mood[b]), c = map.cult[b], pp = map.pop[b], folk = [];
     // (first how many, as the film last showed them, then who they are and how far their speech is from the court's)
     if (pp >= 0) folk.push(aboutPeople(pp));

@@ -34,7 +34,7 @@ import { plateColors, platesLegendHTML, INSPECT, inspectColors, drawPlateLines, 
 import { state } from './state.js';
 import { mountEditTools } from './edit-tools.js';
 import { editHeld, isEditKey } from './edit-key.js';
-import { syncHistory, setHistoryOverlay, historyLinesAt, historyYearAt, onHistoryPrep } from '../v2/js/history/history-layer.js';
+import { syncHistory, setHistoryOverlay, historyLinesAt, historyYearAt, onHistoryPrep, onHistoryReadout } from '../v2/js/history/history-layer.js';
 import { mountSideTabs } from './side-tabs.js';
 import { mountLookPanel } from './look-panel.js';
 import { pieceOverlay } from './piece-overlay.js';
@@ -404,6 +404,8 @@ function readout(e) {
 }
 function setHovered(piece) { hoveredPiece = piece; }       // (piece-overlay.js sends it on)
 pv.onPointer(readout);
+// (a history line that came after the pointer stopped, the realm's techs: the readout drawn again where it is)
+onHistoryReadout(() => { if (lastPointer) readout(lastPointer); });
 for (const el of [pv.ui.canvas, pv.ui.map]) {
     let down = null;
     el.addEventListener('pointerdown', (e) => {
