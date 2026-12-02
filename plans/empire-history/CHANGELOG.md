@@ -11,7 +11,7 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
-### Siege, the cost of new land, cohesion and culture drift at work
+### Siege, the cost of new land, cohesion, culture drift and learning at work
 
 **What changed.** Three more tech stats are wired (`techs.js` `WIRED`), each step `TECH_STEP` (15%):
 - `siege` (`tSiege`, war): a target's walls count walls ÷ the attacker's siege, never below open ground. Rams and
@@ -26,6 +26,10 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 - `culture_drift` (`tDrift`, culture): the random step of a barony's culture version × its holder's multiplier, at
   least half (`drift.js` `rateOf`). Oral epic, Chancery standard, Resettlement, Literary canon, Vernacular literature,
   Ancestor shrines.
+- `scholarship` (`tSchol`, tech): × the realm's odds of inventing. Writing, Mathematics, Paper, Alphabet, Libraries,
+  Paper mills, Woodblock printing, Movable type, Hindu-Arabic numerals, Universities and madrasas, Spectacles.
+- `spread` (`tSpread`, tech): × its odds of copying from a neighbour. Writing, Alphabet, Woodblock printing, Movable
+  type.
 
 **What we saw.** Not measured. The owner: "maybe its generally time to finally implement those techs that are
 actually easy to implement".

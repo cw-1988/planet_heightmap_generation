@@ -144,9 +144,10 @@ const DECIDE = job('tech', (st, a, lo, hi) => {
             const m = doneBy(T, prac[q]);
             for (let k = 0; k < W; k++) near[k] |= words[k][q] & m[k];
         }
-        const inv = people[r] * per, ready = c.ready, own = c.own;
+        // (its scholarship techs raise its inventing, its spread techs its copying: writing, printing)
+        const inv = people[r] * per * (R.tSchol ? R.tSchol[r] : 1), cp = R.tSpread ? R.tSpread[r] : 1, ready = c.ready, own = c.own;
         // (a tech's odds: inventing where its land allows, copying where a neighbour has it in use)
-        const oddsOf = (k, j) => ((own[r * W + k] >>> (j & 31)) & 1 ? T.rate[j] * inv : 0) + ((near[k] >>> (j & 31)) & 1 ? T.copy[j] : 0);
+        const oddsOf = (k, j) => ((own[r * W + k] >>> (j & 31)) & 1 ? T.rate[j] * inv : 0) + ((near[k] >>> (j & 31)) & 1 ? T.copy[j] * cp : 0);
         let left = 0;
         for (let k = 0; k < W; k++) for (let w = ready[r * W + k]; w; w &= w - 1) left += oddsOf(k, (k << 5) + (31 - Math.clz32(w & -w)));
         left *= pace;

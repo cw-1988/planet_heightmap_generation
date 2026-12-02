@@ -51,7 +51,7 @@ export const LANDS = ['tropical_forest', 'savanna', 'desert', 'steppe', 'mediter
 /** The realm multipliers the wired effects build (state.js makes them when techs are on). Two are not multipliers:
  *  tSpan counts the span's steps (each `span +` one, `-` one off; vassals.md, the span: SPAN_BASE × SPAN_STEP^steps) and
  *  tRank is the highest title tier the realm's Rule techs unlock (TIERS; vassals.md, the rank gate). */
-export const TECH_FIELDS = ['tFarm', 'tHerd', 'tReach', 'tArmy', 'tDef', 'tSpan', 'tRank', 'tSiege', 'tExpand', 'tCoh', 'tDrift'];
+export const TECH_FIELDS = ['tFarm', 'tHerd', 'tReach', 'tArmy', 'tDef', 'tSpan', 'tRank', 'tSiege', 'tExpand', 'tCoh', 'tDrift', 'tSchol', 'tSpread'];
 /** Each field's value before any tech: 1 for a multiplier, no span steps, rank 1 (one barony, no vassals). */
 export const TECH_START = { tSpan: 0, tRank: 1 };
 export const techStart = f => TECH_START[f] ?? 1;
@@ -76,6 +76,8 @@ const WIRED = [
     ['expand_cost', g => g === '', ['tExpand'], 'spreading'],
     ['cohesion', g => g === '', ['tCoh'], 'meters'],
     ['culture_drift', g => g === '', ['tDrift'], 'culture'],   // (drift.js: × the random step, at least half)
+    ['scholarship', g => g === '', ['tSchol'], 'tech'],         // (tech.js: × its inventing)
+    ['spread', g => g === '', ['tSpread'], 'tech'],             // (tech.js: × its copying from a neighbour)
 ];
 
 /** One effect read: { text, verb, stat, good, steps, pct, where, fields, module } (fields empty: not wired yet). */
