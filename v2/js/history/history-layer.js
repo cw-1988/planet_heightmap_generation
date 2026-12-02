@@ -1055,7 +1055,7 @@ const LINE_KINDS = [
 const lineDefault = k => (k === 'K' ? (PICK ??= rgbOf('--map-pick')) : INK);
 // (the pattern's own set, apart from the realm lines (owner, 2026-11-30: "realm pattern and realm line should be their
 // own sets. and the pattern should also have color and opacity"): its second colour, null the realm's own, and opacity)
-const stripeLook = { on: true, km: 40, duty: 0.34, alpha: 1, pat: { rgb: null, op: 1 }, lines: Object.fromEntries(LINE_KINDS.map(d => [d.k, { px: d.px, op: d.op, rgb: null }])) };
+const stripeLook = { on: true, km: 40, duty: 0.34, alpha: 0.55, pat: { rgb: null, op: 1 }, lines: Object.fromEntries(LINE_KINDS.map(d => [d.k, { px: d.px, op: d.op, rgb: null }])) };
 // (the look is remembered in this browser (owner, 2026-11-30: "make the browser remember those settings"): the
 // pattern, the opacity, Size and Weight, each line's width, opacity and colour, the speed and People names, kept in
 // localStorage as the page's other choices are; a value missing or out of range keeps its default)
@@ -1175,7 +1175,7 @@ function mountCard() {
                 <button type="button" class="evo-farm-chip" data-l="0" aria-pressed="false">None</button>
             </div>
             <div class="history-card__ctl">
-                <label>Opacity <input type="range" data-h="alpha" min="0" max="1" step="0.05" value="1" aria-label="How strongly the whole overlay is drawn over the land"></label>
+                <label>Opacity <input type="range" data-h="alpha" min="0" max="1" step="0.05" value="0.55" aria-label="How solid the colours lie over the land: full hides the land"></label>
             </div>
             ${PATTERN_BOX}
             ${LINE_KINDS.map(lineFoldout).join('')}
