@@ -658,7 +658,9 @@ years and then barely changes.
   module on; on by default) writes each people's name across its land as an atlas letters a country, in white italic
   capitals over a dark halo, over the colours, patterns and lines (its own foldout's **Opacity**, full by default), laid as the old States overlay laid a state's name (along the land's long way, letter-spaced
   up to 2.5 ems to fill it, every letter on the people's own land or on open land beside it: the wild (mountains, deserts, ice), baronies no
-  realm holds, and small peoples (at most a fifth the size of the biggest people they border). A stretch of open land
+  realm holds, and small peoples (at most a fifth the size of the biggest people they border); where it fits nowhere so,
+  slid along its line, and then over a few holes in its land (at most 15 % of its letters' edges off it, its first and
+  last letters on it). A stretch of open land
   counts as the land of the people that borders it most, unless it is bigger than that people's own land, so one name
   runs across a range a people surrounds rather than one at each end; a small people's own name is laid on its land
   over the bigger one; the biggest peoples first and none over another;

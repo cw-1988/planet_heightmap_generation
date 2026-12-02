@@ -159,11 +159,12 @@ function solve3(N, Z) {
  *  a name fills; lineH: a two-line name's line height (em); twoLines: how much bigger two lines must let a name stand to
  *  be split; spaceMin / spaceMax: the letters' least and most spacing (em; a look's spaceMax, if it has one, wins); shrink: how small a name may get (of its
  *  first size) to fit; shifts: where else it is tried, off the spine (em, along its normal); regionShift and slides: how
- *  far a fixed-size name may also move off it (em) and slide along it (a share of its length); gap: the room each
- *  letter keeps (em). */
+ *  far a fixed-size name may also move off it (em) and slide along it (a share of its length; a people's name slides as
+ *  far before it is left out); slack: the share of its letters' points a people's name may have off its land, over
+ *  holes in it, when it fits no other way; gap: the room each letter keeps (em). */
 export const SURFACE_NAMES = {
     fill: 0.92, lineH: 1.1, twoLines: 1.25, spaceMin: 0.12, spaceMax: 0.6, shrink: 0.3, shifts: [0, 0.6, -0.6, 1.2, -1.2], gap: 0.1,
-    regionShift: 6, slides: [0, 0.15, 0.3],
+    regionShift: 6, slides: [0, 0.15, 0.3], slack: 0.15,
 };
 /** A name split in two lines at the space nearest its middle ("Copper Hills | of Breinul"), or null. */
 const twoLines = (t) => {
@@ -248,11 +249,25 @@ export function nameLayout(em) {
             });
             return { glyphs, letters, circles };
         };
-        // (every letter on its own land: its middle and the four points half an em out, north, south, east and west)
-        const inside = (letters) => letters.every(([la, lo, r]) => {
-            const dLa = 0.9 * r / KM_DEG, dLo = 0.9 * r / (KM_DEG * Math.max(0.05, Math.cos(la * D)));
-            return [[la, lo], [la + dLa, lo], [la - dLa, lo], [la, lo + dLo], [la, lo - dLo]].every(([a, o]) => own((o + 180) / 360 - Math.floor((o + 180) / 360), Math.min(1, Math.max(0, (90 - a) / 180))));
-        });
+        // (every letter on its own land: its middle and the four points half an em out, north, south, east and west; or,
+        // with slack, all but that share of those points, the first and last letters' middles on it all the same, so a
+        // name runs over a small hole in its land (another people's patch, a lake) as an atlas's does, but never off its
+        // end. All or nothing, a few such patches left a big people unnamed at every size; owner, 2026-12-02: "the orange
+        // part here should have the Waethrid... name written on top of it, but it never does")
+        const ownAt = (a, o) => own((o + 180) / 360 - Math.floor((o + 180) / 360), Math.min(1, Math.max(0, (90 - a) / 180)));
+        const inside = (letters, slack = 0) => {
+            let off = 0;
+            const most = slack * 5 * letters.length;
+            for (let i = 0; i < letters.length; i++) {
+                const [la, lo, r] = letters[i];
+                const dLa = 0.9 * r / KM_DEG, dLo = 0.9 * r / (KM_DEG * Math.max(0.05, Math.cos(la * D)));
+                const mid = ownAt(la, lo);
+                if (!mid && (!slack || i === 0 || i === letters.length - 1)) return false;
+                off += (mid ? 0 : 1) + (ownAt(la + dLa, lo) ? 0 : 1) + (ownAt(la - dLa, lo) ? 0 : 1) + (ownAt(la, lo + dLo) ? 0 : 1) + (ownAt(la, lo - dLo) ? 0 : 1);
+                if (off > most) return false;
+            }
+            return true;
+        };
         const put = (fs, { glyphs, circles }) => {
             circles.forEach(keep);
             const us = glyphs.map(g => g.u), vs = glyphs.map(g => g.v), pu = fs / 40030 * 2, pv = fs / 20015, cmin = Math.min(...glyphs.map(g => g.cl));
@@ -261,11 +276,19 @@ export function nameLayout(em) {
         // (the biggest size, and the nearest place to the spine, where it lies on its own land clear of the names already
         //  laid; none: it is left out — a name over another, or over its neighbour's land, reads worse than none)
         // (look.over: laid over the names before it, as a small people's over the big one's that crosses it)
-        const ok = (g) => (look.over || !g.circles.some(hits)) && inside(g.letters);
+        const ok = (g, slack = 0) => (look.over || !g.circles.some(hits)) && inside(g.letters, slack);
         if (!look.km) {
+            // (at each size, the biggest first: on the spine and either side of it; then slid along it; then over a few
+            // holes, SLACK of its letters' points off its land)
             for (const { ls, fs0 } of tries)
-                for (let fs = fs0; fs >= fs0 * F.shrink && fs > 0; fs *= 0.88)
+                for (let fs = fs0; fs >= fs0 * F.shrink && fs > 0; fs *= 0.88) {
                     for (const n of F.shifts) { const g = place(ls, fs, n); if (ok(g)) { put(fs, g); return; } }
+                    for (const f of F.slides) if (f) for (const sg of [1, -1]) for (const n of F.shifts) {
+                        const g = place(ls, fs, n, sg * f * L);
+                        if (ok(g)) { put(fs, g); return; }
+                    }
+                    for (const n of F.shifts) { const g = place(ls, fs, n); if (ok(g, F.slack)) { put(fs, g); return; } }
+                }
             return;
         }
         // (a region's name, at its one size: spread along its spine, else, letters closer, slid along it and moved off it
