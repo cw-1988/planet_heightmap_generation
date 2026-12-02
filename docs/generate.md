@@ -691,6 +691,12 @@ years and then barely changes.
     on: each further heir with `HEIR_MORE` (35%), up to 4; the eldest keeps the seat, each younger heir takes the
     barony farthest from the seats so far and the baronies nearest it, a realm of its own, kin to the eldest and under
     the same liege. Off, one heir takes all.
+    Food has bad years and stores (`modules/food.js`; see `plans/empire-history/realms/food.md`): each barony's harvest
+    swings from year to year (`HARVEST_SWING`, 10 %, twice that in steppe, savanna and desert, half by a river or a
+    lake), most of the swing shared by its region (`REGION_KM`, 600 km, `REGION_SHARE` 70 %), so a drought strikes the
+    neighbours too. A good year puts half its leftovers in store, up to a tenth of a year's food (`STORE_YEARS`, more
+    with storage techs), which rots (`ROT_YEAR`, 30 % a year, faster in the wet tropics, slower in dry or cold land); a
+    short year eats from it, and what is still short kills (`FAMINE_DEATH`, softened by techs that resist collapse).
     Culture is the first build of the planned module (`modules/culture.js`, on the drift engine `drift.js`; see
     `plans/empire-history/cultures/README.md`): each barony holds one people and a version of its language, which takes
     a small random step each year and is pulled towards the versions it touches of the same people, less across a free

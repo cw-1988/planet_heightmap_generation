@@ -31,7 +31,7 @@ export const MODULE = Object.fromEntries(MODULES.map(m => [m.id, m]));
 /** Each module's name and what it does, for the Civilization tab's module picker (history-layer.js). */
 export const ABOUT = {
     population: ['Population', 'People have children until their land can feed no more.'],
-    food: ['Food', 'How much each harvest brings in, against what people eat.'],
+    food: ['Food', 'How much each harvest brings in, against what people eat. Bad years come by region; good years fill the stores, and what the stores cannot cover is famine.'],
     agriculture: ['Agriculture', 'Not built yet. Crops and fields: what is grown, and how.'],
     husbandry: ['Husbandry', 'Not built yet. Tamed animals: herds, mounts and beasts of burden.'],
     administration: ['Administration', 'Not built yet. How a realm is ruled: chiefs and kings, scribes, laws, governors, assemblies.'],
@@ -58,6 +58,10 @@ export const KNOBS = {
     population: [['R_FARM', 'Farmers: growth a year', '%'], ['R_HERD', 'Herders: growth a year', '%'], ['R_FORAGE', 'Gatherers: growth a year', '%'],
         ['FIELD_SHARE', 'Share of the land the first farmers till', '%'],
         ['BANK_KM', 'Riverbank the first gardens water, km each side']],
+    food: [['HARVEST_SWING', 'How much harvests vary from year to year', '%'], ['DRY_SWING', 'How much more in dry lands, ×'], ['WATERED_SWING', 'How much less by a river or lake, ×'],
+        ['REGION_KM', 'How wide a bad year strikes, km'], ['REGION_SHARE', 'Share of a bad year the whole region shares', '%'],
+        ['STORE_SHARE', 'Share of a good year put in store', '%'], ['STORE_YEARS', 'Most a store holds before any tech, years of food'], ['ROT_YEAR', 'Share of a store that rots in a year', '%'],
+        ['FAMINE_DEATH', 'Deaths a year from a famine, per share short', '%']],
     spreading: [['SETTLE_PEOPLE', 'Settlers needed to found a barony'], ['FRONT_KM_PER_YEAR', 'How fast farming spreads, km a year'], ['KIN_YEARS', 'How long family ties last, years']],
     meters: [['ADMIN_DAYS', 'How far a realm can rule, days of travel'], ['ADMIN_REACH', 'Share of that distance it really holds', '%'], ['TAX_RATE', 'Tax taken from the people', '%'],
         ['EXPECT_YEARS', 'How long people take to get used to things, years'], ['W_TAX', 'How much tax upsets people'], ['W_FOOD', 'How much hunger upsets people'],

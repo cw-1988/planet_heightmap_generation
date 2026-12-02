@@ -14,8 +14,8 @@ is the step in between.
 |---|---|---|
 | Potential from the Food tab | **Proposed**; chips from techs **decided 2026-11-26** (`unlock_chip`, with grades) | Grade numbers |
 | Skill per staple | **Proposed** | Learning and fading rates |
-| Bad years and shocks | **Proposed** (also in [stability](stability/factors.md#famine)) | Region size, shock odds |
-| Stores | **Proposed:** need-driven, with brakes | Rot rates by climate |
+| Bad years and shocks | **Built 2026-12-02:** the weather's yearly swing by region and barony (`food.js`); shocks (blight, locusts, animal plague) still **proposed** (also in [stability](stability/factors.md#famine)) | Shock odds; the swing from the Food tab's `seasonRisk` (today by climate kind) |
+| Stores | **Built 2026-12-02:** one store a barony, filled from good years, rot by climate, storage techs (`food.js`); need-driven experience, raids and state granaries still **proposed** | Rot rates measured |
 | Getting food to people | **Proposed** | How hard prices bite |
 | Seed and herds | **Proposed** | Recovery times |
 | Cash crops | **Decided 2026-11-26:** land follows the margin above a safety floor | `r_land`, `SAFETY_FALL`, `SAFETY_MAX` |

@@ -68,6 +68,15 @@ knob	BANK_Q	5	2	20	smallest river (m³/s) with a bank strip, fading in up to twi
 knob	FIELD_SHARE	0.1	0.05	0.25	share of the land's first-technique potential its farmers clear and work (hoe, stone axe: gardens by the village; ~4 a km² where the plough era holds ~40)
 knob	R_FARM	0.01	0.005	0.015	farmers' growth a year at low density
 knob	R_HERD	0.006	0.003	0.01	herders' growth a year
+knob	HARVEST_SWING	0.1	0.05	0.2	food: a year's harvest against the usual, its spread (one standard deviation; rain-fed cereal yields vary ~10–20% a year; placeholder)
+knob	DRY_SWING	2	1.5	3	food: that spread × in steppe, savanna and desert (rain that comes or doesn't; placeholder)
+knob	WATERED_SWING	0.5	0.3	0.8	food: that spread × on a river or a lake (the water comes anyway; placeholder)
+knob	REGION_KM	600	300	1500	food: how wide a bad year strikes, km (a drought's region; placeholder)
+knob	REGION_SHARE	0.7	0.4	0.9	food: share of a year's swing (its variance) the whole region shares, the rest each barony's own (placeholder)
+knob	STORE_SHARE	0.5	0.2	0.8	food: share of a good year's leftovers put in store (placeholder)
+knob	STORE_YEARS	0.1	0.05	0.3	food: most a barony's store holds before any storage tech, in years of its people's need (× its storage techs; placeholder)
+knob	ROT_YEAR	0.3	0.1	0.6	food: share of a store lost a year (rot, pests), ×2 in the wet tropics, ×½ in dry or cold land, ÷ storage techs (traditional stores lose ~10–30% a year; placeholder)
+knob	FAMINE_DEATH	0.5	0.2	1	food: share of the people a famine kills a year per unit of shortfall (÷ collapse_resist techs; a year 20% short kills ~10%; placeholder)
 knob	R_FORAGE	0.003	0.001	0.005	gatherers' growth a year, on land that only gathering feeds
 knob	ADMIN_DAYS	10	5	20	a realm's reach from its seat, in travel days (stateless)
 knob	ADMIN_REACH	0.3	0.1	1	share of ADMIN_DAYS a stateless realm holds together (admin_reach before any tech)

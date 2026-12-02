@@ -11,6 +11,28 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### Bad years, stores and famine
+
+**What changed.** `food.js` was a stub: a barony's food was its cap over its people, which growth held at about 1, so
+no one ever went hungry. Now (realms/food.md, "Bad years" and "Stores"):
+- **Bad years.** Each year's harvest is the cap × a luck of 1 + swing × a roll, the roll drawn once a year for the
+  barony's region (squares about `REGION_KM` 600 km across) and once for the barony, `REGION_SHARE` (70%) of its
+  variance the region's. The swing, `HARVEST_SWING` (10%), is × `DRY_SWING` (2) in steppe, savanna and desert and ×
+  `WATERED_SWING` (½) on a river or a lake.
+- **Stores** (`bar.store`, years of need): a good year puts `STORE_SHARE` (½) of its leftovers in, up to `STORE_YEARS`
+  (0.1); `ROT_YEAR` (30%) rots a year, ×2 in the wet tropics, ×½ in dry or cold land. A short year eats from it.
+- **Famine.** What is still short kills `FAMINE_DEATH` (½) of the people a year per unit short.
+- Two tech stats are wired: `storage` (`tStore`: × the store's room, ÷ its rot; Pits and drying, Granaries, Pottery,
+  Palace stores …) and `collapse_resist` (`tResist`: ÷ famine's deaths).
+The meters read the new food as before, so a bad year now upsets the people.
+
+**What we saw.** Not measured. Expect the people's meter to swing with the years and more revolts in dry lands; the
+knobs are placeholders.
+
+**What it tells us.** Hunger comes in bad years, not from too many people in an average one, and it comes by region:
+the neighbours who might help are short too. Stores are a hedge: they carry a village through one bad year, rarely
+three, and the people they keep alive soon need them.
+
 ### Trade carries techs past the border
 
 **What changed.** `trade_reach` and `trade_volume` are wired (`techs.js` `WIRED`), under the tech module while no goods
