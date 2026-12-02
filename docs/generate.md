@@ -642,14 +642,17 @@ years and then barely changes.
   - The simulation pill, at the top under the status: **Run again** (a reload mark flipped: the same planet with the
     history seed beside it) and **Pause simulation**, which holds the simulation itself (the playback pill only holds the
     playback): nothing more is worked out until **Resume simulation** (play's mark). It stays held for a new planet too,
-    until resumed or Run again; it hides once the run is done. **History seed** sits beside the pill.
+    until resumed or Run again; it hides once the run is done. While the world is being built again (a new seed, Rebuild
+    or a change that rebuilds it), the simulation and the playback both wait, and go on as they were once the build ends.
+    **History seed** sits beside the pill.
   - **The scrub bar**: any month already simulated; the playhead never runs past the simulation. Its track is
     filled up to the playhead, then tinted as far as the history is built, so it shows how far the worker has got.
   - **The year and the census** (the census in the Info foldout, closed by default): free realms, vassals, baronies held, the biggest realm, people, and everyone killed
-    in war so far; with the Culture module, how many peoples, and in its own fold-out (the count shows while it is
+    in war so far. The biggest realm's name is a link: it turns the globe, or pans the map, to the middle of its land. With the Culture module, how many peoples, and in its own fold-out (the count shows while it is
     closed) the six largest by baronies held, each with its pattern as a swatch and the people it split from; with the
     Technology module, a Techs fold-out: how many techs some realm knows, and each one's share of the realms holding
-    land that know it, most widespread first (counted by the worker once a simulated year). Fold-outs stay as the reader
+    land that know it, sorted by **%** (most widespread first) or by **Name** with the two chips above the list (counted
+    by the worker once a simulated year; the list scrolls while it refreshes). Fold-outs stay as the reader
     left them while the census refreshes. Realms, peoples and baronies have names: each people has its own
     sounds (a people that splits off keeps most of its parent's), a barony is named by its first settlers and keeps the
     name, and a realm takes the name of the barony it was founded on (a later realm founded there gets a numeral,

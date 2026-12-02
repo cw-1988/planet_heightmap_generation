@@ -102,6 +102,21 @@ const prep = (r, t, share = 0, own = null) => { r.prep = t; prepHook?.(t, share,
 // (dev only: a live reload waits while the land is cut into baronies; once cut they are kept, history-keep.js, and the
 // history after them is kept as it runs, so a reload goes on from there)
 liveBusy(() => !!run?.prep);
+// (the world being built again: the simulation and the playback wait, then go on as they were once the build ends;
+// owner, 2026-12-02: "a regeneration of the world should also pause the civ history play and generation")
+let held = null;
+function holdFor(busy) {
+    if (busy === !!held) return;
+    if (busy) {
+        held = { building, playing: !!run?.playing };
+        if (run) run.playing = false;
+        if (building) { building = false; run?.worker?.postMessage({ type: 'pause' }); }
+    } else {
+        const h = held; held = null;
+        if (h.playing && run) run.playing = true;
+        if (h.building && !building) { building = true; run?.worker?.postMessage({ type: 'resume' }); }
+    }
+}
 function stop() { if (run?.prep) prepHook?.(null); run?.worker?.terminate(); run?.nw?.terminate(); if (run?.sent) globe?.setHistoryGrid(null); if (run?.namesSent) globe?.setHistoryNames(null); run = null; }
 function append(list, a, add = 0) {
     if (list.n + a.length > list.a.length) { const A = new Int32Array(Math.max(list.a.length * 2, list.n + a.length)); A.set(list.a.subarray(0, list.n)); list.a = A; }
@@ -158,6 +173,7 @@ async function start(fin, seed, riverQ, fresh = false) {
             const rows = Math.max(1, Math.ceil(d.n / SW));
             r.fill = new Uint8Array(4 * SW * rows); r.hold = new Uint8Array(4 * SW * rows);
         } else if (d.type === 'year') onYear(r, d);
+        else if (d.type === 'failed') { r.status = `The history stopped: ${d.message}. Run again starts it afresh.`; if (r.prep) prep(r, null); }
         else if (d.type === 'done') { r.done = true; r.status = `Done: ${yearText(r.start + Math.floor(r.months / 12) - 1)} reached in ${fmt.format(Math.round((performance.now() - r.began) / 1000))} s`; }
     };
     r.worker.onerror = e => { if (run === r) { r.status = `The history stopped: ${e.message}`; if (r.prep) prep(r, null); } };
@@ -423,6 +439,15 @@ function namesBack(r, d) {
     r.namesSent = true;
 }
 const big = p => (p >= 1e9 ? `${(p / 1e9).toFixed(2)} billion` : p >= 1e6 ? `${(p / 1e6).toFixed(1)} million` : fmt.format(Math.round(p)));
+// The Info panel's census: fixed rows in the page whose values are replaced in place (censusShow), so a click on the
+// biggest realm's name, a fold-out's open or shut and a list's scroll all survive the yearly redraw.
+const CENSUS = [['free', 'Free realms'], ['vassals', 'Vassals'], ['held', 'Baronies'], ['biggest', 'Biggest'], ['people', 'People'], ['dead', 'Killed in war']];
+const CENSUS_HTML = CENSUS.map(([k, label]) => `<div class="states-card__row"><b>${label}</b><span${k === 'biggest' ? '' : ` data-h="c_${k}"`}>${k === 'biggest'
+    ? '<button type="button" class="history-card__goto" data-h="goto" title="Show it in the middle of the view" hidden></button><span data-h="c_biggest"></span>' : ''}</span></div>`).join('')
+    + `<details class="history-card__fold" data-h="pplFold" hidden><summary><b>Peoples</b><span data-h="pplCount"></span></summary>
+        <ul class="history-card__peoples" data-h="pplList" aria-label="The largest peoples"></ul></details>`;
+/** The census's values at month m: { free, vassals, held, goto (the biggest realm, -1 none), gotoName, biggest (the
+ *  rest of its row), people, dead, peoples ({ count, rows }, or null without the Culture module) }. */
 function censusHTML(r, map, m) {
     let free = 0, vassals = 0, held = 0, biggest = -1;
     const sizes = r.sizes;
@@ -432,36 +457,41 @@ function censusHTML(r, map, m) {
     for (let i = 0; i < map.n; i++) if (alive[i] && map.liege[i] >= 0) vassals++;
     let p = null, dead = null;
     for (const e of r.people) { if (e.m > m) break; p = e.people; dead = e.dead; }
-    const rows = [['Free realms', fmt.format(free)], ['Vassals', fmt.format(vassals)],
-        ['Baronies', `${fmt.format(held)} held of ${fmt.format(r.B.n)}`],
-        ['Biggest', biggest < 0 ? '—' : `${esc(r.names.realm(biggest))}, ${fmt.format(sizes[biggest])} baronies`],
-        ['People', p == null ? '—' : big(p)], ['Killed in war', dead == null ? '—' : big(dead)]];
-    let html = rows.map(([a, b]) => `<div class="states-card__row"><b>${a}</b><span>${b}</span></div>`).join('');
-    if (r.cultureOn && r.csize) html += peoplesHTML(r);
-    return html;
+    return {
+        free: fmt.format(free), vassals: fmt.format(vassals), held: `${fmt.format(held)} held of ${fmt.format(r.B.n)}`,
+        goto: biggest, gotoName: biggest < 0 ? '' : esc(r.names.realm(biggest)), biggest: biggest < 0 ? '—' : `, ${fmt.format(sizes[biggest])} baronies`,
+        people: p == null ? '—' : big(p), dead: dead == null ? '—' : big(dead),
+        peoples: r.cultureOn && r.csize ? peoplesView(r) : null,
+    };
 }
-// the Info panel's Peoples fold-out: a summary row that keeps its count while closed; open or shut stays as the reader
-// left it, since the census is drawn afresh each year (folds; the census's toggle listener)
-const folds = new Set();
-const fold = (key, label, count, body) => `<details class="history-card__fold" data-fold="${key}"${folds.has(key) ? ' open' : ''}>`
-    + `<summary><b>${label}</b><span>${count}</span></summary>${body}</details>`;
+/** The census into its fixed rows (c: censusHTML's, or null to empty them). */
+function censusShow(c) {
+    for (const [k] of CENSUS) if (k !== 'biggest') setHTML(ui[`c_${k}`], c ? c[k] : '');
+    setHTML(ui.c_biggest, c ? c.biggest : '');
+    ui.goto.hidden = !c || c.goto < 0;
+    if (c && c.goto >= 0) { setHTML(ui.goto, c.gotoName); ui.goto.dataset.goto = c.goto; }
+    ui.pplFold.hidden = !c?.peoples;
+    if (c?.peoples) { setHTML(ui.pplCount, c.peoples.count); setHTML(ui.pplList, c.peoples.rows); }
+}
 // (each tech's share of the realms holding land that know it, as the worker counted it at the year shown; the known ones,
-// most widespread first). Its fold-out stays in the page and only its rows are replaced, so its scroll survives the
+// most widespread first, or by name: techSort). Its fold-out stays in the page and only its rows are replaced, so its scroll survives the
 // yearly redraw: { count, rows }, or null with techs off
+let techSort = 'share';
 function techsView(r, m) {
     let techs = null;
     for (const e of r.people) { if (e.m > m) break; techs = e.techs; }
     if (!techs) return null;
     const list = [];
     for (let j = 0; j < techs.length; j++) if (techs[j]) list.push(j);
-    list.sort((a, b) => techs[b] - techs[a] || a - b);
+    const name = j => r.names.tech(j);
+    list.sort(techSort === 'name' ? (a, b) => name(a).localeCompare(name(b)) || a - b : (a, b) => techs[b] - techs[a] || a - b);
     const pct = v => (v >= 1000 ? `${Math.round(v / 100)}%` : v >= 10 ? `${(v / 100).toFixed(1)}%` : '&lt;0.1%');
     const rows = list.map(j => `<li><span>${esc(r.names.tech(j))}</span><span>${pct(techs[j])}</span></li>`).join('');
     return { count: `${fmt.format(list.length)} known`, rows: rows || '<li class="history-card__none">None yet</li>' };
 }
 // (the largest peoples, by baronies held, each with its pattern as the map draws it; the rest counted)
 const PEOPLE_ROWS = 6;
-function peoplesHTML(r) {
+function peoplesView(r) {
     const size = r.csize, list = [];
     for (let c = 0; c < size.length; c++) if (size[c]) list.push(c);
     list.sort((a, b) => size[b] - size[a] || a - b);
@@ -470,8 +500,7 @@ function peoplesHTML(r) {
         return `<li>${swatch(r.cpat[c])}<span><b>${esc(r.names.people(c))}</b>${parent >= 0 ? `, from the ${esc(r.names.people(parent))}` : ''} · ${fmt.format(size[c])} baronies</span></li>`;
     }).join('');
     const rest = list.length - PEOPLE_ROWS;
-    return fold('peoples', 'Peoples', fmt.format(list.length),
-        `<ul class="history-card__peoples" aria-label="The largest peoples">${rows}${rest > 0 ? `<li class="history-card__none">and ${fmt.format(rest)} more</li>` : ''}</ul>`);
+    return { count: fmt.format(list.length), rows: `${rows}${rest > 0 ? `<li class="history-card__none">and ${fmt.format(rest)} more</li>` : ''}` };
 }
 /** A people's pattern as a small picture, in the ink of the text around it (histBand's sixteen, simplified). */
 function swatch(p) {
@@ -754,8 +783,11 @@ function mountCard() {
         <label class="history-card__ctl history-card__speed">Speed <select data-h="speed" aria-label="Playback speed">${SPEEDS.map(([y, t]) => `<option value="${y}"${y === speed ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
         </div>
         <details class="history-card__mods-box"><summary>Info</summary>
-            <div data-h="census"></div>
+            <div data-h="census">${CENSUS_HTML}</div>
             <details class="history-card__fold" data-h="techFold" hidden><summary><b>Techs</b><span data-h="techCount"></span></summary>
+                <div class="evo-farm-chips" data-h="techSort" role="group" aria-label="Sort the techs">
+                    <button type="button" class="evo-farm-chip on" data-s="share" aria-pressed="true">By share</button>
+                    <button type="button" class="evo-farm-chip" data-s="name" aria-pressed="false">By name</button></div>
                 <ul class="history-card__techshare" data-h="techList" aria-label="Share of the realms that know each tech"></ul></details></details>
         <details class="history-card__mods-box"><summary>Chronicle</summary>
             <div class="evo-farm-chips" data-h="filter" role="group" aria-label="Which entries the chronicle shows">${filterHTML()}</div>
@@ -782,8 +814,24 @@ function mountCard() {
         </div>`;
     (host ?? document.body).append(card);
     ui = Object.fromEntries([...card.querySelectorAll('[data-h]')].map(e => [e.dataset.h, e]));
-    // (the Info panel's fold-outs remember being open: the panel is drawn afresh each year; toggle doesn't bubble)
-    ui.census.addEventListener('toggle', e => { const k = e.target.dataset?.fold; if (k) { if (e.target.open) folds.add(k); else folds.delete(k); } }, true);
+    // (the biggest realm's name: the view turned to the middle of its land, its vassals' too)
+    ui.goto.addEventListener('click', () => {
+        if (!run?.tops || !globe?.centreOn) return;
+        const k = Number(ui.goto.dataset.goto), B = run.B, D = Math.PI / 180;
+        let x = 0, y = 0, z = 0;
+        for (let b = 0; b < B.n; b++) if (run.tops[b] === k) {
+            const la = B.lat[b] * D, lo = B.lon[b] * D;
+            x += Math.cos(la) * Math.cos(lo); y += Math.cos(la) * Math.sin(lo); z += Math.sin(la);
+        }
+        if (x || y || z) globe.centreOn(Math.atan2(z, Math.hypot(x, y)) / D, Math.atan2(y, x) / D);
+    });
+    ui.techSort.addEventListener('click', e => {
+        const c = e.target.closest?.('[data-s]');
+        if (!c) return;
+        techSort = c.dataset.s;
+        for (const x of ui.techSort.children) { const on = x === c; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }
+        if (run && run.drawnM >= 0) { run.techs = techsView(run, run.drawnM); if (run.techs) setHTML(ui.techList, run.techs.rows); }
+    });
     // (the controls start at the remembered look)
     for (const x of ui.layers.children) { const on = (x.dataset.l === '1') === stripeLook.on; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }
     ui.alpha.value = stripeLook.alpha; ui.stripeKm.value = stripeLook.km; ui.stripeDuty.value = stripeLook.duty;
@@ -858,8 +906,8 @@ function mountCard() {
     };
     ui.realm.oninput = () => { const v = ui.realm.value.trim(); pickRealm = v === '' ? -1 : Number(v) | 0; refilter(); };
     mountMods();
-    ui.run.onclick = () => { if (run?.fin) { building = true; start(run.fin, Number(ui.seed.value) | 0, run.riverQ, true); } };
-    ui.build.onclick = () => { building = !building; run?.worker?.postMessage({ type: building ? 'resume' : 'pause' }); };
+    ui.run.onclick = () => { if (run?.fin) { building = true; if (held) held.building = true; start(run.fin, Number(ui.seed.value) | 0, run.riverQ, true); } };
+    ui.build.onclick = () => { building = !building; if (held) held.building = building; run?.worker?.postMessage({ type: building ? 'resume' : 'pause' }); };
 }
 const setText = (el, t) => { if (el.textContent !== t) el.textContent = t; };
 const setHTML = (el, h) => { if (el.dataset.html !== h) { el.innerHTML = h; el.dataset.html = h; } };
@@ -910,8 +958,9 @@ export function historyLinesAt(uv) {
 /** Each frame (the page's tick): fin the planet shown (null while none is finished), seed the world's, g the GlobeView
  *  the shader draws it on. Starts the history the first time the switch is on over a planet, stops it when the planet
  *  changes, plays it on and sends the overlay again when the month shown moves. */
-export function syncHistory(fin, seed, now, g, riverQ = Infinity) {
+export function syncHistory(fin, seed, now, g, riverQ = Infinity, busy = false) {
     globe = g;
+    holdFor(busy);
     if (!card) mountCard();
     // (a new planet, or its rivers drawn at another threshold (the Look's River branches): the baronies are cut along
     // the rivers drawn, so the history starts again)
@@ -923,7 +972,7 @@ export function syncHistory(fin, seed, now, g, riverQ = Infinity) {
     else {
         ui.off.hidden = historyOverlay.on; ui.body.hidden = !historyOverlay.on;
         ui.wait.hidden = !!fin; ui.live.hidden = !fin;
-        if (!fin) { ui.status.hidden = true; setHTML(ui.census, ''); setHTML(ui.chron, ''); setHTML(ui.tally, ''); ui.techFold.hidden = true; }
+        if (!fin) { ui.status.hidden = true; censusShow(null); setHTML(ui.chron, ''); setHTML(ui.tally, ''); ui.techFold.hidden = true; }
     }
     const dt = lastT ? Math.min(0.1, (now - lastT) / 1000) : 0; lastT = now;
     globe.setHistoryShown(on && !!run?.sent, INK && INK.map(v => v / 255));
@@ -959,7 +1008,7 @@ export function syncHistory(fin, seed, now, g, riverQ = Infinity) {
     if (ui.play.getAttribute('aria-pressed') !== fwd || ui.rewind.getAttribute('aria-pressed') !== bwd) { ui.play.setAttribute('aria-pressed', fwd); ui.rewind.setAttribute('aria-pressed', bwd); ui.pause.setAttribute('aria-pressed', String(!r.playing)); }
     if (m !== r.drawnM && (!r.playing || now - r.drawnAt >= REDRAW_MS)) {
         drawOverlay(r, m); r.drawnAt = now;
-        setHTML(ui.census, r.census); setHTML(ui.chron, r.chronicle); setHTML(ui.tally, r.tally);
+        censusShow(r.census); setHTML(ui.chron, r.chronicle); setHTML(ui.tally, r.tally);
         ui.techFold.hidden = !r.techs;
         if (r.techs) { setHTML(ui.techCount, r.techs.count); setHTML(ui.techList, r.techs.rows); }
     }

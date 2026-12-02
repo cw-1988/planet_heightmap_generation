@@ -262,6 +262,18 @@ export class GlobeView {
         this.controls.update();
     }
 
+    /** Bring a geographic position (degrees) to the middle of the view: the globe turned to it at its distance, or the map
+     *  panned so it lies in the middle of the box, at its zoom. */
+    centreOn(latDeg, lonDeg) {
+        if (!this.map) { this.lookAt(latDeg, lonDeg); this._dirty = true; return; }
+        let lon = (lonDeg - this.map.centerLon) * Math.PI / 180;
+        lon -= 2 * Math.PI * Math.round(lon / (2 * Math.PI));
+        const f = PROJ[this.map.projection].fwd(lon, latDeg * Math.PI / 180, this.map.projOpts);
+        if (!f) return;
+        const b = this.map.bounds, box = this.mapBox();
+        this.panTo([(f[0] - b[0]) / (b[1] - b[0]), (b[3] - f[1]) / (b[3] - b[2])], box.left + box.width / 2, box.top + box.height / 2);
+    }
+
     /** A canvas texture's canvas was painted again (a GPU-painted texture needs no upload: only drawing again). */
     textureChanged() { if (this.ownTexture) this.texture.needsUpdate = true; this._dirty = true; }
 

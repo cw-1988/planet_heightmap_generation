@@ -39,7 +39,9 @@ self.onmessage = ({ data }) => {
     if (data.type === 'pause') { paused = true; return; }
     if (data.type === 'resume') { paused = false; wake?.(); wake = null; return; }
     paused = !!data.paused;
-    go(data);
+    // (a throw inside go is a rejected promise, which a worker's onerror on the page never hears of: the card sat at
+    // "Cutting the land into baronies…" for good. Told instead, with the message.)
+    go(data).catch(err => { console.error('[history]', err); self.postMessage({ type: 'failed', message: `${err?.name ?? 'Error'}: ${err?.message ?? err}` }); });
 };
 
 // (the cut's steps for the page's build card: each one's words and where it starts in the whole cut, 0 … 1, from their
@@ -141,7 +143,16 @@ async function go({ B, L, pack, seed, keep, fresh }) {
     // (helpers for the decide passes, pool.js: none where the page cannot share memory, and then all runs here)
     let pool = null;
     try { pool = await HistoryPool.create(); } catch (err) { console.warn('[history] no helpers, one thread', err); }
-    const h = beginHistory(B, pack, { seed, onYear: send, resume: R, pool });
+    let h;
+    try { h = beginHistory(B, pack, { seed, onYear: send, resume: R, pool }); }
+    catch (err) {
+        // (helpers that never took the state (pool.js waitAcks, 60 s) leave the run on this thread instead of stopping it:
+        // a kept run then goes on, only slower)
+        if (!pool) throw err;
+        console.warn('[history] the helpers did not take the state, one thread', err);
+        pool.close(); pool = null;
+        h = beginHistory(B, pack, { seed, onYear: send, resume: R, pool: null });
+    }
     if (R) { send(h.st, h.film, h.keys, true); while (paused) await hold(); }
     for (let t = performance.now(); !h.done();) {
         h.year();

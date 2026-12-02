@@ -362,7 +362,7 @@ function tick(now) {
     // (the History overlay: its run, card and playhead; the realms sent to the globe's shader as the month shown moves)
     // (a kept world's food read first: the history's land is cut from it — needFood)
     const hf = shownFin();
-    syncHistory(unread(hf, 'farming') ? null : hf, world?.seed ?? 0, now, pv.globe, view.riverQ);
+    syncHistory(unread(hf, 'farming') ? null : hf, world?.seed ?? 0, now, pv.globe, view.riverQ, !!building);
     piecesShown.sync(world, pending, hoveredPiece, tools.choosing ? tools.area : null);   // (the plate edits' tint: the shader's too)
     pv.render(now);
 }
