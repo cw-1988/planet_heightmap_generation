@@ -72,18 +72,57 @@ h1 { font-family: var(--font-display); font-weight: 600; font-size: 2rem; margin
 .tip .k { font-family: var(--font-ui); font-size: 11px; color: var(--muted); }
 .legend { font-family: var(--font-ui); font-size: 12px; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
 .legend svg { vertical-align: middle; }
-#tableView { position: absolute; inset: 0; overflow: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-table { border-collapse: collapse; width: 100%; min-width: 900px; }
-th { font-family: var(--font-ui); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule); cursor: pointer; white-space: nowrap; position: sticky; top: 0; background: var(--bg); }
-td { padding: 6px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; line-height: 1.35; }
+/* Table: one section per module (a sub-section per group, as the graph's rows), the era as the row's left edge */
+#tableView { position: absolute; inset: 0; overflow: auto; border-top: 1px solid var(--rule); }
+body.tbl .legend { display: none; }
+table { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 860px; }
+thead th { font-family: var(--font-ui); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--rule); cursor: pointer; white-space: nowrap; position: sticky; top: 0; z-index: 2; background: var(--bg); user-select: none; }
+thead th:hover { color: var(--ink); }
+thead th[aria-sort] { color: var(--accent); }
+thead th[aria-sort]::after { content: " ↑"; } thead th[aria-sort="descending"]::after { content: " ↓"; }
+thead th.num, td.num { text-align: right; }
+tr.mod th { font-family: var(--font-display); font-size: 22px; font-weight: 600; text-align: left; padding: 22px 14px 4px; color: var(--ink); background: var(--bg); }
+tr.grp th { font-family: var(--font-text); font-size: 16px; font-weight: 500; font-style: italic; text-align: left; padding: 14px 14px 4px 28px; color: var(--ink); background: var(--bg); border-bottom: 1px solid var(--rule); }
+tr.mod.solo th { border-bottom: 1px solid var(--rule); }
+tr.mod th span, tr.grp th span { font-family: var(--font-ui); font-size: 12px; font-weight: 400; font-style: normal; color: var(--muted); margin-left: 8px; }
+td { padding: 9px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; line-height: 1.4; background: var(--panel); }
 tr.row { cursor: pointer; }
+tr.row:hover td { background: var(--accent-soft); }
 tr.sel td { background: var(--accent-soft); } tr.up td { background: var(--hi); } tr.down td { background: var(--down); }
-td small { display: block; font-family: var(--font-ui); font-size: 11px; color: var(--muted); }
-td.ui { font-family: var(--font-ui); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+td.tech { position: sticky; left: 0; z-index: 1; width: 210px; min-width: 190px; border-left: 4px solid var(--era); }td.tech b { font-weight: 500; font-size: 16px; }
+td small, .meta { display: block; font-family: var(--font-ui); font-size: 11px; color: var(--muted); margin-top: 2px; }
+td.num { font-family: var(--font-ui); font-size: 13px; font-variant-numeric: tabular-nums; color: var(--muted); width: 3em; }
+td.needs { width: 22%; font-size: 15px; }
+td.needs .any { font-style: italic; }
+td.does { width: 34%; }
+td.earth { font-size: 15px; color: var(--ink); }
+td.earth .yr { font-family: var(--font-ui); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; margin-right: 6px; white-space: nowrap; }
+.none { color: var(--muted); }
 .fxl { display: flex; flex-wrap: wrap; gap: 4px; margin: 3px 0; }
 .fx { font-family: var(--font-ui); font-size: 12px; border: 1px solid var(--rule); border-radius: 4px; padding: 1px 6px; color: var(--muted); }
 .fx.live { color: var(--ink); border-color: var(--accent); background: var(--accent-soft); }
 .fx i { font-style: normal; font-size: 10px; }
+td .fx:not(.live) { border-style: dashed; }
+td .fx i { display: none; }   /* in the table, a dashed box is "not wired yet" (see the key) */
+.meta .stepm { display: none; }
+.tkey { font-family: var(--font-ui); font-size: 12px; color: var(--muted); padding: 10px 14px 0; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+/* phones: each tech a stacked card (name, then needs, what it does and the Earth line, each labelled) */
+@media (max-width: 768px) {
+  table { min-width: 0; }
+  thead { display: none; }
+  table, tbody, tr.row, tr.row td, tr.mod, tr.grp { display: block; width: auto; }
+  tr.mod th { display: block; font-size: 20px; padding: 18px 14px 4px; }
+  tr.grp th { display: block; padding: 10px 14px 4px 22px; }
+  tr.row { border-left: 4px solid var(--era); border-bottom: 1px solid var(--rule); background: var(--panel); padding: 10px 14px 10px 12px; }
+  tr.row td { border: 0; padding: 0; background: none; position: static; min-width: 0; }
+  tr.row td.tech { border: 0; }
+  tr.row td.num { display: none; }
+  .meta .stepm { display: inline; }
+  tr.row td.needs, tr.row td.does, tr.row td.earth { margin-top: 6px; }
+  tr.row td.earth:has(> .none:only-child) { display: none; }
+  tr.row td[data-k]::before { content: attr(data-k); display: block; font-family: var(--font-ui); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 1px; }
+  tr.sel, tr.up, tr.down, tr.row:hover { background: var(--accent-soft); } tr.up { background: var(--hi); } tr.down { background: var(--down); }
+}
 .trace .fxl { margin-top: 6px; }
 .any { color: var(--muted); } .root { font-family: var(--font-ui); font-size: 11px; color: var(--muted); }
 </style>
@@ -105,7 +144,7 @@ td.ui { font-family: var(--font-ui); font-size: 13px; white-space: nowrap; font-
     <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Fit all">⤢</button></div>
     <div class="tip" id="tip" hidden></div>
   </div>
-  <div id="tableView" hidden><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
+  <div id="tableView" hidden><div class="tkey"><span><span class="fx live">teal</span> wired and working</span><span><span class="fx" style="border-style:dashed">dashed</span> written in, not wired yet</span><span>each + is +15% (TECH_STEP) · a row's left edge is its era · click a row to trace it</span></div><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
 </div>
 <script>
 const T = /*DATA*/[];
@@ -281,26 +320,46 @@ function draw(pan) {
 }
 
 // table view
-const head = document.getElementById('head'), tcols = [['n','Tech'],['m','Module'],['e','Era'],['f','Field'],['d','Step'],['nd','Needs'],['fx','What it does'],['ty','Earth date'],['ea','On Earth']];
+// sections follow the graph's rows (module, then group); a column header sorts the techs within each section
+const head = document.getElementById('head'), tcols = [['n','Tech'],['d','Step',1],['nd','Needs'],['fx','What it does'],['ty','On Earth']];
 let sort = { k: 'd', dir: 1 };
-for (const [key, l] of tcols) { const th = document.createElement('th'); th.textContent = l; th.onclick = () => { sort = { k: key, dir: sort.k === key ? -sort.dir : 1 }; draw(); }; head.append(th); }
-const val = (t, key) => key === 'd' ? depth[t.id] * 1e4 + ERAS.indexOf(t.e) : key === 'e' ? ERAS.indexOf(t.e) : key === 'ty' ? (t.ty === '' ? null : Number(t.ty)) : key === 'fx' ? t.fx.map(x => x.t).join(' ') || null : t[key] || null;
+const ths = tcols.map(([key, l, num]) => { const th = document.createElement('th'); th.textContent = l; if (num) th.className = 'num'; th.onclick = () => { sort = { k: key, dir: sort.k === key ? -sort.dir : 1 }; draw(); }; head.append(th); return th; });
+const val = (t, key) => key === 'd' ? depth[t.id] * 1e4 + ERAS.indexOf(t.e) * 1e3 + (Number(t.ty) || 0) / 100 : key === 'ty' ? (t.ty === '' ? null : Number(t.ty)) : key === 'fx' ? t.fx.map(x => x.t).join(' ') || null : key === 'nd' ? [...nd(t), ...na(t)].map(name).join(' ') || null : t[key] || null;
+const paceShort = t => `found ${t.inv} · copied ${t.sp}${t.fr ? ' · can be lost' : ''}`;
+const laneName = L => L.g ? NAME[`${L.m}/${L.g}`] || cap(L.g).replace(/_/g, ' ') : NAME[L.m] || cap(L.m);
 function drawTable(upS, downS) {
   const s = q.value.trim().toLowerCase();
-  const rows = T.filter(t => passes(t) && (!s || [t.n, t.id, t.nd, t.na, t.ea, t.w, t.f, ...t.fx.map(x => x.t), ...nd(t).map(name)].join(' ').toLowerCase().includes(s)));
-  rows.sort((a, b) => { const x = val(a, sort.k), y = val(b, sort.k); if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (x < y ? -1 : x > y ? 1 : 0) * sort.dir; });
+  const shown = t => passes(t) && (!s || [t.n, t.id, t.nd, t.na, t.ea, t.w, t.f, ...t.fx.map(x => x.t), ...nd(t).map(name)].join(' ').toLowerCase().includes(s));
+  const cmp = (a, b) => { const x = val(a, sort.k), y = val(b, sort.k); if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (x < y ? -1 : x > y ? 1 : 0) * sort.dir; };
+  ths.forEach((th, i) => tcols[i][0] === sort.k ? th.setAttribute('aria-sort', sort.dir > 0 ? 'ascending' : 'descending') : th.removeAttribute('aria-sort'));
   const body = document.getElementById('body'); body.innerHTML = '';
-  for (const t of rows) {
-    const tr = document.createElement('tr'); tr.className = 'row' + (t.id === sel ? ' sel' : sel && upS.has(t.id) ? ' up' : sel && downS.has(t.id) ? ' down' : '');
-    const needs = nd(t).map(name).join(', ') + (na(t).length ? `${nd(t).length ? '; ' : ''}<span class="any">one of ${na(t).map(name).join(' or ')}</span>` : '');
-    tr.innerHTML = `<td>${esc(t.n)}<small>${esc(t.id)}</small></td><td class="ui">${esc(t.m)}${t.g ? `<small>${esc(t.g)}</small>` : ''}</td><td class="ui"><span class="dot" style="background:${ECOL(t.e)}"></span> ${ERA_NAME[t.e]}</td><td class="ui">${esc(t.f)}</td><td class="ui">${depth[t.id]}</td><td>${needs || '<span class="root">NEEDS NOTHING</span>'}</td><td><div class="fxl">${fxHtml(t)}</div><small>${esc(pace(t))}</small></td><td class="ui">${fmtY(t.ty)}</td><td>${t.ea === '—' ? '' : esc(t.ea)}</td>`;
-    tr.onclick = () => select(sel === t.id ? null : t.id);
-    body.append(tr);
+  const secRow = (cls, label, n) => { const tr = document.createElement('tr'); tr.className = cls; tr.innerHTML = `<th colspan="${tcols.length}">${esc(label)}<span>${n} tech${n === 1 ? '' : 's'}</span></th>`; body.append(tr); };
+  for (const m of MODS) {
+    const lanes = LANES.filter(L => L.m === m).map(L => ({ L, rows: T.filter(t => topOf(t) === m && sub(t) === L.g && shown(t)).sort(cmp) })).filter(x => x.rows.length);
+    if (!lanes.length) continue;
+    const grouped = lanes[0].L.g !== '';
+    secRow('mod' + (grouped ? '' : ' solo'), NAME[m] || cap(m), lanes.reduce((s, x) => s + x.rows.length, 0));
+    for (const { L, rows } of lanes) {
+      if (grouped) secRow('grp', laneName(L), rows.length);
+      for (const t of rows) {
+        const tr = document.createElement('tr'); tr.className = 'row' + (t.id === sel ? ' sel' : sel && upS.has(t.id) ? ' up' : sel && downS.has(t.id) ? ' down' : '');
+        tr.style.setProperty('--era', ECOL(t.e));
+        const needs = nd(t).map(name).map(esc).join(', ') + (na(t).length ? `${nd(t).length ? '; ' : ''}<span class="any">one of ${na(t).map(name).map(esc).join(' or ')}</span>` : '');
+        const ea = t.ea && t.ea !== '—' ? esc(t.ea) : '';
+        tr.innerHTML = `<td class="tech"><b>${esc(t.n)}</b><span class="meta">${ERA_NAME[t.e]} · ${esc(t.f)}<span class="stepm"> · step ${depth[t.id]}</span></span></td>`
+          + `<td class="num">${depth[t.id]}</td>`
+          + `<td class="needs" data-k="Needs">${needs || '<span class="none">nothing</span>'}</td>`
+          + `<td class="does" data-k="Does"><div class="fxl">${fxHtml(t)}</div><small title="${esc(pace(t))}">${esc(paceShort(t))}</small></td>`
+          + `<td class="earth" data-k="On Earth">${t.ty !== '' && t.ty != null ? `<span class="yr">${fmtY(t.ty)}</span>` : ''}${ea || (t.ty === '' || t.ty == null ? '<span class="none">—</span>' : '')}</td>`;
+        tr.onclick = () => select(sel === t.id ? null : t.id);
+        body.append(tr);
+      }
+    }
   }
 }
 
 const tg = document.getElementById('tGraph'), tt = document.getElementById('tTable');
-const view = v => { tg.setAttribute('aria-pressed', v === 'g'); tt.setAttribute('aria-pressed', v === 't'); box.hidden = v !== 'g'; document.getElementById('tableView').hidden = v !== 't'; if (v === 'g') fit(); };
+const view = v => { tg.setAttribute('aria-pressed', v === 'g'); tt.setAttribute('aria-pressed', v === 't'); box.hidden = v !== 'g'; document.getElementById('tableView').hidden = v !== 't'; document.body.classList.toggle('tbl', v === 't'); if (v === 'g') fit(); };
 tg.onclick = () => view('g'); tt.onclick = () => view('t');
 document.getElementById('stats').innerHTML = `<span><b>${T.length}</b> techs</span>` + ERAS.map(e => `<span><b>${T.filter(t => t.e === e).length}</b> ${ERA_NAME[e]}</span>`).join('') + `<span><b>${cols[0].length}</b> need nothing</span><span><b>${maxD}</b> steps at most</span><span><b>${edges.length}</b> links</span>`;
 draw(); requestAnimationFrame(fit); addEventListener('resize', () => { if (!box.hidden) fit(); });
