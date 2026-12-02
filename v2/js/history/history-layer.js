@@ -152,6 +152,7 @@ async function start(fin, seed, riverQ, fresh = false) {
     r.names = makeNames(seed, pack.knobs.SOUND_DRIFT ?? 3, r.cultureOn ? r.cults : null,
         b => (r.firstCult ? r.firstCult[b] : -1), x => (x < r.home.n ? r.home.a[x] : -1), x => (x < r.nth.n ? r.nth.a[x] : 0));
     r.names.tech = t => pack.techs[t]?.name ?? `tech ${t}`;   // (the chronicle's inventions, chronicle.js)
+    r.techTips = techTips(pack);
     r.w = L.w; r.h = L.h; r.start = Number(pack.meta.start_year); r.months = (Number(pack.meta.end_year) - r.start) * 12;
     r.status = 'Cutting the land into baronies…'; prep(r, r.status, 0);
     r.worker = new Worker(new URL('./history-worker.js', import.meta.url), { type: 'module' });
@@ -486,8 +487,35 @@ function techsView(r, m) {
     const name = j => r.names.tech(j);
     list.sort(techSort === 'name' ? (a, b) => name(a).localeCompare(name(b)) || a - b : (a, b) => techs[b] - techs[a] || a - b);
     const pct = v => (v >= 1000 ? `${Math.round(v / 100)}%` : v >= 10 ? `${(v / 100).toFixed(1)}%` : '&lt;0.1%');
-    const rows = list.map(j => `<li><span>${esc(r.names.tech(j))}</span><span>${pct(techs[j])}</span></li>`).join('');
+    const rows = list.map(j => `<li tabindex="0" data-hover-tip="${esc(r.techTips[j] ?? '')}"><span>${esc(r.names.tech(j))}</span><span>${pct(techs[j])}</span></li>`).join('');
     return { count: `${fmt.format(list.length)} known`, rows: rows || '<li class="history-card__none">None yet</li>' };
+}
+// (each tech's words for its row's hover, js/a11y.js data-hover-tip, as the settings' Techs lists give them: its era and
+// field, what it needs, what it does; an effect nothing reads yet says so)
+const TECH_ERA = { neolithic: 'Neolithic', bronze: 'Bronze Age', iron: 'Iron Age', castle: 'Castle age' };
+// (an effect's row in the tech files, in words: "modify span +" → "Vassals a lord can keep: more"; "unlock_title_tier king" →
+// "Unlocks the rank of king"; the stats with a name of their own named, the rest as written)
+const STAT_WORDS = { span: 'Vassals a lord can keep', admin_reach: 'Reach of rule', army_size: 'Army size', pop_cap: 'People the land can feed', expand_cost: 'Cost of taking new land', collapse_resist: 'Hold against collapse', outbreak_odds: 'Odds of an outbreak' };
+const STEP_WORDS = { '+': 'more', '++': 'much more', '+++': 'far more', '-': 'less', '--': 'much less' };
+function effectWords(text) {
+    const words = s => s.replace(/_/g, ' ');
+    const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+    // ("modify yield fish + rivers lakes coasts": the stat, what of it, the step, where)
+    let m = /^modify\s+(\S+)\s+(?:(.+?)\s+)?([+-]+)(?:\s+(.+))?$/.exec(text);
+    if (m) return `${STAT_WORDS[m[1]] ?? cap(words(m[1]))}${m[2] ? ` (${words(m[2])})` : ''}: ${STEP_WORDS[m[3]] ?? m[3]}${m[4] ? `, on ${words(m[4])}` : ''}`;
+    m = /^unlock_title_tier\s+(\S+)$/.exec(text);
+    if (m) return `Unlocks the rank of ${words(m[1])}`;
+    m = /^unlock_(\S+)\s+(.+)$/.exec(text);
+    if (m) return `Unlocks ${words(m[1])}: ${words(m[2])}`;
+    return cap(words(text));
+}
+function techTips(pack) {
+    const named = new Map(pack.techs.map(t => [t.id, t.name])), names = ids => ids.map(id => named.get(id) || id).join(', ');
+    return pack.techs.map(t => {
+        const needs = [t.needs.length ? names(t.needs) : '', t.any.length ? `one of ${names(t.any)}` : ''].filter(Boolean).join('; ');
+        const does = t.effects.map(e => `- ${effectWords(e.text)}${e.fields.length ? '' : ' (not at work yet)'}`);
+        return [t.name, `${TECH_ERA[t.era] || t.era} · ${t.field}`, needs ? `Needs ${needs}` : 'Needs nothing', ...(does.length ? ['What it does:', ...does] : ['No effects listed'])].join('\n');
+    });
 }
 // (the largest peoples, by baronies held, each with its pattern as the map draws it; the rest counted)
 const PEOPLE_ROWS = 6;
