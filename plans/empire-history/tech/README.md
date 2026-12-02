@@ -269,7 +269,8 @@ monthly, per realm R, per tech T not known in R whose needs are all known in R (
   listed in the settings as "later". Wired the same day: `siege` (war: a target's walls count walls ÷ siege,
   never below open ground), `expand_cost` (spreading: the front's time to a new barony × the source holder's
   multiplier, at least 0.5) and `cohesion` (meters: the people's standing grievances, far rule and a foreign court, ÷
-  the holder's cohesion).
+  the holder's cohesion) and `culture_drift` (culture: the random step of a barony's version × its holder's
+  multiplier, at least half).
 - **Every seeded people starts with Cultivation** (and Herding on herders' land), whose effects are already the
   field shares. A new realm takes its techs from the realm it came from; nothing is forgotten yet.
 - **The settings list every module's techs** (Modules and features, under each module, built or not), with how many

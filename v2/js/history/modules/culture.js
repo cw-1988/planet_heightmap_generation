@@ -27,7 +27,7 @@ export default {
     run(st, ctx, dt) {
         const { K, bar, R } = st;
         drift(st, ctx, dt, { id: bar.cult, x: bar.lx, y: bar.ly, court: courtShare(st, bar.cult, R.cult, ctx), w: W_DRIFT,
-            pull: K.PULL, pullBorder: K.PULL_BORDER, wCourt: K.W_COURT, rate: K.DRIFT });
+            pull: K.PULL, pullBorder: K.PULL_BORDER, wCourt: K.W_COURT, rate: K.DRIFT, rateOf: R.tDrift || null });
         courts(st);
         const every = Math.round(dt * 12);
         if (Math.floor(st.m / DECADE) !== Math.floor((st.m - every) / DECADE)) split(st);
