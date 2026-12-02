@@ -1,6 +1,6 @@
 id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_year	where	earth
 copper_working	Copper working	Craft	neolithic	ground_stone			unlock_recipe copper_tools	rare	normal	n	-5000	Native copper or rich copper ore	Balkans, Anatolia ~5000 BCE
-copper_smelting	Copper smelting	Craft	bronze	copper_working pottery			unlock_good copper	rare	normal	n		Copper ore (most deposit types)	—
+copper_smelting	Copper smelting	Craft	bronze	copper_working kilns			unlock_good copper	rare	normal	n		Copper ore (most deposit types)	—
 tin_bronze	Tin bronze	Craft	bronze	copper_smelting			unlock_recipe bronze; grant_edge bronze_arms	rare	normal	n	-3000	**owns copper and tin**	~3000 BCE
 arsenical_bronze	Arsenical bronze	Craft	bronze	copper_smelting			grant_edge bronze_arms	rare	normal	n		Copper ores with arsenic (sulfide deposits)	~4000 BCE
 lost_wax_casting	Lost-wax casting	Craft	bronze	tin_bronze			modify yield bronze +	rare	normal	n		—	—

@@ -234,7 +234,7 @@ Jōmon and Chinese foragers made pots before anyone farmed).
 The rows changed, with their reasons (2026-12-02 since: the species named below left the tech lists for
 [land](../land/README.md)'s species lists, and a tech that needed one names its role in **Discover where**):
 
-- **Kilns and pots:** Copper smelting needs Pottery (the kiln and the crucible). Salt-making needs Pottery too (brine
+- **Kilns and pots:** Copper smelting needs Kilns (the heat), and Kilns need Pottery. Salt-making needs Pottery too (brine
   boiled in pots). Drains and latrines need Mudbrick walls and Pottery (brick channels, clay pipes). Pigs need Villages:
   boar were tamed by people who stayed put.
 - **Copper tools:** the Wheel needs Copper working (the axle and the hub) as well as Cattle. Ashlar masonry needs it too

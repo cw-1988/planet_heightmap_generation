@@ -8,3 +8,4 @@ horseshoes	Horseshoes	Animals	castle	iron_tools bit_and_bridle			modify trade_re
 roads	Roads	Building	iron	provinces_and_governors			modify admin_reach ++; modify trade_reach ++ land; modify army_size +	rare	normal	y		—	Persian royal road, Roman roads, Qin roads
 stone_bridges	Stone bridges	Building	castle	arch_and_vault roads			modify trade_reach + land; modify admin_reach +	rare	normal	n		Rivers	—
 grand_canals	Grand canals	Building	castle	canal_irrigation census_and_tax			modify trade_volume +++; modify admin_reach ++	rare	slow	y		Two big rivers close together	China's Grand Canal ~600
+skis_and_snowshoes	Skis and snowshoes	Transport	neolithic				modify trade_reach + snow; modify expand_cost - snow	common	fast	n		Long snowy winters	Ski fragments at Vis I, northwest Russia ~6000 BCE; the Kalvträsk ski, Sweden ~3200 BCE

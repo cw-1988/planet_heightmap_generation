@@ -6,3 +6,5 @@ stoneware	Stoneware and glaze	Craft	bronze	potters_wheel				rare	slow	n		Kaolin 
 faience_and_glass	Faience and glass	Craft	bronze	pottery copper_smelting			unlock_recipe glass	rare	slow	n		Glass sand + soda	Egypt, Mesopotamia ~1500 BCE
 glassblowing	Glassblowing	Craft	iron	faience_and_glass			modify yield glass +++	once	fast	n		—	Levant ~50 BCE
 porcelain	Porcelain	Craft	castle	stoneware			unlock_good porcelain	once	guarded	n		Kaolin clay; a hot kiln tradition	China; copied in Europe only in 1708
+kilns	Kilns	Craft	neolithic	pottery			modify yield pottery +	common	normal	n		Potters with fuel to spare	Two-chamber updraft kilns in Mesopotamia (Halaf, Samarra) ~6000 BCE
+flint_mining	Flint mining	Craft	neolithic	ground_stone			unlock_good flint; modify yield polished_stone_tools +	common	normal	n		Chalk or limestone with flint beds	Spiennes, Grimes Graves, Krzemionki, ~4300–2000 BCE

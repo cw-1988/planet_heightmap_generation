@@ -11,6 +11,24 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### Five Stone Age techs; fire stays in the starting kit
+
+**What changed.**
+- Fire is not a tech: every people had it long before 10,000 BCE, so it stays in the starting kit. A Stone Age tech
+  gets a row only if it came after the start, spread unevenly, and does something.
+- New Neolithic techs:
+  - **Fish weirs and nets** (food): fish on rivers, lakes and coasts, and more people there.
+  - **Swidden** (agriculture, needs Cultivation): clearing forest by fire, so forest is cheaper to farm.
+  - **Kilns** (stone and clay, needs Pottery): Copper smelting now needs Kilns instead of Pottery.
+  - **Flint mining** (stone and clay, needs Ground stone): flint as a good.
+  - **Skis and snowshoes** (overland): reach and expansion on snow.
+- Lime-plastered floors fold into Villages.
+
+**Measured.** Not measured. None of the new effects is wired yet.
+
+**What it tells us.** Fire enters the tree where its uses differ between peoples: burning forest, and the heat of a
+kiln that leads to smelting.
+
 ### Castration goes; the ard plough needs Herding
 
 **What changed.** Castration is no longer a tech. It had no effect of its own and only gated four others.

@@ -40,7 +40,7 @@ Neolithic's Fallow and manuring. Storage is served by Palaces and Palace stores;
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
 | Silk reeling | Weaving | Where silkworms are kept (mulberry: Cfa, Cwa) | `unlock_good silk` | once / **guarded** | China ~3000 BCE (Silk-making until 2026-12-02) |
-| Copper smelting | Copper working, pottery | Copper ore (most deposit types) | `unlock_good copper` from ore, not just native copper | rare / normal | — |
+| Copper smelting | Copper working, kilns | Copper ore (most deposit types) | `unlock_good copper` from ore, not just native copper | rare / normal | — |
 | Arsenical bronze | Copper smelting | Copper ores with arsenic (sulfide deposits) | `grant_edge bronze_arms` (weak) | rare / normal | ~4000 BCE |
 | Tin bronze | Copper smelting | **owns copper and tin** | `unlock_recipe bronze`; `grant_edge bronze_arms` | rare / normal; *use* needs tin | ~3000 BCE |
 | Lost-wax casting | Tin bronze | — | `yield bronze +`; luxury quality + | rare / normal | — |

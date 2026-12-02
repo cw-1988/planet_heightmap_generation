@@ -21,3 +21,4 @@ heavy_plough	Heavy plough	Food	castle	ard_plough iron_tools			modify yield grain
 three_field_rotation	Three-field rotation	Food	castle	two_field_rotation heavy_plough			modify yield grain ++; modify yield livestock +; modify outbreak_odds crops -	rare	normal	n		Summer rain	—
 horse_collar	Horse collar	Food	castle	breast_strap_harness			modify yield grain +; modify trade_reach + land	once	normal	n		—	China, then Europe ~1000 CE
 windmill	Windmill	Food	castle	water_mill			modify yield grain + flat dry	rare	normal	n		Windy, flat, few rivers	Persia (vertical axle) ~900, Europe (post mill) ~1180
+swidden	Swidden	Food	neolithic	cultivation			modify expand_cost - forest; modify yield + forest	common	fast	n		Forest and woodland, cleared by fire	Burned clearings in tropical and temperate woods; how much early European farmers burned is debated

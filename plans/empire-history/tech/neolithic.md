@@ -15,7 +15,8 @@ isn't one: it first appears around −18,000 in East Asia, before the history st
 **What this era serves** ([coverage](coverage.md), filled 2026-11-26): a new tech where Earth has a real invention with
 its own date and place; a habit that came with something already here folds into that tech's effects instead. So seed
 picked from the fields that held is part of Cultivation, massed raids are what the sling-and-mace edge plays out as, the
-earth rampart is part of the palisade, and the obsidian and shell routes are what the starting gift exchange does.
+earth rampart is part of the palisade, the obsidian and shell routes are what the starting gift exchange does, and lime-plastered floors are
+part of Villages.
 Burial away from wells is left out: the evidence for it is thin.
 
 ## Where farming begins in the core: everywhere at once
@@ -81,6 +82,8 @@ the crowding curve, and the richness weights per source in `sources.tsv`.
 | Fallow and manuring | Cultivation, culling and folding | Mixed farming and herding | `yield grain +`; `modify outbreak_odds crops −` (stubble burnt, fields rested) | common / fast | — |
 | Mixed planting | Cultivation | Several crops in reach; harvests that swing (crop losses suffered) | `modify outbreak_spread crops −`; the weather swing is smaller (food reads it) | common / normal | Maslin (wheat and barley sown together) in the Near East; later the Three Sisters in the Americas |
 | Pits and drying | — | Seasonal lands: a long winter or a dry season (storage experience) | `modify storage +`; `modify collapse_resist +` | common / fast | Natufian pits in the Levant, before 10,000 BCE; the salmon-drying peoples |
+| Fish weirs and nets | — | Rivers, lakes and shallow coasts with runs of fish | `yield fish + rivers lakes coasts`; `modify pop_cap + rivers lakes coasts` | common / fast | The Antrea net, Karelia ~8300 BCE; wooden weirs in Ireland and Denmark ~6000 BCE |
+| Swidden | Cultivation | Forest and woodland, cleared by fire | `expand_cost − forest`; `yield + forest` | common / fast | Burned clearings in tropical and temperate woods; how much early European farmers burned is debated |
 
 ## Animals
 
@@ -101,6 +104,8 @@ the crowding curve, and the richness weights per source in `sources.tsv`.
 | Weaving | Cultivation or herding | Flax, cotton or wool | `unlock_recipe cloth` | common / fast | — |
 | Fermenting | Cultivation | Grain, grapes, honey or fruit | `unlock_recipe wine, ale, mead` | common / fast | China ~7000 BCE, Georgia (wine) ~6000 BCE |
 | Salt-making | Pottery | Brine springs, salt lakes, warm coasts | `unlock_good salt`; `unlock_recipe salted_food` | common / normal | — |
+| Kilns | Pottery | Potters with fuel to spare | `yield pottery +`; the heat that copper smelting needs | common / normal | Two-chamber updraft kilns in Mesopotamia (Halaf, Samarra) ~6000 BCE |
+| Flint mining | Ground stone | Chalk or limestone with flint beds | `unlock_good flint`; `yield polished_stone_tools +` | common / normal | Spiennes, Grimes Graves, Krzemionki, ~4300–2000 BCE |
 | Copper working | Ground stone | Native copper or rich copper ore | `unlock_recipe copper_tools` | rare / normal | Balkans, Anatolia ~5000 BCE |
 
 ## Building
@@ -133,6 +138,7 @@ Bows are known from the start; this is the Neolithic's first war tech.
 |---|---|---|---|---|---|
 | Dugout canoe | Ground stone | Rivers, lakes, sheltered coasts with big trees | `modify trade_reach + rivers`; `modify sea_reach =80`; `modify sail_km_per_day =40` | common / fast | — |
 | Outrigger canoe | Dugout canoe | Warm coasts and islands | `modify sea_reach =400`; `modify sail_km_per_day =80`; `unlock_way_of_life island_seafarers` | once / slow | Austronesians ~3000 BCE |
+| Skis and snowshoes | — | Long snowy winters | `modify trade_reach + snow`; `expand_cost − snow` | common / fast | Ski fragments at Vis I, northwest Russia ~6000 BCE; the Kalvträsk ski, Sweden ~3200 BCE |
 | Sledge | — | Snow and ice, or for hauling stone | `modify trade_reach + snow` | common / fast | — |
 | Wheel | Copper working | Flat open land | `modify trade_reach +`; `modify army_size +` (supply) | once / normal | Mesopotamia / steppe ~3500 BCE; known in Mesoamerica only on toys (no draught animals) |
 

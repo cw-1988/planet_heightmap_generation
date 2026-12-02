@@ -5,3 +5,4 @@ salt_making	Salt-making	Craft	neolithic	pottery			unlock_good salt; unlock_recip
 granaries	Granaries	Rule	neolithic	cultivation	pottery | mudbrick_walls		modify collapse_resist +; modify storage +	common	normal	n		Grain surplus	—
 state_granaries	State granaries	Rule	iron	granaries writing			modify storage ++; modify collapse_resist +	rare	normal	y		A state with a treasury and harvests that swing	Li Kui's price-levelling granaries in Wei ~400 BCE; Han China's ever-normal granaries, 54 BCE
 distilling	Distilling	Craft	castle	fermenting faience_and_glass			unlock_recipe spirits	rare	normal	n		—	—
+fish_weirs_and_nets	Fish weirs and nets	Food	neolithic				modify yield fish + rivers lakes coasts; modify pop_cap + rivers lakes coasts	common	fast	n		Rivers, lakes and shallow coasts with runs of fish	The Antrea net, Karelia ~8300 BCE; wooden weirs in Ireland and Denmark ~6000 BCE
