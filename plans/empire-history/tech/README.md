@@ -1,7 +1,8 @@
 # The tech tree
 
 Part of the [empire history design](../README.md). Goes into the pack's `techs/<module>.tsv`, one file per module
-(decided 2026-12-01: one central `techs.tsv` was hard to read and to extend). The techs themselves, era by era:
+(decided 2026-12-01: one central `techs.tsv` was hard to read and to extend). To see them all as a graph (needs,
+effects, odds), run `node v2/tools/tech-graph.mjs` and open `builds/tech-graph.html`. The techs themselves, era by era:
 
 > **Core.** Modules add stats and effects to it (the treasury's `unlock_fiscal`; features' too, like conviction's `rule_bound`); a stat
 > whose module is off is ignored. Each module lists its own techs in its own file. **Any tech can be learned while the
@@ -78,7 +79,7 @@ compass). On a generated world `once` means very low odds of inventing it (the r
 
 | Effect | What it does | Example |
 |---|---|---|
-| `unlock_good` | A good can now exist | Silk-making → silk |
+| `unlock_good` | A good can now exist | Silk reeling → silk |
 | `unlock_recipe` | A recipe can now run | Tin bronze → bronze |
 | `unlock_way_of_life` | A way of life becomes possible | Cultivation → farming; mounted warfare → steppe nomads |
 | `unlock_structure` | A realm structure becomes possible | Provinces and governors → appointed, bureaucratic |
@@ -221,11 +222,12 @@ monthly, per realm R, per tech T not known in R whose needs are all known in R (
 **A need is a real step, never a gate.** Each need is something the tech is made from or grew out of on Earth: a
 material, a tool, a skill, an animal, an institution. Never a stand-in to hold a tech back. Being redundant isn't enough
 either: what Cultivation already brings isn't asked for again. The era is only a label: a tech comes when its needs are
-known, never because a year or an era came. Nine techs need nothing: the first crafts of foragers and the first
-domestications (Cultivation, Herding, Villages, Root crops, Herbal lore, Pits and drying, Ground stone, Pottery and Sledge;
+known, never because a year or an era came. Eight techs need nothing: the first crafts of foragers and the first
+domestications (Cultivation, Herding, Villages, Herbal lore, Pits and drying, Ground stone, Pottery and Sledge;
 Jōmon and Chinese foragers made pots before anyone farmed).
 
-The rows changed, with their reasons:
+The rows changed, with their reasons (2026-12-02 since: the species named below left the tech lists for
+[land](../land/README.md)'s species lists, and a tech that needed one names its role in **Discover where**):
 
 - **Kilns and pots:** Copper smelting needs Pottery (the kiln and the crucible). Salt-making needs Pottery too (brine
   boiled in pots). Drains and latrines need Mudbrick walls and Pottery (brick channels, clay pipes). Pigs need Villages:

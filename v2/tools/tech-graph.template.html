@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Earth-castle tech tree</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=EB+Garamond:wght@400;500&family=Libre+Franklin:wght@400;500;600&display=swap">
+<style>
+/* Layout: header, one filter bar, then a pannable needs graph (columns = steps from the roots) or the table */
+:root {
+  --bg: #f6f3ec; --panel: #fffdf8; --ink: #23211c; --muted: #6d675b; --rule: #dcd5c6; --edge: #b9b09d;
+  --accent: #2f5d62; --accent-soft: #dfeae9; --hi: #f3e3b8; --down: #d6e6d0;
+  --neo: #7a8b4a; --bronze: #a8692f; --iron: #5a6470; --castle: #7b4a6b;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-text: "EB Garamond", Georgia, serif;
+  --font-ui: "Libre Franklin", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #1a1c1f; --panel: #23262b; --ink: #e9e4d8; --muted: #a39d90; --rule: #383c42; --edge: #4d525a;
+  --accent: #8cc3c6; --accent-soft: #263a3c; --hi: #4a4127; --down: #2c3f2b;
+  --neo: #a9bb72; --bronze: #d99a5c; --iron: #a3afbd; --castle: #c793b6; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #1a1c1f; --panel: #23262b; --ink: #e9e4d8; --muted: #a39d90; --rule: #383c42; --edge: #4d525a;
+  --accent: #8cc3c6; --accent-soft: #263a3c; --hi: #4a4127; --down: #2c3f2b;
+  --neo: #a9bb72; --bronze: #d99a5c; --iron: #a3afbd; --castle: #c793b6; color-scheme: dark }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-text); font-size: 16px; display: flex; flex-direction: column; }
+.top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 18px 0; }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: 2rem; margin: 0; text-wrap: balance; }
+.lede { color: var(--muted); max-width: 80ch; margin: 4px 0 0; line-height: 1.4; }
+.stats { font-family: var(--font-ui); font-size: 13px; color: var(--muted); display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.stats b { color: var(--ink); font-weight: 600; }
+.bar { padding-block: 12px 10px; border-bottom: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-family: var(--font-ui); font-size: 13px; }
+.bar input, .bar select { font: inherit; padding: 7px 10px; border: 1px solid var(--rule); border-radius: 4px; background: var(--panel); color: var(--ink); min-height: 36px; }
+.bar input { flex: 1 1 200px; min-width: 0; }
+.chip { border: 1px solid var(--rule); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 6px 12px; cursor: pointer; font: inherit; min-height: 34px; display: inline-flex; gap: 6px; align-items: center; }
+.chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.tabs { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.tabs button { font: inherit; border: 0; background: var(--panel); color: var(--ink); padding: 7px 14px; cursor: pointer; min-height: 36px; }
+.tabs button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.trace { font-family: var(--font-ui); font-size: 13px; padding-block: 8px; color: var(--muted); min-height: 1.4em; }
+.trace b { color: var(--ink); }
+.trace button { font: inherit; background: none; border: 0; color: var(--accent); cursor: pointer; text-decoration: underline; padding: 0 4px; }
+.main { flex: 1; min-height: 420px; position: relative; }
+#graph { position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; border-top: 1px solid var(--rule); }
+#graph.drag { cursor: grabbing; }
+#graph svg { display: block; width: 100%; height: 100%; }
+.n rect { fill: var(--panel); stroke: var(--rule); }
+.n text { font-family: var(--font-ui); font-size: 11px; fill: var(--ink); }
+.n .bar-era { stroke: none; }
+.n { cursor: pointer; }
+.n.sel rect { stroke: var(--accent); stroke-width: 2; fill: var(--accent-soft); }
+.n.up rect { fill: var(--hi); }
+.n.down rect { fill: var(--down); }
+.n.match rect { stroke: var(--accent); stroke-width: 2; }
+.dim { opacity: .14; }
+.e { fill: none; stroke: var(--edge); stroke-width: 1; }
+.e.any { stroke-dasharray: 3 3; }
+.e.lit { stroke: var(--accent); stroke-width: 1.6; opacity: 1; }
+.lane { fill: var(--bg); } .lane.odd { fill: var(--panel); }
+.lanehead { fill: var(--accent-soft); opacity: .92; }
+.lanet { font-family: var(--font-display); font-size: 17px; font-weight: 600; fill: var(--ink); }
+.lanen { font-family: var(--font-ui); font-size: 11px; fill: var(--muted); }
+.colh { font-family: var(--font-ui); font-size: 10px; letter-spacing: .08em; fill: var(--muted); text-transform: uppercase; }
+.zoom { position: absolute; right: max(12px, env(safe-area-inset-right, 0px)); bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
+.zoom button { width: 40px; height: 40px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); border-radius: 6px; font: 600 18px var(--font-ui); cursor: pointer; }
+.tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 8px 10px; max-width: 380px; font-size: 14px; line-height: 1.35; box-shadow: 0 4px 14px rgb(0 0 0 / .15); }
+.tip .k { font-family: var(--font-ui); font-size: 11px; color: var(--muted); }
+.legend { font-family: var(--font-ui); font-size: 12px; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.legend svg { vertical-align: middle; }
+#tableView { position: absolute; inset: 0; overflow: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+table { border-collapse: collapse; width: 100%; min-width: 900px; }
+th { font-family: var(--font-ui); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule); cursor: pointer; white-space: nowrap; position: sticky; top: 0; background: var(--bg); }
+td { padding: 6px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; line-height: 1.35; }
+tr.row { cursor: pointer; }
+tr.sel td { background: var(--accent-soft); } tr.up td { background: var(--hi); } tr.down td { background: var(--down); }
+td small { display: block; font-family: var(--font-ui); font-size: 11px; color: var(--muted); }
+td.ui { font-family: var(--font-ui); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fxl { display: flex; flex-wrap: wrap; gap: 4px; margin: 3px 0; }
+.fx { font-family: var(--font-ui); font-size: 12px; border: 1px solid var(--rule); border-radius: 4px; padding: 1px 6px; color: var(--muted); }
+.fx.live { color: var(--ink); border-color: var(--accent); background: var(--accent-soft); }
+.fx i { font-style: normal; font-size: 10px; }
+.trace .fxl { margin-top: 6px; }
+.any { color: var(--muted); } .root { font-family: var(--font-ui); font-size: 11px; color: var(--muted); }
+</style>
+<div class="top">
+  <h1>Earth-castle tech tree</h1>
+  <p class="lede">All 218 techs, each joined to what it needs. Columns count the steps from the techs that need nothing; colour is the era (a label, not a gate). Hover a tech for what it does: each + is +15% to that number (TECH_STEP); teal boxes are wired and working now, grey ones are written in but not wired yet. Click a tech to light up its chain of needs (gold) and what builds on it (green). Each row is a module; each column one more step of needs. Drag or scroll to move, Ctrl+scroll or pinch to zoom.</p>
+  <div class="stats" id="stats"></div>
+  <div class="bar">
+    <span class="tabs" role="group" aria-label="View"><button id="tGraph" aria-pressed="true">Graph</button><button id="tTable" aria-pressed="false">Table</button></span>
+    <input id="q" type="search" placeholder="Find a tech" aria-label="Find a tech">
+    <span id="eras" role="group" aria-label="Era"></span>
+    <select id="mod" aria-label="Module"><option value="">All modules</option></select>
+  </div>
+  <div class="legend"><span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="var(--muted)"/></svg> needs</span><span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="var(--muted)" stroke-dasharray="3 3"/></svg> one of</span></div>
+  <div class="trace" id="trace">Click a tech to trace it.</div>
+</div>
+<div class="main">
+  <div id="graph"><svg id="svg"><g id="vp"></g></svg>
+    <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Fit all">⤢</button></div>
+    <div class="tip" id="tip" hidden></div>
+  </div>
+  <div id="tableView" hidden><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
+</div>
+<script>
+const T = /*DATA*/[];
+const ERAS = ['neolithic','bronze','iron','castle'], ERA_NAME = {neolithic:'Neolithic',bronze:'Bronze Age',iron:'Iron Age',castle:'Castle era'};
+const ECOL = e => `var(--${e === 'neolithic' ? 'neo' : e})`;
+const byId = Object.fromEntries(T.map(t => [t.id, t]));
+const nd = t => t.nd ? t.nd.split(' ').filter(Boolean) : [], na = t => t.na ? t.na.split('|').map(s => s.trim()).filter(Boolean) : [];
+const kids = {}; for (const t of T) for (const n of [...nd(t), ...na(t)]) (kids[n] ||= []).push(t.id);
+const name = id => byId[id] ? byId[id].n : id;
+const fmtY = y => y === '' || y == null ? '' : Number(y) < 0 ? `${-y} BCE` : `${y} CE`;
+const fxHtml = t => t.fx.length ? t.fx.map(x => `<span class="fx${x.live ? ' live' : ''}" title="${esc(x.raw)}">${esc(x.t)}${x.live ? '' : ' <i>(not wired yet)</i>'}</span>`).join('') : '<span class="root">no effect of its own: a step to what it leads to</span>';
+const pace = t => `invented: ${t.inv} (${t.ir} a year per 1,000 people) · copied from a neighbour: ${t.sp} (${t.cr} a year)${t.fr ? ' · can be lost' : ''}`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// depth: steps from the roots (all needs before it; of a "one of", the nearest)
+const depth = {};
+const dOf = id => { if (id in depth) return depth[id]; depth[id] = 0; const t = byId[id]; let d = 0;
+  for (const n of nd(t)) d = Math.max(d, dOf(n) + 1);
+  if (na(t).length) d = Math.max(d, Math.min(...na(t).map(n => dOf(n) + 1)));
+  return depth[id] = d; };
+T.forEach(t => dOf(t.id));
+const maxD = Math.max(...Object.values(depth));
+const cols = Array.from({length: maxD + 1}, () => []);
+for (const t of T) cols[depth[t.id]].push(t.id);
+// order within a column: era then year, then a few barycentre sweeps to cut crossings
+const pos = {};
+cols.forEach(c => { c.sort((a, b) => ERAS.indexOf(byId[a].e) - ERAS.indexOf(byId[b].e) || (Number(byId[a].ty) || 0) - (Number(byId[b].ty) || 0)); c.forEach((id, i) => pos[id] = i); });
+const par = id => [...nd(byId[id]), ...na(byId[id])];
+for (let it = 0; it < 8; it++) {
+  const fwd = it % 2 === 0;
+  const order = fwd ? cols.slice(1) : cols.slice(0, -1).reverse();
+  for (const c of order) {
+    const bc = id => { const nb = fwd ? par(id) : (kids[id] || []); return nb.length ? nb.reduce((s, n) => s + pos[n] / cols[depth[n]].length, 0) / nb.length : pos[id] / c.length; };
+    const m = Object.fromEntries(c.map(id => [id, bc(id)]));
+    c.sort((a, b) => m[a] - m[b]); c.forEach((id, i) => pos[id] = i);
+  }
+}
+// one row (lane) per module, like a game's tech screen; columns stay the steps of needs
+const NW = 168, NH = 22, CX = 222, RY = 28, LX = 150, PAD = 12;
+const ORDER = ['agriculture','husbandry','food','population','disease','foragers','industry','transport','trade','treasury','administration','meters','succession','war','culture','spreading','slavery','tech'];
+const MODS = [...ORDER.filter(m => T.some(t => t.m === m)), ...[...new Set(T.map(t => t.m))].filter(m => !ORDER.includes(m)).sort()];
+const XY = {}, LANES = [];
+let yTop = 36;
+for (const m of MODS) {
+  const cells = cols.map(c => c.filter(id => byId[id].m === m));   // already in barycentre order
+  const rows = Math.max(...cells.map(c => c.length));
+  cells.forEach((c, d) => c.forEach((id, i) => XY[id] = { x: LX + d * CX, y: yTop + PAD + i * RY }));
+  const h = rows * RY + PAD * 2 - (RY - NH);
+  LANES.push({ m, y: yTop, h, n: cells.flat().length });
+  yTop += h + 4;
+}
+const W = LX + maxD * CX + NW + 20, H = yTop + 10;
+
+const NS = 'http://www.w3.org/2000/svg', vp = document.getElementById('vp');
+const mk = (tag, attrs, parent) => { const el = document.createElementNS(NS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); parent && parent.append(el); return el; };
+const gL = mk('g', {}, vp), laneLabels = [];
+LANES.forEach((L, i) => {
+  mk('rect', { x: 0, y: L.y, width: W, height: L.h, class: 'lane' + (i % 2 ? ' odd' : '') }, gL);
+  const g = mk('g', { class: 'lanelab' }, gL); mk('rect', { x: 0, y: L.y, width: LX - 16, height: L.h, class: 'lanehead' }, g);
+  const a = mk('text', { x: 12, y: L.y + 22, class: 'lanet' }, g); a.textContent = { meters: 'Moods', tech: 'Technology' }[L.m] || L.m[0].toUpperCase() + L.m.slice(1);
+  const b = mk('text', { x: 12, y: L.y + 38, class: 'lanen' }, g); b.textContent = `${L.n} tech${L.n === 1 ? '' : 's'}`;
+  laneLabels.push(g);
+});
+cols.forEach((c, d) => { const t = mk('text', { x: LX + d * CX, y: 24, class: 'colh' }, vp); t.textContent = d === 0 ? 'Needs nothing' : `Step ${d}`; });
+const gE = mk('g', {}, vp), gN = mk('g', {}, vp), edges = [], nodes = {};
+for (const t of T) for (const [list, any] of [[nd(t), false], [na(t), true]]) for (const n of list) {
+  const a = XY[n], b = XY[t.id], x1 = a.x + NW, y1 = a.y + NH / 2, x2 = b.x, y2 = b.y + NH / 2, mx = (x1 + x2) / 2;
+  edges.push({ from: n, to: t.id, el: mk('path', { d: `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`, class: 'e' + (any ? ' any' : '') }, gE) });
+}
+for (const t of T) {
+  const g = mk('g', { class: 'n', transform: `translate(${XY[t.id].x},${XY[t.id].y})`, tabindex: 0 }, gN);
+  mk('rect', { width: NW, height: NH, rx: 4 }, g);
+  mk('rect', { width: 5, height: NH, rx: 2, class: 'bar-era', style: `fill:${ECOL(t.e)}` }, g);
+  const tx = mk('text', { x: 11, y: 15 }, g); tx.textContent = t.n.length > 26 ? t.n.slice(0, 25) + '…' : t.n;
+  g.onclick = ev => { ev.stopPropagation(); select(sel === t.id ? null : t.id); };
+  g.onkeydown = ev => { if (ev.key === 'Enter') select(sel === t.id ? null : t.id); };
+  g.onmouseenter = ev => showTip(t, ev); g.onmousemove = ev => moveTip(ev); g.onmouseleave = () => tip.hidden = true;
+  nodes[t.id] = g;
+}
+
+laneLabels.forEach(g => vp.append(g));   // over the lines and boxes, so they stay readable while panning
+// pan and zoom
+const box = document.getElementById('graph'); let k = 1, tx = 0, ty = 0;
+const apply = () => { vp.setAttribute('transform', `translate(${tx},${ty}) scale(${k})`); const lx = Math.max(0, -tx / k); laneLabels.forEach(g => g.setAttribute('transform', `translate(${lx},0)`)); };
+const fit = () => { const r = box.getBoundingClientRect(); k = Math.min(1, Math.max(0.35, r.width / W)); tx = Math.max(0, (r.width - W * k) / 2); ty = 0; apply(); };
+const zoomAt = (f, cx, cy) => { const nk = Math.min(3, Math.max(0.15, k * f)); tx = cx - (cx - tx) * nk / k; ty = cy - (cy - ty) * nk / k; k = nk; apply(); };
+box.addEventListener('wheel', ev => { ev.preventDefault(); const r = box.getBoundingClientRect();
+  if (ev.ctrlKey || ev.metaKey) zoomAt(Math.exp(-ev.deltaY * 0.004), ev.clientX - r.left, ev.clientY - r.top);
+  else { tx -= ev.shiftKey ? ev.deltaY : ev.deltaX; ty -= ev.shiftKey ? 0 : ev.deltaY; apply(); } }, { passive: false });
+const pts = new Map(); let last = null, pinch = null, moved = false;
+box.addEventListener('pointerdown', ev => { if (ev.button === 0) ev.preventDefault(); pts.set(ev.pointerId, ev); box.setPointerCapture(ev.pointerId); moved = false; last = { x: ev.clientX, y: ev.clientY }; box.classList.add('drag'); });
+box.addEventListener('pointermove', ev => { if (!pts.has(ev.pointerId)) return; pts.set(ev.pointerId, ev);
+  if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), r = box.getBoundingClientRect();
+    if (pinch) zoomAt(d / pinch, (a.clientX + b.clientX) / 2 - r.left, (a.clientY + b.clientY) / 2 - r.top); pinch = d; return; }
+  const dx = ev.clientX - last.x, dy = ev.clientY - last.y; if (Math.abs(dx) + Math.abs(dy) > 2) moved = true; tx += dx; ty += dy; last = { x: ev.clientX, y: ev.clientY }; apply(); });
+const up = ev => { pts.delete(ev.pointerId); if (pts.size < 2) pinch = null; box.classList.remove('drag'); };
+box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+box.addEventListener('click', ev => { if (!moved && ev.target.closest('.n') == null) select(null); }, true);
+gN.addEventListener('click', ev => { if (moved) ev.stopPropagation(); }, true);
+document.getElementById('zin').onclick = () => { const r = box.getBoundingClientRect(); zoomAt(1.3, r.width / 2, r.height / 2); };
+document.getElementById('zout').onclick = () => { const r = box.getBoundingClientRect(); zoomAt(1 / 1.3, r.width / 2, r.height / 2); };
+document.getElementById('zfit').onclick = fit;
+['zin','zout','zfit'].forEach(id => document.getElementById(id).addEventListener('pointerdown', e => e.stopPropagation()));
+
+const tip = document.getElementById('tip');
+function showTip(t, ev) {
+  const needs = nd(t).map(name).join(', '), any = na(t).map(name).join(' or ');
+  tip.innerHTML = `<b>${esc(t.n)}</b> <span class="k">${esc(t.id)} · ${esc(t.m)} · ${ERA_NAME[t.e]} · ${esc(t.f)}</span><br>`
+    + `<span class="k">Needs</span> ${needs ? esc(needs) : 'nothing'}${any ? `${needs ? '; ' : ''}one of ${esc(any)}` : ''}<br>`
+    + `<span class="k">Does</span><div class="fxl">${fxHtml(t)}</div>` + `<span class="k">${esc(pace(t))}</span><br>` + (t.ea && t.ea !== '—' ? `<span class="k">On Earth</span> ${esc(t.ea)}<br>` : '')
+    + (t.w && t.w !== '—' ? `<span class="k">Where</span> ${esc(t.w)}<br>` : '')
+    + `<span class="k">Leads to</span> ${(kids[t.id] || []).map(name).map(esc).join(', ') || 'nothing yet'}`;
+  tip.hidden = false; moveTip(ev);
+}
+function moveTip(ev) { const r = box.getBoundingClientRect(); let x = ev.clientX - r.left + 14, y = ev.clientY - r.top + 14;
+  if (x + 390 > r.width) x = Math.max(4, ev.clientX - r.left - 394); if (y + tip.offsetHeight > r.height) y = Math.max(4, r.height - tip.offsetHeight - 4); tip.style.left = x + 'px'; tip.style.top = y + 'px'; }
+
+// selection, filters
+let sel = null;
+const chain = (id, down) => { const out = new Set(), st = [id]; while (st.length) { const x = st.pop(); for (const n of down ? (kids[x] || []) : par(x)) if (!out.has(n)) { out.add(n); st.push(n); } } return out; };
+const eraOn = new Set(ERAS), mod = document.getElementById('mod'), q = document.getElementById('q');
+const eras = document.getElementById('eras');
+for (const e of ERAS) { const b = document.createElement('button'); b.className = 'chip'; b.setAttribute('aria-pressed', 'true'); b.innerHTML = `<span class="dot" style="background:${ECOL(e)}"></span>${ERA_NAME[e]}`; b.onclick = () => { eraOn.has(e) ? eraOn.delete(e) : eraOn.add(e); b.setAttribute('aria-pressed', eraOn.has(e)); draw(); }; eras.append(b); }
+for (const m of [...new Set(T.map(t => t.m))].sort()) mod.append(new Option(m, m));
+mod.onchange = () => draw(); q.oninput = () => draw(true);
+const passes = t => eraOn.has(t.e) && (!mod.value || t.m === mod.value);
+const matches = t => { const s = q.value.trim().toLowerCase(); return s && (t.n + ' ' + t.id).toLowerCase().includes(s); };
+function select(id) { sel = id; draw(); }
+function draw(pan) {
+  const upS = sel ? chain(sel, false) : null, downS = sel ? chain(sel, true) : null;
+  let firstMatch = null;
+  for (const t of T) {
+    const g = nodes[t.id], lit = !sel || t.id === sel || upS.has(t.id) || downS.has(t.id);
+    g.setAttribute('class', 'n' + (t.id === sel ? ' sel' : sel && upS.has(t.id) ? ' up' : sel && downS.has(t.id) ? ' down' : '') + (matches(t) ? ' match' : '') + (!passes(t) || !lit ? ' dim' : ''));
+    if (!firstMatch && matches(t)) firstMatch = t.id;
+  }
+  for (const e of edges) {
+    const on = sel && ((e.to === sel || upS.has(e.to)) && (e.from === sel || upS.has(e.from)) || (e.from === sel || downS.has(e.from)) && (e.to === sel || downS.has(e.to)));
+    e.el.setAttribute('class', 'e' + (byId[e.to] && na(byId[e.to]).includes(e.from) ? ' any' : '') + (on ? ' lit' : '') + (sel && !on || !passes(byId[e.from]) || !passes(byId[e.to]) ? ' dim' : ''));
+  }
+  if (pan && firstMatch) { const r = box.getBoundingClientRect(), p = XY[firstMatch]; if (k < 0.8) k = 0.9; tx = r.width / 2 - (p.x + NW / 2) * k; ty = r.height / 2 - (p.y + NH / 2) * k; apply(); }
+  const tr = document.getElementById('trace');
+  if (sel) { tr.innerHTML = `<b>${esc(name(sel))}</b>: ${upS.size} techs in its chain of needs, ${downS.size} build on it. <button id="clr">Clear</button><div class="fxl">${fxHtml(byId[sel])}</div><span>${esc(pace(byId[sel]))}</span>`; document.getElementById('clr').onclick = () => select(null); }
+  else tr.textContent = 'Click a tech to trace it.';
+  drawTable(upS, downS);
+}
+
+// table view
+const head = document.getElementById('head'), tcols = [['n','Tech'],['m','Module'],['e','Era'],['f','Field'],['d','Step'],['nd','Needs'],['fx','What it does'],['ty','Earth date'],['ea','On Earth']];
+let sort = { k: 'd', dir: 1 };
+for (const [key, l] of tcols) { const th = document.createElement('th'); th.textContent = l; th.onclick = () => { sort = { k: key, dir: sort.k === key ? -sort.dir : 1 }; draw(); }; head.append(th); }
+const val = (t, key) => key === 'd' ? depth[t.id] * 1e4 + ERAS.indexOf(t.e) : key === 'e' ? ERAS.indexOf(t.e) : key === 'ty' ? (t.ty === '' ? null : Number(t.ty)) : key === 'fx' ? t.fx.map(x => x.t).join(' ') || null : t[key] || null;
+function drawTable(upS, downS) {
+  const s = q.value.trim().toLowerCase();
+  const rows = T.filter(t => passes(t) && (!s || [t.n, t.id, t.nd, t.na, t.ea, t.w, t.f, ...t.fx.map(x => x.t), ...nd(t).map(name)].join(' ').toLowerCase().includes(s)));
+  rows.sort((a, b) => { const x = val(a, sort.k), y = val(b, sort.k); if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (x < y ? -1 : x > y ? 1 : 0) * sort.dir; });
+  const body = document.getElementById('body'); body.innerHTML = '';
+  for (const t of rows) {
+    const tr = document.createElement('tr'); tr.className = 'row' + (t.id === sel ? ' sel' : sel && upS.has(t.id) ? ' up' : sel && downS.has(t.id) ? ' down' : '');
+    const needs = nd(t).map(name).join(', ') + (na(t).length ? `${nd(t).length ? '; ' : ''}<span class="any">one of ${na(t).map(name).join(' or ')}</span>` : '');
+    tr.innerHTML = `<td>${esc(t.n)}<small>${esc(t.id)}</small></td><td class="ui">${esc(t.m)}</td><td class="ui"><span class="dot" style="background:${ECOL(t.e)}"></span> ${ERA_NAME[t.e]}</td><td class="ui">${esc(t.f)}</td><td class="ui">${depth[t.id]}</td><td>${needs || '<span class="root">NEEDS NOTHING</span>'}</td><td><div class="fxl">${fxHtml(t)}</div><small>${esc(pace(t))}</small></td><td class="ui">${fmtY(t.ty)}</td><td>${t.ea === '—' ? '' : esc(t.ea)}</td>`;
+    tr.onclick = () => select(sel === t.id ? null : t.id);
+    body.append(tr);
+  }
+}
+
+const tg = document.getElementById('tGraph'), tt = document.getElementById('tTable');
+const view = v => { tg.setAttribute('aria-pressed', v === 'g'); tt.setAttribute('aria-pressed', v === 't'); box.hidden = v !== 'g'; document.getElementById('tableView').hidden = v !== 't'; if (v === 'g') fit(); };
+tg.onclick = () => view('g'); tt.onclick = () => view('t');
+document.getElementById('stats').innerHTML = `<span><b>${T.length}</b> techs</span>` + ERAS.map(e => `<span><b>${T.filter(t => t.e === e).length}</b> ${ERA_NAME[e]}</span>`).join('') + `<span><b>${cols[0].length}</b> need nothing</span><span><b>${maxD}</b> steps at most</span><span><b>${edges.length}</b> links</span>`;
+draw(); requestAnimationFrame(fit); addEventListener('resize', () => { if (!box.hidden) fit(); });
+</script>

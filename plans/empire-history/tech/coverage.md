@@ -28,14 +28,14 @@ or a **gap**: a tech to add, with candidates from Earth.
 | Purpose | Reads | Neolithic | Bronze Age | Iron Age | Castle era |
 |---|---|---|---|---|---|
 | Food tab chips | [food](../realms/food.md#the-potential-the-food-tab-already-has-it) | Cultivation (flood 1), Irrigation ditches (canals 1), Terraces | Canal irrigation (canals 2, flood 2), Raised fields | Water-lifting (canals 3), Chinampas | Fast-ripening rice |
-| Other yield | `yield`, `pop_cap` | Cultivation, Root crops, Maize, Fallow and manuring | Ard plough, Shaduf, Orchards and vines | Iron tools, Two-field rotation, Water mill | Heavy plough, Three-field rotation, Horse collar, Windmill |
+| Other yield | `yield`, `pop_cap` | Cultivation, Fallow and manuring | Ard plough, Shaduf, Orchards and vines | Iron tools, Two-field rotation, Water mill | Heavy plough, Three-field rotation, Horse collar, Windmill |
 | Storage | `storage`, food's stores | Pits and drying, Pottery, Granaries, Salt-making | Palaces, Palace stores | State granaries, Merchant ships (jars) | none needed (the earlier stores serve) |
 | Crop defences | `outbreak_*`, `lethality` crops ([disease](../disease/README.md#fighting-back-techs-per-host-learned-from-losses)) | Cultivation (seed), Mixed planting, Fallow and manuring (stubble) | none needed (the Neolithic's serve) | Two-field rotation | Three-field rotation, Locust hunts |
 | Herd defences | `outbreak_*`, `lethality` herds | Transhumance | Animal healing | none needed (hardy breeds left out: selection, not invention) | Warhorse breeding (horse medicine) |
 
 - **Chips** (decided 2026-11-26, [food](../realms/food.md#the-potential-the-food-tab-already-has-it)): `unlock_chip
   <chip> [grade]`. Flood farming 1 ← Cultivation, 2 ← Canal irrigation; canals 1 ← Irrigation ditches, 2 ← Canal
-  irrigation, 3 ← Water-lifting; terraces ← Terraces; raised fields ← Raised fields, Chinampas. Wet rice stays a yield.
+  irrigation, 3 ← Water-lifting; terraces ← Terraces; raised fields ← Raised fields, Chinampas. Paddy fields (Wet rice until 2026-12-02) stays a yield.
 - **Storage, crop and herd defences:** filled through the castle era (2026-11-26); ice houses and hardy breeds left out.
 
 ### People's health (disease module's branch)
@@ -66,13 +66,14 @@ or a **gap**: a tech to add, with candidates from Earth.
 
 - Fortifications' earth rampart is Palisade and rampart (decided 2026-11-26).
 - The Supply edge comes from goods (grain, salt, pack animals), not a tech.
-- **Elephant taming** (Bronze Age) serves as a step only: War elephants need it (the needs pass, 2026-12-02).
+- **Elephant taming** (Bronze Age) served as a step only: War elephants needed it (the needs pass, 2026-12-02). It left
+  with the other species the same day ([land](../land/README.md)).
 
 ### Transport and the sea (core)
 
 | Purpose | Reads | Neolithic | Bronze Age | Iron Age | Castle era |
 |---|---|---|---|---|---|
-| Land reach | `trade_reach`, `expand_cost` | Donkeys, Sledge, Wheel | Riding, Donkey caravans, Spoked wheel | Roads, Breast-strap harness, Caravanserais | Horseshoes, Stone bridges, Grand canals |
+| Land reach | `trade_reach`, `expand_cost` | Sledge, Wheel | Riding, Donkey caravans, Spoked wheel | Roads, Breast-strap harness, Caravanserais | Horseshoes, Stone bridges, Grand canals |
 | Sea legs | `sea_reach` (the open leg), `sail_km_per_day` | Dugout canoe, Outrigger canoe | Square sail, Plank ships, Wayfinding | Galleys, Merchant ships, Monsoon sailing, Harbours | Lateen sail, Sternpost rudder, Cog, Dhow, Junk, Voyaging canoe, Compass, Carrack |
 
 - **Sea legs** (decided 2026-11-26, [the sea ladder](../world/sea.md#the-sea-ladder-hulls-and-aids)): hulls set

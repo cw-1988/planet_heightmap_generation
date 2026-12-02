@@ -56,7 +56,7 @@ where B lies inside T's wild range:
   highest odds tames it.
 - [ ] **Staggering comes free.** Rich, crowded wild ranges tame first, poor ones late or never, and spread can reach a
   range before it tames on its own. No dates are set.
-- [ ] **Rarity is richness.** Horse taming stays near-unique because wild horses are rich only on a big steppe, not by a
+- [ ] **Rarity is richness.** Tamed horses stay near-unique because wild horses are rich only on a big steppe, not by a
   special rule (wild horses get a low richness weight in `sources.tsv`).
 - [ ] Scale invariant: odds are per barony per month, and baronies are sized by people, so a finer map doesn't add
   hearths. Rolls are keyed, so a hearth doesn't move when something is being watched.
@@ -70,14 +70,12 @@ the crowding curve, and the richness weights per source in `sources.tsv`.
 > Horse taming below (and Dromedary, Bactrian camel, Elephant taming, Date palms, Fast-ripening rice and Crop spread in
 > later eras) become rows in agriculture's and husbandry's own species lists, tamed per species by the hearth roll
 > and spread with people ([land](../land/README.md)). Wet rice becomes Paddy fields; techs that needed a species ask for
-> a role. The tables keep them until the lists are built.
+> a role (written in **Discover where** until `check-pack` reads role needs). Done in the tech files 2026-12-02.
 
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
 | Cultivation | — | Wild big-seeded grasses in a seasonal climate (wild grain range) | `unlock_way_of_life farming`; `unlock_good grain`; `unlock_chip flood_farming 1`; `modify pop_cap +`; `modify lethality crops −` (seed picked from the fields that held) | hearth roll / slow | Fertile Crescent ~9500 BCE; also China, New Guinea, Mesoamerica, Andes, Sahel |
-| Wet rice | Cultivation | Wild rice range: monsoon floodplains | `yield grain ++ floodplain` | hearth roll / slow | Yangtze ~7000 BCE |
-| Maize | Cultivation | Wild maize-ancestor range: seasonal tropical highlands | `unlock_good grain` (maize flavour) | hearth roll / slow (a long taming) | Mexico ~7000 BCE |
-| Root crops | — | Wild tuber range: wet tropics, tropical highlands | `unlock_way_of_life farming`; `yield roots` | hearth roll / slow | New Guinea taro, Andean potato |
+| Paddy fields | Cultivation | Where a paddy staple grows: monsoon floodplains | `yield grain ++ floodplain` | hearth roll / slow | Yangtze ~7000 BCE |
 | Irrigation ditches | Cultivation | Dry land beside a river | `unlock_chip canals 1`; `yield grain + dry river land` | common / normal | Mesopotamia ~6000 BCE |
 | Terraces | Cultivation | Steep farmed slopes | `unlock_chip terraces`; `expand_cost − mountain`; `yield + slopes` | common / normal | Andes, China, Levant |
 | Fallow and manuring | Cultivation, herding | Mixed farming and herding | `yield grain +`; `modify outbreak_odds crops −` (stubble burnt, fields rested) | common / fast | — |
@@ -89,12 +87,7 @@ the crowding curve, and the richness weights per source in `sources.tsv`.
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
 | Herding | — | Wild sheep and goat range: dry hills | `unlock_way_of_life herding`; `unlock_good livestock` | hearth roll / normal | Zagros ~9000 BCE |
-| Cattle | Herding | Wild cattle range: grassland, open woodland | `unlock_good livestock` (cattle) | hearth roll / normal | Near East, India ~8000 BCE |
-| Pigs | Villages | Wild boar range: forest | `unlock_good livestock` (pigs) | hearth roll / normal | Anatolia, China |
-| Llamas and alpacas | Herding | Wild camelid range: dry tropical high mountains | `unlock_good wool`; `unlock_good pack_animals` | hearth roll / slow | Andes ~4000 BCE |
-| Donkeys | Herding | Wild ass range: dry warm land | `unlock_good pack_animals`; `modify trade_reach +` | hearth roll / normal | Northeast Africa ~4000 BCE |
 | Milk and wool | Herding | Herding peoples | `unlock_recipe cheese`; `unlock_good wool` | common / fast | ~4000 BCE (Sherratt's "secondary products revolution", a debated idea) |
-| Horse taming | Herding | Wild horse range: steppe | `unlock_good horses` | hearth roll / normal | Pontic-Caspian steppe ~3500 BCE |
 | Transhumance | Herding | Herders with hills or mountains beside lowlands (herd losses suffered) | `modify outbreak_odds herds − vector` (out of the fly belts); `modify yield livestock +` | common / normal | Alpine and Zagros herding (how early is debated); East African herders' moves away from the tsetse |
 
 ## Craft
@@ -138,7 +131,7 @@ Bows are known from the start; this is the Neolithic's first war tech.
 | Dugout canoe | Ground stone | Rivers, lakes, sheltered coasts with big trees | `modify trade_reach + rivers`; `modify sea_reach =80`; `modify sail_km_per_day =40` | common / fast | — |
 | Outrigger canoe | Dugout canoe | Warm coasts and islands | `modify sea_reach =400`; `modify sail_km_per_day =80`; `unlock_way_of_life island_seafarers` | once / slow | Austronesians ~3000 BCE |
 | Sledge | — | Snow and ice, or for hauling stone | `modify trade_reach + snow` | common / fast | — |
-| Wheel | Cattle (oxen to pull it), copper working (tools for the axle and hub) | Flat open land | `modify trade_reach +`; `modify army_size +` (supply) | once / normal | Mesopotamia / steppe ~3500 BCE; known in Mesoamerica only on toys (no draught animals) |
+| Wheel | Copper working (tools for the axle and hub); a draught animal to pull it | Flat open land, where a draught animal is kept | `modify trade_reach +`; `modify army_size +` (supply) | once / normal | Mesopotamia / steppe ~3500 BCE; known in Mesoamerica only on toys (no draught animals) |
 
 ## Rule
 

@@ -12,7 +12,7 @@ ashlar_masonry	Ashlar masonry	Building	bronze	monuments copper_working			modify 
 chariot_horses	Chariot horses	Animals	bronze	riding spoked_wheel			unlock_recipe chariots	once	normal	n		Steppe edge	Sintashta ~2000 BCE
 mounted_warfare	Mounted warfare	Animals	iron	riding composite_bow			unlock_way_of_life steppe_nomads; grant_edge cavalry	rare	fast	n		Steppe	Cimmerians, Scythians ~900 BCE
 horse_archery	Horse archery	Animals	iron	mounted_warfare			grant_edge horse_archers	rare	normal	n		Steppe	Scythians, Xiongnu, Parthians
-war_elephants	War elephants	Animals	iron	elephant_taming kingship			grant_edge elephants	rare	slow	n		Wild elephant range (Aw, Am, forest edge)	India, then the Hellenistic kingdoms and Carthage
+war_elephants	War elephants	Animals	iron	kingship			grant_edge elephants	rare	slow	n		Where a war beast is caught: wild elephant range (Aw, Am, forest edge)	India, then the Hellenistic kingdoms and Carthage
 iron_weapons	Iron weapons	War	iron	bloomery_iron			grant_edge iron_arms; modify army_size ++	common	fast	n		—	—
 heavy_infantry	Heavy infantry	War	iron	bronze_armour	kingship | assemblies		grant_edge heavy_infantry; counter_edge chariots	rare	normal	n		A drilled people (a city-state or kingdom)	Phalanx, legion
 cavalry	Cavalry	War	iron	mounted_warfare			grant_edge cavalry; counter_edge chariots	rare	fast	n		Grass and horses	—

@@ -11,7 +11,7 @@ saddle), never "this animal is here".
 
 ## Why
 
-The two lists held 13 species standing in as techs: Maize, Root crops, Date palms, Fast-ripening rice and Crop spread;
+The two lists held 13 species standing in as techs (removed from the tech files 2026-12-02): Maize, Root crops, Date palms, Fast-ripening rice and Crop spread;
 Cattle, Pigs, Horse taming, Llamas and alpacas, Donkeys, Bactrian camel, Dromedary and Elephant taming. "Is this
 species here, and tamed" is a question for the map, not for research. With the species on the map, the world's own
 plants and animals decide who gets ploughs, cavalry and caravans: a continent with no wild horses has no cavalry until
@@ -95,11 +95,12 @@ its useful animals and staples); the lists themselves belong to these modules.
   | Donkey caravans | Donkeys | A pack animal |
   | Camel saddle | Bactrian camel or Dromedary | A desert mount (a mount that lives in BWh, BWk) |
   | War elephants | Elephant taming | A war beast |
-  | Lacquer and fine silk weaving | Silk-making | Silkworms (Silk-making becomes Silk reeling, the craft) |
+  | Lacquer and fine silk weaving | Silk-making | Silkworms (Silk-making became Silk reeling, the craft, in industry) |
 
-- [ ] **The 13 tokens leave the tech lists** (above), and their effects move to the species: what `unlock_good`
+- [x] **The 13 tokens leave the tech lists** (done 2026-12-02; until role needs are read, each tech names its role in
+  `where` and keeps its other needs; Root crops' `yield roots` moved to Cultivation) (above), and their effects move to the species: what `unlock_good`
   livestock, horses, pack animals and wool did comes from a tamed species' `gives` in the realm's regions.
-- [ ] Wet rice becomes **Paddy fields**, the technique, needing a paddy staple (`river`).
+- [x] Wet rice becomes **Paddy fields**, the technique, needing a paddy staple (`river`).
 
 ## Still open
 

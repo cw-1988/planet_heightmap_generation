@@ -18,28 +18,25 @@ Neolithic's Fallow and manuring. Storage is served by Palaces and Palace stores;
 
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
-| Ard plough | Cultivation, cattle | Light soils | `yield grain ++`; `modify pop_cap +` | rare / normal | Mesopotamia ~4000–3000 BCE |
+| Ard plough | Cultivation | Light soils, where a draught animal is kept | `yield grain ++`; `modify pop_cap +` | rare / normal | Mesopotamia ~4000–3000 BCE |
 | Canal irrigation | Irrigation ditches, writing | One big river through dry land | `unlock_chip canals 2, flood_farming 2`; `yield grain +++ dry river land`; `modify cohesion +` | rare / normal † | Mesopotamia, Egypt, Indus |
 | Shaduf | Irrigation ditches | Dry river land | `yield grain +` | common / fast | ~2000 BCE |
 | Orchards and vines | Cultivation | Mediterranean-type climate (Cs) | `unlock_good oil_fruit`; `yield wine +` | rare / normal | Levant, Aegean |
-| Date palms | Cultivation, irrigation ditches | Hot-desert oases | `unlock_good oil_fruit` (dates); `expand_cost − desert oasis` | rare / normal | Mesopotamia, Arabia |
 | Raised fields | Cultivation | Wet lowlands, lake shores | `unlock_chip raised_fields`; `expand_cost − marsh`; `yield +` | rare / slow | Lake Titicaca, Maya lowlands |
 
 ## Animals
 
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
-| Riding | Horse taming | Steppe | `modify trade_reach + steppe`; `modify expand_cost − steppe` | rare / normal | Steppe ~3000 BCE (debated) |
-| Bactrian camel | Herding | Wild camel range: cold desert | `unlock_good pack_animals` (camels); `expand_cost − cold desert` | hearth roll / slow | Central Asia ~2500 BCE |
-| Silk-making | Weaving | Mulberry range (Cfa, Cwa) | `unlock_good silk` | once / **guarded** | China ~3000 BCE |
+| Riding | Herding | Steppe, where a mount is kept | `modify trade_reach + steppe`; `modify expand_cost − steppe` | rare / normal | Steppe ~3000 BCE (debated) |
 | Animal healing | Herding, herbal lore | Herders who have lost herds (herd losses suffered) | `modify lethality herds −` | common / slow | The Kahun veterinary papyrus, Egypt ~1800 BCE |
 | Chariot horses | Riding, spoked wheel | Steppe edge | `unlock_recipe chariots` | once / normal | Sintashta ~2000 BCE |
-| Elephant taming | Herding, chiefdom | Wild elephant range (Aw, Am, forest edge) | none yet (War elephants needs it) | rare / slow | Indus valley ~2000 BCE: wild elephants caught and trained, never bred |
 
 ## Craft
 
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
+| Silk reeling | Weaving | Where silkworms are kept (mulberry: Cfa, Cwa) | `unlock_good silk` | once / **guarded** | China ~3000 BCE (Silk-making until 2026-12-02) |
 | Copper smelting | Copper working, pottery | Copper ore (most deposit types) | `unlock_good copper` from ore, not just native copper | rare / normal | — |
 | Arsenical bronze | Copper smelting | Copper ores with arsenic (sulfide deposits) | `grant_edge bronze_arms` (weak) | rare / normal | ~4000 BCE |
 | Tin bronze | Copper smelting | **owns copper and tin** | `unlock_recipe bronze`; `grant_edge bronze_arms` | rare / normal; *use* needs tin | ~3000 BCE |
@@ -77,7 +74,7 @@ Neolithic's Fallow and manuring. Storage is served by Palaces and Palace stores;
 | Square sail | Dugout canoe, weaving | Coasts, big rivers with steady wind | `modify sea_reach =150`; `modify sail_km_per_day =80`; `modify trade_reach ++ sea` | rare / normal | Nile ~3500 BCE |
 | Plank ships | Square sail, tin bronze | Ship timber | `unlock_recipe ships`; `grant_edge navy`; `modify sea_reach =500`; `modify sail_km_per_day =90` | rare / normal | — |
 | Wayfinding | Outrigger canoe | Island seas | `modify sea_reach =1500` (open ocean) | once / slow | Austronesian, later Polynesian voyages |
-| Donkey caravans | Donkeys | Dry land | `modify trade_reach ++ land` | common / fast | Assyrian tin trade |
+| Donkey caravans | Herding | Dry land, where a pack animal is kept | `modify trade_reach ++ land` | common / fast | Assyrian tin trade |
 
 ## Trade
 

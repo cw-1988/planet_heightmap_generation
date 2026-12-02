@@ -16,7 +16,8 @@ glassblowing	Glassblowing	Craft	iron	faience_and_glass			modify yield glass +++	
 bloomery_iron	Bloomery iron	Craft	iron	copper_smelting			unlock_recipe iron; grant_edge iron_arms	rare	normal	n	-1200	Iron ore (bog iron, ironstone) + charcoal	Anatolia, Levant ~1200 BCE; West Africa independently? (debated)
 cast_iron	Cast iron	Craft	iron	bloomery_iron stoneware			modify yield iron +++	rare	guarded	n		A hot kiln tradition	China ~500 BCE, alone for a thousand years
 crucible_steel	Crucible steel	Craft	iron	steel				once	guarded	n		—	South India, Sri Lanka (wootz)
-lacquer_and_fine_silk_weaving	Lacquer and fine silk weaving	Craft	iron	silk_making				rare	guarded	n		—	—
+silk_reeling	Silk reeling	Craft	bronze	weaving			unlock_good silk	once	guarded	n		Where silkworms are kept (mulberry: Cfa, Cwa)	China ~3000 BCE
+lacquer_and_fine_silk_weaving	Lacquer and fine silk weaving	Craft	iron	silk_reeling				rare	guarded	n		—	—
 drainage_wheels	Drainage wheels	Building	iron	water_mill			modify mine_depth +	rare	slow	n		Mines below the water table	Roman wheels at Rio Tinto, 1st–2nd c. CE
 steel	Steel	Craft	iron	bloomery_iron			grant_edge iron_arms	rare	normal	n		—	—
 arch_and_vault	Arch and vault	Building	iron	ashlar_masonry geometry_and_engineering				rare	normal	n		—	—

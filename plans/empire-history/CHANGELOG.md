@@ -11,6 +11,28 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### Techs: the species tokens are gone
+
+**What changed.** The 13 species tokens are out of the tech files: Maize, Root crops, Date palms, Fast-ripening rice and
+Crop spread from agriculture, and Cattle, Pigs, Horse taming, Llamas and alpacas, Donkeys, Bactrian camel, Dromedary and
+Elephant taming from husbandry ([land](land/README.md)). They wait for agriculture's and husbandry's species lists.
+
+Wet rice is now Paddy fields, and Silk-making is now Silk reeling, moved to industry. A tech that needed a species keeps
+its other needs and names the role in `where`; for example, the Ard plough's `where` now reads "where a draught animal is
+kept".
+- Riding, Donkey caravans and Camel saddle now need Herding.
+- The Breast-strap harness needs Riding.
+- War elephants need Kingship.
+
+Root crops' `yield roots` moved to Cultivation. Root crops no longer opens a second way into farming, and Fast-ripening
+rice's `pop_cap ++` is gone. The tech graph is now a local page, built by `node v2/tools/tech-graph.mjs` into
+`builds/tech-graph.html`. There are 212 techs.
+
+**What we saw.** Not measured. `check-pack` passes.
+
+**What it tells us.** With the tokens gone, every tech row is a technique, and the graph shows what people learn, not
+what lives where.
+
 ### Agriculture and husbandry: species on the map, not in the tech lists
 
 **What changed.** Agriculture and husbandry each own a list of Earth species: `plants.tsv` and `animals.tsv`.

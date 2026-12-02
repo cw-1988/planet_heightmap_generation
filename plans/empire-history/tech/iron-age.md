@@ -9,7 +9,7 @@ lost in a collapse. Every tech here is core unless its section names a module.
 
 **Markers** (2026-11-26, `target_year`): Bloomery iron −1200, Coinage −600, Paper −100.
 
-**Filled 2026-11-26** ([coverage](coverage.md)): Dromedary (Camel saddle needs it), State granaries (storage),
+**Filled 2026-11-26** ([coverage](coverage.md)): Dromedary (Camel saddle needed it; a species since 2026-12-02, [land](../land/README.md)), State granaries (storage),
 Inspectors (the treasury module's, for its corruption feature), Marsh drainage (the disease module's, the people's one defence against a vector, added 2026-11-26), Chancery standard (the culture module's; a chancery language is the same thing). Folded: sealed jars and amphorae into Merchant ships; a defence against crop pests
 into Two-field rotation; the censorate into Inspectors. Left out: hardy breeds (the tsetse-tolerant N'Dama cattle came
 from selection over millennia, not an invention; if anything models them, it is the disease module, herds that suffer
@@ -33,12 +33,11 @@ come with each module's own pass, after the castle era.
 
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
-| Dromedary | Herding | Wild dromedary range: hot desert | `unlock_good pack_animals` (camels); `expand_cost − desert` | hearth roll / slow | Southern Arabia ~1000 BCE (earlier dates are debated) |
 | Mounted warfare | Riding, composite bow | Steppe | `unlock_way_of_life steppe_nomads`; `grant_edge cavalry` | rare / fast | Cimmerians, Scythians ~900 BCE |
 | Horse archery | Mounted warfare | Steppe | `grant_edge horse_archers`; *use* needs horses + grass | rare / normal | Scythians, Xiongnu, Parthians |
-| Camel saddle | Bactrian camel or dromedary | Hot desert | `modify trade_reach +++ desert`; `grant_edge camel_corps`; `unlock_way_of_life desert_nomads` | once / normal | North Arabian saddle ~500 BCE |
-| War elephants | Elephant taming, kingship | Wild elephant range (Aw, Am, forest edge) | `grant_edge elephants`; *use* needs elephants | rare / slow | India, then the Hellenistic kingdoms and Carthage |
-| Breast-strap harness | Wheel, horse taming | — | `modify trade_reach + land` | rare / normal | China |
+| Camel saddle | Herding | Hot desert, where a desert mount is kept | `modify trade_reach +++ desert`; `grant_edge camel_corps`; `unlock_way_of_life desert_nomads` | once / normal | North Arabian saddle ~500 BCE |
+| War elephants | Kingship | Where a war beast is caught: wild elephant range (Aw, Am, forest edge) | `grant_edge elephants`; *use* needs elephants | rare / slow | India, then the Hellenistic kingdoms and Carthage |
+| Breast-strap harness | Wheel, riding | — | `modify trade_reach + land` | rare / normal | China |
 
 ## Craft
 
@@ -50,7 +49,7 @@ come with each module's own pass, after the castle era.
 | Crucible steel | Steel | — | top-quality blades (luxury + edge) | once / **guarded** | South India, Sri Lanka (wootz) |
 | Glassblowing | Faience and glass | — | `yield glass +++` (cheap glass) | once / fast | Levant ~50 BCE |
 | Paper | Writing, weaving | Bark, hemp or rag fibre | `modify scholarship +`; `modify admin_reach +` | once / **guarded** | China: hemp paper ~100 BCE; Cai Lun's ~105 CE |
-| Lacquer and fine silk weaving | Silk-making | — | luxury quality + | rare / guarded | — |
+| Lacquer and fine silk weaving | Silk reeling | — | luxury quality + | rare / guarded | — |
 
 ## War
 

@@ -25,9 +25,7 @@ lazaretto into Quarantine. Storage needs nothing new: State granaries and the ea
 | Three-field rotation | Two-field rotation, heavy plough | Summer rain | `yield grain ++`; `yield livestock +`; `modify outbreak_odds crops −` (a third of the land rests each year) | rare / normal | — |
 | Horse collar | Breast-strap harness | — | `yield grain +` (horses plough); `modify trade_reach + land` | once / normal | China, then Europe ~1000 CE |
 | Windmill | Water mill | Windy, flat, few rivers | `yield grain + flat dry` | rare / normal | Persia (vertical axle) ~900, Europe (post mill) ~1180 |
-| Fast-ripening rice | Wet rice | — | `yield grain +++ floodplain` (double cropping); `modify pop_cap ++` | once / normal | Champa rice in Song China ~1012 |
 | Locust hunts | State granaries | Locust lands (dry grassland edges) with crops lost to swarms | `modify outbreak_spread crops − swarm`; `modify lethality crops −` | rare / normal | Song China's 1075 edict paying for locust eggs and caught locusts |
-| Crop spread | Markets, irrigation ditches | Realms joined by trade across climates | Crops from other climates can be grown (sugar, cotton, citrus, rice) where they fit | rare / fast | Watson's "Arab agricultural revolution" (a contested idea) |
 
 ## Animals
 
