@@ -135,7 +135,8 @@ A new effect type is a code change; new techs never are.
 | `yield <good or way of life> [ground]` | How much land produces |
 | `pop_cap` | How many people a barony can feed |
 | `expand_cost [ground]` | How hard it is to take in new land (forest, marsh, mountain, desert, sea) |
-| `admin_reach` | How far from the capital (km) the realm holds well before cohesion drops |
+| `admin_reach` | How far from the capital (km) the realm holds well before cohesion drops: ruling **far** (roads, relay posts, bridges). Since 2026-12-02 it no longer refuses homage ([vassals](../diplomacy/vassals.md#a-realm-reaches-from-its-vassals-seats-too-decided-2026-12-02)) |
+| `span` | How many direct vassals each holder in the realm can handle: ruling **many** (records and paid staff). Each step multiplies, `SPAN_BASE × SPAN_STEP^steps` ([the span](../diplomacy/vassals.md#the-span-how-many-a-ruler-can-handle-decided-2026-12-02)). Planned steps: Writing +, Provinces and governors ++, Chancery standard +, Paper +, Coinage +, Feudal vassalage − (decided 2026-12-02, not in the files yet) |
 | `cohesion` | How well the realm holds together |
 | `trade_reach` | How far its trade goes (km); without the trade module, how far its contact links carry |
 | `trade_volume` | How much it trades; without the trade module, how thick its contact links are |

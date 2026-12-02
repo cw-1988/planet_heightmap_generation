@@ -25,9 +25,15 @@ A box is ticked when the rule is built and tested. Each group is a feature
 
 ```
 on demand(R → T) answered with yield:
-    if R.rank > T.rank and R may hold vassals:  T becomes R's vassal      // T's realm joins R's tree under its own holder
+    if R.rank > T.rank and R may hold vassals and a holder in R's tree has room:
+        T becomes a vassal of the holder with room whose seat is nearest T's  // under its own holder; R's span first
     else:                T pays tribute to R        // TRIBUTE_SHARE of T's yearly revenue, for TRIBUTE_YEARS
 ```
+
+- [ ] **Room is the span, not the distance (decided 2026-12-02).** A holder has room while his direct vassals number
+  fewer than his realm's span ([below](#the-span-how-many-a-ruler-can-handle-decided-2026-12-02)), and the holder
+  himself may still take vassals under the rank gate. Distance no longer refuses homage: a far vassal is allowed, and
+  the lords' meter makes him restless instead.
 
 - [ ] Both are **treaties** ([treaties](treaties.md)) of kind `vassalage` (no end year) or `tribute` (`TRIBUTE_YEARS`).
   Leaving one is a treaty break, with the same distrust and grievance.
@@ -35,8 +41,14 @@ on demand(R → T) answered with yield:
 - [ ] Tribute goes into R's treasury each year (or into its stores, without the treasury module).
 - [ ] Tribute is taken from production, not only from the surplus: a loser can be made to pay more than it can spare,
   which cuts into its own food and treasury.
-- [ ] A conquered seat (war, not yield) goes to the realm that started the war, as held land. A realm without
+- [ ] A conquered seat (war, not yield) goes to the realm that started the war. A realm without
   Chiefdom can't hold a second barony: its won war ends in tribute instead ([the rank gate](#rank-before-states-the-techs-are-the-gate-decided-2026-12-02)).
+- [ ] **Won land goes to the nearest vassal with room (decided 2026-12-02).** The barony goes to the holder in the
+  winner's tree, at a rank above barony, whose seat is nearest it and whose span has room; if none has, to the ruler
+  as a new vassal barony while his own span has room; only then is it held by the ruler himself (the demesne limit
+  below hands it down later). Rewarding the men who fought with the land they won is how followers were kept
+  (William's barons after 1066, the Frankish counts), and it puts a lord a day or two away in charge of the new land,
+  not the distant ruler.
 
 ### The bond across a culture line (culture module, decided 2026-11-29)
 
@@ -148,12 +160,15 @@ village headmen, a king through his chiefs, each of whom knows the country a few
 
 ```
 seats(R) = R's own seat and the seat of every realm under it, every tier down
-homage:  T's seat may be bound if, for the nearest s in seats(R), travel(s → T's seat) <= reach(R)
-         reach(R) as built: ADMIN_DAYS × ADMIN_REACH × admin_reach(R) (× kin, with cultures on)
 war:     R may pick a target within ARMY_DAYS of any s in seats(R)
          the levy as built: LEVY_SHARE of the people within ARMY_DAYS of each seat
+homage:  no distance test; bound while a holder in R's tree has room in his span (yielding, above)
 ```
 
+- [ ] **Distance stops gating homage (decided 2026-12-02, same day):** the reach `ADMIN_DAYS × ADMIN_REACH ×
+  admin_reach` no longer refuses a bond; it is the distance the lords' meter tolerates before it falls. How many a
+  realm binds is the span's job ([below](#the-span-how-many-a-ruler-can-handle-decided-2026-12-02)), how far its
+  armies go is the seats'. The culture line's `KIN_REACH` then reads as kin tolerating a farther liege in the meter.
 - [ ] **The rank gate makes it grow with the techs.** A realm's tree is only as deep as its rank allows
   ([the rank gate](#rank-before-states-the-techs-are-the-gate-decided-2026-12-02)): a chief reaches one tier of vassals
   past his own hall, a high chief two, a king three, an emperor four. So Kingship matters because it lets a realm hold
@@ -170,6 +185,44 @@ war:     R may pick a target within ARMY_DAYS of any s in seats(R)
   They make a realm stronger; this rule lets the stronger realm's reach grow with it.
 - [ ] **Scale invariant:** travel days, seat to seat, none in cells.
 - [ ] **Off** (feature `war.chain`, default on once built): the ruler's own seat only, as before.
+
+### The span: how many a ruler can handle (decided 2026-12-02)
+
+The rank gate sets how **deep** a realm's tree may go; the span sets how **wide** each tier may be. History kept the
+depth shallow: even the great empires ruled three or four tiers down (Persia: king, satrap, district, village; Rome:
+emperor, province, city, village; Han: emperor, commandery, county, village). What grew was how many units one ruler
+could handle: a Polynesian high chief had a handful of district chiefs, Achaemenid Persia some 20–30 satrapies, Qin
+36 commanderies, Han about 100. What widened it was records and paid staff: writing, appointed governors, paper,
+coin to pay officials. Roads and relay posts did something else: they let a ruler reach **far**, not **many**.
+
+```
+span(R) = SPAN_BASE × SPAN_STEP ^ (R's span steps)     // each `span +` a tech carries is one step; `−` takes one off
+holder H (R's ruler or any vassal in R's tree, above barony) has room while H's direct vassals < span(R)
+```
+
+- [ ] **Each step multiplies, not adds:** the gains compound, as a bureaucracy built on writing builds on itself.
+  Placeholders: `SPAN_BASE` 4 (range 3–6: a chief over a handful of villages), `SPAN_STEP` 1.5 (range 1.2–2).
+- [ ] **A realm's size is span to the power of its depth**, the most it may bind; what it really holds is set by its
+  wars and how long its far vassals stay content:
+
+  | Realm | Span | Depth | At most |
+  |---|---|---|---|
+  | Chief | 4 | 1 | 4 villages under him |
+  | High chief | 4 | 2 | about 16 |
+  | King with Writing | 6 | 3 | about 200 |
+  | Empire with Provinces and governors | about 14 | 4 | tens of thousands: the meter is the limit |
+  | Han-style bureaucracy (Paper, Coinage) | 30–100 | 4 | |
+
+- [ ] **Feudal realms come out narrow:** Feudal vassalage takes a step off, so its kings rule through a few great lords
+  who rule many in turn, as they did.
+- [ ] **One span per realm**, read from the ruler's techs and used by every holder in its tree: a vassal's court runs
+  by his liege's methods. (A vassal's own techs, later.)
+- [ ] **Over the span:** a holder with more direct vassals than his span (the span fell with a lost tech, or a vassal
+  was raised) bundles them under a new middle title ([grants](#grants-how-the-tree-gets-deep-core)) if his rank
+  allows; if not, the farthest go free, as on a lapse.
+- [ ] **Scale invariant:** a count of titles, none in cells. A barony is cut by people, so a span of baronies means the
+  same at any detail.
+- [ ] **The techs:** the `span` effect in the [tech tree](../tech/README.md#stats-a-tech-can-modify).
 
 ### A new village and its mother (core)
 
@@ -220,7 +273,8 @@ yearly, per realm R:
   provinces (Roman, Chinese, Inca). Under appointed tenure the raised title is a province; under inherited tenure, a
   county.
 - [ ] Both run only on the realm's own tree; nobody's choice is simulated. A realm's structure and techs set
-  `DEMESNE_PEOPLE` and `SPAN` (a bureaucratic realm can run more itself and keep a wider span).
+  `DEMESNE_PEOPLE` and the span (a bureaucratic realm can run more itself and keep a wider span): the span is
+  `span(R)` from [the span](#the-span-how-many-a-ruler-can-handle-decided-2026-12-02), where `SPAN` below reads.
 
 ### A title remembers its lands (core)
 
@@ -310,4 +364,4 @@ The first build, what needs nothing unbuilt: [cultures, names](../cultures/READM
 
 | File | Columns |
 |---|---|
-| `pack.tsv` | `TRIBUTE_SHARE`, `TRIBUTE_YEARS`, `ADMIN_DAYS`, `KIN_YEARS`, `KIN_YIELD`, `MIN_VASSALS` (placeholder 2), `SPAN` (~8), `DEMESNE_PEOPLE`, `LAPSE_YEARS`, `DRIFT_YEARS` (~100), `RESTORE_SHARE` (0.5), `FORGET_YEARS`, `TITLE_MOOD`, `TITLE_BONUS`, `LEAVE_PRESSURE`, `LEAVE_RATIO`, `BID_ODDS`, `RENAME`, `HOMAGE_FOREIGN` (1), `KIN_REACH` (0.5) |
+| `pack.tsv` | `TRIBUTE_SHARE`, `TRIBUTE_YEARS`, `ADMIN_DAYS`, `KIN_YEARS`, `KIN_YIELD`, `MIN_VASSALS` (placeholder 2), `SPAN_BASE` (4), `SPAN_STEP` (1.5), `DEMESNE_PEOPLE`, `LAPSE_YEARS`, `DRIFT_YEARS` (~100), `RESTORE_SHARE` (0.5), `FORGET_YEARS`, `TITLE_MOOD`, `TITLE_BONUS`, `LEAVE_PRESSURE`, `LEAVE_RATIO`, `BID_ODDS`, `RENAME`, `HOMAGE_FOREIGN` (1), `KIN_REACH` (0.5) |
