@@ -52,9 +52,10 @@
 // uHistStripe: x the mode (0 none, 1 flags, 2 cultures (realm colour, people pattern), 3 cultures (people colour,
 // realm pattern)), y a pattern cell's size on the ground in km, z the share of
 // each cell in the pattern — the History card's Layers choice and sliders, live, mid-run.
-// The peoples' names (v2/js/history/names-worker.js lays them, history-names-atlas.js draws their letters), written on
-// the land beneath the realms' colours and patterns, which tint them as they tint the land (owner, 2026-11-29: "write the
-// culture text below the barony colors"): uHnTex, one byte texture HN_SIDE wide and uHnSize.x rows (the ground's shader
+// The peoples' names (v2/js/history/names-worker.js lays them, history-names-atlas.js draws their letters), written over
+// the realms' colours, patterns and lines at uHnAlpha (the card's People names Opacity; they lay beneath the colours,
+// tinted by them (owner, 2026-11-29: "write the culture text below the barony colors"), until a solid colour hid them;
+// owner, 2026-12-02: "paint those names on top"): uHnTex, one byte texture HN_SIDE wide and uHnSize.x rows (the ground's shader
 // has sixteen textures at most, so the atlas and the tables share one; history-layer.js namesBack): its first rows the
 // letters' atlas, each letter's signed distance to its edge (history-names-atlas.js), mipmapped; from texel uHnOff.x the
 // buckets of the ground (uHnSize.zw across and down, the first row the north), each the first of its letters in the list
@@ -63,7 +64,7 @@
 // letters' colour and their halo's (linear), map-label over map-halo, as the map's other names. A letter under
 // HN_MIN_PX on the screen fades out.
 export const HISTORY_GLSL = `uniform sampler2D uHistId, uHistState; uniform vec4 uHistSize; uniform float uHistOn; uniform vec3 uHistInk; uniform vec3 uHistCat[10]; uniform vec3 uHistStripe; uniform vec4 uHistLineR, uHistLineS, uHistLineP, uHistLineU, uHistLineW, uHistLineB; uniform vec4 uHistLines, uHistLines2, uHistPat, uHistPick; uniform float uHistAlpha, uHistPickA, uHistFill; uniform vec2 uHistSick;
-uniform sampler2D uHnTex; uniform vec4 uHnSize; uniform vec3 uHnOff; uniform vec3 uHnInk, uHnHalo;
+uniform sampler2D uHnTex; uniform vec4 uHnSize; uniform vec3 uHnOff; uniform vec3 uHnInk, uHnHalo; uniform float uHnAlpha;
 const float HN_CELL = 64.0, HN_EM = 44.0, HN_SPREAD = 8.0, HN_SIDE = 1024.0, HN_HALO = 0.07, HN_MIN_PX = 7.0;
 vec4 hnBytes(float k) { return floor(texelFetch(uHnTex, ivec2(int(mod(k, HN_SIDE)), int(floor(k / HN_SIDE))), 0) * 255.0 + 0.5); }
 float hn24(vec4 b) { return b.r + 256.0 * b.g + 65536.0 * b.b; }
@@ -488,10 +489,7 @@ vec3 withHistory(vec3 base, vec2 tc) {
         if (folk && uHistPat.r < 0.0 && distance(second, lin) < 0.02) second = lin * 0.45;
         tint = mix(lin, second, band * uHistPat.a);
     }
-    // (the peoples' names, on the land beneath the colours: the colours tint them as they tint the land)
-    vec2 nm = histNames(tc);
-    vec3 under = mix(mix(base, uHnHalo, 0.85 * nm.y), uHnInk, nm.x);
-    vec3 col = mix(under, tint, uHistFill * held);
+    vec3 col = mix(base, tint, uHistFill * held);
     // (the epidemics: their bands blended over the corners, a drifting mottle greying and darkening the land)
     float sk = dot(wc, vec4(histSick(a), histSick(b), histSick(c), histSick(d))) / 3.0;
     float mot = smoothstep(0.35, 0.7, histMottle(tc, uHistSick.y));
@@ -502,6 +500,11 @@ vec3 withHistory(vec3 base, vec2 tc) {
     col = mix(col, lcB, uHistLineB.a * lineB);
     if (tone) col = mix(mix(mix(mix(col, lcP, uHistLineP.a * lineC), pow(uHistLineU.rgb, vec3(2.2)), uHistLineU.a * lineCU), pow(uHistLineW.rgb, vec3(2.2)), uHistLineW.a * lineCW), lcS, uHistLineS.a * held * lineSame);
     else col = mix(mix(col, lcR, 0.53 * uHistLineR.a * lineH * held), lcR, uHistLineR.a * lineR);
+    // (the peoples' names, over the colours, the patterns and the lines, at uHnAlpha (the card's People names Opacity).
+    // They lay beneath the colours, tinted as the land is, so a solid colour hid them; owner, 2026-12-02: "we should
+    // paint those names on top and also have an opacity slider for them")
+    vec2 nm = histNames(tc) * uHnAlpha;
+    col = mix(mix(col, uHnHalo, 0.85 * nm.y), uHnInk, nm.x);
     // (the whole overlay's opacity, the card's Opacity slider: 0 the land alone)
     // (the picked realm's outline, over everything, whatever the opacity)
     float hk = 0.5 * max(uHistPick.w, 1.0) - 1.0;
@@ -511,5 +514,5 @@ vec3 withHistory(vec3 base, vec2 tc) {
 
 /** The uniforms HISTORY_GLSL reads, before any history is sent. */
 export function historyUniforms(THREE) {
-    return { uHistId: { value: null }, uHistState: { value: null }, uHistSize: { value: new THREE.Vector4(1, 1, 1, 1) }, uHistOn: { value: 0 }, uHistInk: { value: new THREE.Vector3(0.1, 0.1, 0.1) }, uHistCat: { value: Array.from({ length: 10 }, () => new THREE.Vector3(0.5, 0.5, 0.5)) }, uHistStripe: { value: new THREE.Vector3(1, 40, 0.34) }, uHistLines: { value: new THREE.Vector4(3.5, 1.5, 0, 0) }, uHistLineR: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.85) }, uHistLineS: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.6) }, uHistLineP: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.9) }, uHistLineU: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.9) }, uHistLineW: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.9) }, uHistLines2: { value: new THREE.Vector4(1.5, 1.5, 0, 0) }, uHistPat: { value: new THREE.Vector4(-1, 0, 0, 1) }, uHistPick: { value: new THREE.Vector4(1, 1, 1, 0) }, uHistPickA: { value: 1 }, uHistLineB: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.7) }, uHistAlpha: { value: 1 }, uHistFill: { value: 0.55 }, uHistSick: { value: new THREE.Vector2(0, 0) }, uHnTex: { value: null }, uHnSize: { value: new THREE.Vector4(1, 0, 1, 1) }, uHnOff: { value: new THREE.Vector3() }, uHnInk: { value: new THREE.Vector3(1, 1, 1) }, uHnHalo: { value: new THREE.Vector3(0.004, 0.007, 0.017) } };
+    return { uHistId: { value: null }, uHistState: { value: null }, uHistSize: { value: new THREE.Vector4(1, 1, 1, 1) }, uHistOn: { value: 0 }, uHistInk: { value: new THREE.Vector3(0.1, 0.1, 0.1) }, uHistCat: { value: Array.from({ length: 10 }, () => new THREE.Vector3(0.5, 0.5, 0.5)) }, uHistStripe: { value: new THREE.Vector3(1, 40, 0.34) }, uHistLines: { value: new THREE.Vector4(3.5, 1.5, 0, 0) }, uHistLineR: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.85) }, uHistLineS: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.6) }, uHistLineP: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.9) }, uHistLineU: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.9) }, uHistLineW: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.9) }, uHistLines2: { value: new THREE.Vector4(1.5, 1.5, 0, 0) }, uHistPat: { value: new THREE.Vector4(-1, 0, 0, 1) }, uHistPick: { value: new THREE.Vector4(1, 1, 1, 0) }, uHistPickA: { value: 1 }, uHistLineB: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.7) }, uHistAlpha: { value: 1 }, uHistFill: { value: 0.55 }, uHistSick: { value: new THREE.Vector2(0, 0) }, uHnTex: { value: null }, uHnSize: { value: new THREE.Vector4(1, 0, 1, 1) }, uHnOff: { value: new THREE.Vector3() }, uHnInk: { value: new THREE.Vector3(1, 1, 1) }, uHnHalo: { value: new THREE.Vector3(0.004, 0.007, 0.017) }, uHnAlpha: { value: 1 } };
 }

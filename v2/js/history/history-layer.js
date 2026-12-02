@@ -1055,7 +1055,7 @@ const LINE_KINDS = [
 const lineDefault = k => (k === 'K' ? (PICK ??= rgbOf('--map-pick')) : INK);
 // (the pattern's own set, apart from the realm lines (owner, 2026-11-30: "realm pattern and realm line should be their
 // own sets. and the pattern should also have color and opacity"): its second colour, null the realm's own, and opacity)
-const stripeLook = { on: true, km: 40, duty: 0.34, alpha: 1, fill: 0.55, pat: { rgb: null, op: 1 }, lines: Object.fromEntries(LINE_KINDS.map(d => [d.k, { px: d.px, op: d.op, rgb: null }])) };
+const stripeLook = { on: true, km: 40, duty: 0.34, alpha: 1, fill: 0.55, namesOp: 1, pat: { rgb: null, op: 1 }, lines: Object.fromEntries(LINE_KINDS.map(d => [d.k, { px: d.px, op: d.op, rgb: null }])) };
 // (the look is remembered in this browser (owner, 2026-11-30: "make the browser remember those settings"): the
 // pattern, the opacity, Size and Weight, each line's width, opacity and colour, the speed and People names, kept in
 // localStorage as the page's other choices are; a value missing or out of range keeps its default)
@@ -1080,6 +1080,7 @@ const LOOK_KEY = 'orogen.history.look';
             L.px = num(o.px, 0, d.max, L.px); L.op = num(o.op, 0, 1, L.op);
             if (Array.isArray(o.rgb) && o.rgb.length === 3 && o.rgb.every(v => num(v, 0, 1, -1) >= 0)) L.rgb = o.rgb;
         }
+        stripeLook.namesOp = num(s.namesOp, 0, 1, stripeLook.namesOp);
         if (SPEEDS.some(([y]) => y === s.speed)) speed = s.speed;
         if (typeof s.names === 'boolean') namesOn = s.names;
         if (typeof s.sick === 'boolean') sickOn = s.sick;
@@ -1091,7 +1092,7 @@ const sendStripes = () => {
     saveLook();
     const L = stripeLook.lines;
     globe?.setHistoryStripes(stripeLook.on ? (run?.cultureOn ? 3 : 1) : 0, stripeLook.km, stripeLook.duty);
-    globe?.setHistoryLines?.(L.R.px, L.P.px, L.B.px, L.S.px, L.U.px, L.W.px); globe?.setHistoryOpacity?.(stripeLook.alpha); globe?.setHistoryFill?.(stripeLook.fill);
+    globe?.setHistoryLines?.(L.R.px, L.P.px, L.B.px, L.S.px, L.U.px, L.W.px); globe?.setHistoryOpacity?.(stripeLook.alpha); globe?.setHistoryFill?.(stripeLook.fill); globe?.setHistoryNamesOpacity?.(stripeLook.namesOp);
     globe?.setHistoryPattern?.(stripeLook.pat.rgb, stripeLook.pat.op);
     globe?.setHistoryPick?.(L.K.rgb ?? lineDefault('K').map(v => v / 255), L.K.px, L.K.op);
     for (const k in L) { if (k === 'K') continue; const c = L[k].rgb ?? (INK && INK.map(v => v / 255)); if (c) globe?.setHistoryLineColour?.(k, c, L[k].op); }
@@ -1104,6 +1105,11 @@ const sendStripes = () => {
 const COLOUR_BOX = `<details class="history-card__lines" data-h="fillBox"><summary data-h="fillName">People colour</summary>
                 <div class="history-card__ctl">
                     <label>Opacity <input type="range" data-h="fill" min="0" max="1" step="0.05" value="0.55" aria-label="How solid the main colour lies over the land: full hides the land"></label>
+                </div></details>`;
+// (the peoples' names' foldout: their Opacity, drawn over the colours and lines; owner, 2026-12-02)
+const NAMES_BOX = `<details class="history-card__lines" data-h="namesBox"><summary>People names</summary>
+                <div class="history-card__ctl">
+                    <label>Opacity <input type="range" data-h="namesOp" min="0" max="1" step="0.05" value="1" aria-label="How strongly the peoples' names are drawn over the map"></label>
                 </div></details>`;
 const PATTERN_BOX = `<details class="history-card__lines" data-h="pat"><summary>Realm pattern</summary>
                 <div class="history-card__ctl">
@@ -1189,6 +1195,7 @@ function mountCard() {
             ${COLOUR_BOX}
             ${PATTERN_BOX}
             ${LINE_KINDS.map(lineFoldout).join('')}
+            ${NAMES_BOX}
             <div class="evo-farm-chips" role="group" aria-label="What is drawn over the realms">
                 <button type="button" class="evo-farm-chip on" data-h="names" aria-pressed="true">People names</button>
                 <button type="button" class="evo-farm-chip on" data-h="sick" aria-pressed="true" data-hover-tip="A drifting mottle where an epidemic is passing through, stronger the harder it strikes." hidden>Epidemics</button>
@@ -1236,7 +1243,7 @@ function mountCard() {
     });
     // (the controls start at the remembered look)
     for (const x of ui.layers.children) { const on = (x.dataset.l === '1') === stripeLook.on; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }
-    ui.alpha.value = stripeLook.alpha; ui.fill.value = stripeLook.fill; ui.stripeKm.value = stripeLook.km; ui.stripeDuty.value = stripeLook.duty;
+    ui.alpha.value = stripeLook.alpha; ui.fill.value = stripeLook.fill; ui.namesOp.value = stripeLook.namesOp; ui.stripeKm.value = stripeLook.km; ui.stripeDuty.value = stripeLook.duty;
     const patShow = () => {
         const own = !stripeLook.pat.rgb;
         ui.patOwn.classList.toggle('on', own); ui.patOwn.setAttribute('aria-pressed', String(own));
@@ -1283,6 +1290,7 @@ function mountCard() {
     ui.stripeDuty.oninput = () => { stripeLook.duty = Number(ui.stripeDuty.value); sendStripes(); };
     ui.patOp.oninput = () => { stripeLook.pat.op = Number(ui.patOp.value); sendStripes(); };
     ui.fill.oninput = () => { stripeLook.fill = Number(ui.fill.value); sendStripes(); };
+    ui.namesOp.oninput = () => { stripeLook.namesOp = Number(ui.namesOp.value); sendStripes(); };
     ui.patCol.oninput = () => { stripeLook.pat.rgb = [1, 3, 5].map(i => parseInt(ui.patCol.value.slice(i, i + 2), 16) / 255); patShow(); sendStripes(); };
     ui.patOwn.onclick = () => { stripeLook.pat.rgb = null; patShow(); sendStripes(); };
     for (const { k } of LINE_KINDS) {
@@ -1505,7 +1513,7 @@ export function syncHistory(fin, seed, now, g, riverQ = Infinity, busy = false, 
     setText(ui.fillName, r.cultureOn ? 'People colour' : 'Realm colour');
     ui.lineP.hidden = ui.lineU.hidden = ui.lineW.hidden = ui.lineR.hidden = !(r.cultureOn && stripeLook.on); ui.lineR.hidden = !ui.lineP.hidden;
     ui.lineS.hidden = ui.lineP.hidden; ui.pat.hidden = !stripeLook.on;
-    ui.names.hidden = !r.cultureOn;
+    ui.names.hidden = ui.namesBox.hidden = !r.cultureOn;
     ui.sick.hidden = !r.diseaseOn;
     // (the epidemics' mottle, drifting while one shows: the globe draws every frame then; still under reduced motion)
     globe.setHistorySick?.(sickOn && r.diseaseOn && !!r.anySick, STILL ? 0 : (now / 1000) % 3600);

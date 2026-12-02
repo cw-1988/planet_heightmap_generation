@@ -655,7 +655,7 @@ years and then barely changes.
   strikes (fading, passing through, raging, the band the history films, so an outbreak reads as a wave spreading and
   fading; still under the system's reduced-motion setting); a barony's readout names it and how many it is killing there in the disease step shown, while the history thread still keeps that step, its last eight (Epidemic: raging · ~1,200 dying these 3 months); **People names** (with the Culture
   module on; on by default) writes each people's name across its land as an atlas letters a country, in white italic
-  capitals over a dark halo, laid as the old States overlay laid a state's name (along the land's long way, letter-spaced
+  capitals over a dark halo, over the colours, patterns and lines (its own foldout's **Opacity**, full by default), laid as the old States overlay laid a state's name (along the land's long way, letter-spaced
   up to 2.5 ems to fill it, every letter on the people's own land or on open land beside it: the wild (mountains, deserts, ice), baronies no
   realm holds, and small peoples (at most a fifth the size of the biggest people they border). A stretch of open land
   counts as the land of the people that borders it most, unless it is bigger than that people's own land, so one name

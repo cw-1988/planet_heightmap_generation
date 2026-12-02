@@ -681,6 +681,8 @@ void main() {
     setHistoryOpacity(a) { this.patch.uHistAlpha.value = a; this._dirty = true; }
     /** How solid the main colour (the peoples' or the realms') lies over the land (0…1). */
     setHistoryFill(a) { if (this.patch.uHistFill) { this.patch.uHistFill.value = a; this._dirty = true; } }
+    /** The peoples' names' opacity (0…1), drawn over the colours and lines. */
+    setHistoryNamesOpacity(a) { if (this.patch.uHnAlpha) { this.patch.uHnAlpha.value = a; this._dirty = true; } }
     setHistoryStripes(mode, km, duty) { this.patch.uHistStripe.value.set(+mode || 0, km, duty); this._dirty = true; }
     /** The peoples' names (HISTORY_GLSL histNames): `data` RGBA bytes `side` wide and `rows` down, the letters' atlas
      *  first (mipmapped for it), then the buckets (bx × by) from texel d0, the list from lo, the letters from go
