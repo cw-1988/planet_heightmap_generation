@@ -11,6 +11,26 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### Eight techs for the thin modules
+
+**What changed.**
+- Foragers: **Game drives** (Neolithic: grassland wild food +15%), **Acorn leaching** (Neolithic: temperate forest wild
+  food +15%), **Clam gardens** (Bronze Age: coast wild food +15%); and in overland transport **Dog sleds** (Neolithic:
+  tundra and ice expand cost −15%, tundra trade reach +15%).
+- Succession: **Co-regency** (Bronze Age: claimants −15%).
+- War: **Corvus** (Iron Age naval: counters the navy edge; can be lost), **Sapping** (Iron Age siege: siege +15%,
+  counters walls).
+- Treasury: **State monopolies** (Iron Age: a monopoly fiscal tool, gather +15%).
+- New names nothing reads yet: the stats wild_cap and claimants, the fiscal tool monopoly.
+
+**Measured.** Not measured.
+
+**What it tells us.** The foragers module had no tech raising its own cap, wild food; now each kind of rich wild land has
+one. Slavery, Spreading and the armies, moods and navigation files stay as they are: slavery fades by its causes, not by
+techs; the farming front's pace already comes from the expand-cost techs; and the candidates for the rest copied techs
+already in the tree or weren't inventions. Cultural burning is older than the Neolithic, so it belongs to the starting
+kit.
+
 ### Three population techs
 
 **What changed.**

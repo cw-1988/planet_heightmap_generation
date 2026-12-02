@@ -1,2 +1,5 @@
 id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_year	where	earth
 kayak_and_toggling_harpoon	Kayak and toggling harpoon	Animals	castle	ground_stone			unlock_way_of_life arctic_hunters; modify sea_reach + ice coasts	once	normal	n		Sea-ice coasts (seals, whales)	The Thule, ~1000 CE, from Alaska to Greenland
+game_drives	Game drives	Animals	neolithic				modify wild_cap + grassland	common	normal	n		Open grassland with herds	Desert kites, stone funnels for gazelle herds, Jordan and Arabia from ~7000 BCE; Head-Smashed-In buffalo jump, Alberta, from ~3700 BCE
+acorn_leaching	Acorn leaching	Food	neolithic	pits_and_drying			modify wild_cap + temperate forest	rare	slow	n		Oak woods	Jōmon Japan's waterlogged acorn pits from ~5000 BCE; California, whose acorn-eaters were among the densest foragers anywhere
+clam_gardens	Clam gardens	Food	bronze	fish_weirs_and_nets			modify wild_cap + coast	rare	slow	n		Sheltered rocky coasts	Quadra Island, British Columbia, ~1500 BCE; the Northwest Coast up to Alaska

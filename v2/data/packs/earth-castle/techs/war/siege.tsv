@@ -3,3 +3,4 @@ rams_and_ladders	Rams and ladders	War	bronze	bronze_weapons			grant_edge siege_e
 torsion_siege_engines	Torsion siege engines	War	iron	rams_and_ladders geometry_and_engineering			grant_edge siege_engines; modify siege ++; counter_edge walls	rare	normal	n		—	Syracuse ~400 BCE
 siegecraft	Siegecraft	War	castle	torsion_siege_engines			modify siege ++	common	normal	n		Realms used to long campaigns (the supply edge)	—
 counterweight_trebuchet	Counterweight trebuchet	War	castle	torsion_siege_engines			modify siege +++; counter_edge castles	rare	normal	n		—	—
+sapping	Sapping	War	iron	rams_and_ladders iron_tools			modify siege +; counter_edge walls	rare	normal	n		—	Assyrian sappers on Ashurnasirpal II's reliefs, ~865 BCE; Lachish, 701 BCE; Rochester, 1215

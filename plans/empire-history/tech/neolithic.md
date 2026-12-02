@@ -83,6 +83,8 @@ the crowding curve, and the richness weights per source in `sources.tsv`.
 | Mixed planting | Cultivation | Several crops in reach; harvests that swing (crop losses suffered) | `modify outbreak_spread crops −`; the weather swing is smaller (food reads it) | common / normal | Maslin (wheat and barley sown together) in the Near East; later the Three Sisters in the Americas |
 | Pits and drying | — | Seasonal lands: a long winter or a dry season (storage experience) | `modify storage +`; `modify collapse_resist +` | common / fast | Natufian pits in the Levant, before 10,000 BCE; the salmon-drying peoples |
 | Fish weirs and nets | — | Rivers, lakes and shallow coasts with runs of fish | `yield fish + rivers lakes coasts`; `modify pop_cap + rivers lakes coasts` | common / fast | The Antrea net, Karelia ~8300 BCE; wooden weirs in Ireland and Denmark ~6000 BCE |
+| Game drives | — | Open grassland with herds | `modify wild_cap + grassland` (herds driven into funnels, pens or over cliffs) | common / normal | Desert kites, stone funnels for gazelle herds, Jordan and Arabia from ~7000 BCE; Head-Smashed-In buffalo jump, Alberta, from ~3700 BCE |
+| Acorn leaching | Pits and drying | Oak woods | `modify wild_cap + temperate forest` (washing out the tannin makes acorns a staple) | rare / slow | Jōmon Japan's waterlogged acorn pits from ~5000 BCE; California, whose acorn-eaters were among the densest foragers anywhere |
 | Swidden | Cultivation | Forest and woodland, cleared by fire | `expand_cost − forest`; `yield + forest` | common / fast | Burned clearings in tropical and temperate woods; how much early European farmers burned is debated |
 
 ## Animals
@@ -146,6 +148,7 @@ Bows are known from the start; this is the Neolithic's first war tech.
 | Dugout canoe | Ground stone | Rivers, lakes, sheltered coasts with big trees | `modify trade_reach + rivers`; `modify sea_reach =80`; `modify sail_km_per_day =40` | common / fast | — |
 | Outrigger canoe | Dugout canoe | Warm coasts and islands | `modify sea_reach =400`; `modify sail_km_per_day =80`; `unlock_way_of_life island_seafarers` | once / slow | Austronesians ~3000 BCE |
 | Skis and snowshoes | — | Long snowy winters | `modify trade_reach + snow`; `expand_cost − snow` | common / fast | Ski fragments at Vis I, northwest Russia ~6000 BCE; the Kalvträsk ski, Sweden ~3200 BCE |
+| Dog sleds | Sledge | Tundra and sea ice | `expand_cost − tundra ice`; `modify trade_reach + tundra` | rare / normal | Zhokhov Island, Siberia, ~7000 BCE: sled runners and bred sled dogs |
 | Sledge | — | Snow and ice, or for hauling stone | `modify trade_reach + snow` | common / fast | — |
 | Wheel | Copper working | Flat open land | `modify trade_reach +`; `modify army_size +` (supply) | once / normal | Mesopotamia / steppe ~3500 BCE; known in Mesoamerica only on toys (no draught animals) |
 

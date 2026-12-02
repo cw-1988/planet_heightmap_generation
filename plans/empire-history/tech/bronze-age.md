@@ -21,6 +21,7 @@ Neolithic's Fallow and manuring. Storage is served by Palaces and Palace stores;
 | Ard plough | Cultivation, herding | Light soils | `yield grain ++`; `modify pop_cap +` | rare / normal | Mesopotamia ~4000–3000 BCE; pulled by oxen |
 | Canal irrigation | Irrigation ditches, writing | One big river through dry land | `unlock_chip canals 2, flood_farming 2`; `yield grain +++ dry river land`; `modify cohesion +` | rare / normal † | Mesopotamia, Egypt, Indus |
 | Dams and reservoirs | Irrigation ditches | Dry land with seasonal floods (wadis) | `yield grain + dry`; `modify storage +` (the flood kept for the dry season) | rare / slow | Jawa, Jordan ~3000 BCE; Sadd el-Kafara, Egypt ~2600 BCE (washed out); Marib, Yemen from ~1750 BCE; Sri Lanka's tanks from ~300 BCE |
+| Clam gardens | Fish weirs and nets | Sheltered rocky coasts | `modify wild_cap + coast` (rock walls at low tide build up beaches for clams) | rare / slow | Quadra Island, British Columbia, ~1500 BCE; the Northwest Coast up to Alaska |
 | Shaduf | Irrigation ditches | Dry river land | `yield grain +` | common / fast | ~2000 BCE |
 | Orchards and vines | Cultivation | Mediterranean-type climate (Cs) | `unlock_good oil_fruit`; `yield wine +` | rare / normal | Levant, Aegean |
 | Raised fields | Cultivation | Wet lowlands, lake shores | `unlock_chip raised_fields`; `expand_cost − marsh`; `yield +` | rare / slow | Lake Titicaca, Maya lowlands |
@@ -111,6 +112,7 @@ Neolithic's Fallow and manuring. Storage is served by Palaces and Palace stores;
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
 | Debt release | Law code | Realms with many debt-bound after hunger years | `modify debt_bond −−` (fewer debtors fall unfree in hard years) | rare / normal | Hammurabi's three-year cap ~1750 BCE; Solon's cancellation (*seisachtheia*) ~594 BCE |
+| Co-regency | Kingship | — | `modify claimants −` (a new stat: the heir is crowned while the ruler lives) | rare / slow | Amenemhat I and Senusret I, Egypt ~1960 BCE; the Capetians crowned each heir in his father's lifetime, 987–1179 |
 
 ## Scholarship
 

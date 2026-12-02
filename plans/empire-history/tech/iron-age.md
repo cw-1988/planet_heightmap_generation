@@ -69,10 +69,12 @@ come with each module's own pass, after the castle era.
 | Mail | Iron tools | — | `modify defence +` in battle; `counter_edge composite_bows` (part) | rare / normal | Riveted iron rings: Celtic Europe ~300 BCE, then Rome's *lorica hamata* |
 | Cavalry | Mounted warfare | Grass and horses | `grant_edge cavalry`; `counter_edge chariots` | rare / fast | — |
 | Torsion siege engines | Rams and ladders, geometry and engineering | — | `grant_edge siege_engines`; `modify siege ++`; `counter_edge walls` (part) | rare / normal | Syracuse ~400 BCE |
+| Sapping | Rams and ladders, iron tools | — | `modify siege +`; `counter_edge walls` (tunnelling under walls and collapsing them) | rare / normal | Assyrian sappers on Ashurnasirpal II's reliefs, ~865 BCE; Lachish, 701 BCE; Rochester, 1215 |
 | Early crossbow | Bronze weapons or bloomery iron, composite bow | — | `grant_edge crossbows` | rare / **guarded** | China ~500 BCE |
 | Triremes | Plank ships, iron tools | Warm seas | `grant_edge navy` (strong) | rare / normal | — |
 | Naval arsenal | Plank ships, census and tax | Realms that keep big fleets | `modify ship_upkeep −` (ships kept longer and cheaper, less rot) | rare / normal | Athens' ship sheds at Piraeus; Carthage's round harbour; later the Venice Arsenal (from 1104) |
 | Coast watch | Plank ships, city walls | Coasts raided from the sea (raid experience) | `modify sea_surprise −−` (beacons and coast guards warn the coast) | common / normal | The Saxon Shore forts (3rd century CE); Byzantium's beacon line (9th century) |
+| Corvus | Galleys | — | `counter_edge navy` (soldiers board instead of out-rowing better seamen); can be lost | once / slow | Rome at Mylae, 260 BCE; dropped after storm losses ~255 BCE |
 | Professional army | Coinage, census and tax | — | `modify army_size ++`; paid soldiers: wages from the treasury, arrears when it runs dry | rare / normal † | Marian Rome, Qin |
 
 ## Building
@@ -137,6 +139,7 @@ come with each module's own pass, after the castle era.
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
 | Inspectors | Provinces and governors | A realm with appointed governors (corruption felt) | `modify corruption_growth −` (the treasury's corruption feature); `modify gather +` | rare / normal † | Persia's "King's Eye" ~500 BCE; the Qin and Han censorate, which grew from it in China |
+| State monopolies | Salt-making, census and tax | — | `unlock_fiscal monopoly` (a new tool); `modify gather +` | rare / slow | The Han salt and iron monopoly, 117 BCE; the Ptolemies' oil monopoly, ~259 BCE |
 
 ## Scholarship
 
