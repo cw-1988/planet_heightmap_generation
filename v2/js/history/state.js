@@ -291,6 +291,10 @@ export const spanOf = (st, r) => Math.max(1, st.K.SPAN_BASE * Math.pow(st.K.SPAN
 /** The highest rank realm r's techs allow (vassals.md, the rank gate: 1 a village, 2 a chiefdom ... 5 an empire);
  *  with techs off, no gate. Its tree may go rank − 1 tiers of vassals deep. */
 export const rankOf = (st, r) => (st.R.tRank ? st.R.tRank[r] : Infinity);
+/** The longest sea lane realm r can risk, km (sea.js): its best hull's leg (at least the rafts' SEA_HOP_KM) × AID_STEP
+ *  for each aid step; with techs off, SEA_HOP_KM. And its speed at sea, km a day (at least SEA_KM). */
+export const legOf = (st, r) => (st.R.tSea && r >= 0 ? Math.max(st.K.SEA_HOP_KM, st.R.tSea[r]) * Math.pow(st.K.AID_STEP, st.R.tAid[r]) : st.K.SEA_HOP_KM);
+export const sailOf = (st, r) => (st.R.tSail && r >= 0 ? Math.max(st.K.SEA_KM, st.R.tSail[r]) : st.K.SEA_KM);
 /** Travel days between two baronies' seats as the crow flies at cart speed (seat to seat across a realm's tree; over
  *  the land later). */
 export const seatDays = (st, a, b) => arcKm(st.B.lat[a], st.B.lon[a], st.B.lat[b], st.B.lon[b]) / st.K.CART_KM;

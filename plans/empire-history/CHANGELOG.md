@@ -11,6 +11,27 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### Ships open the sea
+
+**What changed.** The barony graph crossed open water only up to `SEA_HOP_KM` (60 km, rafts and skin boats) for
+everyone. Now each realm's hulls and aids set how far it sails (world/sea.md, the sea ladder; `sea.js`):
+- **Lanes:** each coastal barony is joined to the nearest other coastal barony in each of eight directions (its graph
+  neighbours left out, lanes up to 60 km dropped), built once per land.
+- **Tech stats:** `sea_reach =N` and `sail_km_per_day =N` (the hulls: Dugout canoe 80 km, Outrigger 400, Plank ships
+  500, Wayfinding 1,500 … Carrack 5,000; the best known wins), and `sea_reach +` (the aids: each × `AID_STEP`, new knob
+  1.25). `legOf` and `sailOf` in `state.js`.
+- **Read by** spreading (settlers cross a lane its holder's hulls can risk, at the front's speed by km), war (a target
+  across a lane, the lane's days at the realm's sailing speed counting against `ARMY_DAYS`), tech (a realm across a lane
+  counts as across the border; trade's contact walk crosses lanes too) and distances (an overseas exclave counts at
+  sailing speed, not cart speed).
+A realm with no hull tech sails exactly as before.
+
+**What we saw.** Not measured.
+
+**What it tells us.** The sea was a road long before it was a barrier: the Austronesians, the Phoenicians and the
+Norse held, settled and traded along coasts and across straits their neighbours could not cross, and the hull, not the
+distance, decided who could.
+
 ### Bad years, stores and famine
 
 **What changed.** `food.js` was a stub: a barony's food was its cap over its people, which growth held at about 1, so

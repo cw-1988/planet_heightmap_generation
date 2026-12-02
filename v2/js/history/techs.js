@@ -51,16 +51,21 @@ export const LANDS = ['tropical_forest', 'savanna', 'desert', 'steppe', 'mediter
 /** The realm multipliers the wired effects build (state.js makes them when techs are on). Two are not multipliers:
  *  tSpan counts the span's steps (each `span +` one, `-` one off; vassals.md, the span: SPAN_BASE × SPAN_STEP^steps) and
  *  tRank is the highest title tier the realm's Rule techs unlock (TIERS; vassals.md, the rank gate). */
-export const TECH_FIELDS = ['tFarm', 'tHerd', 'tReach', 'tArmy', 'tDef', 'tSpan', 'tRank', 'tSiege', 'tExpand', 'tCoh', 'tDrift', 'tSchol', 'tSpread', 'tWild', 'tTrade', 'tVolume', 'tStore', 'tResist'];
-/** Each field's value before any tech: 1 for a multiplier, no span steps, rank 1 (one barony, no vassals). */
-export const TECH_START = { tSpan: 0, tRank: 1 };
+export const TECH_FIELDS = ['tFarm', 'tHerd', 'tReach', 'tArmy', 'tDef', 'tSpan', 'tRank', 'tSiege', 'tExpand', 'tCoh', 'tDrift', 'tSchol', 'tSpread', 'tWild', 'tTrade', 'tVolume', 'tStore', 'tResist', 'tSea', 'tSail', 'tAid'];
+/** Each field's value before any tech: 1 for a multiplier, no span steps, rank 1 (one barony, no vassals); no hull
+ *  (tSea, tSail: the best hull's leg in km and speed in km a day, 0 none: the rafts' SEA_HOP_KM and SEA_KM) and no aid
+ *  steps (tAid; sea.js, world/sea.md "The sea ladder"). */
+export const TECH_START = { tSpan: 0, tRank: 1, tSea: 0, tSail: 0, tAid: 0 };
+/** The fields a level sets (`=N`: the best known wins), not a step. */
+export const LEVEL_FIELDS = new Set(['tSea', 'tSail']);
 export const techStart = f => TECH_START[f] ?? 1;
 /** The title tiers `unlock_title_tier` names, as ranks (vassals.md, the rank gate): a tribe still rules one barony. */
 export const TIERS = { tribe: 1, chiefdom: 2, nobility: 3, king: 4, emperor: 5 };
 // (fish counts as farming's food for now: fishers have no cap of their own yet; owner, 2026-12-02: "fish weirs can actually
 // just be a food increase for now")
 const FOODS = new Set(['', 'grain', 'roots', 'oil_fruit', 'wine', 'fish']);
-/** The wired effects: [stat, good test, the fields it raises, the module that must be on]. */
+/** The wired effects: [stat, good test, the fields it raises, the module that must be on, 'level' for an `=N`
+ *  effect (else steps or a %)]. */
 const WIRED = [
     ['pop_cap', g => g === '', ['tFarm', 'tHerd', 'tWild'], 'population'],
     // (2026-12-02: the wild food foragers live on, game, plants and fish; named for some land, it counts everywhere)
@@ -87,6 +92,10 @@ const WIRED = [
     // (2026-12-02, food.js: what a barony's store can keep, × and its rot ÷; famine's deaths ÷)
     ['storage', g => g === '', ['tStore'], 'food'],
     ['collapse_resist', g => g === '', ['tResist'], 'food'],
+    // (2026-12-02, sea.js: a hull's leg and speed (=N, the best known wins), an aid's step × AID_STEP on the leg)
+    ['sea_reach', g => g === '', ['tSea'], 'tech', 'level'],
+    ['sail_km_per_day', g => g === '', ['tSail'], 'tech', 'level'],
+    ['sea_reach', g => g === '', ['tAid'], 'tech'],
 ];
 
 /** One effect read: { text, verb, stat, good, steps, pct, where, fields, module } (fields empty: not wired yet). */
@@ -106,11 +115,15 @@ export function parseEffect(text) {
         const a = w[i];
         if (/^[+-]+$/.test(a)) e.steps = (a[0] === '+' ? 1 : -1) * a.length;
         else if (/^[+-]\d+%$/.test(a)) e.pct = Number(a.slice(0, -1)) / 100;
-        else e.good = w.slice(2).join(' ');   // (=N: a level, not a step; not wired)
+        else if (/^=\d+(\.\d+)?$/.test(a)) e.level = Number(a.slice(1));   // (=N: a level, not a step)
+        else e.good = w.slice(2).join(' ');
     }
     // (an effect named for some land only (`where`: river, dry, forest, town …) counts for the whole realm for now, a plain
     // step of its stat; owner, 2026-12-02, of the food techs: "just a food increase for now")
-    if (e.steps || e.pct) for (const [stat, ok, fields, module] of WIRED) if (stat === e.stat && ok(e.good)) { e.fields = fields; e.module = module; break; }
+    if (e.steps || e.pct || e.level) for (const [stat, ok, fields, module, kind] of WIRED) {
+        if (stat !== e.stat || !ok(e.good) || (kind === 'level') !== !!e.level) continue;
+        e.fields = fields; e.module = module; break;
+    }
     return e;
 }
 
@@ -147,7 +160,7 @@ export function compileTechs(techs, K) {
         for (const l of t.land) land[i] |= 1 << LANDS.indexOf(l);
         rate[i] = K[INVENT[t.invent]] ?? 0;
         copy[i] = K[SPREAD[t.spread]] ?? 0;
-        adds.push(t.effects.flatMap(e => e.fields.map(f => ({ f: TECH_FIELDS.indexOf(f), steps: e.steps, pct: e.pct, tier: e.tier || 0, module: e.module }))));
+        adds.push(t.effects.flatMap(e => e.fields.map(f => ({ f: TECH_FIELDS.indexOf(f), steps: e.steps, pct: e.pct, tier: e.tier || 0, level: e.level || 0, module: e.module }))));
     });
     for (const [p, ids] of Object.entries(PRACTICE_BY)) for (const id of ids) { const j = index.get(id); if (j !== undefined) makes[j] |= 1 << PRACTICE.indexOf(p); }
     return { n, W, list: techs, index, needs, any, hasAny, discover, practice, land, makes, rate, copy, adds };

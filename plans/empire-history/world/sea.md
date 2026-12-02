@@ -119,6 +119,14 @@ loses its one-way speed and its seasons).
 
 ### The sea ladder: hulls and aids
 
+**Built 2026-12-02, a first form** (`v2/js/history/sea.js`): hulls set `tSea` (leg) and `tSail` (speed), the best
+known winning; aids add steps (`tAid`), `AID_STEP` 1.25 each. Lanes join each coastal barony to the nearest other in
+each of eight directions (its graph neighbours left out; lanes up to `SEA_HOP_KM` dropped, the rafts' water already in
+the graph). A lane's leg is its whole length, not the stretch out of sight of land; no winds, seasons, currents or ice
+yet. Read by spreading (settlers cross a lane at the front's speed), war (a target across a lane, its days at the
+realm's sailing speed against `ARMY_DAYS`), tech contact (a realm across a lane counts as a neighbour; trade's walk
+crosses lanes too) and distances (an overseas exclave at sailing speed).
+
 **Decided 2026-11-26.** Two kinds of tech set a realm's sea legs. **Hulls** set them outright (`modify sea_reach =N`,
 `modify sail_km_per_day =N`; the best hull known wins). **Aids** (star lore, maps, the compass, charts, the astrolabe,
 harbours) stretch the leg a hull can risk: each `+` is ×`AID_STEP` on `sea_reach`. Numbers are placeholders for the pack.

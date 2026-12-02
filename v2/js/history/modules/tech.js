@@ -31,8 +31,9 @@
 // again only when it learns or its ground changes.
 
 import { roll, what } from '../roll.js';
-import { chronicle, CHRONICLE } from '../state.js';
+import { chronicle, CHRONICLE, legOf, sailOf, markDirty } from '../state.js';
 import { TECH_FIELDS, PRACTICE, LANDS } from '../techs.js';
+import { lanesOf } from '../sea.js';
 import { exp } from '../math.js';
 import { job, par, scratch } from '../jobs.js';
 import { Heap } from '../heap.js';
@@ -54,8 +55,10 @@ export function learn(st, r, j) {
         if (!st.on[a.module]) continue;
         const f = TECH_FIELDS[a.f], F = R[f];
         if (f === 'tRank') F[r] = Math.max(F[r], a.tier);              // (the highest tier unlocked)
-        else if (f === 'tSpan') F[r] += a.steps;                        // (steps, compounded where read: spanOf)
+        else if (f === 'tSpan' || f === 'tAid') F[r] += a.steps;        // (steps, compounded where read: spanOf, legOf)
+        else if (a.level) F[r] = Math.max(F[r], a.level);               // (a hull: the best known wins)
         else F[r] = Math.max(0.1, F[r] + a.steps * st.K.TECH_STEP + a.pct);
+        if (f === 'tSea' || f === 'tSail' || f === 'tAid') markDirty(st, r);   // (its overseas land's days, dist.js)
     }
 }
 
@@ -119,8 +122,8 @@ const H = new Heap(1 << 10);
 let seenBy = new Int32Array(0), seenDays = new Float64Array(0), walkTag = 0;
 /** Realm r's contact by trade (tTrade): the realms whose baronies lie within `days` of its own over the barony graph,
  *  through anyone's land, their practised techs ORed into near (m: the techs each practice set does, doneBy). */
-function tradeContact(st, r, days, near, words, prac, T) {
-    const { bar } = st, g = st.B.graph, holder = bar.holder, n = st.n, W = T.W;
+function tradeContact(st, r, days, near, words, prac, T, leg, sail) {
+    const { bar } = st, g = st.B.graph, holder = bar.holder, n = st.n, W = T.W, S = st.scratch, lOff = S.laneOff, lTo = S.laneTo, lKm = S.laneKm;
     if (seenBy.length < n) { seenBy = new Int32Array(n); seenDays = new Float64Array(n); walkTag = 0; }
     const t = ++walkTag;
     H.clear();
@@ -134,6 +137,11 @@ function tradeContact(st, r, days, near, words, prac, T) {
         for (let e = g.off[b]; e < g.off[b + 1]; e++) {
             const c = g.to[e], d = k + g.days[e];
             if (d > days || seenBy[c] === t && d >= seenDays[c]) continue;
+            seenBy[c] = t; seenDays[c] = d; H.push(d, c);
+        }
+        if (lOff) for (let e = lOff[b]; e < lOff[b + 1]; e++) {   // (the sea lanes its hulls can risk, sea.js)
+            const c = lTo[e], d = k + lKm[e] / sail;
+            if (lKm[e] > leg || d > days || seenBy[c] === t && d >= seenDays[c]) continue;
             seenBy[c] = t; seenDays[c] = d; H.push(d, c);
         }
     }
@@ -164,16 +172,20 @@ const DECIDE = job('tech', (st, a, lo, hi) => {
         // (what the realms across its borders know and practise, ORed)
         near.fill(0);
         let last = r;   // (the neighbour just ORed in: a border runs along many edges to the same realm)
-        for (let b = head[r]; b >= 0; b = next[b]) for (let e = off[b]; e < off[b + 1]; e++) {
-            const q = holder[to[e]];
-            if (q === last || q === r || q < 0) continue;
+        const leg = legOf(st, r), lOff = st.scratch.laneOff, lTo = st.scratch.laneTo, lKm = st.scratch.laneKm;
+        const touch = q => {
+            if (q === last || q === r || q < 0) return;
             last = q;
             const m = doneBy(T, prac[q]);
             for (let k = 0; k < W; k++) near[k] |= words[k][q] & m[k];
+        };
+        for (let b = head[r]; b >= 0; b = next[b]) {
+            for (let e = off[b]; e < off[b + 1]; e++) touch(holder[to[e]]);
+            if (lOff) for (let e = lOff[b]; e < lOff[b + 1]; e++) if (lKm[e] <= leg) touch(holder[lTo[e]]);   // (across a sea lane its hulls can risk)
         }
         // (its trade reach carries contact past the border: caravans, merchant colonies)
         const far = R.tTrade ? K.TRADE_DAYS * (R.tTrade[r] - 1) : 0;
-        if (far > 0) tradeContact(st, r, far, near, words, prac, T);
+        if (far > 0) tradeContact(st, r, far, near, words, prac, T, leg, sailOf(st, r));
         // (its scholarship techs raise its inventing, its spread and trade volume techs its copying: writing, printing, markets)
         const inv = people[r] * per * (R.tSchol ? R.tSchol[r] : 1), ready = c.ready, own = c.own;
         const cp = (R.tSpread ? R.tSpread[r] : 1) * (R.tVolume ? R.tVolume[r] : 1);
@@ -234,6 +246,7 @@ export default {
             for (const j of makers) if ((words[j >> 5][r] >>> (j & 31)) & 1) p |= T.makes[j];
             prac[r] = p;
         }
+        lanesOf(st, ctx);   // (built once, here on the history's own thread, before the helpers read them)
         par(st, ctx, DECIDE, L, [dt]);
         // join: in st.live's order, each realm's techs in the order picked
         const out = st.scratch.techPick;

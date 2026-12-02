@@ -3,11 +3,15 @@
 // armies march from, vassals.md "A realm reaches from its vassals' seats too"), over the barony graph and only through
 // the realm's own land. Kept up to date lazily: a realm whose land or vassals changed is marked dirty and is walked again
 // the next time a module needs it. A barony its realm can't reach over its own land (an exclave) counts the straight
-// line at cart speed from the seat (distS: from the top's seat).
+// line at cart speed from the seat (distS: from the top's seat), or at the realm's sailing speed when both lie on a coast
+// within its hulls' leg (sea.js).
 
 import { Heap } from './heap.js';
 import { arcKm } from './math.js';
-import { group } from './state.js';
+import { group, legOf, sailOf } from './state.js';
+import { LANDS } from './techs.js';
+
+const COAST = 1 << LANDS.indexOf('coast');
 
 const H = new Heap(1 << 12);
 let stamp = null, tag = 0, key = null;
@@ -31,7 +35,15 @@ function walk(st, r, members, m, out, seats = null) {
             if (stamp[q] === own || d < key[q]) { stamp[q] = t; key[q] = d; H.push(d, q); }
         }
     }
-    for (let i = 0; i < m; i++) { const b = members[i]; if (out[b] === Infinity) out[b] = arcKm(B.lat[seat], B.lon[seat], B.lat[b], B.lon[b]) / st.K.CART_KM; }
+    // (an exclave: the straight line at cart speed, or, with a hull, both on a coast and within its leg, at its sailing
+    // speed: land held over the sea, sea.js)
+    const coastal = st.B.kinds && st.R.tSea && st.R.tSea[r] > 0 ? st.B.kinds[seat] & COAST : 0, leg = legOf(st, r), sail = sailOf(st, r);
+    for (let i = 0; i < m; i++) {
+        const b = members[i];
+        if (out[b] !== Infinity) continue;
+        const km = arcKm(B.lat[seat], B.lon[seat], B.lat[b], B.lon[b]);
+        out[b] = km / (coastal && st.B.kinds[b] & COAST && km <= leg ? Math.max(st.K.CART_KM, sail) : st.K.CART_KM);
+    }
 }
 
 let buf = new Int32Array(1024), m = 0;

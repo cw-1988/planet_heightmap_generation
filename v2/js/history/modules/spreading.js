@@ -11,16 +11,20 @@
 // settled; an arrival whose source is no longer held tries again a year later. Owner,
 // 2026-11-29: settlers passed the riverbanks by, since a source armed every neighbour at once and the nearest seat
 // came first. Pushes happen in barony order, so ties pop the same way every run.
+// Across the sea (sea.js, 2026-12-02): a coastal source can also arm an empty barony at the far end of a sea lane its
+// holder's hulls can risk (legOf), the front crossing the lane's km as it would land's; the mother realm's reach then
+// counts the lane's days at its sailing speed.
 
-import { newRealm, setHolder, chronicle, CHRONICLE, reachOf, expandOf } from '../state.js';
+import { newRealm, setHolder, chronicle, CHRONICLE, reachOf, expandOf, legOf, sailOf } from '../state.js';
+import { lanesOf } from '../sea.js';
 import { refreshDistances } from '../dist.js';
 
 const RETRY = 12;   // months before an arrival tries again (fixed)
 
 export default {
     id: 'spreading', phase: 'land', requires: [], world: ['people'],
-    run(st) {
-        const { B, K, bar, R } = st, g = B.graph, S = K.SETTLE_PEOPLE;
+    run(st, ctx) {
+        const { B, K, bar, R } = st, g = B.graph, S = K.SETTLE_PEOPLE, lane = lanesOf(st, ctx);
         // arm: settled baronies with an empty neighbour to send to (a short list, in barony order)
         const W = st.waiting;
         const list = Array.from(W.a.subarray(0, W.n)).sort((x, y) => x - y);
@@ -29,14 +33,16 @@ export default {
             const a = list[i];
             if ((i && list[i - 1] === a) || bar.holder[a] < 0) continue;
             // (the richest empty neighbour, ties to the lowest barony)
-            let to = -1, te = -1;
-            for (let e = g.off[a]; e < g.off[a + 1]; e++) {
-                const b = g.to[e];
-                if (bar.settled[b] >= 0 || st.cap[b] < K.SETTLE_PEOPLE) continue;
-                if (to < 0 || st.cap[b] > st.cap[to]) { to = b; te = e; }
-            }
+            let to = -1, tk = 0;
+            const pick = (b, km) => {
+                if (bar.settled[b] >= 0 || st.cap[b] < K.SETTLE_PEOPLE) return;
+                if (to < 0 || st.cap[b] > st.cap[to]) { to = b; tk = km; }
+            };
+            for (let e = g.off[a]; e < g.off[a + 1]; e++) pick(g.to[e], st.km[e]);
+            const leg = legOf(st, bar.holder[a]);   // (and over the sea lanes its hulls can risk)
+            for (let e = lane.off[a]; e < lane.off[a + 1]; e++) if (lane.km[e] <= leg) pick(lane.to[e], lane.km[e]);
             if (to < 0) continue;
-            const at = Math.max(st.m, Math.ceil(bar.settled[a] + 12 * st.km[te] / K.FRONT_KM_PER_YEAR * expandOf(st, bar.holder[a])));   // (its holder's expand_cost techs)
+            const at = Math.max(st.m, Math.ceil(bar.settled[a] + 12 * tk / K.FRONT_KM_PER_YEAR * expandOf(st, bar.holder[a])));   // (its holder's expand_cost techs)
             st.heap.push(at, st.src.n); st.src.push(a); st.dst.push(to);
         }
         // arrive
@@ -50,6 +56,7 @@ export default {
             const M = bar.holder[a];
             let days = Infinity;
             for (let e = g.off[a]; e < g.off[a + 1]; e++) if (g.to[e] === b) { days = bar.distH[a] + g.days[e]; break; }
+            if (days === Infinity) for (let e = lane.off[a]; e < lane.off[a + 1]; e++) if (lane.to[e] === b) { days = bar.distH[a] + lane.km[e] / sailOf(st, M); break; }
             if (days <= reachOf(st, M)) setHolder(st, b, M);
             else {
                 const r = newRealm(st, b);

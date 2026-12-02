@@ -31,7 +31,8 @@
 // seat (a few days' walk, as tribes did), and homage binds only a realm whose seat is within the reach,
 // ADMIN_DAYS × ADMIN_REACH × its techs' tReach (state.js reachOf), seat to seat over the two realms' land; farther, the
 // demand is a barony. Its techs also raise its levy (tArmy, levyOf) and its walls (tDef, wallsOf: a target's strength).
-// A siege (tSiege, siegeOf) divides the target's walls, never below open ground.
+// A siege (tSiege, siegeOf) divides the target's walls, never below open ground. Its hulls (sea.js, legOf) let it reach a
+// target across a sea lane, the lane's days at its sailing speed (sailOf) counting against ARMY_DAYS.
 //
 // Growing past the tribe (vassals.md, decided and built 2026-12-02), each a feature:
 // - war.chain: a realm's armies march from every seat in its tree, not its own seat alone: the targets and the levy
@@ -52,7 +53,8 @@ import { exp, ln } from '../math.js';
 import { roll, what } from '../roll.js';
 import { job, par, scratch } from '../jobs.js';
 import { refreshDistances } from '../dist.js';
-import { top, topsOf, topsLive, group, setHolder, setLiege, fall, chronicle, CHRONICLE, levyOf, wallsOf, siegeOf, reachOf, newRealm, spanOf, rankOf, seatDays } from '../state.js';
+import { top, topsOf, topsLive, group, setHolder, setLiege, fall, chronicle, CHRONICLE, levyOf, wallsOf, siegeOf, reachOf, newRealm, spanOf, rankOf, seatDays, legOf, sailOf } from '../state.js';
+import { lanesOf } from '../sea.js';
 import { cultureGap } from './culture.js';
 
 const W_WAR = what('war'), W_BATTLE = what('battle');
@@ -192,7 +194,7 @@ export default {
         { id: 'loyal', name: 'Loyal vassals', desc: 'When a vassal fights for its freedom, the overlord’s other contented vassals fight on the overlord’s side. Off: the overlord fights alone.' },
     ],
     run(st, ctx, dt) {
-        const { K, R, bar, B } = st, g = B.graph, D = st.F['war.chain'] ? bar.distS : bar.distC;
+        const { K, R, bar, B } = st, g = B.graph, D = st.F['war.chain'] ? bar.distS : bar.distC, lane = lanesOf(st, ctx);
         // decide: each top realm steps its own hazard; those come due name a target and a demand (in id order: st.live's)
         const live = st.live;
         scratch(st, 'due', Uint8Array, R.n, R.size);
@@ -226,21 +228,26 @@ export default {
             // barony's people, with no cost, so a rival empire's rich border barony beat a weak neighbour's.)
             const men = levy(st, A.list);
             let T = -1, q = -1, best = -Infinity, pw = 0, kind = TITLE, value = 0, give = false;
-            for (const b of A.list) for (let e = g.off[b]; e < g.off[b + 1]; e++) {
-                const c = g.to[e], h = bar.holder[c];
-                if (h < 0 || D[b] + g.days[e] > K.ARMY_DAYS) continue;   // (the target itself lies within the army's reach)
+            const leg = legOf(st, r), sail = sailOf(st, r);
+            const look = (b, c, days) => {
+                const h = bar.holder[c];
+                if (h < 0 || D[b] + days > K.ARMY_DAYS) return;   // (the target itself lies within the army's reach)
                 const t = stale ? top(st, h) : tops[h];
-                if (t === r || busy(t)) continue;
+                if (t === r || busy(t)) return;
                 if (oddsAt[t] !== sid) {
                     oddsAt[t] = sid; oddsOf[t] = odds(A.S, armyOf(t).S * Math.max(1, wallsOf(st, t) / siegeOf(st, r)), K.BATTLE_GAMMA);
                     demand(st, r, t, base);
                 }
                 const p = oddsOf[t];
                 let k = kindOf[t];
-                if (k === HOMAGE && bar.distC[b] + g.days[e] + bar.distC[c] > bondOf[t]) k = TITLE;   // (no bond holds past the reach: seat to seat)
+                if (k === HOMAGE && bar.distC[b] + days + bar.distC[c] > bondOf[t]) k = TITLE;   // (no bond holds past the reach: seat to seat)
                 const v = k === TITLE ? bar.people[c] : homageOf[t], y = yields(st, p, v, kinOf[t], t);
                 const s = y ? v : p * v - (p * K.LOSS_WIN + (1 - p) * K.LOSS_LOSE) * men;
                 if (s > best || s === best && (t < T || t === T && c < q)) { best = s; T = t; q = c; pw = p; kind = k; value = v; give = y; }
+            };
+            for (const b of A.list) {
+                for (let e = g.off[b]; e < g.off[b + 1]; e++) look(b, g.to[e], g.days[e]);
+                for (let e = lane.off[b]; e < lane.off[b + 1]; e++) if (lane.km[e] <= leg) look(b, lane.to[e], lane.km[e] / sail);   // (across the sea lanes its hulls can risk, sea.js)
             }
             R.lastWar[r] = st.m; R.hazard[r] = 0; R.threshold[r] = -1;
             if (T < 0) continue;   // (no one in reach: the pressure is spent for now)
