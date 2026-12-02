@@ -29,10 +29,10 @@
 // lines' colours (sRGB) and opacities, each kind's own foldout on the card (owner, 2026-11-30: "2 sliders. one for width
 // and the other for opacity, and also add a color picker"), the ink by default (owner, 2026-11-29: not a border in the
 // realm's colour). A realm's line where it is only a vassal's (the holder's) is drawn at about half its opacity.
-// uHistAlpha: the card's Opacity slider: how solid the realms' and peoples' colours lie over the land (1 solid, the land
-// hidden; 0.55 by default, the look before). Below 0.55 the lines and names fade with it too, to the land alone at 0.
-// (It faded the whole overlay over colours mixed at a fixed 55 %, so at full the land still showed through by almost
-// half; owner, 2026-12-02: "why is opacity of the layers not applying fully")
+// uHistAlpha: the whole overlay's opacity (the card's Opacity slider), 1 by default. uHistFill: how solid the main
+// colour (the peoples' with Cultures, the realms' with Flags) lies over the land, its own foldout's Opacity: 1 solid, the
+// land hidden; 0.55 by default. (It was a fixed 55 %, so at full the land still showed through by almost half; owner,
+// 2026-12-02: "why is opacity of the layers not applying fully", then "the main color opacity slider for the peoples")
 // The state texture's third row (2026-12-02, the Epidemics layer): R each barony's epidemic band × 85 (0 none, 1 fading,
 // 2 passing, 3 raging; film.js sickBand); G, B, A spare. uHistSick: x 1 while the card's Epidemics is on, y the time in
 // seconds the mottle drifts by (held still under prefers-reduced-motion). Where an epidemic passes, the land takes a
@@ -62,7 +62,7 @@
 // the north), its turn, its cell in the atlas, its size in km. uHnSize.y 1 while the names show. uHnInk, uHnHalo: the
 // letters' colour and their halo's (linear), map-label over map-halo, as the map's other names. A letter under
 // HN_MIN_PX on the screen fades out.
-export const HISTORY_GLSL = `uniform sampler2D uHistId, uHistState; uniform vec4 uHistSize; uniform float uHistOn; uniform vec3 uHistInk; uniform vec3 uHistCat[10]; uniform vec3 uHistStripe; uniform vec4 uHistLineR, uHistLineS, uHistLineP, uHistLineU, uHistLineW, uHistLineB; uniform vec4 uHistLines, uHistLines2, uHistPat, uHistPick; uniform float uHistAlpha, uHistPickA; uniform vec2 uHistSick;
+export const HISTORY_GLSL = `uniform sampler2D uHistId, uHistState; uniform vec4 uHistSize; uniform float uHistOn; uniform vec3 uHistInk; uniform vec3 uHistCat[10]; uniform vec3 uHistStripe; uniform vec4 uHistLineR, uHistLineS, uHistLineP, uHistLineU, uHistLineW, uHistLineB; uniform vec4 uHistLines, uHistLines2, uHistPat, uHistPick; uniform float uHistAlpha, uHistPickA, uHistFill; uniform vec2 uHistSick;
 uniform sampler2D uHnTex; uniform vec4 uHnSize; uniform vec3 uHnOff; uniform vec3 uHnInk, uHnHalo;
 const float HN_CELL = 64.0, HN_EM = 44.0, HN_SPREAD = 8.0, HN_SIDE = 1024.0, HN_HALO = 0.07, HN_MIN_PX = 7.0;
 vec4 hnBytes(float k) { return floor(texelFetch(uHnTex, ivec2(int(mod(k, HN_SIDE)), int(floor(k / HN_SIDE))), 0) * 255.0 + 0.5); }
@@ -491,7 +491,7 @@ vec3 withHistory(vec3 base, vec2 tc) {
     // (the peoples' names, on the land beneath the colours: the colours tint them as they tint the land)
     vec2 nm = histNames(tc);
     vec3 under = mix(mix(base, uHnHalo, 0.85 * nm.y), uHnInk, nm.x);
-    vec3 col = mix(under, tint, uHistAlpha * held);
+    vec3 col = mix(under, tint, uHistFill * held);
     // (the epidemics: their bands blended over the corners, a drifting mottle greying and darkening the land)
     float sk = dot(wc, vec4(histSick(a), histSick(b), histSick(c), histSick(d))) / 3.0;
     float mot = smoothstep(0.35, 0.7, histMottle(tc, uHistSick.y));
@@ -506,10 +506,10 @@ vec3 withHistory(vec3 base, vec2 tc) {
     // (the picked realm's outline, over everything, whatever the opacity)
     float hk = 0.5 * max(uHistPick.w, 1.0) - 1.0;
     float lineK = min(uHistPick.w, 1.0) * max(histLineS(histMajority(kK, wc).y, sK, hk), histLineS(mk / pxc, 1.0, hk));
-    return mix(mix(base, col, min(1.0, uHistAlpha / 0.55)), pow(uHistPick.rgb, vec3(2.2)), uHistPickA * lineK);
+    return mix(mix(base, col, uHistAlpha), pow(uHistPick.rgb, vec3(2.2)), uHistPickA * lineK);
 }`;
 
 /** The uniforms HISTORY_GLSL reads, before any history is sent. */
 export function historyUniforms(THREE) {
-    return { uHistId: { value: null }, uHistState: { value: null }, uHistSize: { value: new THREE.Vector4(1, 1, 1, 1) }, uHistOn: { value: 0 }, uHistInk: { value: new THREE.Vector3(0.1, 0.1, 0.1) }, uHistCat: { value: Array.from({ length: 10 }, () => new THREE.Vector3(0.5, 0.5, 0.5)) }, uHistStripe: { value: new THREE.Vector3(1, 40, 0.34) }, uHistLines: { value: new THREE.Vector4(3.5, 1.5, 0, 0) }, uHistLineR: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.85) }, uHistLineS: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.6) }, uHistLineP: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.9) }, uHistLineU: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.9) }, uHistLineW: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.9) }, uHistLines2: { value: new THREE.Vector4(1.5, 1.5, 0, 0) }, uHistPat: { value: new THREE.Vector4(-1, 0, 0, 1) }, uHistPick: { value: new THREE.Vector4(1, 1, 1, 0) }, uHistPickA: { value: 1 }, uHistLineB: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.7) }, uHistAlpha: { value: 0.55 }, uHistSick: { value: new THREE.Vector2(0, 0) }, uHnTex: { value: null }, uHnSize: { value: new THREE.Vector4(1, 0, 1, 1) }, uHnOff: { value: new THREE.Vector3() }, uHnInk: { value: new THREE.Vector3(1, 1, 1) }, uHnHalo: { value: new THREE.Vector3(0.004, 0.007, 0.017) } };
+    return { uHistId: { value: null }, uHistState: { value: null }, uHistSize: { value: new THREE.Vector4(1, 1, 1, 1) }, uHistOn: { value: 0 }, uHistInk: { value: new THREE.Vector3(0.1, 0.1, 0.1) }, uHistCat: { value: Array.from({ length: 10 }, () => new THREE.Vector3(0.5, 0.5, 0.5)) }, uHistStripe: { value: new THREE.Vector3(1, 40, 0.34) }, uHistLines: { value: new THREE.Vector4(3.5, 1.5, 0, 0) }, uHistLineR: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.85) }, uHistLineS: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.6) }, uHistLineP: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.9) }, uHistLineU: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.9) }, uHistLineW: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.9) }, uHistLines2: { value: new THREE.Vector4(1.5, 1.5, 0, 0) }, uHistPat: { value: new THREE.Vector4(-1, 0, 0, 1) }, uHistPick: { value: new THREE.Vector4(1, 1, 1, 0) }, uHistPickA: { value: 1 }, uHistLineB: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.7) }, uHistAlpha: { value: 1 }, uHistFill: { value: 0.55 }, uHistSick: { value: new THREE.Vector2(0, 0) }, uHnTex: { value: null }, uHnSize: { value: new THREE.Vector4(1, 0, 1, 1) }, uHnOff: { value: new THREE.Vector3() }, uHnInk: { value: new THREE.Vector3(1, 1, 1) }, uHnHalo: { value: new THREE.Vector3(0.004, 0.007, 0.017) } };
 }

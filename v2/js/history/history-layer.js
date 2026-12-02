@@ -1055,7 +1055,7 @@ const LINE_KINDS = [
 const lineDefault = k => (k === 'K' ? (PICK ??= rgbOf('--map-pick')) : INK);
 // (the pattern's own set, apart from the realm lines (owner, 2026-11-30: "realm pattern and realm line should be their
 // own sets. and the pattern should also have color and opacity"): its second colour, null the realm's own, and opacity)
-const stripeLook = { on: true, km: 40, duty: 0.34, alpha: 0.55, pat: { rgb: null, op: 1 }, lines: Object.fromEntries(LINE_KINDS.map(d => [d.k, { px: d.px, op: d.op, rgb: null }])) };
+const stripeLook = { on: true, km: 40, duty: 0.34, alpha: 1, fill: 0.55, pat: { rgb: null, op: 1 }, lines: Object.fromEntries(LINE_KINDS.map(d => [d.k, { px: d.px, op: d.op, rgb: null }])) };
 // (the look is remembered in this browser (owner, 2026-11-30: "make the browser remember those settings"): the
 // pattern, the opacity, Size and Weight, each line's width, opacity and colour, the speed and People names, kept in
 // localStorage as the page's other choices are; a value missing or out of range keeps its default)
@@ -1066,7 +1066,10 @@ const LOOK_KEY = 'orogen.history.look';
     const num = (v, lo, hi, d) => (typeof v === 'number' && v >= lo && v <= hi ? v : d);
     if (s && typeof s === 'object') {
         if (typeof s.on === 'boolean') stripeLook.on = s.on;
-        stripeLook.alpha = num(s.alpha, 0, 1, stripeLook.alpha);
+        // (a look kept before the main colour had its own Opacity: its one Opacity was the colour's, for a few minutes
+        // on 2026-12-02, so it is taken as that, and the whole overlay's starts full)
+        if (typeof s.fill === 'number') { stripeLook.alpha = num(s.alpha, 0, 1, stripeLook.alpha); stripeLook.fill = num(s.fill, 0, 1, stripeLook.fill); }
+        else if (s.alpha !== 1) stripeLook.fill = num(s.alpha, 0, 1, stripeLook.fill);
         stripeLook.km = num(s.km, 10, 300, stripeLook.km);
         stripeLook.duty = num(s.duty, 0.15, 0.6, stripeLook.duty);
         stripeLook.pat.op = num(s.pat?.op, 0, 1, stripeLook.pat.op);
@@ -1088,7 +1091,7 @@ const sendStripes = () => {
     saveLook();
     const L = stripeLook.lines;
     globe?.setHistoryStripes(stripeLook.on ? (run?.cultureOn ? 3 : 1) : 0, stripeLook.km, stripeLook.duty);
-    globe?.setHistoryLines?.(L.R.px, L.P.px, L.B.px, L.S.px, L.U.px, L.W.px); globe?.setHistoryOpacity?.(stripeLook.alpha);
+    globe?.setHistoryLines?.(L.R.px, L.P.px, L.B.px, L.S.px, L.U.px, L.W.px); globe?.setHistoryOpacity?.(stripeLook.alpha); globe?.setHistoryFill?.(stripeLook.fill);
     globe?.setHistoryPattern?.(stripeLook.pat.rgb, stripeLook.pat.op);
     globe?.setHistoryPick?.(L.K.rgb ?? lineDefault('K').map(v => v / 255), L.K.px, L.K.op);
     for (const k in L) { if (k === 'K') continue; const c = L[k].rgb ?? (INK && INK.map(v => v / 255)); if (c) globe?.setHistoryLineColour?.(k, c, L[k].op); }
@@ -1096,6 +1099,12 @@ const sendStripes = () => {
 // (the realms' pattern foldout, its own set (owner, 2026-11-30: "the size and weight sliders ... are supposed to be part
 // of the realm pattern group"; "realm pattern and realm line should be their own sets"): Size, Weight, Opacity and the
 // second colour, the realm's own until one is picked)
+// (the main colour's foldout (owner, 2026-12-02: "the main color opacity slider for the peoples/cultures"): its Opacity,
+// how solid it lies over the land; named for what it colours, the peoples with Cultures, the realms with Flags)
+const COLOUR_BOX = `<details class="history-card__lines" data-h="fillBox"><summary data-h="fillName">People colour</summary>
+                <div class="history-card__ctl">
+                    <label>Opacity <input type="range" data-h="fill" min="0" max="1" step="0.05" value="0.55" aria-label="How solid the main colour lies over the land: full hides the land"></label>
+                </div></details>`;
 const PATTERN_BOX = `<details class="history-card__lines" data-h="pat"><summary>Realm pattern</summary>
                 <div class="history-card__ctl">
                     <label>Size <input type="range" data-h="stripeKm" min="10" max="300" step="10" value="40" aria-label="The pattern's size, km"></label>
@@ -1175,8 +1184,9 @@ function mountCard() {
                 <button type="button" class="evo-farm-chip" data-l="0" aria-pressed="false">None</button>
             </div>
             <div class="history-card__ctl">
-                <label>Opacity <input type="range" data-h="alpha" min="0" max="1" step="0.05" value="0.55" aria-label="How solid the colours lie over the land: full hides the land"></label>
+                <label>Opacity <input type="range" data-h="alpha" min="0" max="1" step="0.05" value="1" aria-label="How strongly the whole overlay is drawn over the land"></label>
             </div>
+            ${COLOUR_BOX}
             ${PATTERN_BOX}
             ${LINE_KINDS.map(lineFoldout).join('')}
             <div class="evo-farm-chips" role="group" aria-label="What is drawn over the realms">
@@ -1226,7 +1236,7 @@ function mountCard() {
     });
     // (the controls start at the remembered look)
     for (const x of ui.layers.children) { const on = (x.dataset.l === '1') === stripeLook.on; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }
-    ui.alpha.value = stripeLook.alpha; ui.stripeKm.value = stripeLook.km; ui.stripeDuty.value = stripeLook.duty;
+    ui.alpha.value = stripeLook.alpha; ui.fill.value = stripeLook.fill; ui.stripeKm.value = stripeLook.km; ui.stripeDuty.value = stripeLook.duty;
     const patShow = () => {
         const own = !stripeLook.pat.rgb;
         ui.patOwn.classList.toggle('on', own); ui.patOwn.setAttribute('aria-pressed', String(own));
@@ -1272,6 +1282,7 @@ function mountCard() {
     ui.stripeKm.oninput = () => { stripeLook.km = Number(ui.stripeKm.value); sendStripes(); };
     ui.stripeDuty.oninput = () => { stripeLook.duty = Number(ui.stripeDuty.value); sendStripes(); };
     ui.patOp.oninput = () => { stripeLook.pat.op = Number(ui.patOp.value); sendStripes(); };
+    ui.fill.oninput = () => { stripeLook.fill = Number(ui.fill.value); sendStripes(); };
     ui.patCol.oninput = () => { stripeLook.pat.rgb = [1, 3, 5].map(i => parseInt(ui.patCol.value.slice(i, i + 2), 16) / 255); patShow(); sendStripes(); };
     ui.patOwn.onclick = () => { stripeLook.pat.rgb = null; patShow(); sendStripes(); };
     for (const { k } of LINE_KINDS) {
@@ -1491,6 +1502,7 @@ export function syncHistory(fin, seed, now, g, riverQ = Infinity, busy = false, 
     if (r.B && !r.calmSent) r.calmAfter = calmRun > 0 && r.calmAfter != null ? r.calmAfter + 1 : 0;
     if (r.B && !r.calmSent && r.worker && !settling && r.calmAfter >= CALM_FRAMES) { r.calmSent = true; r.worker.postMessage({ type: 'settled' }); }
     setText(ui.layers.firstElementChild, layerName());
+    setText(ui.fillName, r.cultureOn ? 'People colour' : 'Realm colour');
     ui.lineP.hidden = ui.lineU.hidden = ui.lineW.hidden = ui.lineR.hidden = !(r.cultureOn && stripeLook.on); ui.lineR.hidden = !ui.lineP.hidden;
     ui.lineS.hidden = ui.lineP.hidden; ui.pat.hidden = !stripeLook.on;
     ui.names.hidden = !r.cultureOn;

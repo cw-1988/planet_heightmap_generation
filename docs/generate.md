@@ -628,7 +628,7 @@ years and then barely changes.
   little) chooses again, and kept for the
   realm's life; a realm that loses all its land and comes back chooses again. The pattern cells are 40 km by default, a
   third of each the second colour; where a cell is under a few pixels the pattern fades into the two colours' mix.
-  Under the card's **Layers** (folded), **Opacity** (0–100 %, 55 % by default) sets how solid the realms' and peoples' colours lie over the land, from the land alone at 0 to solid colour, the land hidden, at 100 % (below 55 % the lines and names fade with it); **Cultures** (or **Flags**, with the Culture module off) and **None** pick what
+  Under the card's **Layers** (folded), **Opacity** (0–100 %, full by default) sets how strongly the whole overlay (its colours, patterns, lines and names) shows over the land; **People colour** (**Realm colour** with Flags), its own foldout, has an **Opacity** for the main colour alone: how solid it lies over the land, 55 % by default, the land hidden at 100 %; **Cultures** (or **Flags**, with the Culture module off) and **None** pick what
   the pattern shows (None: the colours and lines only). **Realm pattern**, its own foldout, shown whenever a pattern is
   (Flags or Cultures): **Size** sets a cell's size (10–300 km), **Weight** how much of each cell the pattern covers
   (15–60 %; checks and lozenges are always half), **Opacity** how strongly the pattern shows (full by default) and
