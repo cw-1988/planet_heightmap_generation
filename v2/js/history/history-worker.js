@@ -21,11 +21,11 @@ import { beginHistory, stateHash } from './run.js';
 import { cutSteps } from './baronies.js';
 import { semiCells, semiTexture } from './semi-cells.js';
 import { makeTally, tallyNew } from './tally.js';
-import { snapshot, List } from './state.js';
+import { snapshot, snapshotParts, List } from './state.js';
 import { trimFilm } from './film.js';
 import { sickDeadAt } from './modules/disease.js';
 import { HistoryPool } from './pool.js';
-import { historyId, findHistory, keepCut, keepRun, dropRun } from './history-keep.js';
+import { historyId, findHistory, keepCut, keepRun, keepRunNow, dropRun } from './history-keep.js';
 
 // (how often the run is kept as it goes, wall-clock: a reload loses at most this much)
 const KEEP_MS = 15000;
@@ -155,6 +155,8 @@ async function go(msg) {
     const R = kept?.run ?? null;
     let fromM = 0, fromC = 0, fromK = 0, fromP = 0, tallyC = R ? R.snap.chronicle.length : 0, lastKeep = performance.now();
     const tally = R ? Int32Array.from(R.tally) : makeTally(), years = R ? R.years.slice() : [];
+    // (each year's record is held here only until it is kept, as the film: years[0] is year y0 of the run; memory.md)
+    let y0 = 0;
     // (each checkpoint keeps the state and what was added since the last kept part: `at` is how far the kept parts reach)
     const at = R ? { off: R.film.off.length, data: R.film.data.length, keys: R.keys.length, years: R.years.length, part: R.parts } : { off: 0, data: 0, keys: 0, years: 0, part: 0 };
     let keeping = null;
@@ -162,10 +164,13 @@ async function go(msg) {
         if (keeping) return keeping;
         lastKeep = performance.now();
         // (the film's months and ints counted from the run's start; the worker holds only those from film.m0 and film.d0 on)
-        const { m0, d0 } = film, n = { off: m0 + film.off.n, data: d0 + film.data.n, keys: keys.length, years: years.length, part: at.part + 1 };
-        const part = { off: film.off.a.slice(at.off - m0, n.off - m0).map(o => o + d0), data: film.data.a.slice(at.data - d0, n.data - d0), keys: keys.slice(at.keys, n.keys), years: years.slice(at.years, n.years) };
+        const { m0, d0 } = film, n = { off: m0 + film.off.n, data: d0 + film.data.n, keys: keys.length, years: y0 + years.length, part: at.part + 1 };
+        const part = { off: film.off.a.slice(at.off - m0, n.off - m0).map(o => o + d0), data: film.data.a.slice(at.data - d0, n.data - d0), keys: keys.slice(at.keys, n.keys), years: years.slice(at.years - y0, n.years - y0) };
         // (filmN: the kept film's size, so loading it makes room once, history-keep.js findHistory)
-        return (keeping = keepRun(id, { snap: snapshot(st), dead: Array.from(st.dead), tally: tally.slice(), filmN: { off: n.off, data: n.data } }, part, at.part)
+        // (field by field, written at once (history-keep.js keepRunNow); a whole snapshot first only while the database
+        // is not open yet)
+        const head = { dead: Array.from(st.dead), tally: tally.slice(), filmN: { off: n.off, data: n.data } };
+        return (keeping = (keepRunNow(id, snapshotParts(st), head, part, at.part) ?? keepRun(id, { snap: snapshot(st), ...head }, part, at.part))
             .then(ok => { if (ok) Object.assign(at, n); keeping = null; }));
     };
     // (resumed: the first message is everything kept, no year stepped; its count the last kept, the ones before as past)
@@ -209,6 +214,9 @@ async function go(msg) {
         // (the months the page has and, keeping, the browser has too: let go here, memory.md step 3. Before, the worker
         // held the whole film for the run beside the page's copy)
         trimFilm(film, id ? Math.min(fromM, at.off) : fromM);
+        // (and the years: all but the last, which the next message may send again, once kept or, not keeping, sent)
+        const drop = Math.min(years.length - 1, (id ? at.years : y0 + years.length) - y0);
+        if (drop > 0) { years.splice(0, drop); y0 += drop; }
     };
     if (!R) while (paused) await hold();
     // (helpers for the decide passes, pool.js: none where the page cannot share memory, and then all runs here)

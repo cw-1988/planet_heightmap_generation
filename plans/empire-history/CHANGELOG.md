@@ -24,6 +24,9 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 - The techs watched for the readout are one int each, chained per realm, not a JS array per realm.
 - A kept run's film loads into arrays made once (its size now kept with it), not joined from all its parts at once.
 - `window.orogenHistory.memory()` reads what the page and the history thread hold, by part.
+- Then: the page's old centuries of film deflated (`CompressionStream`) and unpacked again when scrubbed to; a
+  checkpoint kept field by field rather than after a copy of the whole state; the worker's yearly records let go once
+  kept; lists and the realm table grown by half, the realm table straight into shared memory with helpers.
 
 **What we saw.** The tab ran out of memory about 3,000 years short of 1450 CE on the 1.4M-cell world. Not measured
 since: `memory()` is there for the next long run. On made-up months the packed film took 5.9 bytes a change against 8

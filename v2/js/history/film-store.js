@@ -9,6 +9,11 @@
 // gaps are small (the changed lists run in barony order, a realm takes its neighbours), so most pairs take 2–4 bytes.
 // Reading a month unpacks it into ints again (span), which playTo (film.js) plays as it plays the worker's film.
 //
+// Old centuries packed again (memory.md, step 5): a full block HOT or more behind the newest is deflated
+// (CompressionStream) and its bytes let go; scrubbing back to it inflates it again (warm, a promise: the page waits a
+// frame or two before drawing, ready), the blocks warmed last kept unpacked till the next warm. Where the browser has
+// no CompressionStream, blocks stay as they are.
+//
 // The checks (the map every CHECK months, from which a month is played forward): each field at the width its values
 // need (mood and epidemic in a byte, cultures in two while fewer than 65,535), the realms' lieges only for the realms
 // made by then, and thinned as the run goes on (thinChecks): a scrub far back plays a little longer, that is all.
@@ -17,6 +22,10 @@ import { CULT, MOOD, POP, SICK } from './film.js';
 
 /** Months in a packed block (a century). */
 export const BLOCK_MONTHS = 1200;
+/** The newest full blocks never deflated (the head plays on from them). */
+const HOT = 2;
+const CAN_DEFLATE = typeof CompressionStream !== 'undefined' && typeof DecompressionStream !== 'undefined' && typeof Response !== 'undefined';
+const through = (u8, T) => new Response(new Blob([u8]).stream().pipeThrough(new T('deflate-raw'))).arrayBuffer().then(b => new Uint8Array(b));
 // (the pairs' kinds, in a header's low 3 bits)
 const HOLDER = 0, LIEGE = 1, KCULT = 2, KMOOD = 3, KPOP = 4, KSICK = 5, KINDS = 6;
 const BASE = [0, -1, CULT, MOOD, POP, SICK];
@@ -29,7 +38,10 @@ const unzig = u => (u % 2 === 0 ? u / 2 : -(u + 1) / 2);
 
 export class FilmStore {
     constructor() {
-        this.blocks = [];   // (full blocks: { bytes, off }, off[j] month j's start in bytes, off[BLOCK_MONTHS] the end)
+        this.blocks = [];   // (full blocks: { bytes, off, z }, off[j] month j's start in bytes, off[BLOCK_MONTHS] the end;
+        // z the bytes deflated (null till done), bytes null while only z is held)
+        this.pinned = new Set();   // (the blocks the last warm asked for: kept unpacked)
+        this.headFrom = 0;   // (the page's head map has played to here: no block from this one on is let go; the page moves it)
         this.bytes = new Uint8Array(1 << 16); this.len = 0;   // (the open block)
         this.off = new Uint32Array(BLOCK_MONTHS + 1);
         this.n = 0;   // (months held)
@@ -54,8 +66,9 @@ export class FilmStore {
         this.n++; this.pairs += (i1 - i0) / 2;
         if (j + 1 === BLOCK_MONTHS) {
             this.off[BLOCK_MONTHS] = this.len;
-            this.blocks.push({ bytes: this.bytes.slice(0, this.len), off: this.off.slice() });
+            this.blocks.push({ bytes: this.bytes.slice(0, this.len), off: this.off.slice(), z: null, busy: null });
             this.bytes = new Uint8Array(Math.max(1 << 16, this.len >> 3)); this.len = 0;
+            this.cool();
         }
     }
     room(k) {
@@ -74,6 +87,7 @@ export class FilmStore {
         if (out.k === k) return out;
         const b = Math.floor(k / BLOCK_MONTHS), j = k - b * BLOCK_MONTHS, full = b < this.blocks.length;
         const B = full ? this.blocks[b].bytes : this.bytes, O = full ? this.blocks[b].off : this.off;
+        if (!B) throw new Error(`the film's century ${b} is packed: warm it first (FilmStore.ready, warm)`);
         let p = O[j];
         const end = full || j + 1 < this.n - b * BLOCK_MONTHS ? O[j + 1] : this.len;
         const pI = this.prevI.fill(0), pV = this.prevV.fill(0);
@@ -93,8 +107,45 @@ export class FilmStore {
         out.n = n; out.k = k;
         return out;
     }
+    /** Whether months [from, to) can be read now (span) without warming. */
+    ready(from, to) {
+        if (to <= from) return true;
+        for (let b = Math.floor(from / BLOCK_MONTHS); b <= Math.floor((to - 1) / BLOCK_MONTHS) && b < this.blocks.length; b++) if (!this.blocks[b].bytes) return false;
+        return true;
+    }
+    /** Unpacks the blocks months [from, to) lie in (a promise); the rest not among the newest are let go again. */
+    warm(from, to) {
+        const want = [];
+        if (to <= from) return Promise.resolve();
+        for (let b = Math.floor(from / BLOCK_MONTHS); b <= Math.floor((to - 1) / BLOCK_MONTHS) && b < this.blocks.length; b++) want.push(b);
+        this.pinned = new Set(want);
+        const jobs = want.map(b => {
+            const B = this.blocks[b];
+            if (B.bytes) return null;
+            return (B.busy ??= through(B.z, DecompressionStream).then(u => { B.bytes = u; B.busy = null; }));
+        }).filter(Boolean);
+        this.cool();
+        return Promise.all(jobs);
+    }
+    /** Deflates the full blocks behind the newest HOT, and lets go of the unpacked bytes of those deflated and not pinned. */
+    cool() {
+        if (!CAN_DEFLATE) return;
+        const last = Math.min(this.blocks.length - HOT, Math.floor(this.headFrom / BLOCK_MONTHS));
+        for (let b = 0; b < last; b++) {
+            const B = this.blocks[b];
+            if (B.z) { if (B.bytes && !B.busy && !this.pinned.has(b)) B.bytes = null; continue; }
+            if (B.busy || !B.bytes || B.small) continue;
+            const raw = B.bytes;
+            B.busy = through(raw, CompressionStream).then(z => {
+                B.busy = null;
+                if (z.byteLength >= raw.byteLength) { B.z = null; B.small = true; return; }   // (no gain: kept as it is)
+                B.z = z;
+                if (!this.pinned.has(b)) B.bytes = null;
+            }, () => { B.busy = null; B.small = true; });
+        }
+    }
     /** The bytes held. */
-    bytesHeld() { return this.blocks.reduce((s, b) => s + b.bytes.byteLength + b.off.byteLength, 0) + this.bytes.byteLength + this.off.byteLength + this.out.a.byteLength; }
+    bytesHeld() { return this.blocks.reduce((s, b) => s + (b.bytes?.byteLength ?? 0) + (b.z?.byteLength ?? 0) + b.off.byteLength, 0) + this.bytes.byteLength + this.off.byteLength + this.out.a.byteLength; }
 }
 
 /** A map (film.js mapOf) kept small: each field at the width it needs, the lieges only for the realms made. */

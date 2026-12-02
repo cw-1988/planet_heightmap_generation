@@ -227,6 +227,7 @@ function onYear(r, d) {
         playTo(r.film, r.headMap, r.headM, to); r.headM = to;
         if (r.headM % CHECK === 0) addCheck(r);
     }
+    r.film.headFrom = r.headM; r.film.cool();   // (the centuries the head has passed may be deflated now, film-store.js)
     const s = (performance.now() - r.began) / 1000;
     r.status = `Simulated to ${yearText(r.start + Math.floor(r.headM / 12))} · ${(1000 * s / Math.max(1, r.headM)).toFixed(1)} ms a month`;
 }
@@ -259,12 +260,25 @@ function homeAt(r, x, b) {
 }
 
 // ── the map at the playhead
-function mapAt(r, m) {
+// (the month month m is played from: the map shown when it is nearer than the check, the checks thinning out far back
+// (addCheck), else the check at or before m; k the check's place)
+function mapFrom(r, m) {
     const s = r.shown;
     let k = r.checks.length - 1;
     while (k > 0 && r.checks[k].m > m) k--;
-    // (on from the map shown when it is nearer than the check: the checks thin out far back, addCheck)
-    if (s && s.m <= m && (m - s.m < CHECK || s.m >= r.checks[k].m)) { playTo(r.film, s.map, s.m, m); s.m = m; return s.map; }
+    return s && s.m <= m && (m - s.m < CHECK || s.m >= r.checks[k].m) ? { from: s.m, k: -1 } : { from: r.checks[k].m, k };
+}
+/** Whether the map at month m can be drawn now: an old century of the film is kept deflated (film-store.js) and is
+ *  unpacked first, while the frame waits. */
+function mapReady(r, m) {
+    const { from } = mapFrom(r, m);
+    if (r.film.ready(from, m)) return true;
+    r.film.warm(from, m).catch(e => console.warn('[history] the film could not be unpacked', e));
+    return false;
+}
+function mapAt(r, m) {
+    const s = r.shown, { k } = mapFrom(r, m);
+    if (k < 0) { playTo(r.film, s.map, s.m, m); s.m = m; return s.map; }
     r.shown = { m, map: unpackCheck(r.checks[k].map) };
     playTo(r.film, r.shown.map, r.checks[k].m, m);
     return r.shown.map;
@@ -1359,7 +1373,7 @@ export function syncHistory(fin, seed, now, g, riverQ = Infinity, busy = false) 
     setText(ui.year, yearText(r.start + Math.floor(m / 12)));
     const fwd = String(r.playing && !r.back), bwd = String(r.playing && !!r.back);
     if (ui.play.getAttribute('aria-pressed') !== fwd || ui.rewind.getAttribute('aria-pressed') !== bwd) { ui.play.setAttribute('aria-pressed', fwd); ui.rewind.setAttribute('aria-pressed', bwd); ui.pause.setAttribute('aria-pressed', String(!r.playing)); }
-    if (m !== r.drawnM && (!r.playing || now - r.drawnAt >= REDRAW_MS)) {
+    if (m !== r.drawnM && (!r.playing || now - r.drawnAt >= REDRAW_MS) && mapReady(r, m)) {
         drawOverlay(r, m); r.drawnAt = now;
         censusShow(r.census); setHTML(ui.chron, r.chronicle); setHTML(ui.tally, r.tally);
         ui.techFold.hidden = !r.techs;

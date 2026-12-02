@@ -41,20 +41,25 @@ None of these sizes has been measured on the world that crashed. Step 1 measures
 ## Steps
 
 **Where it stands (2026-12-02, not yet measured on a long run):**
-- **Done:** 1 (`memory()`), 3, 4, 6 (narrow and thinned; not yet as differences), 7, and 9's resume (a kept film
-  loads into arrays made once; its size is kept with it from now on).
+- **Done:** 1 (`memory()`), 3, 4, 5's packing, 6 (narrow and thinned; not as differences), 7, 9, and 2 in a smaller
+  form (below).
+- **Step 2 as built:** lists and the realm table grow by half, not double, and with helpers the realm table's new
+  arrays are made in shared memory at once (made plain, the pool then copied each into shared memory: three copies of
+  the table at once). Growable buffers were left out: element access on them may be slower in the hot loops, and that
+  can't be checked without a long run.
 - **Step 4 as built:** the pairs keep their record order rather than being grouped by kind and sorted, because the
   names read which barony a realm took first. Each pair is two varints: the kind with the gap from the last index of
-  its kind in the month, and the value as the gap from the last value of its kind. On made-up random months that is
-  5.9 bytes a change against 8. Real films should pack tighter; `check-history.mjs --sizes` prints the figure.
-- **Not yet:**
-  - 2 (resizable buffers): the helpers share the state's lists as `SharedArrayBuffer`s (pool.js), so moving `List`
-    onto growable buffers touches the pool's sync. The film, the biggest list, no longer grows on the worker, so this
-    waits for `memory()` to show it is still needed.
-  - 5 (compressing and spilling old centuries) also waits for the figures.
-  - 8 (small records).
-  - 9's checkpoint spike: with helpers the state is in shared memory, which IndexedDB cannot store without a copy.
-  - 10.
+  its kind in the month, and the value as the gap from the last value of its kind. On made-up months that is 4.3–5.9
+  bytes a change against 8; `check-history.mjs --sizes` prints a real run's figure.
+- **Step 5 as built:** full centuries two or more behind the newest, and behind the page's head map, are deflated
+  (`CompressionStream`, about 1.8 bytes a change on made-up months) and their bytes let go; scrubbing back unpacks them
+  again (`warm`), the page drawing a frame or two later. Spilling them to IndexedDB is left out: deflated, a whole run's
+  film should be tens of MB.
+- **Step 9 as built:** a checkpoint is written field by field (`snapshotParts`, `keepRunNow`), each field copied into
+  one of a few arrays reused and put at once; the head lists the fields. A head kept before still loads.
+- **The worker's yearly records** are let go once kept, as the film is.
+- **Left out:** 8 (the chronicle and the yearly tallies come to a few tens of MB over a whole run), and 10 (the
+  helpers' old buffers: `memory()`'s split by thread will show whether they stay).
 
 1. **Measure first (owner's tab, owner's run).** Add `window.orogenHistory.memory()`. It returns the bytes of each part
    above: the page's parts counted on the page, the worker's sent back on request (a `memory` message, like `techsOf`).

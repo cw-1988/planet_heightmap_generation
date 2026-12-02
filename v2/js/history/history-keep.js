@@ -14,12 +14,14 @@
 // the baronies are tied to the map, which hadn't changed); a change to the land or the cutting cuts again too; a change
 // to the page's own code (the card, the drawing) goes on from where it was. Runs on the history's worker.
 
+import { snapshotOf } from './state.js';
+
 const DB = 'orogen-history', STORE = 'kept';
-let dbp = null;
+let dbp = null, dbNow = null;   // (dbNow: the database once open, for a checkpoint written at once, keepRunNow)
 const open = () => (dbp ??= new Promise((resolve, reject) => {
     const req = indexedDB.open(DB, 1);
     req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE); };
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => { dbNow = req.result; resolve(req.result); };
     req.onerror = () => reject(req.error);
 }));
 const done = req => new Promise((resolve, reject) => { req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); });
@@ -97,6 +99,9 @@ export async function historyId(L, pack, seed) {
 const KEEP = 2;
 const partKey = (cut, i) => `part|${cut}|${String(i).padStart(6, '0')}`;
 const parts = (cut, from = 0) => IDBKeyRange.bound(partKey(cut, from), partKey(cut, 999999));
+// (a checkpoint's state kept field by field, keepRunNow: `snap|<cut id>|<path>`)
+const snapKey = (cut, path) => `snap|${cut}|${path}`;
+const snapRange = cut => IDBKeyRange.bound(`snap|${cut}|`, `snap|${cut}|\uffff`);
 const why = err => `${err?.name ?? 'Error'}: ${err?.message ?? err}`;
 const join = (list, f) => {
     const out = new Int32Array(list.reduce((n, p) => n + p[f].length, 0));
@@ -133,8 +138,16 @@ export async function findHistory(id) {
                 };
                 q.onerror = () => rej(q.error);
             }));
+            // (a head kept by keepRunNow has its state in records of its own, a field each)
+            let snap = head.snap ?? null;
+            if (head.snapFields) {
+                const [keys, vals] = await tx('readonly', s => Promise.all([done(s.getAllKeys(snapRange(id.cut))), done(s.getAll(snapRange(id.cut)))]));
+                const pre = snapKey(id.cut, ''), arrays = {};
+                keys.forEach((k, i) => { arrays[String(k).slice(pre.length)] = vals[i]; });
+                snap = head.snapFields.every(f => f in arrays) ? snapshotOf(head.snapAt, Object.fromEntries(head.snapFields.map(f => [f, arrays[f]]))) : null;
+            }
             const whole = film ? (!film.bad && film.o === N.off && film.d === N.data ? { off: film.off, data: film.data } : null) : null;
-            if (list.length === head.parts && (whole || !film)) run = { ...head, film: whole ?? { off: join(list, 'off'), data: join(list, 'data') }, keys: list.flatMap(p => p.keys), years: list.flatMap(p => p.years) };
+            if (snap && list.length === head.parts && (whole || !film)) run = { ...head, snap, film: whole ?? { off: join(list, 'off'), data: join(list, 'data') }, keys: list.flatMap(p => p.keys), years: list.flatMap(p => p.years) };
         }
         return cut || run ? { cut: cut ?? null, run } : null;
     } catch (err) { console.warn(`[history cache] could not look the history up (${why(err)})`); return null; }
@@ -145,7 +158,7 @@ export async function findHistory(id) {
 export function keepCut(id, B, view) {
     return tx('readwrite', async s => {
         const order = [id.cut, ...((await done(s.get('order'))) ?? []).filter(x => x !== id.cut)];
-        for (const x of order.slice(KEEP)) { s.delete(`cut|${x}`); s.delete(`run|${x}`); s.delete(parts(x)); }
+        for (const x of order.slice(KEEP)) { s.delete(`cut|${x}`); s.delete(`run|${x}`); s.delete(parts(x)); s.delete(snapRange(x)); }
         s.put(order.slice(0, KEEP), 'order');
         s.put({ id: id.cut, B, view, savedAt: Date.now() }, `cut|${id.cut}`);
     }).catch(err => console.warn(`[history cache] could not keep the baronies (${why(err)})`));
@@ -162,8 +175,37 @@ export function keepRun(id, head, part, i) {
     }).then(() => true, err => { console.warn(`[history cache] could not keep the history (${why(err)})`); return false; });
 }
 
+/** The same as keepRun, written at once, field by field (memory.md, step 9): the state's arrays (state.js snapshotParts
+ *  P) are copied into a few arrays reused, one of each kind and length, each kept as soon as it is copied (IndexedDB
+ *  takes its own copy as it is put), instead of a copy of the whole state taken first; the head says which fields it
+ *  stands on. Written before this returns, so the state may go on at once. A promise of true once kept (false if not),
+ *  or null when the database is not open yet (then keepRun with a snapshot). */
+export function keepRunNow(id, P, head, part, i) {
+    if (!dbNow) return null;
+    let t;
+    try { t = dbNow.transaction(STORE, 'readwrite'); } catch { return null; }
+    const out = new Promise(resolve => {
+        t.oncomplete = () => resolve(true);
+        t.onerror = t.onabort = () => { console.warn(`[history cache] could not keep the history (${why(t.error)})`); resolve(false); };
+    });
+    try {
+        const s = t.objectStore(STORE), reuse = new Map();
+        if (i === 0) s.delete(parts(id.cut, 1));
+        s.put(part, partKey(id.cut, i));
+        for (const [path, a, n] of P.parts) {
+            const k = `${a.constructor.name}:${n}`;
+            let c = reuse.get(k);
+            if (!c) reuse.set(k, c = new a.constructor(n));
+            c.set(a.subarray(0, n));
+            s.put(c, snapKey(id.cut, path));
+        }
+        s.put({ id: id.run, ...head, snap: null, snapAt: { m: P.m, Rn: P.Rn }, snapFields: P.parts.map(p => p[0]), parts: i + 1, savedAt: Date.now() }, `run|${id.cut}`);
+    } catch (err) { console.warn(`[history cache] could not keep the history (${why(err)})`); try { t.abort(); } catch { /* (already ended) */ } }
+    return out;
+}
+
 /** Forget the land's run (Run again), its cut still kept. */
 export function dropRun(id) {
-    return tx('readwrite', s => { s.delete(`run|${id.cut}`); s.delete(parts(id.cut)); })
+    return tx('readwrite', s => { s.delete(`run|${id.cut}`); s.delete(parts(id.cut)); s.delete(snapRange(id.cut)); })
         .catch(err => console.warn(`[history cache] could not forget the history (${why(err)})`));
 }

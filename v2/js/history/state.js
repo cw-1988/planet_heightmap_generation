@@ -29,7 +29,9 @@ export class List {
     /** Up to five values (no array made per call: 2026-11-30, the lists take hundreds of pushes a month). */
     push(x0, x1, x2, x3, x4) {
         const k = arguments.length;
-        if (this.n + k > this.a.length) { const A = new Int32Array(Math.max(this.a.length * 2, this.n + k)); A.set(this.a.subarray(0, this.n)); this.a = A; }
+        // (by half, not double: growing holds the old array and the new at once, and a list that has just doubled is half
+        // empty; memory.md, step 2)
+        if (this.n + k > this.a.length) { const A = new Int32Array(Math.max(Math.ceil(this.a.length * 1.5), this.n + k)); A.set(this.a.subarray(0, this.n)); this.a = A; }
         const a = this.a;
         a[this.n++] = x0;
         if (k > 1) { a[this.n++] = x1; if (k > 2) { a[this.n++] = x2; if (k > 3) { a[this.n++] = x3; if (k > 4) a[this.n++] = x4; } } }
@@ -92,10 +94,12 @@ export function makeState(B, pack, seed) {
 }
 
 const realmFields = st => st.fields.flatMap(([list]) => list);
+// (with helpers (pool.js) the new arrays are made in shared memory at once: made plain, the pool then copied each into
+// shared memory at its next pass, three copies of the realm table at once beside the helpers' old one; memory.md, step 2)
 function growRealms(st, cap) {
     const R = st.R, old = R.size;
     for (const [list, T] of st.fields) for (const f of list) {
-        const A = new T(cap);
+        const A = st.pool ? new T(new SharedArrayBuffer(cap * T.BYTES_PER_ELEMENT)) : new T(cap);
         if (T === Int32Array) A.fill(-1);
         if (old) A.set(R[f].subarray(0, old));
         R[f] = A;
@@ -106,7 +110,7 @@ function growRealms(st, cap) {
 /** A new realm with its seat at barony `seat` (the seat's barony is not moved here). */
 export function newRealm(st, seat) {
     const R = st.R;
-    if (R.n === R.size) growRealms(st, R.size * 2);
+    if (R.n === R.size) growRealms(st, Math.ceil(R.size * 1.5));   // (by half: the realm table is the state's biggest part on a long run)
     const r = R.n++;
     st.live.push(r); st.topsVer++;
     R.seat[r] = seat; R.liege[r] = -1; R.born[r] = st.m; R.lastWar[r] = st.m; R.kin[r] = -1; R.kinUntil[r] = -1;
@@ -240,6 +244,26 @@ export function snapshot(st) {
         m: st.m, Rn: st.R.n, R, bar, src: list(st.src), dst: list(st.dst), waiting: list(st.waiting), chronicle: list(st.chronicle), cultures: list(st.cultures),
         heap: { k: st.heap.k.slice(0, st.heap.n), v: st.heap.v.slice(0, st.heap.n) }, techFirst: st.techFirst.slice(),
     };
+}
+/** The state as snapshot() takes it, a field at a time (memory.md, step 9): { m, Rn, parts: [path, array, length] },
+ *  each array the state's own (copy it before keeping it), paths as snapshot's ('R.seat', 'bar.people', 'heap.k', 'src',
+ *  …). history-keep.js keeps a checkpoint field by field from these instead of copying the whole state at once. */
+export function snapshotParts(st) {
+    const out = [];
+    for (const f of realmFields(st)) out.push([`R.${f}`, st.R[f], st.R.n]);
+    for (const f in st.bar) out.push([`bar.${f}`, st.bar[f], st.bar[f].length]);
+    for (const k of ['src', 'dst', 'waiting', 'chronicle', 'cultures']) out.push([k, st[k].a, st[k].n]);
+    out.push(['heap.k', st.heap.k, st.heap.n], ['heap.v', st.heap.v, st.heap.n], ['techFirst', st.techFirst, st.techFirst.length]);
+    return { m: st.m, Rn: st.R.n, parts: out };
+}
+/** A snapshot put together again from snapshotParts' arrays: { path: array } and { m, Rn }. */
+export function snapshotOf(at, arrays) {
+    const s = { m: at.m, Rn: at.Rn, R: {}, bar: {}, heap: {} };
+    for (const [path, a] of Object.entries(arrays)) {
+        const [o, k] = path.split('.');
+        if (k === undefined) s[o] = a; else s[o][k] = a;
+    }
+    return s;
 }
 /** The state back at a keyframe, its chronicle too. */
 export function restore(st, s) {

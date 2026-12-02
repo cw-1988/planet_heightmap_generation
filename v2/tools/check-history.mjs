@@ -6,10 +6,10 @@
 //   - the film played from the first keyframe: the same map as the last month's, its cultures, moods and people too;
 //   - on another seed: a different hash;
 //   - with helper threads (pool.js; --threads, default 3), forwards and backwards, and gone on from a keyframe with
-//     them: the same hash.
+//     them: the same hash;
+//   - the film packed as the page keeps it (film-store.js), and let go of as the worker does (trimFilm): the same pairs;
+//   - a checkpoint kept field by field (snapshotParts): the same snapshot.
 // Silent when clean; prints each failure and exits 1 otherwise.
-//
-//   - the film packed as the page keeps it (film-store.js), and let go of as the worker does (trimFilm): the same pairs.
 //
 //   node v2/tools/check-history.mjs [--seed 2] [--cells 160000] [--years 300] [--threads 3] [--sizes: the film packed and not]
 
@@ -19,7 +19,7 @@ import { landOf } from '../js/history/land.js';
 import { cutBaronies } from '../js/history/baronies.js';
 import { loadPack, withOverrides } from '../js/history/pack.js';
 import { runHistory, replayTo, step, beginHistory } from '../js/history/run.js';
-import { makeState, snapshot, stateHash } from '../js/history/state.js';
+import { makeState, snapshot, snapshotParts, snapshotOf, stateHash } from '../js/history/state.js';
 import { seedPeoples } from '../js/history/seed-peoples.js';
 import { plan } from '../js/history/tick.js';
 import { mapOf, playTo, topsOn, makeFilm, trimFilm } from '../js/history/film.js';
@@ -84,6 +84,18 @@ if (off) bad.push(`the film played to the end differs from the last map in ${off
 if (offC) bad.push(`the film's cultures played to the end differ from the last map's in ${offC} baronies`);
 if (offM) bad.push(`the film's moods played to the end differ from the last map's in ${offM} baronies`);
 if (offP) bad.push(`the film's people played to the end differ from the last map's in ${offP} baronies`);
+
+// a checkpoint kept field by field (state.js snapshotParts, history-keep.js keepRunNow) puts the same snapshot together
+{
+    const P = snapshotParts(base.st), arrays = Object.fromEntries(P.parts.map(([path, a, n]) => [path, a.slice(0, n)]));
+    const s1 = snapshot(base.st), s2 = snapshotOf({ m: P.m, Rn: P.Rn }, arrays);
+    const eq = (a, b) => a && b && a.length === b.length && a.every((v, i) => Object.is(v, b[i]));
+    const flat = s => [['m', s.m], ['Rn', s.Rn], ...Object.entries(s.R).map(([k, v]) => [`R.${k}`, v]), ...Object.entries(s.bar).map(([k, v]) => [`bar.${k}`, v]),
+        ...['src', 'dst', 'waiting', 'chronicle', 'cultures', 'techFirst'].map(k => [k, s[k]]), ['heap.k', s.heap.k], ['heap.v', s.heap.v]];
+    const f2 = new Map(flat(s2));
+    const off = flat(s1).filter(([k, v]) => (typeof v === 'number' ? v !== f2.get(k) : !eq(v, f2.get(k)))).map(([k]) => k);
+    if (off.length) bad.push(`a checkpoint kept field by field differs from the snapshot in ${off.join(', ')}`);
+}
 
 // the film as the page keeps it (film-store.js): packed a year at a time, as the worker sends it, the same pairs back;
 // and the worker's film let go of month by month (trimFilm), the rest still the same
