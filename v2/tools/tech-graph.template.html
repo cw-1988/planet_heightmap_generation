@@ -235,11 +235,9 @@ const vertLen = s => s.length * 6.4 + 16;   // the height a vertical name needs 
 const MODS = [...ORDER.filter(m => T.some(t => topOf(t) === m)), ...[...new Set(T.map(topOf))].filter(m => !ORDER.includes(m)).sort()];
 const XY = {}, LANES = [], HEADS = [], HT = {};   // HT: each tech's height (an open one is as tall as its card)
 const open = new Set();
-const cardHtml = t => { const needs = nd(t).map(name).join(', '), any = na(t).map(name).join(' or ');
+const cardHtml = t => {   // what it needs and leads to are the lines, so the card leaves them out
   const row = (label, html, cls = '') => `<dt>${label}</dt><dd${cls ? ` class="${cls}"` : ''}>${html}</dd>`;
   return `<b class="nm">${esc(t.n)}</b><dl>` + row('Does', `<div class="fxl">${fxHtml(t)}</div>`)
-    + row('Needs', `${needs ? esc(needs) : 'nothing'}${any ? `${needs ? '; ' : ''}one of ${esc(any)}` : ''}`)
-    + row('Leads to', (kids[t.id] || []).map(name).map(esc).join(', ') || 'nothing yet')
     + (t.ea && t.ea !== '—' ? row('On Earth', esc(t.ea)) : '')
     + row('Invented', `${esc(t.inv)} (${esc(t.ir)} a year per 1,000 people)`, 'k')
     + row('Copied', `${esc(t.sp)} from a neighbour (${esc(t.cr)} a year)${t.fr ? '; can be lost' : ''}`, 'k') + '</dl>'; };
