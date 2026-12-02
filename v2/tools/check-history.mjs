@@ -109,7 +109,7 @@ if (offP) bad.push(`the film's people played to the end differ from the last map
     T.off.a = F.off.a.slice(); T.off.n = F.off.n; T.data.a = F.data.a.slice(); T.data.n = F.data.n;
     for (let m = 0; m <= F.off.n; m += 97) trimFilm(T, m);
     if (T.d0 + T.data.n !== F.data.n || T.data.a.subarray(0, T.data.n).some((v, i) => v !== F.data.a[T.d0 + i])) bad.push('the film let go of (trimFilm) differs from the film');
-    if (process.argv.includes('--sizes')) console.log(`film: ${F.data.n / 2} changes, ${(4 * F.data.n / 2 ** 20).toFixed(1)} MB as pairs, ${(S.bytesHeld() / 2 ** 20).toFixed(1)} MB packed (${(S.bytesHeld() / (F.data.n / 2)).toFixed(2)} bytes a change)`);
+    if (process.argv.includes('--sizes')) console.log(`film: ${F.data.n / 2} changes, ${(4 * F.data.n / 2 ** 20).toFixed(1)} MB as pairs, ${(S.bytesHeld() / 2 ** 20).toFixed(1)} MB packed with its spare room; ${(S.bytesPacked() / (F.data.n / 2)).toFixed(2)} bytes a change packed, against 8)`);
 }
 
 pool?.close();

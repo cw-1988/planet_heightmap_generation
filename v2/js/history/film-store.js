@@ -144,6 +144,9 @@ export class FilmStore {
             }, () => { B.busy = null; B.small = true; });
         }
     }
+    /** The packed months' own bytes, without the room kept around them (the open block's spare, the offsets, the
+     *  unpacked month): what a change costs. */
+    bytesPacked() { return this.blocks.reduce((s, b) => s + (b.bytes?.byteLength ?? b.z?.byteLength ?? 0), 0) + this.len; }
     /** The bytes held. */
     bytesHeld() { return this.blocks.reduce((s, b) => s + (b.bytes?.byteLength ?? 0) + (b.z?.byteLength ?? 0) + b.off.byteLength, 0) + this.bytes.byteLength + this.off.byteLength + this.out.a.byteLength; }
 }
