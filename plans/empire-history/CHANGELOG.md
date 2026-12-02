@@ -26,6 +26,12 @@ colours 37.8, census 12.5), once a second; the page at 45 frames a second with a
 **What it tells us.** Nothing about realms: the dead outnumber the living many times over by then, and anything drawn
 each time has to scale with the living.
 
+**Then.** Peoples fell to 4 ms and the census to 3, but flags (62), realm colours (40) and people colours (16) barely
+moved: each walked every barony's edges, looking each neighbour up in arrays as long as every realm ever made. Now one
+walk a draw (`bordersOf`) lists which living realms border which, and colours and flags work from those lists; people
+colours the same over the peoples. Old against new on 51,000 baronies and 2 million realms ever made: realm colours and
+flags 24.9 ms → 5.0 ms, the same output.
+
 ### The pace read honestly (the page, not the rules)
 
 **What changed.** No rule. The status's "ms a month" is the years the history thread sent over the last 30 seconds,

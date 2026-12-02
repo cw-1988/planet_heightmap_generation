@@ -337,6 +337,30 @@ function mapAt(r, m) {
     playTo(r.film, r.shown.map, r.checks[k].m, m);
     return r.shown.map;
 }
+/** Which groups border which: idx[b] each barony's group (0 … K − 1, -1 none), start/list each group's baronies (group
+ *  i's from start[i] to start[i + 1]). Returns { off, to }: group i's neighbours, each once, from off[i] to off[i + 1].
+ *  (One walk over the borders a draw, into lists as small as the living realms or peoples: walking every barony's edges
+ *  in each of recolour, flags and pcolours, looking each neighbour up in arrays as long as every realm ever made, cost
+ *  over 100 ms a draw by 4500 BCE; owner, 2026-12-02)
+ */
+function bordersOf(g, idx, start, list, K) {
+    const off = new Int32Array(K + 1), mk = new Int32Array(K).fill(-1);
+    let to = new Int32Array(Math.max(64, 8 * K)), m = 0;
+    for (let i = 0; i < K; i++) {
+        for (let j = start[i]; j < start[i + 1]; j++) {
+            const b = list[j];
+            for (let e = g.off[b]; e < g.off[b + 1]; e++) {
+                const u = idx[g.to[e]];
+                if (u < 0 || u === i || mk[u] === i) continue;
+                mk[u] = i;
+                if (m === to.length) { const t2 = new Int32Array(m * 2); t2.set(to); to = t2; }
+                to[m++] = u;
+            }
+        }
+        off[i + 1] = m;
+    }
+    return { off, to };
+}
 /** Each top realm's colour: realms that have one keep it, the oldest first (a fixed order, so sizes moving never
  *  reshuffles them), a clash between two neighbours moving the younger; new realms then choose, the biggest first. */
 function recolour(r, map) {
@@ -376,8 +400,11 @@ function recolour(r, map) {
     const LN = live.length, at = K.at, start = new Int32Array(LN + 1);
     for (let i = 0; i < LN; i++) { at[live[i]] = i; start[i + 1] = start[i] + sizes[live[i]]; }
     const put = start.slice(0, LN), list = new Int32Array(start[LN]);
-    for (let b = 0; b < n; b++) if (tops[b] >= 0) list[put[at[tops[b]]]++] = b;
-    r.lands = { live, start, list, at };
+    if (!K.ti || K.ti.length !== n) K.ti = new Int32Array(n);
+    const ti = K.ti;   // (each barony's top realm as its place in live, -1 none)
+    for (let b = 0; b < n; b++) { const t = tops[b]; if (t >= 0) { const i = at[t]; ti[b] = i; list[put[i]++] = b; } else ti[b] = -1; }
+    const nbr = bordersOf(g, ti, start, list, LN);
+    r.lands = { live, start, list, at, nbr };
     const order = [], fresh = [];
     for (let i = 0; i < LN; i++) (colour[live[i]] >= 0 ? order : fresh).push(i);
     fresh.sort((a, b) => sizes[live[b]] - sizes[live[a]] || live[a] - live[b]);
@@ -386,10 +413,7 @@ function recolour(r, map) {
     for (const i of order) {
         const t = live[i];
         used.fill(0);
-        for (let j = start[i]; j < start[i + 1]; j++) {
-            const b = list[j];
-            for (let e = g.off[b]; e < g.off[b + 1]; e++) { const u = tops[g.to[e]]; if (u >= 0 && u !== t && done[at[u]]) used[colour[u]] = 1; }
-        }
+        for (let j = nbr.off[i]; j < nbr.off[i + 1]; j++) { const u = nbr.to[j]; if (done[u]) used[colour[live[u]]] = 1; }
         let c = colour[t];
         if (c < 0 || used[c]) {
             c = -1;
@@ -411,7 +435,7 @@ function flags(r, map, ground = r.colour) {
     // pattern + main + secondary color stays as unique as possible"))
     // (over the living realms only, oldest first, as recolour; each neighbouring realm looked at once, not once a border
     // edge: 76 ms a draw by 4500 BCE)
-    const n = map.n, g = r.B.graph, tops = r.tops, sizes = r.sizes, colour = ground, { live, start, list } = r.lands, K = r.rk;
+    const n = map.n, sizes = r.sizes, colour = ground, { live, nbr } = r.lands;
     if (r.pattern.length < n) {
         const p = new Int8Array(n * 2).fill(-1), c = new Int8Array(n * 2).fill(-1), u = new Int8Array(n * 2);
         p.set(r.pattern); c.set(r.charge); if (r.turn) u.set(r.turn); r.pattern = p; r.charge = c; r.turn = u;
@@ -423,26 +447,21 @@ function flags(r, map, ground = r.colour) {
     const was = r.flagged ?? new Int32Array(0);
     for (let i = 0; i < was.length; i++) { const t = was[i]; if (!sizes[t]) { pattern[t] = charge[t] = -1; out[t] = 0; } }
     r.flagged = live;
-    const pat = new Uint8Array(NP), both = new Uint8Array(NP * MAX_TURNS), chg = new Uint8Array(NC), mark = K.mark;
+    const pat = new Uint8Array(NP), both = new Uint8Array(NP * MAX_TURNS), chg = new Uint8Array(NC);
     for (let li = 0; li < live.length; li++) {
         const t = live[li];
         // (its neighbours' patterns, the turns near theirs (both: every turn of that base reading alike) and charges; and
         // whether an older one reads alike)
         pat.fill(0); both.fill(0); chg.fill(0);
         let clash = false;
-        const ms = ++K.markStamp;
-        for (let i = start[li]; i < start[li + 1]; i++) {
-            const b = list[i];
-            for (let e = g.off[b]; e < g.off[b + 1]; e++) {
-                const u = tops[g.to[e]];
-                if (u < 0 || u === t || pattern[u] < 0 || mark[u] === ms) continue;
-                mark[u] = ms;
-                const q = pattern[u];
-                pat[q] = 1;
-                for (let v = 0; v < TURNS[q]; v++) if (alike(q, v, turn[u])) both[q * MAX_TURNS + v] = 1;
-                if (charge[u] >= 0) chg[charge[u]] = 1;
-                if (u < t && pattern[t] === q && alike(q, turn[t], turn[u])) clash = true;
-            }
+        for (let j = nbr.off[li]; j < nbr.off[li + 1]; j++) {
+            const u = live[nbr.to[j]];
+            if (pattern[u] < 0) continue;
+            const q = pattern[u];
+            pat[q] = 1;
+            for (let v = 0; v < TURNS[q]; v++) if (alike(q, v, turn[u])) both[q * MAX_TURNS + v] = 1;
+            if (charge[u] >= 0) chg[charge[u]] = 1;
+            if (u < t && pattern[t] === q && alike(q, turn[t], turn[u])) clash = true;
         }
         const needP = pattern[t] < 0 || !TURNS[pattern[t]] || clash, needC = charge[t] < 0 || charge[t] === colour[t];
         if (needP || needC) {
@@ -541,12 +560,15 @@ function peoples(r, map) {
 function pcolours(r, map) {
     const g = r.B.graph, n = r.B.n, cult = map.cult, C = r.cults.n / 3, size = r.csize;
     if (r.pcol.length < C) { const p = new Int8Array(Math.max(C * 2, 64)).fill(-1); p.set(r.pcol); r.pcol = p; }
-    const col = r.pcol, at = b => (map.holder[b] >= 0 ? cult[b] : -1);
+    const col = r.pcol, H = map.holder;
+    if (!r.pidx || r.pidx.length !== n) r.pidx = new Int32Array(n);
+    const pi = r.pidx;   // (each barony's people, over held land only)
     const start = new Int32Array(C + 1);
-    for (let b = 0; b < n; b++) { const c = at(b); if (c >= 0) start[c + 1]++; }
+    for (let b = 0; b < n; b++) { const c = H[b] >= 0 ? cult[b] : -1; pi[b] = c; if (c >= 0) start[c + 1]++; }
     for (let c = 0; c < C; c++) start[c + 1] += start[c];
     const put = start.slice(0, C), list = new Int32Array(start[C]);
-    for (let b = 0; b < n; b++) { const c = at(b); if (c >= 0) list[put[c]++] = b; }
+    for (let b = 0; b < n; b++) { const c = pi[b]; if (c >= 0) list[put[c]++] = b; }
+    const nbr = bordersOf(g, pi, start, list, C);
     const order = [], fresh = [];
     for (let c = 0; c < C; c++) if (!size[c]) col[c] = -1; else (col[c] >= 0 ? order : fresh).push(c);
     fresh.sort((a, b) => size[b] - size[a] || a - b);
@@ -554,10 +576,7 @@ function pcolours(r, map) {
     const done = new Uint8Array(C), used = new Uint8Array(NC), count = new Int32Array(NC);
     for (const c of order) {
         used.fill(0);
-        for (let i = start[c]; i < start[c + 1]; i++) {
-            const b = list[i];
-            for (let e = g.off[b]; e < g.off[b + 1]; e++) { const u = at(g.to[e]); if (u >= 0 && u !== c && done[u]) used[col[u]] = 1; }
-        }
+        for (let j = nbr.off[c]; j < nbr.off[c + 1]; j++) { const u = nbr.to[j]; if (done[u]) used[col[u]] = 1; }
         let k = col[c];
         if (k < 0 || used[k]) {
             k = -1;
