@@ -11,6 +11,22 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### The food techs named for some land count as food
+
+**What changed.** An effect of a stat already in the sim that names some land (`where`: `yield grain + dry river land`,
+`pop_cap + town`, `admin_reach + steppe`) now counts for the whole realm as a plain step; before, it did nothing. Fish
+counts as a food, farming's cap. That wires 30 more effects, most of them food: Fish weirs and nets, Irrigation
+ditches, Canal irrigation (+45%), Water lifting, Paddy fields, Water mill, Windmill, Tidal mills, Dams and reservoirs,
+Heavy plough (+30%), Terraces, Swidden, Chinampas (yield +45%, cap +30%), Fish ponds, Wells, Cisterns, Aqueducts,
+Multi-storey houses, Longhouses, Windcatchers, Felt and yurts, Chimneys; and Decimal army and horde's reach, Royal
+studs' and Stirrups' army, Pile dwellings' walls.
+
+**What we saw.** Not measured. The owner: "fish weirs can actually just be a food increase for now, do the same for the
+other food stuff".
+
+**What it tells us.** Nothing yet. Realm-wide, a land's tech overstates itself where the realm has little of that land
+(irrigation on a wet realm); honouring `where` barony by barony is the later step.
+
 ### Realms grow through their vassals: seats, span, grants, the liege's distance
 
 **What changed.** Four features, all on:

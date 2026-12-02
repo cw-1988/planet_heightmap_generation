@@ -262,8 +262,11 @@ monthly, per realm R, per tech T not known in R whose needs are all known in R (
 - **Hearth** (domestications) rolls at `RATE_HEARTH`, as rare as `once`, until the wild ranges are read.
 - **A few effects are wired** (`techs.js` `WIRED`): `pop_cap` (the farmers' and herders' cap), `yield` of a food or of
   livestock (the same caps), `admin_reach` (the meters' distance, spreading's mother realm, war's homage bond),
-  `army_size` and `defence` (war's levy and walls), each step `TECH_STEP` (+15%), only while its module is on. The rest
-  are listed in the settings as "later".
+  `army_size` and `defence` (war's levy and walls), each step `TECH_STEP` (+15%), only while its module is on. Fish
+  counts as a food (farming's cap), and an effect named for some land only (`where`: river, dry, forest, town …) counts
+  for the whole realm for now, a plain step (2026-12-02: Fish weirs and nets, Irrigation ditches, Paddy fields, Wells,
+  Aqueducts …; Decimal army and horde's steppe reach, Royal studs' cavalry, Pile dwellings' lake walls). The rest are
+  listed in the settings as "later".
 - **Every seeded people starts with Cultivation** (and Herding on herders' land), whose effects are already the
   field shares. A new realm takes its techs from the realm it came from; nothing is forgotten yet.
 - **The settings list every module's techs** (Modules and features, under each module, built or not), with how many

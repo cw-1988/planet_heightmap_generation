@@ -57,7 +57,9 @@ export const TECH_START = { tSpan: 0, tRank: 1 };
 export const techStart = f => TECH_START[f] ?? 1;
 /** The title tiers `unlock_title_tier` names, as ranks (vassals.md, the rank gate): a tribe still rules one barony. */
 export const TIERS = { tribe: 1, chiefdom: 2, nobility: 3, king: 4, emperor: 5 };
-const FOODS = new Set(['', 'grain', 'roots', 'oil_fruit', 'wine']);
+// (fish counts as farming's food for now: fishers have no cap of their own yet; owner, 2026-12-02: "fish weirs can actually
+// just be a food increase for now")
+const FOODS = new Set(['', 'grain', 'roots', 'oil_fruit', 'wine', 'fish']);
 /** The wired effects: [stat, good test, the fields it raises, the module that must be on]. */
 const WIRED = [
     ['pop_cap', g => g === '', ['tFarm', 'tHerd'], 'population'],
@@ -88,7 +90,9 @@ export function parseEffect(text) {
         else if (/^[+-]\d+%$/.test(a)) e.pct = Number(a.slice(0, -1)) / 100;
         else e.good = w.slice(2).join(' ');   // (=N: a level, not a step; not wired)
     }
-    if (!e.where && (e.steps || e.pct)) for (const [stat, ok, fields, module] of WIRED) if (stat === e.stat && ok(e.good)) { e.fields = fields; e.module = module; break; }
+    // (an effect named for some land only (`where`: river, dry, forest, town …) counts for the whole realm for now, a plain
+    // step of its stat; owner, 2026-12-02, of the food techs: "just a food increase for now")
+    if (e.steps || e.pct) for (const [stat, ok, fields, module] of WIRED) if (stat === e.stat && ok(e.good)) { e.fields = fields; e.module = module; break; }
     return e;
 }
 
