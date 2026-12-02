@@ -476,9 +476,7 @@ function censusHTML(r, map, m) {
  *  so the words are ready by the time the pointer gets there, and the answer fills them in when it comes). */
 function gotoTip(r, t) {
     const tl = r ? techsAt(r, t, r.drawnM) : null;
-    const techs = !tl ? '' : tl.length ? `
-Techs it knows (${tl.length}), the latest first: ${Array.from(tl, j => r.names.tech(j)).join(', ')}.` : '
-It knows no techs yet.';
+    const techs = !tl ? '' : tl.length ? `\nTechs it knows (${tl.length}), the latest first: ${Array.from(tl, j => r.names.tech(j)).join(', ')}.` : '\nIt knows no techs yet.';
     ui.goto.removeAttribute('title');
     ui.goto.dataset.hoverTip = `Show it in the middle of the view.${techs}`;
 }
