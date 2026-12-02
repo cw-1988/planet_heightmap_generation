@@ -25,7 +25,6 @@ lazaretto into Quarantine. Storage needs nothing new: State granaries and the ea
 | Three-field rotation | Two-field rotation, heavy plough | Summer rain | `yield grain ++`; `yield livestock +`; `modify outbreak_odds crops −` (a third of the land rests each year) | rare / normal | — |
 | Horse collar | Breast-strap harness | — | `yield grain +` (horses plough); `modify trade_reach + land` | once / normal | China, then Europe ~1000 CE |
 | Windmill | Water mill | Windy, flat, few rivers | `yield grain + flat dry` | rare / normal | Persia (vertical axle) ~900, Europe (post mill) ~1180 |
-| Tidal mills | Water mill | Tidal estuaries | `yield grain + coast` | rare / slow | Nendrum, Strangford Lough 619 CE; Basra, 900s; Atlantic Europe from the 1100s (Woodbridge 1170) |
 | Locust hunts | State granaries | Locust lands (dry grassland edges) with crops lost to swarms | `modify outbreak_spread crops − swarm`; `modify lethality crops −` | rare / normal | Song China's 1075 edict paying for locust eggs and caught locusts |
 
 ## Animals
@@ -63,10 +62,8 @@ lazaretto into Quarantine. Storage needs nothing new: State granaries and the ea
 | Brigandine | Coat of plates | — | `modify defence +` in battle | common / normal | Small plates riveted inside cloth, ~1350 |
 | Plate armour | Coat of plates, water-powered forges | Iron and water-powered forges | `modify defence ++` in battle; `counter_edge composite_bows` (part) | rare / normal | First pieces ~1300; a full harness by ~1400 (Milan, Augsburg) |
 | Crossbows | Early crossbow (or steel) | — | `grant_edge crossbows`; `counter_edge heavy_cavalry` (part) | rare / fast (once out) | Europe ~1000 |
-| Longbows | Iron weapons, one of feudal vassalage or land for service | Yew, a people of trained archers | `grant_edge longbows`; `counter_edge heavy_cavalry` | rare / slow (decades of training) | Wales, England |
 | Pike square | Iron weapons, heavy infantry | Mountains or towns of free men | `grant_edge pikes`; `counter_edge heavy_cavalry` | rare / normal | Scots *schiltron*, Swiss |
 | Counterweight trebuchet | Torsion siege engines | — | `modify siege +++`; `counter_edge castles` (part) | rare / normal | — |
-| Greek fire | Distilling, galleys | Oil seeps nearby (crude oil) | `grant_edge greek_fire` | once / **guarded** † | Byzantium ~672; the recipe was lost |
 | Siegecraft | Torsion siege engines | Realms used to long campaigns (the supply edge) | `modify siege ++` (mining, blockade) | common / normal | — |
 
 ## Building
@@ -82,7 +79,6 @@ lazaretto into Quarantine. Storage needs nothing new: State granaries and the ea
 | Great temples | Arch and vault, civic religion | Big towns | `modify cohesion ++` | rare / normal | — |
 | Stone bridges | Arch and vault, roads | Rivers | `modify trade_reach + land`; `modify admin_reach +` | rare / normal | — |
 | Grand canals | Canal irrigation, census and tax | Two big rivers close together | `modify trade_volume +++`; `modify admin_reach ++` | rare / slow † | China's Grand Canal ~600 |
-| Pound locks | Grand canals | Canal and river lands | `modify trade_volume + river`; `modify trade_reach + river` (a gated chamber lifts boats uphill) | rare / slow | Qiao Weiyue on the Grand Canal 984 CE; Vreeswijk, Netherlands 1373; Milan's Naviglio 1438 |
 
 ## Transport
 
@@ -118,9 +114,7 @@ lazaretto into Quarantine. Storage needs nothing new: State granaries and the ea
 | Primogeniture | Feudal vassalage | — | `modify cohesion +`: realms no longer split between all sons; `modify elite_growth −` (younger sons get no land: they go to the church, the army or abroad) | rare / slow | — |
 | Civil service exams | Provinces and governors, paper | — | `unlock_structure bureaucratic`; `modify cohesion ++`; `modify corruption_growth −−`; `modify rule_bound ++`; `modify elite_posts +` (posts open to the examined, not only the born); reform odds up | once / slow | China, Korea |
 | Charters and free towns | Markets, feudal vassalage | — | `modify trade_volume +`; towns can break away | rare / normal | — |
-| Mining freedom | Charters and free towns | Realms with rich ore that wage miners won't fill | `unlock_holding free` (a source can be granted to free miners, who keep most of its surplus and pay an ore tithe; see [population](../realms/population.md#who-keeps-the-riches-holding-sets-the-wage-share-decided-2026-11-26)) | rare / normal | Bohemia's and Saxony's mining law: Jihlava, Kutná Hora (*Ius regale montanorum* ~1300), the Erzgebirge |
 | Parliaments | Feudal vassalage, charters and free towns | — | `modify cohesion +`; `modify collapse_resist +`; tax rises in smaller steps, blame shared; `modify credit +` | rare / slow | England, Aragon, Iceland's *Althing* |
-| Decimal army and horde | Mounted warfare, writing (borrowed) | Steppe | `unlock_structure decimal`; `modify army_size ++`; `modify admin_reach +++ steppe` | once / normal | The Mongol *tumen* |
 
 ## Rule: treasury (the treasury module's branch)
 
@@ -143,6 +137,19 @@ lazaretto into Quarantine. Storage needs nothing new: State granaries and the ea
 |---|---|---|---|---|---|
 | Translation schools | Libraries, paper | Big towns where several languages meet | `modify language_barrier −` (language distance counts less when techs spread) | rare / normal † | Baghdad's House of Wisdom ~830; Toledo's translators ~1150 |
 | Vernacular literature | A literary canon | Courts with writers in the people's own tongue | `modify culture_drift −` (a people's own written tongue holds it together under foreign rule) | rare / normal † | Ferdowsi's Shahnameh ~1010, which kept Persian alive under Arabic letters; the Tale of Genji ~1010; Dante ~1310 |
+
+## Culture: archetype trees (the land's own techs)
+
+Specialities one people made of its land, in `techs/culture/<land>.tsv`. Rolled only by people living on that land (the `land` column); others can copy them. See [the archetype trees](README.md#archetype-trees-the-lands-own-techs).
+
+| Tech | Needs | Discover where | Effects | Invent / spread | Earth |
+|---|---|---|---|---|---|
+| Decimal army and horde (steppe) | Mounted warfare, writing (borrowed) | Steppe | `unlock_structure decimal`; `modify army_size ++`; `modify admin_reach +++ steppe` | once / normal | The Mongol *tumen* |
+| Mining freedom (mountains) | Charters and free towns | Realms with rich ore that wage miners won't fill | `unlock_holding free` (a source can be granted to free miners, who keep most of its surplus and pay an ore tithe; see [population](../realms/population.md#who-keeps-the-riches-holding-sets-the-wage-share-decided-2026-11-26)) | rare / normal | Bohemia's and Saxony's mining law: Jihlava, Kutná Hora (*Ius regale montanorum* ~1300), the Erzgebirge |
+| Longbows (forest) | Iron weapons, one of feudal vassalage or land for service | Yew, a people of trained archers | `grant_edge longbows`; `counter_edge heavy_cavalry` | rare / slow (decades of training) | Wales, England |
+| Greek fire (sea) | Distilling, galleys | Oil seeps nearby (crude oil) | `grant_edge greek_fire` | once / **guarded** † | Byzantium ~672; the recipe was lost |
+| Tidal mills (sea) | Water mill | Tidal estuaries | `yield grain + coast` | rare / slow | Nendrum, Strangford Lough 619 CE; Basra, 900s; Atlantic Europe from the 1100s (Woodbridge 1170) |
+| Pound locks (rivers and lakes) | Grand canals | Canal and river lands | `modify trade_volume + river`; `modify trade_reach + river` (a gated chamber lifts boats uphill) | rare / slow | Qiao Weiyue on the Grand Canal 984 CE; Vreeswijk, Netherlands 1373; Milan's Naviglio 1438 |
 
 ## Disease (the disease module's branch)
 

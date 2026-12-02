@@ -1,16 +1,16 @@
-id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_year	where	earth
-weights_and_measures	Weights and measures	Trade	bronze	counting_tokens			modify trade_volume +; unlock_fiscal tolls	rare	fast	n		Towns	—
-seals	Seals	Trade	bronze	weights_and_measures			modify trade_volume +; modify trade_reach +	rare	fast	n		—	Indus seals in Mesopotamia
-palace_stores	Palace stores	Trade	bronze	palaces writing			modify trade_volume ++; modify collapse_resist +; modify storage ++	common	normal	y		—	—
-merchant_colonies	Merchant colonies	Trade	bronze	seals	donkey_caravans | plank_ships		modify trade_reach +++; modify trade_border -	rare	normal	n		—	Assyrian *karum* at Kanesh; later the *funduq* and the Venetian *fondaco*
-markets	Markets	Trade	iron	coinage			modify trade_volume ++	common	fast	n		Towns	—
-caravanserais	Caravanserais	Trade	iron	roads	camel_saddle | donkey_caravans		modify trade_reach ++ land	rare	normal	n		Long dry routes	—
-banking	Banking	Trade	iron	coinage writing			modify trade_volume +; unlock_fiscal debt; modify credit +	rare	normal	y		Big towns	—
-trading_colonies	Trading colonies	Trade	iron	merchant_colonies galleys			modify trade_reach +++	rare	normal	n		—	Phoenicians, Greeks
-bills_of_exchange	Bills of exchange	Trade	castle	banking			modify trade_reach ++; modify credit +; modify gather + far	rare	normal	n		—	—
-double_entry_bookkeeping	Double-entry bookkeeping	Trade	castle	hindu_arabic_numerals bills_of_exchange			modify trade_volume +; modify corruption_growth -	rare	normal	n		—	Italy ~1300
-merchant_leagues_and_guilds	Merchant leagues and guilds	Trade	castle	markets charters_and_free_towns			unlock_structure league; modify trade_volume ++; modify trade_border -	rare	normal	n		Towns along one sea or river	Hanseatic League and its *Kontore* in London, Bruges, Bergen and Novgorod
-fairs	Fairs	Trade	castle	markets			modify trade_volume +	common	fast	n		Crossroads of routes	Champagne fairs
-paper_money	Paper money	Trade	castle	paper woodblock_printing civil_service_exams			modify trade_volume +++; unlock_fiscal paper_money	once	slow	y		—	Song China ~1024, Yuan
-sea_insurance	Sea insurance	Trade	castle	bills_of_exchange			modify trade_volume + sea	rare	normal	n		—	—
-charters_and_free_towns	Charters and free towns	Rule	castle	markets feudal_vassalage			modify trade_volume +	rare	normal	n		—	—
+id	name	field	era	needs	needs_any	discover	practice	land	effects	invent	spread	fragile	target_year	where	earth
+weights_and_measures	Weights and measures	Trade	bronze	counting_tokens			merchants		modify trade_volume +; unlock_fiscal tolls	rare	fast	n		Towns	—
+seals	Seals	Trade	bronze	weights_and_measures			merchants officials		modify trade_volume +; modify trade_reach +	rare	fast	n		—	Indus seals in Mesopotamia
+palace_stores	Palace stores	Trade	bronze	palaces writing			officials		modify trade_volume ++; modify collapse_resist +; modify storage ++	common	normal	y		—	—
+merchant_colonies	Merchant colonies	Trade	bronze	seals	donkey_caravans | plank_ships		merchants		modify trade_reach +++; modify trade_border -	rare	normal	n		—	Assyrian *karum* at Kanesh; later the *funduq* and the Venetian *fondaco*
+markets	Markets	Trade	iron	coinage			merchants		modify trade_volume ++	common	fast	n		Towns	—
+caravanserais	Caravanserais	Trade	iron	roads	camel_saddle | donkey_caravans		merchants	desert steppe	modify trade_reach ++ land	rare	normal	n		Long dry routes	—
+banking	Banking	Trade	iron	coinage writing			merchants		modify trade_volume +; unlock_fiscal debt; modify credit +	rare	normal	y		Big towns	—
+trading_colonies	Trading colonies	Trade	iron	merchant_colonies galleys			merchants		modify trade_reach +++	rare	normal	n		—	Phoenicians, Greeks
+bills_of_exchange	Bills of exchange	Trade	castle	banking			merchants		modify trade_reach ++; modify credit +; modify gather + far	rare	normal	n		—	—
+double_entry_bookkeeping	Double-entry bookkeeping	Trade	castle	hindu_arabic_numerals bills_of_exchange			merchants		modify trade_volume +; modify corruption_growth -	rare	normal	n		—	Italy ~1300
+merchant_leagues_and_guilds	Merchant leagues and guilds	Trade	castle	markets charters_and_free_towns			merchants	coast river	unlock_structure league; modify trade_volume ++; modify trade_border -	rare	normal	n		Towns along one sea or river	Hanseatic League and its *Kontore* in London, Bruges, Bergen and Novgorod
+fairs	Fairs	Trade	castle	markets			merchants		modify trade_volume +	common	fast	n		Crossroads of routes	Champagne fairs
+paper_money	Paper money	Trade	castle	paper woodblock_printing civil_service_exams			merchants officials		modify trade_volume +++; unlock_fiscal paper_money	once	slow	y		—	Song China ~1024, Yuan
+sea_insurance	Sea insurance	Trade	castle	bills_of_exchange			merchants sailors		modify trade_volume + sea	rare	normal	n		—	—
+charters_and_free_towns	Charters and free towns	Rule	castle	markets feudal_vassalage			merchants		modify trade_volume +	rare	normal	n		—	—

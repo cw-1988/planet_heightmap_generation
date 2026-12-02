@@ -1,3 +1,3 @@
-id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_year	where	earth
-primogeniture	Primogeniture	Rule	castle	feudal_vassalage			modify cohesion +; modify elite_growth -	rare	slow	n		—	—
-co_regency	Co-regency	Rule	bronze	kingship			modify claimants -	rare	slow	n		—	Amenemhat I and Senusret I, Egypt ~1960 BCE; the Capetians crowned each heir in his father's lifetime, 987–1179
+id	name	field	era	needs	needs_any	discover	practice	land	effects	invent	spread	fragile	target_year	where	earth
+primogeniture	Primogeniture	Rule	castle	feudal_vassalage			officials		modify cohesion +; modify elite_growth -	rare	slow	n		—	—
+co_regency	Co-regency	Rule	bronze	kingship			officials		modify claimants -	rare	slow	n		—	Amenemhat I and Senusret I, Egypt ~1960 BCE; the Capetians crowned each heir in his father's lifetime, 987–1179

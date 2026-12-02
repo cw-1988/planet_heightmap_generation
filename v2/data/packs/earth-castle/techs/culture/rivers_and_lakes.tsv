@@ -1,0 +1,4 @@
+id	name	field	era	needs	needs_any	discover	practice	land	effects	invent	spread	fragile	target_year	where	earth
+chinampas	Chinampas	Food	iron	raised_fields			farmers	lake	unlock_chip raised_fields; modify yield +++ lake; modify pop_cap ++	once	slow	n		Shallow lake basins	Valley of Mexico
+fish_ponds	Fish ponds	Animals	iron	irrigation_ditches			farmers fishers	river lake	modify yield + river	rare	normal	n		River land	Roman piscinae, 1st century BCE; carp ponds credited to Fan Li (~500 BCE, by tradition)
+pound_locks	Pound locks	Transport	castle	grand_canals			builders sailors	river	modify trade_volume + river; modify trade_reach + river	rare	slow	n		Canal and river lands	Qiao Weiyue on the Grand Canal 984 CE; Vreeswijk, Netherlands 1373; Milan's Naviglio 1438

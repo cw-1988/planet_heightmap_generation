@@ -44,7 +44,7 @@ for (const f of tsvs) {
         });
         techs.push({
             id: o.id, n: o.name, m: f.split('/')[0].replace('.tsv', ''), g: f.includes('/') ? f.split('/')[1].replace('.tsv', '') : '', f: o.field, e: o.era, nd: o.needs, na: o.needs_any,
-            inv: o.invent, sp: o.spread, ty: o.target_year, w: o.where, ea: o.earth, fx,
+            inv: o.invent, sp: o.spread, ty: o.target_year, w: o.where, pr: o.practice, ld: o.land, ea: o.earth, fx,
             ir: knob[RATE[o.invent]], cr: knob[COPY[o.spread]], fr: o.fragile === 'y',
         });
     }

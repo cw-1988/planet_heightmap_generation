@@ -1,16 +1,16 @@
-id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_year	where	earth
-sky_calendar	Sky calendar	Scholarship	neolithic	cultivation			modify yield grain +	common	fast	n		—	—
-counting_tokens	Counting tokens	Scholarship	neolithic	granaries			modify trade_volume +; modify gather +	rare	normal	n		—	Clay tokens in Mesopotamia ~8000 BCE
-mathematics	Mathematics	Scholarship	bronze	writing			modify scholarship +	rare	normal	n		—	Base 60 in Mesopotamia
-astronomy	Astronomy	Scholarship	bronze	sky_calendar writing			modify yield grain +; modify sea_reach +	rare	normal	n		—	—
-paper	Paper	Craft	iron	writing weaving			modify scholarship +; modify admin_reach +	once	guarded	n	-100	Bark, hemp or rag fibre	China: hemp paper ~100 BCE; Cai Lun's ~105 CE
-alphabet	Alphabet	Rule	iron	writing			modify spread ++; modify scholarship +	once	fast	n		—	Proto-Sinaitic ~1800 BCE, then Phoenician
-geometry_and_engineering	Geometry and engineering	Scholarship	iron	mathematics				rare	normal	n		—	—
-libraries	Libraries	Scholarship	iron	writing	palaces | monuments		modify scholarship ++	rare	slow	y		Big towns	Alexandria, Nineveh
-maps	Maps	Scholarship	iron	geometry_and_engineering astronomy			modify sea_reach +; modify admin_reach +	rare	normal	n		—	—
-paper_mills	Paper mills	Craft	castle	paper water_mill			modify scholarship +; modify admin_reach +	rare	normal	n		—	Baghdad ~800, after Talas
-woodblock_printing	Woodblock printing	Craft	castle	paper seals			modify scholarship +; modify spread +	rare	normal	n	700	—	China ~700
-movable_type	Movable type	Craft	castle	woodblock_printing			modify scholarship ++; modify spread ++	rare	slow	n		—	Bi Sheng ~1040, Korea's metal type ~1377
-hindu_arabic_numerals	Hindu-Arabic numerals	Scholarship	castle	mathematics			modify scholarship +; modify trade_volume +	once	normal	n		—	India ~500, Baghdad, Europe ~1200
-universities_and_madrasas	Universities and madrasas	Scholarship	castle	libraries	charters_and_free_towns | civic_religion		modify scholarship ++	rare	normal	n		Big towns	Al-Qarawiyyin, Bologna, Nalanda (earlier)
-spectacles	Spectacles	Scholarship	castle	glassblowing			modify scholarship +5%; modify trade_volume +5%; modify admin_reach +5%	once	fast	n			Pisa ~1286 (Giordano da Pisa's sermon of 1306); all over Italy by the 1350s
+id	name	field	era	needs	needs_any	discover	practice	land	effects	invent	spread	fragile	target_year	where	earth
+sky_calendar	Sky calendar	Scholarship	neolithic	cultivation			farmers priests		modify yield grain +	common	fast	n		—	—
+counting_tokens	Counting tokens	Scholarship	neolithic	granaries			farmers		modify trade_volume +; modify gather +	rare	normal	n		—	Clay tokens in Mesopotamia ~8000 BCE
+mathematics	Mathematics	Scholarship	bronze	writing			scribes		modify scholarship +	rare	normal	n		—	Base 60 in Mesopotamia
+astronomy	Astronomy	Scholarship	bronze	sky_calendar writing			priests scribes		modify yield grain +; modify sea_reach +	rare	normal	n		—	—
+paper	Paper	Craft	iron	writing weaving			scribes		modify scholarship +; modify admin_reach +	once	guarded	n	-100	Bark, hemp or rag fibre	China: hemp paper ~100 BCE; Cai Lun's ~105 CE
+alphabet	Alphabet	Rule	iron	writing			scribes merchants		modify spread ++; modify scholarship +	once	fast	n		—	Proto-Sinaitic ~1800 BCE, then Phoenician
+geometry_and_engineering	Geometry and engineering	Scholarship	iron	mathematics			builders scribes			rare	normal	n		—	—
+libraries	Libraries	Scholarship	iron	writing	palaces | monuments		scribes		modify scholarship ++	rare	slow	y		Big towns	Alexandria, Nineveh
+maps	Maps	Scholarship	iron	geometry_and_engineering astronomy			scribes officials		modify sea_reach +; modify admin_reach +	rare	normal	n		—	—
+paper_mills	Paper mills	Craft	castle	paper water_mill			scribes		modify scholarship +; modify admin_reach +	rare	normal	n		—	Baghdad ~800, after Talas
+woodblock_printing	Woodblock printing	Craft	castle	paper seals			scribes priests		modify scholarship +; modify spread +	rare	normal	n	700	—	China ~700
+movable_type	Movable type	Craft	castle	woodblock_printing			scribes		modify scholarship ++; modify spread ++	rare	slow	n		—	Bi Sheng ~1040, Korea's metal type ~1377
+hindu_arabic_numerals	Hindu-Arabic numerals	Scholarship	castle	mathematics			scribes merchants		modify scholarship +; modify trade_volume +	once	normal	n		—	India ~500, Baghdad, Europe ~1200
+universities_and_madrasas	Universities and madrasas	Scholarship	castle	libraries	charters_and_free_towns | civic_religion		scribes priests		modify scholarship ++	rare	normal	n		Big towns	Al-Qarawiyyin, Bologna, Nalanda (earlier)
+spectacles	Spectacles	Scholarship	castle	glassblowing			scribes		modify scholarship +5%; modify trade_volume +5%; modify admin_reach +5%	once	fast	n			Pisa ~1286 (Giordano da Pisa's sermon of 1306); all over Italy by the 1350s

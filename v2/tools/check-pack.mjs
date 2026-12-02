@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseTsv, packOf, COLUMNS, KINDS } from '../js/history/pack.js';
 import { MODULE, FEATURE, WORLD_LAYERS } from '../js/history/registry.js';
-import { TECH_COLUMNS, FIELDS, ERAS, INVENT, SPREAD, DISCOVER, techOf } from '../js/history/techs.js';
+import { TECH_COLUMNS, FIELDS, ERAS, INVENT, SPREAD, DISCOVER, PRACTICE, LANDS, techOf } from '../js/history/techs.js';
 
 const ROOT = 'v2/data/packs', CODE = 'v2/js/history', META = ['name', 'parent', 'start_year', 'end_year', 'reads'];
 const bad = [];
@@ -97,6 +97,9 @@ for (const name of names) {
         if (!(t.invent in INVENT)) bad.push(`${at}: invent ${t.invent}, not one of ${Object.keys(INVENT).join(', ')}`);
         if (!(t.spread in SPREAD)) bad.push(`${at}: spread ${t.spread}, not one of ${Object.keys(SPREAD).join(', ')}`);
         for (const d of t.discover) if (!DISCOVER.includes(d)) bad.push(`${at}: discover ${d}, not one of ${DISCOVER.join(', ')}`);
+        if (!t.practice.length) bad.push(`${at}: no practice (who must be doing the work)`);
+        for (const w of t.practice) if (!PRACTICE.includes(w)) bad.push(`${at}: practice ${w}, not one of ${PRACTICE.join(', ')}`);
+        for (const w of t.land) if (!LANDS.includes(w)) bad.push(`${at}: land ${w}, not one of ${LANDS.join(', ')}`);
         for (const n of [...t.needs, ...t.any]) if (!known.has(n)) bad.push(`${at}: needs ${n}, which is no tech`);
         if (t.needs.includes(t.id) || t.any.includes(t.id)) bad.push(`${at}: needs itself`);
         // the era is a label, never a gate, but it should agree with the needs: a tech with no needs is one of the

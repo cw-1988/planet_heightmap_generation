@@ -84,7 +84,6 @@ the crowding curve, and the richness weights per source in `sources.tsv`.
 | Pits and drying | — | Seasonal lands: a long winter or a dry season (storage experience) | `modify storage +`; `modify collapse_resist +` | common / fast | Natufian pits in the Levant, before 10,000 BCE; the salmon-drying peoples |
 | Fish weirs and nets | — | Rivers, lakes and shallow coasts with runs of fish | `yield fish + rivers lakes coasts`; `modify pop_cap + rivers lakes coasts` | common / fast | The Antrea net, Karelia ~8300 BCE; wooden weirs in Ireland and Denmark ~6000 BCE |
 | Game drives | — | Open grassland with herds | `modify wild_cap + grassland` (herds driven into funnels, pens or over cliffs) | common / normal | Desert kites, stone funnels for gazelle herds, Jordan and Arabia from ~7000 BCE; Head-Smashed-In buffalo jump, Alberta, from ~3700 BCE |
-| Acorn leaching | Pits and drying | Oak woods | `modify wild_cap + temperate forest` (washing out the tannin makes acorns a staple) | rare / slow | Jōmon Japan's waterlogged acorn pits from ~5000 BCE; California, whose acorn-eaters were among the densest foragers anywhere |
 | Swidden | Cultivation | Forest and woodland, cleared by fire | `expand_cost − forest`; `yield + forest` | common / fast | Burned clearings in tropical and temperate woods; how much early European farmers burned is debated |
 
 ## Animals
@@ -134,6 +133,14 @@ the crowding curve, and the richness weights per source in `sources.tsv`.
 | Shields | Sling and mace | — | `modify defence +` in battle | common / fast | Shown on the Stele of the Vultures ~2450 BCE; older ones of hide and wood rotted, so how old is unknown |
 
 Bows are known from the start; this is the Neolithic's first war tech.
+
+## Culture: archetype trees (the land's own techs)
+
+Specialities one people made of its land, in `techs/culture/<land>.tsv`. Rolled only by people living on that land (the `land` column); others can copy them. See [the archetype trees](README.md#archetype-trees-the-lands-own-techs).
+
+| Tech | Needs | Discover where | Effects | Invent / spread | Earth |
+|---|---|---|---|---|---|
+| Acorn leaching (forest) | Pits and drying | Oak woods | `modify wild_cap + temperate forest` (washing out the tannin makes acorns a staple) | rare / slow | Jōmon Japan's waterlogged acorn pits from ~5000 BCE; California, whose acorn-eaters were among the densest foragers anywhere |
 
 ## Disease (the disease module's branch)
 

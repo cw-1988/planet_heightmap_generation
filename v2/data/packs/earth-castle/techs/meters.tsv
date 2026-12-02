@@ -1,6 +1,6 @@
-id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_year	where	earth
-megaliths	Megaliths	Building	neolithic	villages			modify cohesion +	common	slow	n		Big stone nearby	Göbekli Tepe ~9500 BCE, Stonehenge
-monuments	Monuments	Building	bronze	chiefdom granaries			modify cohesion ++	common	slow	n		—	Pyramids, ziggurats
-civic_religion	Civic religion	Rule	iron	kingship			modify cohesion +	common	normal	n		—	—
-great_temples	Great temples	Building	castle	arch_and_vault civic_religion			modify cohesion ++	rare	normal	n		Big towns	—
-causewayed_enclosures	Causewayed enclosures	Building	neolithic	villages			modify cohesion +; modify trade_reach +	common	fast	n		Scattered farming villages with no towns	About 70 in Britain, built in a burst of ~200 years from ~3700 BCE; Langdale and Cornish axes found at them
+id	name	field	era	needs	needs_any	discover	practice	land	effects	invent	spread	fragile	target_year	where	earth
+megaliths	Megaliths	Building	neolithic	villages			farmers		modify cohesion +	common	slow	n		Big stone nearby	Göbekli Tepe ~9500 BCE, Stonehenge
+monuments	Monuments	Building	bronze	chiefdom granaries			builders priests		modify cohesion ++	common	slow	n		—	Pyramids, ziggurats
+civic_religion	Civic religion	Rule	iron	kingship			priests		modify cohesion +	common	normal	n		—	—
+great_temples	Great temples	Building	castle	arch_and_vault civic_religion			builders priests		modify cohesion ++	rare	normal	n		Big towns	—
+causewayed_enclosures	Causewayed enclosures	Building	neolithic	villages			farmers		modify cohesion +; modify trade_reach +	common	fast	n		Scattered farming villages with no towns	About 70 in Britain, built in a burst of ~200 years from ~3700 BCE; Langdale and Cornish axes found at them

@@ -226,8 +226,10 @@ const NW = 168, NH = 22, CX = 222, RY = 28, PAD = 12, HEAD = 30, LX = NARROW ? 5
 const ORDER = ['food','population','disease','foragers','industry','transport','trade','treasury','administration','meters','succession','war','culture','spreading','slavery','tech'];
 const UNDER = { agriculture: 'food', husbandry: 'food', food: 'food' };   // modules shown as sub-rows of another
 const SUBS = { food: ['agriculture', 'husbandry', 'food'], war: ['weapons', 'armour', 'fortifications', 'siege', 'mounted', 'naval', 'armies'],
-  industry: ['stone_and_clay', 'metals', 'cloth', 'building'], transport: ['overland', 'ships', 'navigation'] };
-const NAME = { meters: 'Moods', tech: 'Technology', 'food/food': 'Keeping food', 'industry/stone_and_clay': 'Stone, clay and glass', 'industry/metals': 'Metals and mines' };
+  industry: ['stone_and_clay', 'metals', 'cloth', 'building'], transport: ['overland', 'ships', 'navigation'],
+  culture: ['every_land', 'steppe', 'desert', 'mountains', 'forest', 'sea', 'rivers_and_lakes'] };
+const NAME = { meters: 'Moods', tech: 'Technology', 'food/food': 'Keeping food', 'industry/stone_and_clay': 'Stone, clay and glass', 'industry/metals': 'Metals and mines',
+  culture: 'Culture: archetype trees', 'culture/every_land': 'Every land', 'culture/sea': 'Coasts and seas' };
 const topOf = t => UNDER[t.m] || t.m, sub = t => UNDER[t.m] ? t.m : t.g;
 const cap = s => s[0].toUpperCase() + s.slice(1);
 const laneTitle = (m, g) => g ? NAME[`${m}/${g}`] || cap(g).replace(/_/g, ' ') : NAME[m] || cap(m);
@@ -358,6 +360,7 @@ function showTip(t, ev) {
     + `<span class="k">Needs</span> ${needs ? esc(needs) : 'nothing'}${any ? `${needs ? '; ' : ''}one of ${esc(any)}` : ''}<br>`
     + `<span class="k">Does</span><div class="fxl">${fxHtml(t)}</div>` + `<span class="k">${esc(pace(t))}</span><br>` + (t.ea && t.ea !== '—' ? `<span class="k">Historic examples</span> ${esc(t.ea)}<br>` : '')
     + (t.w && t.w !== '—' ? `<span class="k">Where</span> ${esc(t.w)}<br>` : '')
+    + `<span class="k">Practised by</span> ${esc(t.pr.split(' ').join(', '))}${t.ld ? ` · <span class="k">Land</span> ${esc(t.ld.split(' ').map(w => w.replace(/_/g, ' ')).join(', '))}` : ''}<br>`
     + `<span class="k">Leads to</span> ${(kids[t.id] || []).map(name).map(esc).join(', ') || 'nothing yet'}`;
   tip.hidden = false; moveTip(ev);
 }
@@ -413,7 +416,7 @@ const paceShort = t => `found ${t.inv} · copied ${t.sp}${t.fr ? ' · can be los
 const laneName = L => L.g ? NAME[`${L.m}/${L.g}`] || cap(L.g).replace(/_/g, ' ') : NAME[L.m] || cap(L.m);
 function drawTable(upS, downS) {
   const s = q.value.trim().toLowerCase();
-  const shown = t => passes(t) && (!s || [t.n, t.id, t.nd, t.na, t.ea, t.w, t.f, ...t.fx.map(x => x.t), ...nd(t).map(name)].join(' ').toLowerCase().includes(s));
+  const shown = t => passes(t) && (!s || [t.n, t.id, t.nd, t.na, t.ea, t.w, t.pr, t.ld, t.f, ...t.fx.map(x => x.t), ...nd(t).map(name)].join(' ').toLowerCase().includes(s));
   const cmp = (a, b) => { const x = val(a, sort.k), y = val(b, sort.k); if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (x < y ? -1 : x > y ? 1 : 0) * sort.dir; };
   ths.forEach((th, i) => tcols[i][0] === sort.k ? th.setAttribute('aria-sort', sort.dir > 0 ? 'ascending' : 'descending') : th.removeAttribute('aria-sort'));
   const body = document.getElementById('body'); body.innerHTML = '';

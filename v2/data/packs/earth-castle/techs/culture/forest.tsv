@@ -1,0 +1,3 @@
+id	name	field	era	needs	needs_any	discover	practice	land	effects	invent	spread	fragile	target_year	where	earth
+acorn_leaching	Acorn leaching	Food	neolithic	pits_and_drying			foragers	temperate_forest mediterranean	modify wild_cap + temperate forest	rare	slow	n		Oak woods	Jōmon Japan's waterlogged acorn pits from ~5000 BCE; California, whose acorn-eaters were among the densest foragers anywhere
+longbows	Longbows	War	castle	iron_weapons	feudal_vassalage | land_for_service		soldiers foragers	temperate_forest	grant_edge longbows; counter_edge heavy_cavalry	rare	slow	n		Yew, a people of trained archers	Wales, England

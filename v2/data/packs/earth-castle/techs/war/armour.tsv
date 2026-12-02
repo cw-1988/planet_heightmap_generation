@@ -1,12 +1,12 @@
-id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_year	where	earth
-shields	Shields	War	neolithic	sling_and_mace			modify defence +	common	fast	n		—	Shown on the Stele of the Vultures ~2450 BCE; older ones of hide and wood rotted, so how old is unknown
-helmets	Helmets	War	bronze	copper_working			modify defence +	common	normal	n		—	Copper helmets in the royal tombs of Ur ~2500 BCE
-bronze_armour	Bronze cuirass	War	bronze	tin_bronze			modify defence +	rare	normal	n		Bronze in plenty	The Dendra panoply ~1400 BCE; the hoplite bell cuirass ~700 BCE
-scale_armour	Scale armour	War	bronze	tin_bronze weaving			modify defence +	rare	normal	n		—	Bronze scales sewn on cloth or leather: Nuzi and Egypt ~1500 BCE
-linen_armour	Linen armour	War	iron	weaving			modify defence +	common	normal	n		Flax	The Greek linothorax ~600 BCE, glued layers of linen
-lamellar	Lamellar	War	iron	scale_armour			modify defence +	rare	normal	n		—	Small plates laced to each other: Assyria ~800 BCE, then the steppe, China and Japan
-mail	Mail	War	iron	iron_tools			modify defence +; counter_edge composite_bows	rare	normal	n		—	Riveted iron rings: Celtic Europe ~300 BCE, then Rome's lorica hamata
-gambeson	Gambeson	War	castle	linen_armour mail			modify defence +	common	fast	n		—	Quilted cloth under mail or worn alone, from the 1100s
-coat_of_plates	Coat of plates	War	castle	mail steel			modify defence +	rare	normal	n		—	Iron plates riveted inside a cloth or leather coat, ~1250
-brigandine	Brigandine	War	castle	coat_of_plates			modify defence +	common	normal	n		—	Small plates riveted inside cloth, ~1350
-plate_armour	Plate armour	War	castle	coat_of_plates water_powered_forges			modify defence ++; counter_edge composite_bows	rare	normal	n		Iron and water-powered forges	First pieces ~1300; a full harness by ~1400 (Milan, Augsburg)
+id	name	field	era	needs	needs_any	discover	practice	land	effects	invent	spread	fragile	target_year	where	earth
+shields	Shields	War	neolithic	sling_and_mace			soldiers		modify defence +	common	fast	n		—	Shown on the Stele of the Vultures ~2450 BCE; older ones of hide and wood rotted, so how old is unknown
+helmets	Helmets	War	bronze	copper_working			soldiers		modify defence +	common	normal	n		—	Copper helmets in the royal tombs of Ur ~2500 BCE
+bronze_armour	Bronze cuirass	War	bronze	tin_bronze			smiths soldiers		modify defence +	rare	normal	n		Bronze in plenty	The Dendra panoply ~1400 BCE; the hoplite bell cuirass ~700 BCE
+scale_armour	Scale armour	War	bronze	tin_bronze weaving			smiths soldiers		modify defence +	rare	normal	n		—	Bronze scales sewn on cloth or leather: Nuzi and Egypt ~1500 BCE
+linen_armour	Linen armour	War	iron	weaving			weavers soldiers		modify defence +	common	normal	n		Flax	The Greek linothorax ~600 BCE, glued layers of linen
+lamellar	Lamellar	War	iron	scale_armour			smiths soldiers		modify defence +	rare	normal	n		—	Small plates laced to each other: Assyria ~800 BCE, then the steppe, China and Japan
+mail	Mail	War	iron	iron_tools			smiths		modify defence +; counter_edge composite_bows	rare	normal	n		—	Riveted iron rings: Celtic Europe ~300 BCE, then Rome's lorica hamata
+gambeson	Gambeson	War	castle	linen_armour mail			weavers soldiers		modify defence +	common	fast	n		—	Quilted cloth under mail or worn alone, from the 1100s
+coat_of_plates	Coat of plates	War	castle	mail steel			smiths		modify defence +	rare	normal	n		—	Iron plates riveted inside a cloth or leather coat, ~1250
+brigandine	Brigandine	War	castle	coat_of_plates			smiths		modify defence +	common	normal	n		—	Small plates riveted inside cloth, ~1350
+plate_armour	Plate armour	War	castle	coat_of_plates water_powered_forges			smiths		modify defence ++; counter_edge composite_bows	rare	normal	n		Iron and water-powered forges	First pieces ~1300; a full harness by ~1400 (Milan, Augsburg)

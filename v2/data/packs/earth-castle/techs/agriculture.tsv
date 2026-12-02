@@ -1,27 +1,24 @@
-id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_year	where	earth
-cultivation	Cultivation	Food	neolithic				unlock_way_of_life farming; unlock_good grain; unlock_chip flood_farming 1; modify pop_cap +; modify lethality crops -; modify yield roots	hearth	slow	n	-9500	Wild big-seeded grasses in a seasonal climate (wild grain range)	Fertile Crescent ~9500 BCE; also China, New Guinea, Mesoamerica, Andes, Sahel
-paddy_fields	Paddy fields	Food	neolithic	cultivation			modify yield grain ++ floodplain	hearth	slow	n		Where a paddy staple grows: monsoon floodplains	Yangtze ~7000 BCE
-irrigation_ditches	Irrigation ditches	Food	neolithic	cultivation			unlock_chip canals 1; modify yield grain + dry river land	common	normal	n		Dry land beside a river	Mesopotamia ~6000 BCE
-terraces	Terraces	Food	neolithic	cultivation			unlock_chip terraces; modify expand_cost - mountain; modify yield + slopes	common	normal	n		Steep farmed slopes	Andes, China, Levant
-fallow_and_manuring	Fallow and manuring	Food	neolithic	cultivation culling_and_folding			modify yield grain +; modify outbreak_odds crops -	common	fast	n		Mixed farming and herding	—
-ard_plough	Ard plough	Food	bronze	cultivation herding			modify yield grain ++; modify pop_cap +	rare	normal	n		Light soils	Mesopotamia ~4000–3000 BCE; pulled by oxen
-canal_irrigation	Canal irrigation	Food	bronze	irrigation_ditches writing			unlock_chip canals 2, flood_farming 2; modify yield grain +++ dry river land; modify cohesion +	rare	normal	y		One big river through dry land	Mesopotamia, Egypt, Indus
-shaduf	Shaduf	Food	bronze	irrigation_ditches			modify yield grain +	common	fast	n		Dry river land	~2000 BCE
-orchards_and_vines	Orchards and vines	Food	bronze	cultivation			unlock_good oil_fruit; modify yield wine +	rare	normal	n		Mediterranean-type climate (Cs)	Levant, Aegean
-raised_fields	Raised fields	Food	bronze	cultivation			unlock_chip raised_fields; modify expand_cost - marsh; modify yield +	rare	slow	n		Wet lowlands, lake shores	Lake Titicaca, Maya lowlands
-iron_tools	Iron tools	Food	iron	bloomery_iron			modify expand_cost -- forest; modify yield grain +	common	fast	n		—	—
-water_lifting	Water-lifting	Food	iron	shaduf geometry_and_engineering			unlock_chip canals 3; modify yield grain ++ dry river land	rare	normal	n		Dry river land	Archimedes' screw, the noria, the sakia
-qanats	Qanats	Food	iron	iron_tools irrigation_ditches wells			modify expand_cost -- desert foothills; modify yield +	rare	normal	n		Dry land under mountains (groundwater)	Persia ~800 BCE
-chinampas	Chinampas	Food	iron	raised_fields			unlock_chip raised_fields; modify yield +++ lake; modify pop_cap ++	once	slow	n		Shallow lake basins	Valley of Mexico
-rotary_quern	Rotary quern	Food	iron	iron_tools			modify yield grain +	common	fast	n		—	—
-water_mill	Water mill	Food	iron	rotary_quern geometry_and_engineering			modify yield grain ++ river	rare	normal	n		Rivers with fall	~300 BCE
-two_field_rotation	Two-field rotation	Food	iron	fallow_and_manuring			modify yield grain +; modify outbreak_odds crops -	common	fast	n		—	—
-grafted_orchards	Grafted orchards	Food	iron	orchards_and_vines			modify yield oil_fruit +; modify yield wine +	rare	normal	n		—	—
-heavy_plough	Heavy plough	Food	castle	ard_plough iron_tools			modify yield grain +30% clay; modify expand_cost - forest clay	rare	normal	n		Heavy, wet clay soils (cool and wet: Cfb, Dfb)	Northern Europe ~600–900 CE
-three_field_rotation	Three-field rotation	Food	castle	two_field_rotation heavy_plough			modify yield grain ++; modify yield livestock +; modify outbreak_odds crops -	rare	normal	n		Summer rain	—
-horse_collar	Horse collar	Food	castle	breast_strap_harness			modify yield grain +; modify trade_reach + land	once	normal	n		—	China, then Europe ~1000 CE
-windmill	Windmill	Food	castle	water_mill			modify yield grain + flat dry	rare	normal	n		Windy, flat, few rivers	Persia (vertical axle) ~900, Europe (post mill) ~1180
-swidden	Swidden	Food	neolithic	cultivation			modify expand_cost - forest; modify yield + forest	common	fast	n		Forest and woodland, cleared by fire	Burned clearings in tropical and temperate woods; how much early European farmers burned is debated
-dams_and_reservoirs	Dams and reservoirs	Food	bronze	irrigation_ditches			modify yield grain + dry; modify storage +	rare	slow	n		Dry land with seasonal floods (wadis)	Jawa, Jordan ~3000 BCE; Sadd el-Kafara, Egypt ~2600 BCE (washed out); Marib, Yemen from ~1750 BCE; Sri Lanka's tanks from ~300 BCE
-seed_drill	Seed drill	Food	iron	ard_plough iron_tools			modify yield grain +	rare	slow	n			Babylonian seeder plough ~1500 BCE; Han iron multi-tube drill, Zhao Guo ~85 BCE; Europe only in the 1700s
-tidal_mills	Tidal mills	Food	castle	water_mill			modify yield grain + coast	rare	slow	n		Tidal estuaries	Nendrum, Strangford Lough 619 CE; Basra, 900s; Atlantic Europe from the 1100s (Woodbridge 1170)
+id	name	field	era	needs	needs_any	discover	practice	land	effects	invent	spread	fragile	target_year	where	earth
+cultivation	Cultivation	Food	neolithic				foragers		unlock_way_of_life farming; unlock_good grain; unlock_chip flood_farming 1; modify pop_cap +; modify lethality crops -; modify yield roots	hearth	slow	n	-9500	Wild big-seeded grasses in a seasonal climate (wild grain range)	Fertile Crescent ~9500 BCE; also China, New Guinea, Mesoamerica, Andes, Sahel
+paddy_fields	Paddy fields	Food	neolithic	cultivation			farmers	river marsh	modify yield grain ++ floodplain	hearth	slow	n		Where a paddy staple grows: monsoon floodplains	Yangtze ~7000 BCE
+irrigation_ditches	Irrigation ditches	Food	neolithic	cultivation			farmers	desert steppe	unlock_chip canals 1; modify yield grain + dry river land	common	normal	n		Dry land beside a river	Mesopotamia ~6000 BCE
+terraces	Terraces	Food	neolithic	cultivation			farmers	hills mountains	unlock_chip terraces; modify expand_cost - mountain; modify yield + slopes	common	normal	n		Steep farmed slopes	Andes, China, Levant
+fallow_and_manuring	Fallow and manuring	Food	neolithic	cultivation culling_and_folding			farmers herders		modify yield grain +; modify outbreak_odds crops -	common	fast	n		Mixed farming and herding	—
+ard_plough	Ard plough	Food	bronze	cultivation herding			farmers		modify yield grain ++; modify pop_cap +	rare	normal	n		Light soils	Mesopotamia ~4000–3000 BCE; pulled by oxen
+canal_irrigation	Canal irrigation	Food	bronze	irrigation_ditches writing			farmers builders	desert	unlock_chip canals 2, flood_farming 2; modify yield grain +++ dry river land; modify cohesion +	rare	normal	y		One big river through dry land	Mesopotamia, Egypt, Indus
+shaduf	Shaduf	Food	bronze	irrigation_ditches			farmers	desert steppe	modify yield grain +	common	fast	n		Dry river land	~2000 BCE
+orchards_and_vines	Orchards and vines	Food	bronze	cultivation			farmers	mediterranean	unlock_good oil_fruit; modify yield wine +	rare	normal	n		Mediterranean-type climate (Cs)	Levant, Aegean
+raised_fields	Raised fields	Food	bronze	cultivation			farmers	marsh lake	unlock_chip raised_fields; modify expand_cost - marsh; modify yield +	rare	slow	n		Wet lowlands, lake shores	Lake Titicaca, Maya lowlands
+iron_tools	Iron tools	Food	iron	bloomery_iron			farmers smiths		modify expand_cost -- forest; modify yield grain +	common	fast	n		—	—
+water_lifting	Water-lifting	Food	iron	shaduf geometry_and_engineering			farmers	desert steppe	unlock_chip canals 3; modify yield grain ++ dry river land	rare	normal	n		Dry river land	Archimedes' screw, the noria, the sakia
+rotary_quern	Rotary quern	Food	iron	iron_tools			farmers		modify yield grain +	common	fast	n		—	—
+water_mill	Water mill	Food	iron	rotary_quern geometry_and_engineering			farmers builders	river	modify yield grain ++ river	rare	normal	n		Rivers with fall	~300 BCE
+two_field_rotation	Two-field rotation	Food	iron	fallow_and_manuring			farmers		modify yield grain +; modify outbreak_odds crops -	common	fast	n		—	—
+grafted_orchards	Grafted orchards	Food	iron	orchards_and_vines			farmers		modify yield oil_fruit +; modify yield wine +	rare	normal	n		—	—
+heavy_plough	Heavy plough	Food	castle	ard_plough iron_tools			farmers	temperate_forest boreal_forest	modify yield grain +30% clay; modify expand_cost - forest clay	rare	normal	n		Heavy, wet clay soils (cool and wet: Cfb, Dfb)	Northern Europe ~600–900 CE
+three_field_rotation	Three-field rotation	Food	castle	two_field_rotation heavy_plough			farmers	temperate_forest boreal_forest	modify yield grain ++; modify yield livestock +; modify outbreak_odds crops -	rare	normal	n		Summer rain	—
+horse_collar	Horse collar	Food	castle	breast_strap_harness			farmers carters		modify yield grain +; modify trade_reach + land	once	normal	n		—	China, then Europe ~1000 CE
+windmill	Windmill	Food	castle	water_mill			farmers builders		modify yield grain + flat dry	rare	normal	n		Windy, flat, few rivers	Persia (vertical axle) ~900, Europe (post mill) ~1180
+swidden	Swidden	Food	neolithic	cultivation			farmers	tropical_forest temperate_forest boreal_forest	modify expand_cost - forest; modify yield + forest	common	fast	n		Forest and woodland, cleared by fire	Burned clearings in tropical and temperate woods; how much early European farmers burned is debated
+dams_and_reservoirs	Dams and reservoirs	Food	bronze	irrigation_ditches			farmers builders	desert steppe	modify yield grain + dry; modify storage +	rare	slow	n		Dry land with seasonal floods (wadis)	Jawa, Jordan ~3000 BCE; Sadd el-Kafara, Egypt ~2600 BCE (washed out); Marib, Yemen from ~1750 BCE; Sri Lanka's tanks from ~300 BCE
+seed_drill	Seed drill	Food	iron	ard_plough iron_tools			farmers		modify yield grain +	rare	slow	n			Babylonian seeder plough ~1500 BCE; Han iron multi-tube drill, Zhao Guo ~85 BCE; Europe only in the 1700s

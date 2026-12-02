@@ -11,6 +11,27 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### Practice and land columns; the archetype trees
+
+**What changed.**
+- Every tech gets two new columns: **`practice`**, who must be doing the work for the invent roll to count (any of 18
+  words: foragers, fishers, farmers, herders, riders, miners, smiths, potters, weavers, builders, carters, sailors,
+  merchants, officials, scribes, priests, healers, soldiers), and **`land`**, the kinds of land it can be invented in
+  (any of 17 words, from tropical forest to islands; empty: anywhere). The roll doesn't read them yet.
+- The culture module's tree becomes the **archetype trees**: `techs/culture/every_land.tsv` (the old culture.tsv) and
+  one file per land. Fourteen land-tied specialities move out of the main tree: steppe (Felt and yurts, Decimal army
+  and horde), desert (Windcatchers, Qanats), mountains (Mining freedom), forest (Acorn leaching, Longbows), sea (Clam
+  gardens, Corvus, Greek fire, Tidal mills), rivers and lakes (Chinampas, Fish ponds, Pound locks). Their effects are
+  unchanged and still count under the module that reads each stat.
+- Kayak, dog sleds, camel saddle and the other techs that open a whole kind of land stay in the main tree.
+
+**Measured.** Not measured. Moving techs between files changes the order the techs are listed in, so a run's rolls
+shift a little.
+
+**What it tells us.** The main tree can stay general without cutting the small cultures' specialities: they belong to
+the land, and the land is what a people lives on, not a label picked for it. Practice is the other half: inventions
+come from the people doing the work, so a realm of peasants finds plough techs, not sails.
+
 ### Eight techs for the thin modules
 
 **What changed.**

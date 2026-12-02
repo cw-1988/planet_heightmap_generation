@@ -1,10 +1,10 @@
-id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_year	where	earth
-ground_stone	Ground stone	Craft	neolithic				unlock_recipe polished_stone_tools; modify expand_cost - forest	common	fast	n		Flint, greenstone or jade nearby	—
-pottery	Pottery	Craft	neolithic				unlock_recipe pottery; modify collapse_resist +; modify storage +	common	fast	n		Settled people (farming or rich fishing); clay nearby	Japan (Jōmon) ~14,000 BCE, before farming
-potters_wheel	Potter's wheel	Craft	bronze	pottery			modify yield pottery ++	rare	fast	n		Towns	Mesopotamia ~3500 BCE
-stoneware	Stoneware and glaze	Craft	bronze	potters_wheel				rare	slow	n		Kaolin or fire clay; a hot kiln tradition	China (Shang) ~1500 BCE: high-fired, glazed
-faience_and_glass	Faience and glass	Craft	bronze	pottery copper_smelting			unlock_recipe glass	rare	slow	n		Glass sand + soda	Egypt, Mesopotamia ~1500 BCE
-glassblowing	Glassblowing	Craft	iron	faience_and_glass			modify yield glass +++	once	fast	n		—	Levant ~50 BCE
-porcelain	Porcelain	Craft	castle	stoneware			unlock_good porcelain	once	guarded	n		Kaolin clay; a hot kiln tradition	China; copied in Europe only in 1708
-kilns	Kilns	Craft	neolithic	pottery			modify yield pottery +	common	normal	n		Potters with fuel to spare	Two-chamber updraft kilns in Mesopotamia (Halaf, Samarra) ~6000 BCE
-flint_mining	Flint mining	Craft	neolithic	ground_stone			unlock_good flint; modify yield polished_stone_tools +	common	normal	n		Chalk or limestone with flint beds	Spiennes, Grimes Graves, Krzemionki, ~4300–2000 BCE
+id	name	field	era	needs	needs_any	discover	practice	land	effects	invent	spread	fragile	target_year	where	earth
+ground_stone	Ground stone	Craft	neolithic				farmers foragers		unlock_recipe polished_stone_tools; modify expand_cost - forest	common	fast	n		Flint, greenstone or jade nearby	—
+pottery	Pottery	Craft	neolithic				farmers foragers fishers		unlock_recipe pottery; modify collapse_resist +; modify storage +	common	fast	n		Settled people (farming or rich fishing); clay nearby	Japan (Jōmon) ~14,000 BCE, before farming
+potters_wheel	Potter's wheel	Craft	bronze	pottery			potters		modify yield pottery ++	rare	fast	n		Towns	Mesopotamia ~3500 BCE
+stoneware	Stoneware and glaze	Craft	bronze	potters_wheel			potters			rare	slow	n		Kaolin or fire clay; a hot kiln tradition	China (Shang) ~1500 BCE: high-fired, glazed
+faience_and_glass	Faience and glass	Craft	bronze	pottery copper_smelting			potters		unlock_recipe glass	rare	slow	n		Glass sand + soda	Egypt, Mesopotamia ~1500 BCE
+glassblowing	Glassblowing	Craft	iron	faience_and_glass			potters		modify yield glass +++	once	fast	n		—	Levant ~50 BCE
+porcelain	Porcelain	Craft	castle	stoneware			potters		unlock_good porcelain	once	guarded	n		Kaolin clay; a hot kiln tradition	China; copied in Europe only in 1708
+kilns	Kilns	Craft	neolithic	pottery			potters		modify yield pottery +	common	normal	n		Potters with fuel to spare	Two-chamber updraft kilns in Mesopotamia (Halaf, Samarra) ~6000 BCE
+flint_mining	Flint mining	Craft	neolithic	ground_stone			farmers foragers		unlock_good flint; modify yield polished_stone_tools +	common	normal	n		Chalk or limestone with flint beds	Spiennes, Grimes Graves, Krzemionki, ~4300–2000 BCE

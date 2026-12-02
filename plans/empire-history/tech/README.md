@@ -53,6 +53,8 @@ only organises the list; nothing in a run reads it.
 | `needs` | Prerequisite techs (all needed) | `copper_smelting` |
 | `needs_any` | Alternatives (one needed) | `pack_animals \| plank_ships` |
 | `discover` | Conditions for inventing it locally | `owns copper; owns tin` |
+| `practice` | Who must be doing the work for the invent roll to count (any of them; never empty): `foragers`, `fishers`, `farmers`, `herders`, `riders`, `miners`, `smiths`, `potters`, `weavers`, `builders`, `carters`, `sailors`, `merchants`, `officials`, `scribes`, `priests`, `healers`, `soldiers` | `smiths soldiers` |
+| `land` | The kinds of land it can be invented in (any of them; empty: anywhere): `tropical_forest`, `savanna`, `desert`, `steppe`, `mediterranean`, `temperate_forest`, `boreal_forest`, `tundra`, `sea_ice`, `mountains`, `hills`, `loess`, `river`, `lake`, `marsh`, `coast`, `islands` | `desert steppe` |
 | `use` | Conditions for its effects to work (if different); not in the files yet | `owns tin` |
 | `effects` | From the effect vocabulary below | `unlock_recipe bronze; grant_edge bronze_arms` |
 | `invent` | How hard it is to invent rather than copy: `common` / `rare` / `once` | rare |
@@ -67,6 +69,24 @@ must be in the realm's own baronies); the owned goods (`owns copper`) wait for t
 files: the columns, unique ids across files, known fields, eras and classes, needs that exist, effects that parse;
 and that the needs and the eras agree: only a Neolithic tech may need nothing, no tech needs one of a later era, and
 every tech can be reached (no loop of needs).
+
+**Practice and land gate the invent roll** (decided 2026-12-02; in the files, not read by the roll yet). You only
+find the next step in mining, fishing or town building while you mine, fish or build: a realm rolls a tech only if
+some of its people do one of the tech's `practice` words, and only in a barony whose land is one of its `land` words
+(empty: anywhere). People spread, so the land under them changes, and every year they get a chance at that land's
+techs. Copying from a neighbour needs neither: it is learning, not finding. `check-pack.mjs` checks both
+vocabularies, and that no tech lacks a practice.
+
+### Archetype trees: the land's own techs
+
+Decided 2026-12-02 (still being explored). The main tree stays as general as it can: a tech stays in it if three
+peoples not in touch found it on their own, or it spread across most of the world's people in its era; techs that
+open a whole kind of land (kayak, camel saddle, wayfinding) stay too. A speciality one people made of its land goes to
+an **archetype tree** instead, Civilization-style, so small cultures are still acknowledged without the main tree
+filling up with niches. They replace the culture module's tree: `techs/culture/every_land.tsv` keeps its techs
+for any land, and `steppe`, `desert`, `mountains`, `forest`, `sea` and `rivers_and_lakes` hold the land's own. The
+archetype is **never picked**: it is whatever land a people lives on, year by year, through the `land` column, so a
+people that moves onto the steppe starts rolling steppe techs, and its neighbours can copy them.
 
 **Discover vs use is what makes the land matter.** A farming realm can learn horse archery from steppe neighbours but
 can't field it well without grass and horses, so Byzantium and China hired steppe peoples. Tin bronze can be known

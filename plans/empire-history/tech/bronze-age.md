@@ -21,7 +21,6 @@ Neolithic's Fallow and manuring. Storage is served by Palaces and Palace stores;
 | Ard plough | Cultivation, herding | Light soils | `yield grain ++`; `modify pop_cap +` | rare / normal | Mesopotamia ~4000–3000 BCE; pulled by oxen |
 | Canal irrigation | Irrigation ditches, writing | One big river through dry land | `unlock_chip canals 2, flood_farming 2`; `yield grain +++ dry river land`; `modify cohesion +` | rare / normal † | Mesopotamia, Egypt, Indus |
 | Dams and reservoirs | Irrigation ditches | Dry land with seasonal floods (wadis) | `yield grain + dry`; `modify storage +` (the flood kept for the dry season) | rare / slow | Jawa, Jordan ~3000 BCE; Sadd el-Kafara, Egypt ~2600 BCE (washed out); Marib, Yemen from ~1750 BCE; Sri Lanka's tanks from ~300 BCE |
-| Clam gardens | Fish weirs and nets | Sheltered rocky coasts | `modify wild_cap + coast` (rock walls at low tide build up beaches for clams) | rare / slow | Quadra Island, British Columbia, ~1500 BCE; the Northwest Coast up to Alaska |
 | Shaduf | Irrigation ditches | Dry river land | `yield grain +` | common / fast | ~2000 BCE |
 | Orchards and vines | Cultivation | Mediterranean-type climate (Cs) | `unlock_good oil_fruit`; `yield wine +` | rare / normal | Levant, Aegean |
 | Raised fields | Cultivation | Wet lowlands, lake shores | `unlock_chip raised_fields`; `expand_cost − marsh`; `yield +` | rare / slow | Lake Titicaca, Maya lowlands |
@@ -71,7 +70,6 @@ Neolithic's Fallow and manuring. Storage is served by Palaces and Palace stores;
 |---|---|---|---|---|---|
 | Monuments | Chiefdom, granaries | — | `modify cohesion ++`; monument spending from the treasury | common / slow | Pyramids, ziggurats |
 | Ashlar masonry | Monuments, copper working | Good building stone | `modify defence +`; enables stone castles later | rare / normal | — |
-| Windcatchers | Villages | Hot, dry land | `modify pop_cap + hot dry` (a tower catches the wind and cools the house) | rare / slow | A windcatcher (malqaf) painted in Nebamun's tomb, Egypt ~1350 BCE; the Persian badgir towers of Yazd; the Gulf towns |
 | Palaces | Kingship | — | `modify admin_reach +`; `modify trade_volume +` (redistribution); `modify storage +`; a high crown share near the palace | common / normal † | Knossos, Mycenae |
 
 ## Transport
@@ -129,6 +127,15 @@ Added 2026-12-02: what holds a people together, and what spreads the court's cul
 |---|---|---|---|---|---|
 | Oral epic and sacred song | Chiefdom | Peoples with chiefs and bards | `modify culture_drift −` (a fixed text sung word for word holds the language) | common / normal | The Vedas, passed on word for word from ~1500 BCE; Homer's songs and Gilgamesh, sung long before they were written |
 | Hostages and court schools | Kingship | A realm with vassal lords | `modify court_pull +` (vassals' heirs raised at court take its culture home) | common / normal | Egypt raised Nubian and Syrian princes at court ~1450 BCE; Rome its client kings' sons; the Inca schooled conquered lords' heirs in Cusco |
+
+## Culture: archetype trees (the land's own techs)
+
+Specialities one people made of its land, in `techs/culture/<land>.tsv`. Rolled only by people living on that land (the `land` column); others can copy them. See [the archetype trees](README.md#archetype-trees-the-lands-own-techs).
+
+| Tech | Needs | Discover where | Effects | Invent / spread | Earth |
+|---|---|---|---|---|---|
+| Windcatchers (desert) | Villages | Hot, dry land | `modify pop_cap + hot dry` (a tower catches the wind and cools the house) | rare / slow | A windcatcher (malqaf) painted in Nebamun's tomb, Egypt ~1350 BCE; the Persian badgir towers of Yazd; the Gulf towns |
+| Clam gardens (sea) | Fish weirs and nets | Sheltered rocky coasts | `modify wild_cap + coast` (rock walls at low tide build up beaches for clams) | rare / slow | Quadra Island, British Columbia, ~1500 BCE; the Northwest Coast up to Alaska |
 
 ## Disease (the disease module's branch)
 

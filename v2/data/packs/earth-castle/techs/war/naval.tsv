@@ -1,5 +1,4 @@
-id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_year	where	earth
-triremes	Triremes	War	iron	plank_ships iron_tools			grant_edge navy	rare	normal	n		Warm seas	—
-naval_arsenal	Naval arsenal	War	iron	plank_ships census_and_tax			modify ship_upkeep -	rare	normal	n		Realms that keep big fleets	Athens' ship sheds at Piraeus; Carthage's round harbour; later the Venice Arsenal (from 1104)
-coast_watch	Coast watch	War	iron	plank_ships city_walls			modify sea_surprise --	common	normal	n		Coasts raided from the sea (raid experience)	The Saxon Shore forts (3rd century CE); Byzantium's beacon line (9th century)
-corvus	Corvus	War	iron	galleys			counter_edge navy	once	slow	y		—	Rome at Mylae, 260 BCE; dropped after storm losses ~255 BCE
+id	name	field	era	needs	needs_any	discover	practice	land	effects	invent	spread	fragile	target_year	where	earth
+triremes	Triremes	War	iron	plank_ships iron_tools			sailors soldiers	coast	grant_edge navy	rare	normal	n		Warm seas	—
+naval_arsenal	Naval arsenal	War	iron	plank_ships census_and_tax			sailors builders	coast	modify ship_upkeep -	rare	normal	n		Realms that keep big fleets	Athens' ship sheds at Piraeus; Carthage's round harbour; later the Venice Arsenal (from 1104)
+coast_watch	Coast watch	War	iron	plank_ships city_walls			soldiers	coast	modify sea_surprise --	common	normal	n		Coasts raided from the sea (raid experience)	The Saxon Shore forts (3rd century CE); Byzantium's beacon line (9th century)

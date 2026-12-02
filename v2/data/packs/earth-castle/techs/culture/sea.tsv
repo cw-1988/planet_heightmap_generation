@@ -1,0 +1,5 @@
+id	name	field	era	needs	needs_any	discover	practice	land	effects	invent	spread	fragile	target_year	where	earth
+tidal_mills	Tidal mills	Food	castle	water_mill			farmers builders	coast	modify yield grain + coast	rare	slow	n		Tidal estuaries	Nendrum, Strangford Lough 619 CE; Basra, 900s; Atlantic Europe from the 1100s (Woodbridge 1170)
+clam_gardens	Clam gardens	Food	bronze	fish_weirs_and_nets			fishers foragers	coast	modify wild_cap + coast	rare	slow	n		Sheltered rocky coasts	Quadra Island, British Columbia, ~1500 BCE; the Northwest Coast up to Alaska
+corvus	Corvus	War	iron	galleys			sailors soldiers	coast	counter_edge navy	once	slow	y		—	Rome at Mylae, 260 BCE; dropped after storm losses ~255 BCE
+greek_fire	Greek fire	War	castle	distilling galleys			soldiers sailors	coast	grant_edge greek_fire	once	guarded	y		Oil seeps nearby (crude oil)	Byzantium ~672; the recipe was lost

@@ -1,2 +1,2 @@
-id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_year	where	earth
-debt_release	Debt release	Rule	bronze	law_code			modify debt_bond --	rare	normal	n		Realms with many debt-bound after hunger years	Hammurabi's three-year cap ~1750 BCE; Solon's cancellation (*seisachtheia*) ~594 BCE
+id	name	field	era	needs	needs_any	discover	practice	land	effects	invent	spread	fragile	target_year	where	earth
+debt_release	Debt release	Rule	bronze	law_code			officials		modify debt_bond --	rare	normal	n		Realms with many debt-bound after hunger years	Hammurabi's three-year cap ~1750 BCE; Solon's cancellation (*seisachtheia*) ~594 BCE

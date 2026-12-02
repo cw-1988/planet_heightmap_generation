@@ -1,0 +1,3 @@
+id	name	field	era	needs	needs_any	discover	practice	land	effects	invent	spread	fragile	target_year	where	earth
+felt_and_yurts	Felt and yurts	Building	iron	fleece_breeding			herders	steppe	modify expand_cost - steppe; modify pop_cap + cold	common	fast	n		Cold steppe herders	Herodotus on Scythian felt tents ~440 BCE; Pazyryk felt hangings, Altai ~400 BCE
+decimal_army_and_horde	Decimal army and horde	Rule	castle	mounted_warfare writing			riders soldiers	steppe	unlock_structure decimal; modify army_size ++; modify admin_reach +++ steppe	once	normal	n		Steppe	The Mongol *tumen*

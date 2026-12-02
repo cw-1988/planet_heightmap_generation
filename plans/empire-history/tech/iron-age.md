@@ -22,8 +22,6 @@ come with each module's own pass, after the castle era.
 |---|---|---|---|---|---|
 | Iron tools | Bloomery iron | — | `expand_cost −− forest`; `yield grain +` | common / fast | — |
 | Water-lifting | Shaduf, geometry and engineering | Dry river land | `unlock_chip canals 3`; `yield grain ++ dry river land` | rare / normal | Archimedes' screw, the noria, the sakia |
-| Qanats | Iron tools, irrigation ditches, wells | Dry land under mountains (groundwater) | `expand_cost −− desert foothills`; `yield +` | rare / normal | Persia ~800 BCE |
-| Chinampas | Raised fields | Shallow lake basins | `unlock_chip raised_fields`; `yield +++ lake`; `modify pop_cap ++` | once / slow | Valley of Mexico |
 | Rotary quern | Iron tools | — | `yield grain +` | common / fast | — |
 | Water mill | Rotary quern, geometry and engineering | Rivers with fall | `yield grain ++ river` | rare / normal | ~300 BCE |
 | Seed drill | Ard plough, iron tools | — | `yield grain +` (rows waste less seed) | rare / slow | Babylonian seeder plough ~1500 BCE; Han iron multi-tube drill, Zhao Guo ~85 BCE; Europe only in the 1700s |
@@ -38,8 +36,6 @@ come with each module's own pass, after the castle era.
 | Hay and byres | Iron tools | Herders with cold winters | `modify lethality herds −`; `modify yield livestock +` | common / normal | Byres in north European longhouses ~1500 BCE; hay cut with the long scythe, Iron Age and Roman |
 | Camel saddle | Pack animals | Hot desert, where a desert mount is kept | `modify trade_reach +++ desert`; `grant_edge camel_corps`; `unlock_way_of_life desert_nomads` | once / normal | North Arabian saddle ~500–100 BCE |
 | Royal studs | Bit and bridle, kingship | Realms that keep horses | `modify army_size + cavalry` | rare / slow | Achaemenid Nisaean horses ~500 BCE; Han China's "heavenly horses" ~100 BCE |
-| Felt and yurts | Fleece breeding | Cold steppe herders | `expand_cost − steppe`; `modify pop_cap + cold` (warm housing that moves with the herds) | common / fast | Herodotus on Scythian felt tents ~440 BCE; Pazyryk felt hangings, Altai ~400 BCE |
-| Fish ponds | Irrigation ditches | River land | `modify yield + river` | rare / normal | Roman piscinae, 1st century BCE; carp ponds credited to Fan Li (~500 BCE, by tradition) |
 | Mounted warfare | Bit and bridle, composite bow | Steppe | `unlock_way_of_life steppe_nomads`; `grant_edge cavalry` | rare / fast | Cimmerians, Scythians ~900 BCE |
 | Horse archery | Mounted warfare | Steppe | `grant_edge horse_archers`; *use* needs horses + grass | rare / normal | Scythians, Xiongnu, Parthians |
 | War elephants | Kingship | Where a war beast is caught: wild elephant range (Aw, Am, forest edge) | `grant_edge elephants`; *use* needs elephants | rare / slow | India, then the Hellenistic kingdoms and Carthage |
@@ -74,7 +70,6 @@ come with each module's own pass, after the castle era.
 | Triremes | Plank ships, iron tools | Warm seas | `grant_edge navy` (strong) | rare / normal | — |
 | Naval arsenal | Plank ships, census and tax | Realms that keep big fleets | `modify ship_upkeep −` (ships kept longer and cheaper, less rot) | rare / normal | Athens' ship sheds at Piraeus; Carthage's round harbour; later the Venice Arsenal (from 1104) |
 | Coast watch | Plank ships, city walls | Coasts raided from the sea (raid experience) | `modify sea_surprise −−` (beacons and coast guards warn the coast) | common / normal | The Saxon Shore forts (3rd century CE); Byzantium's beacon line (9th century) |
-| Corvus | Galleys | — | `counter_edge navy` (soldiers board instead of out-rowing better seamen); can be lost | once / slow | Rome at Mylae, 260 BCE; dropped after storm losses ~255 BCE |
 | Professional army | Coinage, census and tax | — | `modify army_size ++`; paid soldiers: wages from the treasury, arrears when it runs dry | rare / normal † | Marian Rome, Qin |
 
 ## Building
@@ -148,6 +143,18 @@ come with each module's own pass, after the castle era.
 | Geometry and engineering | Mathematics | — | needed by arches, siege engines, mills | rare / normal | — |
 | Maps | Geometry and engineering, astronomy | — | `modify sea_reach +`; `modify admin_reach +` | rare / normal | — |
 | Libraries | Writing, palaces or monuments (temples) | Big towns | `modify scholarship ++`; keeps fragile Scholarship techs through a collapse | rare / slow † | Alexandria, Nineveh |
+
+## Culture: archetype trees (the land's own techs)
+
+Specialities one people made of its land, in `techs/culture/<land>.tsv`. Rolled only by people living on that land (the `land` column); others can copy them. See [the archetype trees](README.md#archetype-trees-the-lands-own-techs).
+
+| Tech | Needs | Discover where | Effects | Invent / spread | Earth |
+|---|---|---|---|---|---|
+| Felt and yurts (steppe) | Fleece breeding | Cold steppe herders | `expand_cost − steppe`; `modify pop_cap + cold` (warm housing that moves with the herds) | common / fast | Herodotus on Scythian felt tents ~440 BCE; Pazyryk felt hangings, Altai ~400 BCE |
+| Qanats (desert) | Iron tools, irrigation ditches, wells | Dry land under mountains (groundwater) | `expand_cost −− desert foothills`; `yield +` | rare / normal | Persia ~800 BCE |
+| Corvus (sea) | Galleys | — | `counter_edge navy` (soldiers board instead of out-rowing better seamen); can be lost | once / slow | Rome at Mylae, 260 BCE; dropped after storm losses ~255 BCE |
+| Chinampas (rivers and lakes) | Raised fields | Shallow lake basins | `unlock_chip raised_fields`; `yield +++ lake`; `modify pop_cap ++` | once / slow | Valley of Mexico |
+| Fish ponds (rivers and lakes) | Irrigation ditches | River land | `modify yield + river` | rare / normal | Roman piscinae, 1st century BCE; carp ponds credited to Fan Li (~500 BCE, by tradition) |
 
 ## Disease (the disease module's branch)
 

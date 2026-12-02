@@ -1,0 +1,3 @@
+id	name	field	era	needs	needs_any	discover	practice	land	effects	invent	spread	fragile	target_year	where	earth
+qanats	Qanats	Food	iron	iron_tools irrigation_ditches wells			farmers builders	desert	modify expand_cost -- desert foothills; modify yield +	rare	normal	n		Dry land under mountains (groundwater)	Persia ~800 BCE
+windcatchers	Windcatchers	Building	bronze	villages			builders	desert	modify pop_cap + hot dry	rare	slow	n		Hot, dry land	A windcatcher (malqaf) painted in Nebamun's tomb, Egypt ~1350 BCE; the Persian badgir towers of Yazd; the Gulf towns

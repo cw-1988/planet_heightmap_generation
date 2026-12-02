@@ -9,7 +9,7 @@
 // settings list them as "later").
 
 /** The columns of a techs/<module>.tsv. */
-export const TECH_COLUMNS = ['id', 'name', 'field', 'era', 'needs', 'needs_any', 'discover', 'effects', 'invent', 'spread', 'fragile', 'target_year', 'where', 'earth'];
+export const TECH_COLUMNS = ['id', 'name', 'field', 'era', 'needs', 'needs_any', 'discover', 'practice', 'land', 'effects', 'invent', 'spread', 'fragile', 'target_year', 'where', 'earth'];
 export const FIELDS = ['Food', 'Animals', 'Craft', 'War', 'Building', 'Transport', 'Trade', 'Rule', 'Scholarship'];
 export const ERAS = ['neolithic', 'bronze', 'iron', 'castle'];
 /** How each invent class and spread class reads its knob (pack.tsv). hearth: a domestication, invented where its wild
@@ -18,6 +18,14 @@ export const INVENT = { hearth: 'RATE_HEARTH', once: 'RATE_ONCE', rare: 'RATE_RA
 export const SPREAD = { fast: 'COPY_FAST', normal: 'COPY_NORMAL', slow: 'COPY_SLOW', guarded: 'COPY_GUARDED' };
 /** What a realm's own baronies must hold before it can invent a tech (`discover`; all of them). */
 export const DISCOVER = ['farmers', 'herders', 'coast'];
+/** Who must be doing the work for the invent roll to count (`practice`; any of them): you only find the next step in
+ *  mining, fishing or building while you mine, fish or build. Not read by the roll yet. */
+export const PRACTICE = ['foragers', 'fishers', 'farmers', 'herders', 'riders', 'miners', 'smiths', 'potters', 'weavers', 'builders',
+    'carters', 'sailors', 'merchants', 'officials', 'scribes', 'priests', 'healers', 'soldiers'];
+/** The kinds of land a tech can be invented in (`land`; any of them, empty = anywhere): the archetype trees' gate,
+ *  rolled each year by the people living there. Not read by the roll yet. */
+export const LANDS = ['tropical_forest', 'savanna', 'desert', 'steppe', 'mediterranean', 'temperate_forest', 'boreal_forest', 'tundra',
+    'sea_ice', 'mountains', 'hills', 'loess', 'river', 'lake', 'marsh', 'coast', 'islands'];
 
 /** The realm multipliers the wired effects build (state.js makes them when techs are on). */
 export const TECH_FIELDS = ['tFarm', 'tHerd', 'tReach', 'tArmy', 'tDef'];
@@ -57,6 +65,7 @@ export function techOf(row, module) {
     return {
         id: row.id, name: row.name, field: row.field, era: row.era, module,
         needs: list(row.needs), any: list(row.needs_any), discover: list(row.discover),
+        practice: list(row.practice), land: list(row.land),
         effects: (row.effects || '').split(';').map(s => s.trim()).filter(Boolean).map(parseEffect),
         invent: row.invent, spread: row.spread, fragile: row.fragile === 'y',
         target: row.target_year === '' || row.target_year == null ? null : Number(row.target_year),

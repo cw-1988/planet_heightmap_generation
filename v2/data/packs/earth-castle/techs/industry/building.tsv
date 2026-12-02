@@ -1,6 +1,6 @@
-id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_year	where	earth
-ashlar_masonry	Ashlar masonry	Building	bronze	monuments copper_working			modify defence +	rare	normal	n		Good building stone	—
-arch_and_vault	Arch and vault	Building	iron	ashlar_masonry geometry_and_engineering				rare	normal	n		—	—
-concrete	Concrete	Building	iron	arch_and_vault			modify defence +	once	normal	y		Volcanic ash (or lime)	Rome; lost in the west after 500 CE
-treadwheel_crane	Treadwheel crane	Building	iron	geometry_and_engineering			modify build_cost -; modify trade_volume + port	rare	normal	n			Lifting holes in Greek blocks from ~515 BCE; Vitruvius's polyspastos ~25 BCE; harbour cranes at Utrecht 1244, Bruges 1288, Gdańsk 1442
-chimneys	Chimneys	Building	castle	ashlar_masonry			modify pop_cap + cold	common	normal	n		Cold lands	English castles ~1185 (Conisbrough); ordinary houses in the 1400s–1500s
+id	name	field	era	needs	needs_any	discover	practice	land	effects	invent	spread	fragile	target_year	where	earth
+ashlar_masonry	Ashlar masonry	Building	bronze	monuments copper_working			builders		modify defence +	rare	normal	n		Good building stone	—
+arch_and_vault	Arch and vault	Building	iron	ashlar_masonry geometry_and_engineering			builders			rare	normal	n		—	—
+concrete	Concrete	Building	iron	arch_and_vault			builders		modify defence +	once	normal	y		Volcanic ash (or lime)	Rome; lost in the west after 500 CE
+treadwheel_crane	Treadwheel crane	Building	iron	geometry_and_engineering			builders		modify build_cost -; modify trade_volume + port	rare	normal	n			Lifting holes in Greek blocks from ~515 BCE; Vitruvius's polyspastos ~25 BCE; harbour cranes at Utrecht 1244, Bruges 1288, Gdańsk 1442
+chimneys	Chimneys	Building	castle	ashlar_masonry			builders	temperate_forest boreal_forest	modify pop_cap + cold	common	normal	n		Cold lands	English castles ~1185 (Conisbrough); ordinary houses in the 1400s–1500s
