@@ -11,6 +11,30 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### War in seven groups, and armour from shields to plate
+
+**What changed.**
+- A module's techs can be a folder of group files, `techs/<module>/<group>.tsv`, each listed in `pack.tsv`'s `techs`
+  row (`war/weapons`). The folder is the module; the groups only organise. `check-pack` flags a group file the row
+  leaves out.
+- War is split into weapons, armour, fortifications, siege, mounted, naval and armies.
+- Armour goes from two techs to eleven, each `modify defence +`:
+
+| Era | Armour |
+|---|---|
+| Neolithic | Shields |
+| Bronze Age | Helmets, Bronze cuirass (was Bronze armour; needs tin bronze now), Scale armour |
+| Iron Age | Linen armour, Lamellar, Mail |
+| Castle era | Gambeson, Coat of plates, Brigandine, Plate armour (`defence ++`) |
+
+- Mail and plate splits into Mail and Plate armour; both counter composite bows. Heavy cavalry needs Mail.
+
+**What we saw.** Not measured. War's list was 42 rows of mixed kinds, and armour was two techs for 4,000 years.
+
+**What it tells us.** Armour came in steps, each from a craft the people already had: hide and wood, then bronze
+sheet, then scales sewn on cloth, then iron rings, then plates riveted into coats, then whole plates. The groups keep
+the long lists readable as they grow.
+
 ### Nobility: a step between Chiefdom and Kingship
 
 **What changed.**
