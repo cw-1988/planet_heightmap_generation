@@ -39,7 +39,7 @@ h1 { font-family: var(--font-display); font-weight: 600; font-size: 2rem; margin
 .tabs button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
 .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.trace { font-family: var(--font-ui); font-size: 13px; padding-block: 8px; color: var(--muted); min-height: 1.4em; }
+.trace { font-family: var(--font-ui); font-size: 13px; padding-block: 8px; color: var(--muted); height: 1.4em; line-height: 1.4em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* one line always, so selecting never shifts the page */
 .trace b { color: var(--ink); }
 .trace button { font: inherit; background: none; border: 0; color: var(--accent); cursor: pointer; text-decoration: underline; padding: 0 4px; }
 .main { flex: 1; min-height: 420px; position: relative; }
@@ -139,6 +139,15 @@ td .fx i { display: none; }   /* in the table, a dashed box is "not wired yet" (
   tr.sel, tr.up, tr.down, tr.row:hover { background: var(--accent-soft); } tr.up { background: var(--hi); } tr.down { background: var(--down); }
 }
 .trace .fxl { margin-top: 6px; }
+/* the selected tech's details: a card floating bottom-left, folded to one line until opened */
+.info { position: fixed; left: max(12px, env(safe-area-inset-left, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); z-index: 5; width: min(420px, calc(100vw - 84px)); max-height: 55vh; overflow: auto; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 4px 14px rgb(0 0 0 / .2); font-size: 14px; line-height: 1.4; }
+.info summary { font-family: var(--font-ui); font-size: 13px; padding: 10px 12px; min-height: 24px; cursor: pointer; display: flex; gap: 8px; align-items: center; list-style: none; }
+.info summary::-webkit-details-marker { display: none; }
+.info summary::before { content: "▸"; color: var(--muted); transition: transform .15s; } .info[open] summary::before { transform: rotate(90deg); }
+.info summary b { color: var(--ink); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.info summary .x { margin-left: auto; font: inherit; border: 0; background: none; color: var(--accent); cursor: pointer; padding: 4px 6px; min-height: 32px; }
+@media (hover: none) { .tip { display: none !important; } }   /* on touch the card below does the hover box's job */
+.info .body { padding: 0 12px 12px; } .info .body p { margin: 6px 0 0; } .info .k { font-family: var(--font-ui); font-size: 11px; color: var(--muted); }
 .any { color: var(--muted); } .root { font-family: var(--font-ui); font-size: 11px; color: var(--muted); }
 </style>
 <div class="top">
@@ -152,6 +161,7 @@ td .fx i { display: none; }   /* in the table, a dashed box is "not wired yet" (
   </div>
   <div class="legend"><span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="var(--muted)"/></svg> needs</span><span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="var(--muted)" stroke-dasharray="3 3"/></svg> one of</span></div>
   <div class="trace" id="trace">Click a tech to trace it.</div>
+  <details class="info" id="info" hidden><summary></summary><div class="body"></div></details>
 </div>
 <div class="main">
   <div id="graph"><svg id="svg"><g id="vp"></g></svg>
@@ -354,8 +364,18 @@ function draw(pan) {
   }
   if (pan && firstMatch) { const r = box.getBoundingClientRect(), p = XY[firstMatch]; if (k < 0.8) k = 0.9; tx = r.width / 2 - (p.x + NW / 2) * k; ty = r.height / 2 - (p.y + NH / 2) * k; apply(); }
   const tr = document.getElementById('trace');
-  if (sel) { tr.innerHTML = `<b>${esc(name(sel))}</b>: ${upS.size} techs in its chain of needs, ${downS.size} build on it. <button id="clr">Clear</button><div class="fxl">${fxHtml(byId[sel])}</div><span>${esc(pace(byId[sel]))}</span>`; document.getElementById('clr').onclick = () => select(null); }
-  else tr.textContent = 'Click a tech to trace it.';
+  const info = document.getElementById('info');
+  if (sel) { const t = byId[sel], needs = nd(t).map(name).join(', '), any = na(t).map(name).join(' or ');
+    tr.innerHTML = `<b>${esc(t.n)}</b>: ${upS.size} in its chain of needs, ${downS.size} build on it`;
+    info.querySelector('summary').innerHTML = `<b>${esc(t.n)}</b><span class="k">${ERA_NAME[t.e]}</span><button class="x" aria-label="Clear the selection">Clear</button>`;
+    info.querySelector('.body').innerHTML = `<div class="fxl">${fxHtml(t)}</div>`
+      + `<p><span class="k">Needs</span> ${needs ? esc(needs) : 'nothing'}${any ? `${needs ? '; ' : ''}one of ${esc(any)}` : ''}</p>`
+      + `<p><span class="k">Leads to</span> ${(kids[t.id] || []).map(name).map(esc).join(', ') || 'nothing yet'}</p>`
+      + (t.ea && t.ea !== '—' ? `<p><span class="k">On Earth</span> ${esc(t.ea)}</p>` : '')
+      + `<p class="k">${esc(pace(t))}</p>`;
+    info.querySelector('.x').onclick = ev => { ev.preventDefault(); select(null); };
+    info.hidden = false; }
+  else { tr.textContent = 'Click a tech to trace it.'; info.hidden = true; info.open = false; }
   drawTable(upS, downS);
 }
 
