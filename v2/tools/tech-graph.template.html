@@ -369,7 +369,7 @@ function draw(pan) {
   const info = document.getElementById('info');
   if (sel) { const t = byId[sel], needs = nd(t).map(name).join(', '), any = na(t).map(name).join(' or ');
     tr.innerHTML = `<b>${esc(t.n)}</b>: ${upS.size} in its chain of needs, ${downS.size} build on it`;
-    info.querySelector('.hd').innerHTML = `<b>${esc(t.n)}</b><span class="k">${ERA_NAME[t.e]}</span><button class="x" aria-label="Clear the selection">Clear</button>`;
+    info.querySelector('.hd').innerHTML = `<b>${esc(t.n)}</b><button class="x" aria-label="Clear the selection">Clear</button>`;
     const row = (label, html, cls = '') => `<dt>${label}</dt><dd${cls ? ` class="${cls}"` : ''}>${html}</dd>`;
     info.querySelector('.body').innerHTML = row('Does', `<div class="fxl">${fxHtml(t)}</div>`)
       + row('Needs', `${needs ? esc(needs) : 'nothing'}${any ? `${needs ? '; ' : ''}one of ${esc(any)}` : ''}`)
