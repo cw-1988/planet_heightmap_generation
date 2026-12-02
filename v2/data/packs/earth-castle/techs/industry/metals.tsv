@@ -14,3 +14,4 @@ blast_furnace	Blast furnace	Craft	castle	water_powered_forges cast_iron			modify
 drainage_wheels	Drainage wheels	Building	iron	water_mill copper_mining			modify mine_depth +	rare	slow	n		Mines below the water table	Roman wheels at Rio Tinto, 1st–2nd c. CE
 adits_and_pumps	Adits and pumps	Building	castle	drainage_wheels water_powered_forges			modify mine_depth ++	rare	normal	n		Old mines drowned or worked out	Central European adits; the Erzgebirge and Kutná Hora
 copper_mining	Copper mining	Craft	neolithic	copper_working			modify mine_depth +	rare	normal	n		Copper ore in veins (malachite, azurite)	Rudna Glava, Serbia ~5000 BCE (shafts dug with antler picks); Ai Bunar, Bulgaria ~4500 BCE
+coal	Coal	Craft	castle	copper_mining			unlock_good coal; modify yield iron +	rare	slow	n		Coal seams, most where the forests are gone	Han coal ~1st century; Song ironworks on coal, ~125,000 t of iron in 1078; Newcastle sea coal to London in the 1200s

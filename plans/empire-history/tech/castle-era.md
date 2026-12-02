@@ -25,6 +25,7 @@ lazaretto into Quarantine. Storage needs nothing new: State granaries and the ea
 | Three-field rotation | Two-field rotation, heavy plough | Summer rain | `yield grain ++`; `yield livestock +`; `modify outbreak_odds crops −` (a third of the land rests each year) | rare / normal | — |
 | Horse collar | Breast-strap harness | — | `yield grain +` (horses plough); `modify trade_reach + land` | once / normal | China, then Europe ~1000 CE |
 | Windmill | Water mill | Windy, flat, few rivers | `yield grain + flat dry` | rare / normal | Persia (vertical axle) ~900, Europe (post mill) ~1180 |
+| Tidal mills | Water mill | Tidal estuaries | `yield grain + coast` | rare / slow | Nendrum, Strangford Lough 619 CE; Basra, 900s; Atlantic Europe from the 1100s (Woodbridge 1170) |
 | Locust hunts | State granaries | Locust lands (dry grassland edges) with crops lost to swarms | `modify outbreak_spread crops − swarm`; `modify lethality crops −` | rare / normal | Song China's 1075 edict paying for locust eggs and caught locusts |
 
 ## Animals
@@ -74,11 +75,14 @@ lazaretto into Quarantine. Storage needs nothing new: State granaries and the ea
 |---|---|---|---|---|---|
 | Motte and bailey | Palisade and rampart, feudal vassalage | — | `grant_edge castles` (weak); `modify admin_reach +` (a lord holds his ground) | common / fast | Normans |
 | Adits and pumps | Drainage wheels, water-powered forges | Old mines drowned or worked out | `modify mine_depth ++` (drainage tunnels and water-driven pumps reach far below the old workings; see [population](../realms/population.md#deposits-the-best-ore-goes-first-decided-2026-11-26)) | rare / normal | Central European adits; the Erzgebirge and Kutná Hora |
+| Chimneys | Ashlar masonry | Cold lands | `modify pop_cap + cold` (heated rooms without smoke) | common / normal | English castles ~1185 (Conisbrough); ordinary houses in the 1400s–1500s |
+| Coal | Copper mining | Coal seams, most where the forests are gone | `unlock_good coal` (a new good); `yield iron +` | rare / slow | Han coal ~1st century; Song ironworks on coal, ~125,000 t of iron in 1078; Newcastle sea coal to London in the 1200s |
 | Stone keep | Motte and bailey, stone fortifications | Good stone, hills, river narrows (today's fort sites) | `grant_edge castles`; `modify defence +++` | rare / normal | — |
 | Concentric castle | Stone keep, siegecraft | — | `grant_edge castles` (strong) | rare / normal | Crusader castles, Edward I in Wales |
 | Great temples | Arch and vault, civic religion | Big towns | `modify cohesion ++` | rare / normal | — |
 | Stone bridges | Arch and vault, roads | Rivers | `modify trade_reach + land`; `modify admin_reach +` | rare / normal | — |
 | Grand canals | Canal irrigation, census and tax | Two big rivers close together | `modify trade_volume +++`; `modify admin_reach ++` | rare / slow † | China's Grand Canal ~600 |
+| Pound locks | Grand canals | Canal and river lands | `modify trade_volume + river`; `modify trade_reach + river` (a gated chamber lifts boats uphill) | rare / slow | Qiao Weiyue on the Grand Canal 984 CE; Vreeswijk, Netherlands 1373; Milan's Naviglio 1438 |
 
 ## Transport
 
@@ -131,6 +135,7 @@ lazaretto into Quarantine. Storage needs nothing new: State granaries and the ea
 | Hindu-Arabic numerals | Mathematics | — | `modify scholarship +`; `modify trade_volume +` | once / normal | India ~500, Baghdad, Europe ~1200 |
 | Astrolabe | Astronomy, geometry and engineering | — | `modify sea_reach +` | rare / normal | — |
 | Universities and madrasas | Libraries, charters and free towns or civic religion | Big towns | `modify scholarship ++` | rare / normal | Al-Qarawiyyin, Bologna, Nalanda (earlier) |
+| Spectacles | Glassblowing | — | `modify scholarship +5%`; `modify trade_volume +5%`; `modify admin_reach +5%` (whoever reads: scholars, ledgers, clerks) | once / fast | Pisa ~1286 (Giordano da Pisa's sermon of 1306); all over Italy by the 1350s |
 
 ## Scholarship: culture (the culture module's branch)
 

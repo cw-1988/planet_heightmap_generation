@@ -13,3 +13,4 @@ woodblock_printing	Woodblock printing	Craft	castle	paper seals			modify scholars
 movable_type	Movable type	Craft	castle	woodblock_printing			modify scholarship ++; modify spread ++	rare	slow	n		—	Bi Sheng ~1040, Korea's metal type ~1377
 hindu_arabic_numerals	Hindu-Arabic numerals	Scholarship	castle	mathematics			modify scholarship +; modify trade_volume +	once	normal	n		—	India ~500, Baghdad, Europe ~1200
 universities_and_madrasas	Universities and madrasas	Scholarship	castle	libraries	charters_and_free_towns | civic_religion		modify scholarship ++	rare	normal	n		Big towns	Al-Qarawiyyin, Bologna, Nalanda (earlier)
+spectacles	Spectacles	Scholarship	castle	glassblowing			modify scholarship +5%; modify trade_volume +5%; modify admin_reach +5%	once	fast	n			Pisa ~1286 (Giordano da Pisa's sermon of 1306); all over Italy by the 1350s

@@ -26,6 +26,8 @@ come with each module's own pass, after the castle era.
 | Chinampas | Raised fields | Shallow lake basins | `unlock_chip raised_fields`; `yield +++ lake`; `modify pop_cap ++` | once / slow | Valley of Mexico |
 | Rotary quern | Iron tools | — | `yield grain +` | common / fast | — |
 | Water mill | Rotary quern, geometry and engineering | Rivers with fall | `yield grain ++ river` | rare / normal | ~300 BCE |
+| Seed drill | Ard plough, iron tools | — | `yield grain +` (rows waste less seed) | rare / slow | Babylonian seeder plough ~1500 BCE; Han iron multi-tube drill, Zhao Guo ~85 BCE; Europe only in the 1700s |
+| Sugar refining | Pottery | Hot, wet sugarcane land | `unlock_good sugar` (a new good) | rare / slow | Crystal sugar (khanda) in Gupta India ~350 CE; Jundishapur, Persia ~600; the Arab Mediterranean ~700–900 |
 | Two-field rotation | Fallow and manuring | — | `yield grain +`; `modify outbreak_odds crops −` (pests lose their host every other year) | common / fast | — |
 | Grafted orchards | Orchards and vines | — | `yield oil_fruit +`; `yield wine +` | rare / normal | — |
 
@@ -36,6 +38,7 @@ come with each module's own pass, after the castle era.
 | Hay and byres | Iron tools | Herders with cold winters | `modify lethality herds −`; `modify yield livestock +` | common / normal | Byres in north European longhouses ~1500 BCE; hay cut with the long scythe, Iron Age and Roman |
 | Camel saddle | Pack animals | Hot desert, where a desert mount is kept | `modify trade_reach +++ desert`; `grant_edge camel_corps`; `unlock_way_of_life desert_nomads` | once / normal | North Arabian saddle ~500–100 BCE |
 | Royal studs | Bit and bridle, kingship | Realms that keep horses | `modify army_size + cavalry` | rare / slow | Achaemenid Nisaean horses ~500 BCE; Han China's "heavenly horses" ~100 BCE |
+| Felt and yurts | Fleece breeding | Cold steppe herders | `expand_cost − steppe`; `modify pop_cap + cold` (warm housing that moves with the herds) | common / fast | Herodotus on Scythian felt tents ~440 BCE; Pazyryk felt hangings, Altai ~400 BCE |
 | Fish ponds | Irrigation ditches | River land | `modify yield + river` | rare / normal | Roman piscinae, 1st century BCE; carp ponds credited to Fan Li (~500 BCE, by tradition) |
 | Mounted warfare | Bit and bridle, composite bow | Steppe | `unlock_way_of_life steppe_nomads`; `grant_edge cavalry` | rare / fast | Cimmerians, Scythians ~900 BCE |
 | Horse archery | Mounted warfare | Steppe | `grant_edge horse_archers`; *use* needs horses + grass | rare / normal | Scythians, Xiongnu, Parthians |
@@ -51,6 +54,7 @@ come with each module's own pass, after the castle era.
 | Cast iron | Bloomery iron, stoneware and glaze | A hot kiln tradition | `yield iron +++`; cheap tools | rare / **guarded** | China ~500 BCE, alone for a thousand years |
 | Crucible steel | Steel | — | top-quality blades (luxury + edge) | once / **guarded** | South India, Sri Lanka (wootz) |
 | Glassblowing | Faience and glass | — | `yield glass +++` (cheap glass) | once / fast | Levant ~50 BCE |
+| Cotton gin | Weaving | Where cotton grows | `yield cloth + hot` (two cranked rollers pull the fibre off the seed) | rare / slow | Roller gin painted at Ajanta ~500 CE; India's worm-gear roller gin in the 1200s |
 | Paper | Writing, weaving | Bark, hemp or rag fibre | `modify scholarship +`; `modify admin_reach +` | once / **guarded** | China: hemp paper ~100 BCE; Cai Lun's ~105 CE |
 | Lacquer and fine silk weaving | Silk reeling | — | luxury quality + | rare / guarded | — |
 
@@ -78,8 +82,10 @@ come with each module's own pass, after the castle era.
 | Stone fortifications | City walls, ashlar masonry | Good stone | `grant_edge walls` (strong); `modify defence ++` | common / normal | — |
 | Drainage wheels | Water mill, copper mining | Mines below the water table | `modify mine_depth +` (wheels lift water out of the shafts: the band under the water table opens; see [population](../realms/population.md#deposits-the-best-ore-goes-first-decided-2026-11-26)) | rare / slow | Roman wheels at Rio Tinto, 1st–2nd c. CE |
 | Roads | Provinces and governors | — | `modify admin_reach ++`; `modify trade_reach ++ land`; `modify army_size +` (moves) | rare / normal † | Persian royal road, Roman roads, Qin roads |
+| Wheelbarrow | Wheel, iron tools | — | `modify trade_volume +`; `modify army_size +` (supply) | rare / slow | Han tomb reliefs ~100 CE; Zhuge Liang's "wooden ox" for army supply ~230 CE; Europe only ~1170 |
 | Arch and vault | Ashlar masonry, geometry and engineering | — | enables aqueducts, bridges, big halls | rare / normal | — |
 | Concrete | Arch and vault | Volcanic ash (or lime) | `modify defence +`; harbours in open sea | once / normal † | Rome; lost in the west after 500 CE |
+| Treadwheel crane | Geometry and engineering | — | `modify build_cost −` (a new stat); `modify trade_volume + port` | rare / normal | Lifting holes in Greek blocks from ~515 BCE; Vitruvius's polyspastos ~25 BCE; harbour cranes at Utrecht 1244, Bruges 1288, Gdańsk 1442 |
 | Aqueducts | Arch and vault | Towns | `modify pop_cap ++ town`; `modify outbreak_odds people − water` | rare / normal † | — |
 | Cisterns | City walls | Dry land | `modify defence +` (sieges); `modify pop_cap + dry town`; `modify outbreak_odds people − water` | common / normal | — |
 | Frontier walls | Stone fortifications, census and tax | A long border with nomads | `counter_edge horse_archers` (part); upkeep from the treasury | rare / slow | Great Wall, Hadrian's Wall |

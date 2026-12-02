@@ -6,3 +6,4 @@ lacquer_and_fine_silk_weaving	Lacquer and fine silk weaving	Craft	iron	silk_reel
 spinning_wheel	Spinning wheel	Craft	castle	weaving			modify yield cloth ++	rare	fast	n		—	India ~500–1000 CE
 treadle_loom	Treadle loom	Craft	castle	weaving			modify yield cloth ++	rare	fast	n		—	—
 fulling_mill	Fulling mill	Craft	castle	water_mill fleece_breeding			modify yield cloth + wool	rare	normal	n		Wool	—
+cotton_gin	Cotton gin	Craft	iron	weaving			modify yield cloth + hot	rare	slow	n		Where cotton grows	Roller gin painted at Ajanta ~500 CE; India's worm-gear roller gin in the 1200s

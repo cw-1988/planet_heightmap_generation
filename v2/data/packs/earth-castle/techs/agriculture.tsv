@@ -22,3 +22,6 @@ three_field_rotation	Three-field rotation	Food	castle	two_field_rotation heavy_p
 horse_collar	Horse collar	Food	castle	breast_strap_harness			modify yield grain +; modify trade_reach + land	once	normal	n		—	China, then Europe ~1000 CE
 windmill	Windmill	Food	castle	water_mill			modify yield grain + flat dry	rare	normal	n		Windy, flat, few rivers	Persia (vertical axle) ~900, Europe (post mill) ~1180
 swidden	Swidden	Food	neolithic	cultivation			modify expand_cost - forest; modify yield + forest	common	fast	n		Forest and woodland, cleared by fire	Burned clearings in tropical and temperate woods; how much early European farmers burned is debated
+dams_and_reservoirs	Dams and reservoirs	Food	bronze	irrigation_ditches			modify yield grain + dry; modify storage +	rare	slow	n		Dry land with seasonal floods (wadis)	Jawa, Jordan ~3000 BCE; Sadd el-Kafara, Egypt ~2600 BCE (washed out); Marib, Yemen from ~1750 BCE; Sri Lanka's tanks from ~300 BCE
+seed_drill	Seed drill	Food	iron	ard_plough iron_tools			modify yield grain +	rare	slow	n			Babylonian seeder plough ~1500 BCE; Han iron multi-tube drill, Zhao Guo ~85 BCE; Europe only in the 1700s
+tidal_mills	Tidal mills	Food	castle	water_mill			modify yield grain + coast	rare	slow	n		Tidal estuaries	Nendrum, Strangford Lough 619 CE; Basra, 900s; Atlantic Europe from the 1100s (Woodbridge 1170)

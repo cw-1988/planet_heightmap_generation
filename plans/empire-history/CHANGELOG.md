@@ -11,6 +11,25 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### Twelve more techs, Bronze Age to Castle era
+
+**What changed.**
+- Bronze Age: **Dams and reservoirs** (dry: grain yield +15%, storage +15%).
+- Iron Age: **Felt and yurts** (steppe expand cost −15%, cold pop cap +15%), **Seed drill** (grain yield +15%),
+  **Sugar refining** (unlocks sugar), **Cotton gin** (hot: cloth yield +15%), **Treadwheel crane** (build cost −15%,
+  port trade volume +15%), **Wheelbarrow** (trade volume +15%, army size +15%).
+- Castle era: **Tidal mills** (coast grain yield +15%), **Chimneys** (cold pop cap +15%), **Coal** (unlocks coal, iron
+  yield +15%), **Pound locks** (river trade volume and reach +15%), **Spectacles** (scholarship, trade volume and admin
+  reach +5% each).
+- New names nothing reads yet: the stat build_cost, the goods sugar and coal.
+
+**Measured.** Not measured.
+
+**What it tells us.** A longer first list was cut back to real inventions: baked brick is what kilns already do,
+sundials and water clocks had no effect worth a tech, mechanical clocks only got accurate after 1450, and gunpowder is
+where the history stops. Early-ripening rice is a crop variety, not an invention: varieties belong in the life layer,
+turning up by chance, good or bad.
+
 ### Six more Neolithic techs
 
 **What changed.**
