@@ -504,7 +504,7 @@ function namesBack(r, d) {
 const big = p => (p >= 1e9 ? `${(p / 1e9).toFixed(2)} billion` : p >= 1e6 ? `${(p / 1e6).toFixed(1)} million` : fmt.format(Math.round(p)));
 // The Info panel's census: fixed rows in the page whose values are replaced in place (censusShow), so a click on the
 // biggest realm's name, a fold-out's open or shut and a list's scroll all survive the yearly redraw.
-const CENSUS = [['free', 'Free realms'], ['vassals', 'Vassals'], ['held', 'Baronies'], ['biggest', 'Biggest'], ['people', 'People']];
+const CENSUS = [['free', 'Free realms'], ['vassals', 'Vassals'], ['held', 'Baronies'], ['biggest', 'Biggest'], ['avg', 'Average realm'], ['people', 'People']];
 // (the deaths so far by cause, state.js DEAD's order, folded under their total)
 const DEATHS = [['dWar', 'In wars'], ['dBreak', 'In break-aways'], ['dFamine', 'Starved'], ['dDisease', 'Of disease']];
 // (the world right now, history-worker.js nowOf's order: each row's words for its count; — where its module is off)
@@ -539,6 +539,9 @@ function censusHTML(r, map, m) {
         free: fmt.format(free), vassals: fmt.format(vassals), held: `${fmt.format(held)} held of ${fmt.format(r.B.n)}`,
         goto: biggest, gotoName: biggest < 0 ? '' : esc(r.names.realm(biggest)), biggest: biggest < 0 ? '—' : `, ${byPeople ? `${big(top[1])} people, ` : ''}${fmt.format(sizes[biggest])} baronies`,
         people: p == null ? '—' : big(p),
+        // (the average free realm, its vassals in: people as the worker counted them at the year's end (none in a run
+        // kept before 2026-12-02), baronies at the month shown)
+        avg: free ? `${top && top[3] ? `${big(top[2] / top[3])} people, ` : ''}${fmt.format(Math.round(held / free))} baronies` : '—',
         // (a run kept before 2026-12-02 counted the war's dead alone, as one number)
         ...(() => {
             const d = dead == null ? null : typeof dead === 'number' ? [dead, 0, 0, 0] : dead, o = { dead: d ? big(d.reduce((a, x) => a + x, 0)) : '—' };

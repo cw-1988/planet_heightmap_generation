@@ -220,7 +220,8 @@ async function go({ B, L, pack, seed, keep, fresh }) {
  *  (baronies in an epidemic), broke (realms holding land that are in debt or have raised their tax, treasury.js), the
  *  tax raise (its average over the people, a share)]; null where its module is off. */
 /** The free realm with the most people, its vassals' counted in (owner, 2026-12-02: "the biggest could also be the one
- *  by people and not by baronies"): [realm, people], or null when no realm holds land. */
+ *  by people and not by baronies"): [realm, people, the people all free realms hold, how many free realms], or null when
+ *  no realm holds land (the last two for the census's average realm). */
 function topOf(st) {
     const { bar, R } = st, n = st.n, sum = new Float64Array(R.size);
     for (let b = 0; b < n; b++) {
@@ -229,9 +230,9 @@ function topOf(st) {
         for (let k = 0; k < 64 && R.liege[h] >= 0; k++) h = R.liege[h];   // (up to the free realm; a bound against a loop)
         sum[h] += bar.people[b];
     }
-    let best = -1;
-    for (let r = 0; r < R.size; r++) if (sum[r] > 0 && (best < 0 || sum[r] > sum[best])) best = r;
-    return best < 0 ? null : [best, sum[best]];
+    let best = -1, all = 0, free = 0;
+    for (let r = 0; r < R.size; r++) if (sum[r] > 0) { all += sum[r]; free++; if (best < 0 || sum[r] > sum[best]) best = r; }
+    return best < 0 ? null : [best, sum[best], all, free];
 }
 function nowOf(st) {
     const { bar, R } = st, n = st.n;
