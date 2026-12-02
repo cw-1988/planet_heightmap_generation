@@ -73,7 +73,7 @@ or a **gap**: a tech to add, with candidates from Earth.
 
 | Purpose | Reads | Neolithic | Bronze Age | Iron Age | Castle era |
 |---|---|---|---|---|---|
-| Land reach | `trade_reach`, `expand_cost` | Sledge, Wheel | Riding, Donkey caravans, Spoked wheel | Roads, Breast-strap harness, Caravanserais | Horseshoes, Stone bridges, Grand canals |
+| Land reach | `trade_reach`, `expand_cost` | Sledge, Wheel | Bit and bridle, Donkey caravans, Spoked wheel | Roads, Breast-strap harness, Caravanserais | Horseshoes, Stone bridges, Grand canals |
 | Sea legs | `sea_reach` (the open leg), `sail_km_per_day` | Dugout canoe, Outrigger canoe | Square sail, Plank ships, Wayfinding | Galleys, Merchant ships, Monsoon sailing, Harbours | Lateen sail, Sternpost rudder, Cog, Dhow, Junk, Voyaging canoe, Compass, Carrack |
 
 - **Sea legs** (decided 2026-11-26, [the sea ladder](../world/sea.md#the-sea-ladder-hulls-and-aids)): hulls set

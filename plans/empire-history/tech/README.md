@@ -237,6 +237,8 @@ The rows changed, with their reasons (2026-12-02 since: the species named below 
 - **Animals:** Animal healing needs Herbal lore. Transhumance and Milk and wool need Herding. The Breast-strap harness
   needs Horse taming. Horseshoes need Riding. Feudal vassalage needs Riding (mounted retainers). Fulling mills need Milk
   and wool. War elephants need the new **Elephant taming** (wild elephants caught and trained, never bred).
+  (2026-12-02: Riding is now Bit and bridle, Milk and wool split into Dairying and Fleece breeding, and the species
+  tokens left the lists; see the era files.)
 - **Water and stone:** Date palms and Qanats need Irrigation ditches. Cisterns need City walls (water for a siege).
   Harbours and lighthouses need Plank ships and Ashlar masonry. Great temples need Civic religion. Stone bridges need
   Roads.
