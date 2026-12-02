@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseTsv, packOf, COLUMNS, KINDS } from '../js/history/pack.js';
 import { MODULE, FEATURE, WORLD_LAYERS } from '../js/history/registry.js';
-import { TECH_COLUMNS, FIELDS, ERAS, INVENT, SPREAD, DISCOVER, PRACTICE, LANDS, techOf } from '../js/history/techs.js';
+import { TECH_COLUMNS, FIELDS, ERAS, INVENT, SPREAD, DISCOVER, PRACTICE, PRACTICE_BY, LANDS, techOf } from '../js/history/techs.js';
 
 const ROOT = 'v2/data/packs', CODE = 'v2/js/history', META = ['name', 'parent', 'start_year', 'end_year', 'reads'];
 const bad = [];
@@ -118,6 +118,17 @@ for (const name of names) {
         for (const t of pack.techs) if (!can.has(t.id) && t.needs.every(n => can.has(n)) && (!t.any.length || t.any.some(n => can.has(n)))) { can.add(t.id); grew = true; }
     }
     for (const t of pack.techs) if (!can.has(t.id) && t.needs.concat(t.any).every(n => known.has(n))) bad.push(`${t.id} (techs/${t.file}.tsv:${t.line}): can never be learned (its needs loop back to it)`);
+    // ... and with the practices too (modules/tech.js): from the ground's (foragers, fishers, farmers, herders) and the
+    // starting kit, each practice a known tech adds (PRACTICE_BY), every tech is reached (no practice only its own
+    // techs can give)
+    for (const [p, list] of Object.entries(PRACTICE_BY)) for (const id of list) if (pack.techs.length && !known.has(id)) bad.push(`${name}: techs.js PRACTICE_BY gives ${p} by ${id}, which is no tech`);
+    const done = new Set(['cultivation', 'herding']), does = new Set(['foragers', 'fishers', 'farmers', 'herders']);
+    for (let grew = true; grew;) {
+        grew = false;
+        for (const t of pack.techs) if (!done.has(t.id) && t.needs.every(n => done.has(n)) && (!t.any.length || t.any.some(n => done.has(n))) && t.practice.some(p => does.has(p))) { done.add(t.id); grew = true; }
+        for (const [p, list] of Object.entries(PRACTICE_BY)) if (!does.has(p) && list.some(id => done.has(id))) { does.add(p); grew = true; }
+    }
+    for (const t of pack.techs) if (can.has(t.id) && !done.has(t.id)) bad.push(`${t.id} (techs/${t.file}.tsv:${t.line}): no one can ever do its practice (${t.practice.join(' ')}) when its needs are known`);
     for (const k of [...Object.values(INVENT), ...Object.values(SPREAD), 'TECH_PACE', 'TECH_PEOPLE', 'TECH_STEP']) if (pack.techs.length && !(k in pack.knobs)) bad.push(`${name}: the techs read knob ${k}, which the pack lacks`);
     for (const k of used) if (!(k in pack.knobs)) bad.push(`${name}: the code reads knob ${k}, which the pack lacks`);
     if (pack.knobs.START_PEOPLE < pack.knobs.SETTLE_PEOPLE) bad.push(`${name}: START_PEOPLE below SETTLE_PEOPLE`);

@@ -70,11 +70,12 @@ files: the columns, unique ids across files, known fields, eras and classes, nee
 and that the needs and the eras agree: only a Neolithic tech may need nothing, no tech needs one of a later era, and
 every tech can be reached (no loop of needs).
 
-**Practice and land gate the invent roll** (decided 2026-12-02; in the files, not read by the roll yet). You only
+**Practice and land gate the invent roll** (decided and built 2026-12-02). You only
 find the next step in mining, fishing or town building while you mine, fish or build: a realm rolls a tech only if
 some of its people do one of the tech's `practice` words, and only in a barony whose land is one of its `land` words
 (empty: anywhere). People spread, so the land under them changes, and every year they get a chance at that land's
-techs. `check-pack.mjs` checks both vocabularies, and that no tech lacks a practice.
+techs. `check-pack.mjs` checks both vocabularies, that no tech lacks a practice, and that every tech can still be
+reached with the practices (no practice that only its own techs give).
 
 **Copying needs practice too, on both sides** (decided 2026-12-02). A realm picks a tech up from a neighbour only
 while it holds the tech's needs and does its work itself: copying is a bonus on top of its own roll, never a roll of its
@@ -234,9 +235,26 @@ monthly, per realm R, per tech T not known in R whose needs are all known in R (
 
 - **The odds,** yearly, of each tech a realm could learn now (all of `needs`, one of `needs_any`, its `discover`
   ground held): inventing `TECH_PACE × RATE_<invent> × people / TECH_PEOPLE` (the realm's people, not yet its
-  practitioners; no experience, no scholarship), **plus** copying `TECH_PACE × COPY_<spread>` if a realm across one
-  of its borders knows it (no contact share yet; neither side's practice checked yet: see practice and land above). Copying is added, not the multiplier `1 + CONTACT_MAX` above:
-  times a `once` tech's tiny rate, contact could never carry the stirrup across a continent. To be confirmed.
+  practitioners; no experience, no scholarship) if one of its baronies has one of the tech's `land`, **plus** copying
+  `TECH_PACE × COPY_<spread>` if a realm across one of its borders knows it and does its practice (no contact share
+  yet). Both only while the realm does one of the tech's `practice` itself. Copying is added, not the multiplier
+  `1 + CONTACT_MAX` above: times a `once` tech's tiny rate, contact could never carry the stirrup across a continent.
+  To be confirmed. The `COPY_*` defaults were halved when practice came in (2026-12-02): a bonus on the realm's own
+  roll, not a roll that outruns the first invention.
+- **A realm's practices** (`techs.js` `PRACTICE_BY`): foragers, farmers and herders where one of its baronies lives
+  that way, fishers where one has a coast, a river or a lake; the rest from the first techs that put people to that
+  work (Herding: herders; Bit and bridle, Chariot horses, Camel saddle, Mounted warfare: riders; Flint and copper
+  mining: miners; Copper working: smiths; Pottery: potters; Weaving: weavers; Villages: builders; Wheel, Animal
+  packing, Sledge: carters; Dugout and outrigger canoes: sailors; Weights and measures, Donkey caravans, Merchant
+  colonies, Markets: merchants; Chiefdom: officials; Writing: scribes; Ancestor shrines, Megaliths, Monuments:
+  priests; Herbal lore: healers; Sling and mace: soldiers).
+- **A barony's kinds of land** (`baronies.js` `landKinds`, cut with the baronies): a Köppen climate (A f/m tropical
+  forest, Aw/As savanna, BW desert, BS steppe, Cs mediterranean, Cf/Cw and the warm-summer D temperate forest, the
+  cold-summer D boreal forest, ET tundra) or ground (mountains: 2500 m or a rise of 900 m over ~8 km; hills: a rise of
+  300 m; marsh: the farming picture's wetland) counts where it covers a fifth of the barony's land, and its most common
+  climate always. A river the map draws through it, a lake or the sea beside it, a landmass under 1 million km²
+  (islands), and sea ice (a coast in the tundra, or in the boreal forest past 60°) count wherever they are. **Loess**
+  has no map yet: flat steppe or temperate forest between 30° and 55° stands in for it.
 - **One roll a realm,** against the sum of those odds, and if it hits one more for which tech (by its share), again
   until it misses (at most 4 a round): the same odds as a roll per tech, far cheaper. It runs on the tech module's
   cadence, on the pool's helpers; the learned techs are set after every realm has rolled.

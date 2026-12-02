@@ -123,7 +123,8 @@ function unCross(S, nodeOwner, people, pop, cap, tick = null) {
     }
 }
 
-/** The baronies: { n, owner (per cell, −1 none), seat, lat, lon, castle, first, way, area, cells } and the graph
+/** The baronies: { n, owner (per cell, −1 none), seat, lat, lon, castle, first, way, area, cells, iceAge, kinds (each
+ *  barony's kinds of land as bits, techs.js LANDS: landKinds) } and the graph
  *  { off, to, days, sea } (CSR: barony b's neighbours are to[off[b]] … to[off[b + 1] − 1]). `onStep(step, own)`, if
  *  given, hears each step as it begins ('ground', 'grow', 'leftover', 'banks', 'corners', 'sums') and, in the long
  *  ones (growing, the borders onto the rivers, the corners), roughly how far along that step is (0 … 1): the page's build card shows it. It changes nothing cut. */
@@ -414,7 +415,65 @@ export function* cutSteps(L, knobs, onStep = null) {
     }
     B.graph = graphOf(L, B, cost, step, K);
     B.iceAge = iceAgeLands(L, B, K);
+    B.kinds = landKinds(L, B);
     return B;
+}
+
+// (a barony's kinds of land, landKinds: a climate or ground counts where it covers KIND_SHARE of the barony's land; its
+// most common climate always counts. Mountains: ALPINE_M high or a rise of ALPINE_RISE_M; hills: a rise of HILL_RISE_M
+// (both over ~8 km, land.js). Marsh: wet ground (the farming picture's wetland) over MARSH_WET. Loess has no map of its
+// own: flat (a rise under FLAT_RISE_M) steppe or temperate forest between LOESS_LAT° and 55° from the equator, an
+// approximation of the dust belts downwind of the dry lands. A river: one the map draws (L.riverQ) through its land; a
+// lake or the sea: one next to its land. Islands: land on a landmass under ISLAND_KM2. Sea ice: a coast in the tundra,
+// or in the boreal forest past SEA_ICE_LAT°.)
+const KIND_SHARE = 0.2, ALPINE_M = 2500, ALPINE_RISE_M = 900, HILL_RISE_M = 300, FLAT_RISE_M = 150, MARSH_WET = 0.25;
+const LOESS_LAT = 30, ISLAND_KM2 = 1e6, SEA_ICE_LAT = 60;
+const KIND = { tundra: 7, boreal: 6, temperate: 5, steppe: 3, mountains: 9, hills: 10, loess: 11, river: 12, lake: 13, marsh: 14, coast: 15, islands: 16, seaIce: 8 };   // (techs.js LANDS)
+/** Each barony's kinds of land, as bits in techs.js LANDS' order (Uint32 per barony). */
+function landKinds(L, B) {
+    const { n, w, land, lake, sea, climate } = L, nb = B.n, owner = B.owner, riverQ = L.riverQ || 100;
+    // (the landmasses under ISLAND_KM2)
+    const mass = new Int32Array(n).fill(-1), km2 = [], stack = [];
+    for (let c0 = 0; c0 < n; c0++) {
+        if (!land[c0] || mass[c0] >= 0) continue;
+        const m = km2.length;
+        let a = 0;
+        mass[c0] = m; stack.push(c0);
+        while (stack.length) {
+            const c = stack.pop();
+            a += L.area[(c / w) | 0];
+            around(L, c, q => { if (land[q] && mass[q] < 0) { mass[q] = m; stack.push(q); } });
+        }
+        km2.push(a);
+    }
+    const share = new Float64Array(16 * nb), all = new Float64Array(nb), kinds = new Uint32Array(nb);
+    for (let c = 0; c < n; c++) {
+        const b = owner[c];
+        if (b < 0 || !land[c]) continue;
+        const a = L.area[(c / w) | 0], y = (c / w) | 0, rise = L.rise[c];
+        all[b] += a;
+        if (climate[c] < 8) share[16 * b + climate[c]] += a;
+        if (L.alt[c] >= ALPINE_M || rise >= ALPINE_RISE_M) share[16 * b + KIND.mountains] += a;
+        else if (rise >= HILL_RISE_M) share[16 * b + KIND.hills] += a;
+        if (L.wet[c] >= MARSH_WET) share[16 * b + KIND.marsh] += a;
+        const lat = Math.abs(L.lat[y]);
+        if (rise < FLAT_RISE_M && lat >= LOESS_LAT && lat <= 55 && (climate[c] === KIND.steppe || climate[c] === KIND.temperate)) share[16 * b + KIND.loess] += a;
+        if (L.flow[c] >= riverQ) kinds[b] |= 1 << KIND.river;
+        if (km2[mass[c]] < ISLAND_KM2) kinds[b] |= 1 << KIND.islands;
+        around(L, c, q => { if (lake[q]) kinds[b] |= 1 << KIND.lake; else if (sea[q]) kinds[b] |= 1 << KIND.coast; });
+    }
+    for (let b = 0; b < nb; b++) {
+        let best = -1, most = 0;
+        for (let k = 0; k < 16; k++) {
+            const s = share[16 * b + k];
+            if (s >= KIND_SHARE * all[b] && s > 0) kinds[b] |= 1 << k;
+            if (k < 8 && s > most) { most = s; best = k; }
+        }
+        if (best >= 0) kinds[b] |= 1 << best;
+        const icy = (kinds[b] >> KIND.tundra) & 1 || (kinds[b] >> KIND.boreal) & 1 && Math.abs(B.lat[b]) >= SEA_ICE_LAT;
+        if ((kinds[b] >> KIND.coast) & 1 && icy) kinds[b] |= 1 << KIND.seaIce;
+    }
+    return kinds;
 }
 
 /** Each barony's landmass in the last ice age (seeding.md, the peopling pass): with the sea PEOPLING_SEA_DROP m lower

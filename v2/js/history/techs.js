@@ -19,11 +19,32 @@ export const SPREAD = { fast: 'COPY_FAST', normal: 'COPY_NORMAL', slow: 'COPY_SL
 /** What a realm's own baronies must hold before it can invent a tech (`discover`; all of them). */
 export const DISCOVER = ['farmers', 'herders', 'coast'];
 /** Who must be doing the work for the invent roll to count (`practice`; any of them): you only find the next step in
- *  mining, fishing or building while you mine, fish or build. Not read by the roll yet. */
+ *  mining, fishing or building while you mine, fish or build. Copying needs it too, on both sides (tech.js). */
 export const PRACTICE = ['foragers', 'fishers', 'farmers', 'herders', 'riders', 'miners', 'smiths', 'potters', 'weavers', 'builders',
     'carters', 'sailors', 'merchants', 'officials', 'scribes', 'priests', 'healers', 'soldiers'];
+/** Where a realm's practices come from (modules/tech.js). The ground: foragers, farmers and herders where a barony lives
+ *  that way (land.js WAY), fishers where one has a coast, a river or a lake. The rest: knowing any of these techs, the
+ *  first that puts people to that work (herders also come with Herding: farmers keep animals). Unknown ids are skipped. */
+export const PRACTICE_BY = {
+    herders: ['herding'],
+    riders: ['bit_and_bridle', 'chariot_horses', 'camel_saddle', 'mounted_warfare'],
+    miners: ['flint_mining', 'copper_mining'],
+    smiths: ['copper_working'],
+    potters: ['pottery'],
+    weavers: ['weaving'],
+    builders: ['villages'],
+    carters: ['wheel', 'animal_packing', 'sledge'],
+    sailors: ['dugout_canoe', 'outrigger_canoe'],
+    merchants: ['weights_and_measures', 'donkey_caravans', 'merchant_colonies', 'markets'],
+    officials: ['chiefdom'],
+    scribes: ['writing'],
+    priests: ['ancestor_shrines', 'megaliths', 'monuments'],
+    healers: ['herbal_lore'],
+    soldiers: ['sling_and_mace'],
+};
 /** The kinds of land a tech can be invented in (`land`; any of them, empty = anywhere): the archetype trees' gate,
- *  rolled each year by the people living there. Not read by the roll yet. */
+ *  rolled each year by the people living there. Each barony's kinds come from its climate and ground (land.js
+ *  landKinds); copying ignores them. */
 export const LANDS = ['tropical_forest', 'savanna', 'desert', 'steppe', 'mediterranean', 'temperate_forest', 'boreal_forest', 'tundra',
     'sea_ice', 'mountains', 'hills', 'loess', 'river', 'lake', 'marsh', 'coast', 'islands'];
 
@@ -74,11 +95,13 @@ export function techOf(row, module) {
 }
 
 /** The techs as the history reads them: bit masks for their needs, their yearly odds per class, their effects by field.
- *  { n, W, list, index, needs, any (n × W words), hasAny, discover (bits: 1 farmers, 2 herders, 4 coast), rate, copy,
+ *  { n, W, list, index, needs, any (n × W words), hasAny, discover (bits: 1 farmers, 2 herders, 4 coast), practice,
+ *    land (bits: PRACTICE, LANDS; 0 land: anywhere), makes (the practices knowing it adds, PRACTICE_BY), rate, copy,
  *    adds (per tech: [field index, steps, pct] triples) } */
 export function compileTechs(techs, K) {
     const n = techs.length, W = Math.max(1, Math.ceil(n / 32)), index = new Map(techs.map((t, i) => [t.id, i]));
     const needs = new Int32Array(n * W), any = new Int32Array(n * W), hasAny = new Uint8Array(n), discover = new Uint8Array(n);
+    const practice = new Uint32Array(n), land = new Uint32Array(n), makes = new Uint32Array(n);   // (bits: PRACTICE, LANDS; makes: the practices knowing it adds)
     const rate = new Float64Array(n), copy = new Float64Array(n), adds = [];
     const bit = (A, t, id) => { const j = index.get(id); if (j !== undefined) A[t * W + (j >> 5)] |= 1 << (j & 31); };
     techs.forEach((t, i) => {
@@ -86,9 +109,12 @@ export function compileTechs(techs, K) {
         for (const id of t.any) bit(any, i, id);
         hasAny[i] = t.any.length ? 1 : 0;
         for (const d of t.discover) discover[i] |= 1 << DISCOVER.indexOf(d);
+        for (const p of t.practice) practice[i] |= 1 << PRACTICE.indexOf(p);
+        for (const l of t.land) land[i] |= 1 << LANDS.indexOf(l);
         rate[i] = K[INVENT[t.invent]] ?? 0;
         copy[i] = K[SPREAD[t.spread]] ?? 0;
         adds.push(t.effects.flatMap(e => e.fields.map(f => ({ f: TECH_FIELDS.indexOf(f), steps: e.steps, pct: e.pct, module: e.module }))));
     });
-    return { n, W, list: techs, index, needs, any, hasAny, discover, rate, copy, adds };
+    for (const [p, ids] of Object.entries(PRACTICE_BY)) for (const id of ids) { const j = index.get(id); if (j !== undefined) makes[j] |= 1 << PRACTICE.indexOf(p); }
+    return { n, W, list: techs, index, needs, any, hasAny, discover, practice, land, makes, rate, copy, adds };
 }

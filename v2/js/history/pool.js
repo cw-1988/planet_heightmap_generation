@@ -88,7 +88,7 @@ export class HistoryPool {
         this.st = st; st.pool = this; st.scratch ??= {};
         this.known.clear();
         const fixed = { K: st.K, on: st.on, F: st.F, seed: st.seed, n: st.n, cap: st.cap, B: { graph: { off: st.B.graph.off, to: st.B.graph.to }, way: st.B.way },
-            T: st.T && (({ n, W, needs, any, hasAny, discover, rate, copy }) => ({ n, W, needs, any, hasAny, discover, rate, copy }))(st.T), tk: st.tk };   // (T: the techs' masks and odds, modules/tech.js)
+            T: st.T && (({ n, W, needs, any, hasAny, discover, practice, land, rate, copy }) => ({ n, W, needs, any, hasAny, discover, practice, land, rate, copy }))(st.T), tk: st.tk };   // (T: the techs' masks and odds, modules/tech.js)
         const set = this.changes(st), c = this.ctl;
         if (was) this.hold();
         c[ACK] = 0;

@@ -1,6 +1,6 @@
 id	name	field	era	needs	needs_any	discover	practice	land	effects	invent	spread	fragile	target_year	where	earth
 mixed_planting	Mixed planting	Food	neolithic	cultivation			farmers		modify outbreak_spread crops -	common	normal	n		Several crops in reach; harvests that swing (crop losses suffered)	Maslin (wheat and barley sown together) in the Near East; later the Three Sisters in the Americas
-herbal_lore	Herbal lore	Scholarship	neolithic				healers		modify lethality people -	common	slow	n		Peoples who have suffered outbreaks (disease experience)	Ötzi's birch polypore ~3300 BCE
+herbal_lore	Herbal lore	Scholarship	neolithic				foragers farmers herders		modify lethality people -	common	slow	n		Peoples who have suffered outbreaks (disease experience)	Ötzi's birch polypore ~3300 BCE
 animal_healing	Animal healing	Animals	bronze	herding herbal_lore			herders		modify lethality herds -	common	slow	n		Herders who have lost herds (herd losses suffered)	The Kahun veterinary papyrus, Egypt ~1800 BCE
 medicine	Medicine	Scholarship	bronze	writing herbal_lore			healers		modify lethality people -; modify outbreak_spread people - contact	common	slow	n		—	—
 drains_and_latrines	Drains and latrines	Scholarship	bronze	mudbrick_walls pottery			builders healers		modify outbreak_odds people - water	common	normal	n		Towns that have suffered outbreaks (disease experience)	Indus cities (Mohenjo-daro) ~2500 BCE; Mesopotamian drains

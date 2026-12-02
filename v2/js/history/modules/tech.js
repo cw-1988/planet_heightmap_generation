@@ -1,11 +1,20 @@
 // Tech, the groundwork (tech/README.md; each module's techs in the pack's techs/<module>.tsv, techs.js). On its cadence
 // every living realm may learn each tech it doesn't know yet but could (all of `needs` known, one of `needs_any` if it
-// has any, its own land holding what `discover` names). Each such tech's yearly odds have two parts, added:
-//   inventing: TECH_PACE × the tech's invent class rate (RATE_*) × the realm's people / TECH_PEOPLE
-//   copying:   TECH_PACE × the tech's spread class rate (COPY_*), if a realm across one of its borders knows it
+// has any, its own land holding what `discover` names, and its people doing one of the tech's `practice`). Each such
+// tech's yearly odds have two parts, added:
+//   inventing: TECH_PACE × the tech's invent class rate (RATE_*) × the realm's people / TECH_PEOPLE, if one of its
+//              baronies has one of the tech's kinds of `land` (none listed: anywhere)
+//   copying:   TECH_PACE × the tech's spread class rate (COPY_*), if a realm across one of its borders knows it and
+//              does its practice too (whatever its land: a copy ignores it)
 // Copying is added, not a multiplier on inventing as the README has it (1 + CONTACT_MAX): times a `once` tech's tiny
 // rate, contact could never carry the stirrup or paper across a continent. To be confirmed by the owner (CHANGELOG
-// 2026-12-01).
+// 2026-12-01). Since copying needs the practice on both sides, a belt of realms that doesn't do the work holds a tech
+// back (owner, 2026-12-02: "it wouldn't be able to spread when a belt around that barony or that empire that has
+// discovered it isn't actually using it").
+//
+// A realm's practices (techs.js PRACTICE_BY): foragers, farmers and herders where one of its baronies lives that way,
+// fishers where one has a coast, a river or a lake, and the rest from the techs it knows (Herding adds herders, Villages
+// builders, Writing scribes...). Its kinds of land: its baronies' (baronies.js landKinds), ORed.
 //
 // A learned tech raises its realm's multipliers (techs.js TECH_FIELDS) where its module is on: the farmers' and the
 // herders' cap (population, food), the reach of its rule (meters, spreading, war's demands) and its army and walls (war).
@@ -22,13 +31,15 @@
 
 import { roll, what } from '../roll.js';
 import { chronicle, CHRONICLE } from '../state.js';
-import { TECH_FIELDS } from '../techs.js';
+import { TECH_FIELDS, PRACTICE, LANDS } from '../techs.js';
 import { exp } from '../math.js';
 import { job, par, scratch } from '../jobs.js';
 
 const W_TECH = what('tech');
 const START = ['cultivation', 'herding'];   // (the starting kit: its effects are already in FIELD_SHARE)
-let coast = new Uint8Array(0), near = new Int32Array(0);
+let ground = new Uint8Array(0), near = new Int32Array(0), makers = null;
+const FORAGERS = 1 << PRACTICE.indexOf('foragers'), FISHERS = 1 << PRACTICE.indexOf('fishers'), FARMERS = 1 << PRACTICE.indexOf('farmers'), HERDERS = 1 << PRACTICE.indexOf('herders');
+const WET = (1 << LANDS.indexOf('coast')) | (1 << LANDS.indexOf('river')) | (1 << LANDS.indexOf('lake')), COAST = 1 << LANDS.indexOf('coast');
 
 /** Realm r learns tech j (its bit and its multipliers; the chronicle if no one knew it before). */
 export function learn(st, r, j) {
@@ -49,44 +60,63 @@ export function startTechs(st, r, seat) {
     }
 }
 
-// (kept between rounds on each thread, never part of the state: each realm's techs it could learn now, worked out again whenever its
-// known words or its ground differ from the copy kept with them, so a keyframe restored or another run needs no reset)
-const cache = { T: null, size: 0, known: null, ground: null, ready: null };
+// (kept between rounds on each thread, never part of the state: each realm's techs it could learn now (ready) and of
+// those the ones its own land lets it invent (own), worked out again whenever its known words, its practices or its
+// land differ from the copy kept with them, so a keyframe restored or another run needs no reset)
+const cache = { T: null, size: 0, known: null, prac: null, kinds: null, gnd: null, ready: null, own: null, by: new Map() };
 function fit(T, size) {
     const c = cache, W = T.W;
+    if (c.T !== T) c.by = new Map();
     if (c.T === T && c.size >= size) return;
-    const known = new Int32Array(size * W), ground = new Uint8Array(size).fill(255), ready = new Int32Array(size * W);
-    if (c.T === T) { known.set(c.known); ground.set(c.ground); ready.set(c.ready); }
-    Object.assign(c, { T, size, known, ground, ready });
+    const known = new Int32Array(size * W), prac = new Uint32Array(size).fill(0xffffffff), kinds = new Uint32Array(size), gnd = new Uint8Array(size),
+        ready = new Int32Array(size * W), own = new Int32Array(size * W);
+    if (c.T === T) { known.set(c.known); prac.set(c.prac); kinds.set(c.kinds); gnd.set(c.gnd); ready.set(c.ready); own.set(c.own); }
+    Object.assign(c, { T, size, known, prac, kinds, gnd, ready, own });
 }
-function readyOf(T, words, r, g) {
+/** The techs whose practice is one of `p`'s (W words), kept per practice set. */
+function doneBy(T, p) {
+    let m = cache.by.get(p);
+    if (m) return m;
+    m = new Int32Array(T.W);
+    for (let j = 0; j < T.n; j++) if (T.practice[j] & p) m[j >> 5] |= 1 << (j & 31);
+    cache.by.set(p, m);
+    return m;
+}
+/** Realm r's ready and own techs (cache), its practices `p`, its land's kinds and its ground's practices `gp` given. */
+function readyOf(T, words, r, p, kinds, gp) {
     const W = T.W, c = cache;
-    let same = c.ground[r] === g;
+    let same = c.prac[r] === p && c.kinds[r] === kinds && c.gnd[r] === gp;
     for (let k = 0; same && k < W; k++) if (c.known[r * W + k] !== words[k][r]) same = false;
     if (same) return;
-    c.ground[r] = g;
-    for (let k = 0; k < W; k++) { c.known[r * W + k] = words[k][r]; c.ready[r * W + k] = 0; }
+    c.prac[r] = p; c.kinds[r] = kinds; c.gnd[r] = gp;
+    // (discover's bits, techs.js DISCOVER: farmers, herders, a coast; from the ground alone, as before)
+    const g = (gp & FARMERS ? 1 : 0) | (gp & HERDERS ? 2 : 0) | (kinds & COAST ? 4 : 0);
+    for (let k = 0; k < W; k++) { c.known[r * W + k] = words[k][r]; c.ready[r * W + k] = 0; c.own[r * W + k] = 0; }
     for (let j = 0; j < T.n; j++) {
-        if ((c.known[r * W + (j >> 5)] >>> (j & 31)) & 1 || (T.discover[j] & g) !== T.discover[j]) continue;
+        if ((c.known[r * W + (j >> 5)] >>> (j & 31)) & 1 || (T.discover[j] & g) !== T.discover[j] || !(T.practice[j] & p)) continue;
         let ok = true, anyOk = !T.hasAny[j];
         for (let k = 0; k < W; k++) {
             const w = c.known[r * W + k];
             if ((T.needs[j * W + k] & w) !== T.needs[j * W + k]) { ok = false; break; }
             if (T.any[j * W + k] & w) anyOk = true;
         }
-        if (ok && anyOk) c.ready[r * W + (j >> 5)] |= 1 << (j & 31);
+        if (!ok || !anyOk) continue;
+        c.ready[r * W + (j >> 5)] |= 1 << (j & 31);
+        if (!T.land[j] || T.land[j] & kinds) c.own[r * W + (j >> 5)] |= 1 << (j & 31);
     }
 }
 
 const PICKS = 4;   // (the most techs a realm learns in one round; at the odds a round gives, more is never reached)
 
 // decide, over the living realms (st.live's places): each realm's odds of learning anything (the sum over the techs it
-// could learn now, copying those a realm across its borders knows); one roll for whether, one for which, again until it
-// misses. Writes its picks into st.scratch.techPick at its own place. a: dt; scratch: techPeople, techLand (per realm)
+// could learn now: inventing those its land allows, copying those a realm across its borders knows and practises); one
+// roll for whether, one for which, again until it misses. Writes its picks into st.scratch.techPick at its own place.
+// a: dt; scratch: techPeople, techKinds, techGround, techPrac (per realm)
 const DECIDE = job('tech', (st, a, lo, hi) => {
     const T = st.T, { K, bar, R } = st, g = st.B.graph, W = T.W, dt = a[0], c = cache;
     const words = st.tk.map(w => R[w]), holder = bar.holder, next = bar.next, head = R.head, off = g.off, to = g.to;   // (the realm table's lookups are slow: once a chunk)
-    const people = st.scratch.techPeople, land = st.scratch.techLand, out = st.scratch.techPick, live = st.live.a;
+    const people = st.scratch.techPeople, kinds = st.scratch.techKinds, gnd = st.scratch.techGround, prac = st.scratch.techPrac;
+    const out = st.scratch.techPick, live = st.live.a;
     fit(T, R.size);
     if (near.length < W) near = new Int32Array(W);
     const pace = K.TECH_PACE, per = 1 / K.TECH_PEOPLE;
@@ -94,37 +124,38 @@ const DECIDE = job('tech', (st, a, lo, hi) => {
         const r = live[i];
         out.fill(-1, i * PICKS, (i + 1) * PICKS);
         if (R.count[r] <= 0) continue;
-        readyOf(T, words, r, land[r]);
+        readyOf(T, words, r, prac[r], kinds[r], gnd[r]);
         let any = 0;
         for (let k = 0; k < W; k++) any |= c.ready[r * W + k];
         if (!any) continue;
-        // (what the realms across its borders know, ORed)
+        // (what the realms across its borders know and practise, ORed)
         near.fill(0);
         let last = r;   // (the neighbour just ORed in: a border runs along many edges to the same realm)
         for (let b = head[r]; b >= 0; b = next[b]) for (let e = off[b]; e < off[b + 1]; e++) {
             const q = holder[to[e]];
             if (q === last || q === r || q < 0) continue;
             last = q;
-            for (let k = 0; k < W; k++) near[k] |= words[k][q];
+            const m = doneBy(T, prac[q]);
+            for (let k = 0; k < W; k++) near[k] |= words[k][q] & m[k];
         }
-        const inv = people[r] * per;
+        const inv = people[r] * per, ready = c.ready, own = c.own;
+        // (a tech's odds: inventing where its land allows, copying where a neighbour has it in use)
+        const oddsOf = (k, j) => ((own[r * W + k] >>> (j & 31)) & 1 ? T.rate[j] * inv : 0) + ((near[k] >>> (j & 31)) & 1 ? T.copy[j] : 0);
         let left = 0;
-        for (let k = 0; k < W; k++) for (let w = c.ready[r * W + k]; w; w &= w - 1) {
-            const j = (k << 5) + (31 - Math.clz32(w & -w));
-            left += T.rate[j] * inv + ((near[k] >>> (j & 31)) & 1 ? T.copy[j] : 0);
-        }
+        for (let k = 0; k < W; k++) for (let w = ready[r * W + k]; w; w &= w - 1) left += oddsOf(k, (k << 5) + (31 - Math.clz32(w & -w)));
         left *= pace;
         for (let x = 0; left > 0 && x < PICKS; x++) {
             if (roll(st.seed, st.m, W_TECH, r, 2 * x) >= 1 - exp(-left * dt)) break;
             // (which: by its share of the odds left, those already picked this round left out)
             let v = roll(st.seed, st.m, W_TECH, r, 2 * x + 1) * left, pick = -1, odds = 0;
-            for (let k = 0; k < W && v >= 0; k++) for (let w = c.ready[r * W + k]; w; w &= w - 1) {
+            for (let k = 0; k < W && v >= 0; k++) for (let w = ready[r * W + k]; w; w &= w - 1) {
                 const j = (k << 5) + (31 - Math.clz32(w & -w));
                 let done = false;
                 for (let y = 0; y < x; y++) if (out[i * PICKS + y] === j) { done = true; break; }
                 if (done) continue;
-                odds = pace * (T.rate[j] * inv + ((near[k] >>> (j & 31)) & 1 ? T.copy[j] : 0));
-                pick = j; v -= odds;
+                const o = pace * oddsOf(k, j);
+                if (!(o > 0)) continue;
+                odds = o; pick = j; v -= o;
                 if (v < 0) break;
             }
             if (pick < 0) break;
@@ -138,19 +169,33 @@ export default {
     run(st, ctx, dt) {
         const T = st.T;
         if (!T) return;
-        const { B, bar, R } = st, g = B.graph, live = st.live, L = live.n;
-        if (coast.B !== B) {   // (each barony's own ground bits, once per land: 1 farmers, 2 herders, 4 a coast)
-            coast = new Uint8Array(st.n); coast.B = B;
+        const { B, bar, R } = st, live = st.live, L = live.n;
+        if (ground.B !== B) {   // (each barony's own ground practices, once per land: farmers, herders or foragers by its way, fishers by its water)
+            ground = new Uint8Array(st.n); ground.B = B;
             for (let b = 0; b < st.n; b++) {
-                coast[b] = B.way[b] === 1 ? 1 : B.way[b] === 2 ? 2 : 0;
-                if (g.sea) for (let e = g.off[b]; e < g.off[b + 1]; e++) if (g.sea[e]) { coast[b] |= 4; break; }
+                ground[b] = B.way[b] === 1 ? FARMERS : B.way[b] === 2 ? HERDERS : B.way[b] === 3 ? FORAGERS : 0;
+                if (B.kinds ? B.kinds[b] & WET : 0) ground[b] |= FISHERS;
             }
         }
-        // each realm's people and ground, for the helpers
-        const people = scratch(st, 'techPeople', Float64Array, R.size), land = scratch(st, 'techLand', Uint8Array, R.size);
+        if (makers?.T !== T) { makers = []; makers.T = T; for (let j = 0; j < T.n; j++) if (T.makes[j]) makers.push(j); }
+        // each realm's people, land and practices, for the helpers
+        const people = scratch(st, 'techPeople', Float64Array, R.size), kinds = scratch(st, 'techKinds', Uint32Array, R.size);
+        const gnd = scratch(st, 'techGround', Uint8Array, R.size), prac = scratch(st, 'techPrac', Uint32Array, R.size);
         scratch(st, 'techPick', Int32Array, L * PICKS, R.size * PICKS);
-        for (let i = 0; i < L; i++) { const r = live.a[i]; people[r] = 0; land[r] = 0; }
-        for (let b = 0; b < st.n; b++) { const h = bar.holder[b]; if (h >= 0) { people[h] += bar.people[b]; land[h] |= coast[b]; } }
+        for (let i = 0; i < L; i++) { const r = live.a[i]; people[r] = 0; kinds[r] = 0; gnd[r] = 0; }
+        for (let b = 0; b < st.n; b++) {
+            const h = bar.holder[b];
+            if (h < 0) continue;
+            people[h] += bar.people[b]; gnd[h] |= ground[b];
+            kinds[h] |= B.kinds ? B.kinds[b] : 0xffffffff;   // (a cut without kinds: every land)
+        }
+        const words = st.tk.map(w => R[w]);
+        for (let i = 0; i < L; i++) {
+            const r = live.a[i];
+            let p = gnd[r];
+            for (const j of makers) if ((words[j >> 5][r] >>> (j & 31)) & 1) p |= T.makes[j];
+            prac[r] = p;
+        }
         par(st, ctx, DECIDE, L, [dt]);
         // join: in st.live's order, each realm's techs in the order picked
         const out = st.scratch.techPick;

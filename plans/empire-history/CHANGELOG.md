@@ -11,6 +11,29 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### The roll reads practice and land
+
+**What changed.**
+- A realm rolls a tech only while its people do one of the tech's `practice` (inventing and copying alike). Its
+  practices: foragers, farmers and herders where a barony lives that way, fishers where one has a coast, a river or a
+  lake, and the rest from the first techs that put people to that work (`techs.js` `PRACTICE_BY`: Villages gives
+  builders, Writing scribes, Sling and mace soldiers...).
+- Inventing counts only where one of the realm's baronies has one of the tech's `land`. Each barony's kinds of land
+  are cut with it (`baronies.js` `landKinds`): its Köppen climates and its ground (mountains, hills, marsh), the
+  rivers, lakes and sea beside it, islands and sea ice. Loess has no map yet: flat mid-latitude steppe and temperate
+  forest stand in for it.
+- Copying needs a neighbour that knows the tech **and** does its practice, and ignores land. The `COPY_*` defaults and
+  ranges are halved.
+- Herbal lore and Sling and mace now need foragers, farmers or herders (they needed healers and soldiers, which only
+  they give, so nobody could ever start them). `check-pack.mjs` now checks that every tech can be reached with the
+  practices.
+
+**Measured.** Not measured.
+
+**What it tells us.** A tech belongs to the people who do its work and the land that asks for it: paddy fields to river
+and marsh farmers, horse archery to steppe riders. Through copying it still reaches farmers who border those riders, but
+not past a belt of peoples who never use it.
+
 ### Copying needs practice too
 
 **What changed.** Design only (`tech/README.md`), nothing built: a realm copies a tech only while it holds the tech's
