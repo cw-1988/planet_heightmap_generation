@@ -92,7 +92,7 @@ per-barony work that runs anyway.
 | [Prosperity](../../economy/production.md#mood-from-goods): luxuries and variety above expected | Prosperity below expected |
 | High [conviction](factors.md#conviction-ibn-khalduns-cycle): spoils matter less | Low conviction: everything is transactional |
 | A *Lavish* liege | A *Thrifty* or centralising liege; taxes on lords |
-| A capital nearby | Distance (see [distance](factors.md#distance)) |
+| His liege nearby, and less so the capital | Distance to his liege, and a little to the capital (see [distance](factors.md#distance)) |
 | A strong, adult heir | A weak, *Inept* or child heir; a regency |
 | An outside threat of another faith or culture (*metus hostilis*, Sallust) | — (it wears off in a generation) |
 | Shared faith and culture with the liege | Mismatch; a drifted faith he could adopt |

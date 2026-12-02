@@ -173,10 +173,11 @@ homage:  no distance test; bound while a holder in R's tree has room in his span
   ([the rank gate](#rank-before-states-the-techs-are-the-gate-decided-2026-12-02)): a chief reaches one tier of vassals
   past his own hall, a high chief two, a king three, an emperor four. So Kingship matters because it lets a realm hold
   vassals farther out, not by a bigger multiplier: growth comes from the shape of the tree.
-- [ ] **The brakes stay where they are.** The lords' meter still counts the distance from the **ruler's** seat
-  ([meters](../realms/stability/meters.md): `W_DIST` beyond the reach), so the far end of a long chain grows restless,
-  and its vassals [leave](#leaving-lords-revolts-and-breakaways-core) at the next weak moment. A realm grows as far as it
-  can keep its far vassals content, and breaks back when it can't: Cahokia, the Akkadian empire.
+- [ ] **The brake is the lords' meter.** Each vassal's lords count the distance to **his own liege**, with a weak pull
+  from the capital ([distance](../realms/stability/factors.md#distance), decided 2026-12-02), so a vassal bound far
+  from his liege grows restless and [leaves](#leaving-lords-revolts-and-breakaways-core) at the next weak moment, taking
+  his own vassals with him. A realm grows as far as its chain of lords holds, and breaks back along it when it can't:
+  Cahokia, the Akkadian empire.
 - [ ] **Only the top realm picks targets**, as today: a vassal's seat is a place its liege reaches from, not a realm
   that starts its own wars (phase 1).
 - [ ] **A broken link cuts the reach behind it.** When a vassal leaves, its seat and its own vassals' seats drop out of

@@ -189,9 +189,38 @@ it. The two meters resolve it.
 
 ### Distance
 
-Measured as **travel time** from the capital along the cheapest path (roads, rivers, sea and pack animals faster;
-mountains, desert and forest slower), not as km. Modifier = `−weight × max(0, travel / admin_reach − 1)`. Mostly hits
-the lords' meter (far governors become kings). Recomputed only when borders, roads or the capital change.
+Measured as **travel time** along the cheapest path (roads, rivers, sea and pack animals faster; mountains, desert and
+forest slower), not as km. Modifier = `−weight × max(0, travel / admin_reach − 1)`. Mostly hits the lords' meter (far
+governors become kings). Recomputed only when borders, roads, a seat or the tree change.
+
+**The lords count to their own liege, not the capital (decided 2026-12-02).** Built today, every barony's lords count
+the travel to the realm's capital, so once homage stopped reading distance
+([the span](../../diplomacy/vassals.md#the-span-how-many-a-ruler-can-handle-decided-2026-12-02)) a duke's men twenty
+days from the king would fall into revolt at once, and realms would break at the same size as before, a moment
+later. Loyalty ran up the tree one step at a time: a count's men answered to the duke a day away, and only the duke
+had to keep faith with the king.
+
+```
+for the lords of a barony held by holder H, whose direct liege is L (none: H rules the realm):
+    d_liege = travel(H's seat → L's seat)                 // 0 when H has no liege; the barony's own lords: to H
+    d_cap   = travel(H's seat → the capital)
+    reach   = ADMIN_DAYS × ADMIN_REACH × admin_reach(the realm)
+    lords' distance = −W_DIST × ( max(0, d_liege / reach − 1) + CAPITAL_PULL × max(0, d_cap / reach − 1) )
+```
+
+- [ ] **Far provinces slip through their great lords.** The restless one is the vassal far from **his** liege: a duke
+  twenty days from the king. His own counts, a day from him, stay content. So a far province leaves whole, with its
+  duke, at a bad succession or a lost war ([leaving](../../diplomacy/vassals.md#leaving-lords-revolts-and-breakaways-core)),
+  as Egypt's nomarchs and the Carolingian dukes did, not barony by barony.
+- [ ] **A weak pull from the capital** (`CAPITAL_PULL`, placeholder 0.1, range 0–0.3): even through good lords, a
+  province at the edge of the world is a little less attached. Twenty days out, beyond a 4.4-day reach, it costs
+  about 7 on the meter, against about 70 for a duke whose own liege is that far away.
+- [ ] **The tree is how a realm reaches far.** A king who binds a far duke directly has a restless duke; one who binds
+  him through a nearer duke, a content one. Won land going to the nearest vassal
+  ([vassals](../../diplomacy/vassals.md#yielding-makes-a-vassal-or-a-tributary-core)) builds that chain by itself.
+- [ ] **The people's meter is unchanged:** it already counts the travel to the barony's own holder.
+- [ ] **Scale invariant:** travel days.
+- [ ] **Off** (feature `meters.liege`, default on once built): the capital only, as before.
 
 **Moving the capital is a roll**, like the other choices: its odds rise when the realm's people-weighted centre sits
 far from the capital, when the old capital is lost or exposed to a strong threat, or with a new dynasty or faith
