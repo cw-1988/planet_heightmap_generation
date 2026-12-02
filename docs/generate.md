@@ -725,8 +725,13 @@ years and then barely changes.
     needs it knows and whose ground it holds (farmers, herders, a coast): it invents them more often the more people it
     has (`RATE_*` by how hard the tech is, per `TECH_PEOPLE`), and copies them from a realm across its border
     (`COPY_*` by how easily it spreads), all scaled by `TECH_PACE`. Any tech is learned while Tech is on; its effects
-    work only while its own module is on. Wired so far: the farmers' and herders' cap (Population, Food), the reach of
-    rule (Moods, Spreading, War's homage), the levy and the walls (War), each step +15 % (`TECH_STEP`). Every people
+    work only while its own module is on. Wired so far: the farmers', herders' and foragers' caps (Population, Food),
+    the reach of rule (Moods, Spreading, War's homage), the levy, the walls and siege, the span and the rank ladder
+    (War), the farming front's cost (Spreading), cohesion (Moods), culture drift, learning, copying and trade's reach
+    and volume (Tech; trade carries copying `TRADE_DAYS` days past the border for each 1 its reach adds), stores and
+    famine (Food), ships (the best hull's leg and speed, each sea aid × `AID_STEP` 1.25, opening sea lanes to settlers,
+    armies, contact and overseas rule), the treasury's gathering, credit and corruption, and the people's epidemics
+    (Disease), each step +15 % (`TECH_STEP`). Every people
     starts with Cultivation (and Herding on herders' land); a new realm keeps its mother realm's techs. The first
     realm to learn a tech goes into the chronicle as an invention.
     Under each module, built or not, a folded **Techs** list (its count, and how many already do something) gives each
