@@ -11,6 +11,30 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### Disease: the crowd disease of people
+
+**What changed.** The disease module was an empty hook (off). Now a first form of disease/README.md runs every 3
+months (`modules/disease.js`, on by default): one archetype, the crowd disease of people.
+- **Starting:** a barony crowded past `CROWD_DENSITY` (20 a km²) starts an epidemic with yearly odds `OUTBREAK_RATE`
+  (0.2%) × (density ÷ 20 − 1) × its holder's `outbreak_odds` techs. Its lethality is rolled fat-tailed, `LETHALITY`
+  (5%) ÷ √(1 − u), at most `LETHAL_MAX` (50%): about 3 in 100 kill more than 30%.
+- **Spreading:** a barony catches it from its neighbours (graph and sea lanes its holder can sail) at yearly odds
+  `SPREAD` (3) × their sickness × its share not immune × `outbreak_spread` techs × √(5% ÷ the strain's lethality),
+  taking the strain of the neighbour that gives it most.
+- **Killing:** an epidemic fades with a half-life of `OUTBREAK_YEARS` (½); over its course it reaches everyone not
+  immune and kills its lethality of them, × (2 − food) when hungry, × `lethality` techs. The rest become immune, which
+  fades with a half-life of `IMMUNE_YEARS` (30).
+- Three tech stats wired, for people: `outbreak_odds`, `outbreak_spread`, `lethality` (the route named, water, vector
+  or contact, counts for every epidemic for now).
+
+**What we saw.** Not measured on a world. On a made-up grid of 400 baronies at 50 a km² it settled in as endemic
+within 30 years: about a sixth of the baronies sick at any time, three quarters of the people immune, the population
+about 4% under its cap, with waves as immunity fades.
+
+**What it tells us.** A crowd disease needs crowds: it can't start among scattered villages, and once a region is big
+and dense enough it never leaves, coming back every generation as the young grow up without immunity (Bartlett's
+measles threshold). The deadliest strains are the rare ones, and they travel least.
+
 ### The treasury: books in grain, and the tax that war raises
 
 **What changed.** The treasury module was an empty hook. Now a first form of realms/treasury.md runs once a year
