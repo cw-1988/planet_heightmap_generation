@@ -191,7 +191,9 @@ async function start(fin, seed, riverQ, fresh = false) {
     r.w = L.w; r.h = L.h; r.start = Number(pack.meta.start_year); r.months = (Number(pack.meta.end_year) - r.start) * 12;
     r.status = 'Cutting the land into baronies…'; prep(r, r.status, 0);
     r.worker = new Worker(new URL('./history-worker.js', import.meta.url), { type: 'module' });
-    r.worker.onmessage = ({ data: d }) => {
+    // (timed by the frame meter as the page's own part, between frames: what the history thread sends, taken in)
+    r.worker.onmessage = e => frameTime('History messages', () => onWorker(e.data));
+    const onWorker = d => {
         if (run !== r) return;
         if (d.type === 'prep') prep(r, `${d.text}…`, d.share, d.own ?? null);
         else if (d.type === 'baronies') {

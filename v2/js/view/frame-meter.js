@@ -4,6 +4,9 @@
 //     frames reads as fine in the average but is what the eye sees);
 //   - drawn: how often the globe or map was drawn (it draws only when something changed: few while still is fine);
 //   - each part of the page's frame timed with meter.time(name, fn): its average and slowest ms a frame;
+//   - not timed: the frame's time that no part accounts for (the gaps between frames, less the top parts' time): the
+//     browser's own work, the threads' messages unpacked, garbage collection, the page starved of the processor
+//     (owner, 2026-12-02: 17 frames a second with 19 ms of parts a frame);
 //   - a part's own parts (frameTime), which may run on few frames: their ms each time they run, how often a second, and
 //     the slowest. (Averaged over all frames, a 100 ms draw every fourth frame read as 25 ms; owner, 2026-12-02: "according
 //     to those readings it should be smooth af")
@@ -38,24 +41,27 @@ export function installFrameMeter(pv) {
     const R = pv.globe?.renderer;
     if (R?.render) { const render = R.render.bind(R); R.render = (...a) => { if (on) draws++; return render(...a); }; }
 
-    let frames = 0, worst = 0, hitches = 0, last = 0, since = performance.now();
+    let frames = 0, worst = 0, hitches = 0, gaps = 0, last = 0, since = performance.now();
     const parts = new Map();   // name → { sum, max, n }
     const tick = now => {
         requestAnimationFrame(tick);
         if (!on) { last = 0; return; }
-        if (last) { frames++; worst = Math.max(worst, now - last); if (now - last > HITCH_MS) hitches++; }
+        if (last) { frames++; gaps += now - last; worst = Math.max(worst, now - last); if (now - last > HITCH_MS) hitches++; }
         last = now;
         if (now - since < 1000) return;
         const s = (now - since) / 1000, lines = [`Frames ${Math.round(frames / s)} a second · slowest ${Math.round(worst)} ms · ${hitches} over ${HITCH_MS} ms`, `Globe drawn ${Math.round(draws / s)} a second`];
+        let timed = 0;
+        for (const [name, p] of parts) if (!name.includes(' · ')) timed += p.sum;
+        if (frames) lines.push(`Not timed ${Math.max(0, (gaps - timed) / frames).toFixed(1)} ms a frame (the browser, other threads, garbage collection)`);
         // (a part's own parts, 'History · flags', indented under it: ms each time it ran, and how often)
         for (const [name, p] of [...parts].sort((a, b) => a[0].localeCompare(b[0]))) if (p.n) {
             const per = (p.sum / p.n).toFixed(1);
             lines.push(name.includes(' · ')
                 ? `   ${name.split(' · ')[1]} ${per} ms each · ${Math.round(p.n / s)} a second · slowest ${Math.round(p.max)} ms`
-                : `${name} ${per} ms a frame · slowest ${Math.round(p.max)} ms`);
+                : `${name} ${(p.sum / Math.max(1, frames)).toFixed(1)} ms a frame · slowest ${Math.round(p.max)} ms`);   // (over all frames: a part run between frames, the messages, too)
         }
         box.textContent = lines.join('\n');
-        frames = 0; worst = 0; hitches = 0; draws = 0; since = now;
+        frames = 0; worst = 0; hitches = 0; gaps = 0; draws = 0; since = now;
         for (const p of parts.values()) { p.sum = 0; p.max = 0; p.n = 0; }
     };
     requestAnimationFrame(tick);
@@ -64,7 +70,7 @@ export function installFrameMeter(pv) {
         if (e.key !== 'F' || !e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
         if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
         on = !on; meterOn = on; box.hidden = !on; keep(on);
-        if (on) { box.textContent = 'Measuring…'; frames = 0; worst = 0; hitches = 0; draws = 0; since = performance.now(); }
+        if (on) { box.textContent = 'Measuring…'; frames = 0; worst = 0; hitches = 0; gaps = 0; draws = 0; since = performance.now(); }
     });
 
     const meter = {
