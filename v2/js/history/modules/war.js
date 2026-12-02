@@ -2,10 +2,13 @@
 //   W = WAR_PEACE × years of peace + WAR_LAND × land hunger (people / room) + WAR_STAB × max(0, −lords' meter / 100)
 // and the yearly hazard (W / WAR_W0)^WAR_K: its sum since the last war is weighed against a keyed threshold drawn then
 // (−ln(1 − u)), which is the same as rolling the hazard each cadence, with one roll per war. When it comes due, the
-// opportunity picks whom: the barony of another realm within ARMY_DAYS of the seat with the best odds × prize.
-// The demand is a title (that barony) when land hunger drives the pressure most, else homage. The target yields when
-// that costs less than fighting (Fearon): cost_yield = value × (1 + YIELD_MOOD), × (1 − KIN_YIELD) between kin;
-// cost_fight = p_lose × value + FIGHT_DAMAGE × its people. Armies are the levy, LEVY_SHARE of the people within
+// opportunity picks whom: the barony of another realm within ARMY_DAYS of the seat with the best expected gain − expected
+// cost, in people: gain = the demand's value if the target would yield, else odds × value; cost (a fight only) = the
+// share of its own levy it can expect to lose, p × LOSS_WIN + (1 − p) × LOSS_LOSE. So a weak neighbour beats a rival
+// empire's rich border barony.
+// The demand is a title (that barony) when land hunger drives the pressure most, else homage. The target yields only
+// to an attacker favoured to beat it (p_lose > ½), and when that costs less than fighting (Fearon): cost_yield = value
+// × (1 + YIELD_MOOD), × (1 − KIN_YIELD) between kin; cost_fight = p_lose × value + FIGHT_DAMAGE × its people. Armies are the levy, LEVY_SHARE of the people within
 // ARMY_DAYS of each seat; one battle by strength, p = S_a^γ / (S_a^γ + S_t^γ), no edges, terrain or supply yet. The
 // levies lose LOSS_WIN or LOSS_LOSE of their men. Any demand, met or fought, releases the pressure on both sides.
 //
@@ -136,19 +139,50 @@ const HAZARD = job('war', (st, a, lo, hi) => {
 
 // the join's own memory, by realm id: the month's armies, which realms are busy, and each search's odds against a target
 // (a stamp array says which entries are this month's or this search's)
+// and the demand it would make of each (its kind before the seat-to-seat bond, who takes the vassal, homage's worth, kin)
 let armyAt = new Int32Array(1024), armyIx = new Int32Array(1024), busyAt = new Int32Array(1024), oddsAt = new Int32Array(1024), oddsOf = new Float64Array(1024);
+let kindOf = new Int8Array(1024), placeOf = new Int32Array(1024), homageOf = new Float64Array(1024), bondOf = new Float64Array(1024), kinOf = new Uint8Array(1024);
 let armies = [], month = 0, search = 0;
 function grow(n) {
     if (armyAt.length >= n) return;
     const z = Math.max(n, 2 * armyAt.length), g = (a, T) => { const b = new T(z); b.set(a); return b; };
     armyAt = g(armyAt, Int32Array); armyIx = g(armyIx, Int32Array); busyAt = g(busyAt, Int32Array); oddsAt = g(oddsAt, Int32Array); oddsOf = g(oddsOf, Float64Array);
+    kindOf = g(kindOf, Int8Array); placeOf = g(placeOf, Int32Array); homageOf = g(homageOf, Float64Array); bondOf = g(bondOf, Float64Array); kinOf = g(kinOf, Uint8Array);
+}
+
+/** What top realm r would demand of top realm t (base: TITLE or HOMAGE, from what drives r's pressure): fills kindOf,
+ *  placeOf, homageOf, bondOf and kinOf at t. The seat-to-seat bond (war.span off) is read per barony, by the caller. */
+function demand(st, r, t, base) {
+    const { K, R } = st;
+    let kind = base, place = r, bond = Infinity;
+    if (kind === HOMAGE) {
+        // across a culture line homage needs more strength, and among one people the bond reaches farther (vassals.md,
+        // "The bond across a culture line"; culture module on)
+        const gap = st.on.culture ? cultureGap(K, R.cult[r], R.clx[r], R.cly[r], R.cult[t], R.clx[t], R.cly[t]) : 0;
+        const ratio = K.HOMAGE_RATIO * (st.on.culture ? 1 + K.HOMAGE_FOREIGN * gap : 1);
+        if (st.F['war.rank'] && sizeOf(st, r) < ratio * sizeOf(st, t)) kind = TITLE;   // (a rank's stand-in; no tribute treaties yet)
+        else if (st.F['war.span']) { place = placeFor(st, r, depthOf(st, t), R.seat[t]); if (place < 0) kind = TITLE; }
+        else bond = reachOf(st, r) * (st.on.culture ? 1 + K.KIN_REACH * (1 - gap) : 1);
+    }
+    kindOf[t] = kind; placeOf[t] = place; bondOf[t] = bond;
+    homageOf[t] = K.TRIBUTE_SHARE * R.gPeople[t] * K.TRIBUTE_YEARS;
+    kinOf[t] = (R.kin[t] === r || R.kin[r] === t) && Math.max(R.kinUntil[t], R.kinUntil[r]) > st.m ? 1 : 0;
+}
+
+/** Whether the target gives in (war.yield): only to an attacker favoured to beat it (p > ½), and when giving in costs
+ *  less than fighting (Fearon): value × (1 + YIELD_MOOD) (× (1 − KIN_YIELD) between kin) < p × value + FIGHT_DAMAGE ×
+ *  its people. (Without the odds gate a big realm gave a barony to anyone: its fight costs scale with all its people.) */
+function yields(st, p, value, kin, T) {
+    const K = st.K;
+    if (!st.F['war.yield'] || p <= 0.5) return false;
+    return value * (1 + K.YIELD_MOOD) * (kin ? 1 - K.KIN_YIELD : 1) < p * value + K.FIGHT_DAMAGE * st.R.gPeople[T];
 }
 
 export default {
     id: 'war', phase: 'events', requires: [], world: [],
     features: [
         { id: 'homage', name: 'Vassals', desc: 'Winning a war can make the whole losing realm a vassal: it keeps its land but serves the winner. Off: the winner takes one barony.' },
-        { id: 'yield', name: 'Giving in', desc: 'A threatened realm gives in when fighting would cost it more. Off: it always fights.' },
+        { id: 'yield', name: 'Giving in', desc: 'A threatened realm gives in when it would likely lose and fighting would cost it more. Off: it always fights.' },
         { id: 'rank', name: 'Only big realms take vassals', desc: 'A realm must be at least three times bigger than another to make it a vassal; a smaller one can only take a barony. Off: any realm can.' },
         { id: 'weariness', name: 'War weariness', desc: 'After a bloody war, a realm is slower to start the next one; this wears off over the years. Off: no weariness.' },
         { id: 'leave', name: 'Vassals break free', desc: 'A vassal can fight for its freedom when its lords are unhappy, or once it is stronger than its overlord. Off: vassals stay.' },
@@ -184,39 +218,39 @@ export default {
         for (const r of due) {
             if (!R.alive[r] || R.liege[r] >= 0 || busy(r)) continue;
             const A = armyOf(r), sid = ++search;
-            // whom: the neighbour with the best odds × prize
-            let T = -1, q = -1, best = -1, pw = 0, apart = Infinity;
+            const { hunger } = pressure(st, r);
+            const base = !st.F['war.homage'] || K.WAR_LAND * hunger >= K.WAR_STAB * Math.max(0, -R.lords[r] / 100) ? TITLE : HOMAGE;
+            // whom: the neighbour with the best expected gain − expected cost, in people. Gain: the demand's worth (a
+            // barony's people, or homage's tribute) if the target gives in, else odds × it. Cost: if it fights, the share of
+            // r's own levy it can expect to lose, p × LOSS_WIN + (1 − p) × LOSS_LOSE. (Before 2026-12-02: odds × the
+            // barony's people, with no cost, so a rival empire's rich border barony beat a weak neighbour's.)
+            const men = levy(st, A.list);
+            let T = -1, q = -1, best = -Infinity, pw = 0, kind = TITLE, value = 0, give = false;
             for (const b of A.list) for (let e = g.off[b]; e < g.off[b + 1]; e++) {
                 const c = g.to[e], h = bar.holder[c];
                 if (h < 0 || D[b] + g.days[e] > K.ARMY_DAYS) continue;   // (the target itself lies within the army's reach)
                 const t = stale ? top(st, h) : tops[h];
                 if (t === r || busy(t)) continue;
-                if (oddsAt[t] !== sid) { oddsAt[t] = sid; oddsOf[t] = odds(A.S, armyOf(t).S * Math.max(1, wallsOf(st, t) / siegeOf(st, r)), K.BATTLE_GAMMA); }
-                const p = oddsOf[t], s = p * bar.people[c];
-                if (s > best || s === best && (t < T || t === T && c < q)) { best = s; T = t; q = c; pw = p; apart = bar.distC[b] + g.days[e] + bar.distC[c]; }
+                if (oddsAt[t] !== sid) {
+                    oddsAt[t] = sid; oddsOf[t] = odds(A.S, armyOf(t).S * Math.max(1, wallsOf(st, t) / siegeOf(st, r)), K.BATTLE_GAMMA);
+                    demand(st, r, t, base);
+                }
+                const p = oddsOf[t];
+                let k = kindOf[t];
+                if (k === HOMAGE && bar.distC[b] + g.days[e] + bar.distC[c] > bondOf[t]) k = TITLE;   // (no bond holds past the reach: seat to seat)
+                const v = k === TITLE ? bar.people[c] : homageOf[t], y = yields(st, p, v, kinOf[t], t);
+                const s = y ? v : p * v - (p * K.LOSS_WIN + (1 - p) * K.LOSS_LOSE) * men;
+                if (s > best || s === best && (t < T || t === T && c < q)) { best = s; T = t; q = c; pw = p; kind = k; value = v; give = y; }
             }
             R.lastWar[r] = st.m; R.hazard[r] = 0; R.threshold[r] = -1;
             if (T < 0) continue;   // (no one in reach: the pressure is spent for now)
             busyAt[r] = now; busyAt[T] = now;
             R.lastWar[T] = st.m; R.hazard[T] = 0; R.threshold[T] = -1;
-            const { hunger } = pressure(st, r);
-            let kind = !st.F['war.homage'] || K.WAR_LAND * hunger >= K.WAR_STAB * Math.max(0, -R.lords[r] / 100) ? TITLE : HOMAGE;
-            // across a culture line homage needs more strength, and among one people the bond reaches farther (vassals.md,
-            // "The bond across a culture line"; culture module on)
-            const gap = st.on.culture ? cultureGap(K, R.cult[r], R.clx[r], R.cly[r], R.cult[T], R.clx[T], R.cly[T]) : 0;
-            const ratio = K.HOMAGE_RATIO * (st.on.culture ? 1 + K.HOMAGE_FOREIGN * gap : 1);
-            const bond = reachOf(st, r) * (st.on.culture ? 1 + K.KIN_REACH * (1 - gap) : 1);
-            if (kind === HOMAGE && st.F['war.rank'] && sizeOf(st, r) < ratio * sizeOf(st, T)) kind = TITLE;   // (a rank's stand-in; no tribute treaties yet)
-            let place = r;   // (who takes the new vassal: war.span, the nearest holder with room)
-            if (kind === HOMAGE && st.F['war.span']) { place = placeFor(st, r, depthOf(st, T), R.seat[T]); if (place < 0) kind = TITLE; }
-            else if (kind === HOMAGE && apart > bond) kind = TITLE;   // (no bond holds past the reach: seat to seat)
+            const place = placeOf[T];   // (who takes the new vassal: war.span, the nearest holder with room)
             const tribute = K.TRIBUTE_SHARE * R.gPeople[T];
-            const value = kind === TITLE ? bar.people[q] : tribute * K.TRIBUTE_YEARS;
-            const kin = (R.kin[T] === r || R.kin[r] === T) && Math.max(R.kinUntil[T], R.kinUntil[r]) > st.m;
-            const costYield = value * (1 + K.YIELD_MOOD) * (kin ? 1 - K.KIN_YIELD : 1);
-            const costFight = pw * value + K.FIGHT_DAMAGE * R.gPeople[T];
+            const kin = kinOf[T] === 1;
             let won;
-            if (st.F['war.yield'] && costYield < costFight) { won = true; R.shame[top(st, bar.holder[q])] += 100 * K.YIELD_MOOD; }
+            if (give) { won = true; R.shame[top(st, bar.holder[q])] += 100 * K.YIELD_MOOD; }
             else {
                 if (kin) { R.kin[T] = -1; R.kin[r] = -1; }
                 won = roll(st.seed, st.m, W_BATTLE, r) < pw;

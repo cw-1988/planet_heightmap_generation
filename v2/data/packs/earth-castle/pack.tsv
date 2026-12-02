@@ -33,7 +33,7 @@ module	foragers	off			empty hook; requires life
 module	nomads	off			empty hook
 module	slavery	off			empty hook
 feature	war.homage	on			a won war can make the whole losing realm a vassal (off: every war takes one barony)
-feature	war.yield	on			the target gives in when that costs less than fighting (off: it always fights)
+feature	war.yield	on			the target gives in when the attacker is favoured and that costs less than fighting (off: it always fights)
 feature	war.rank	on			only a realm of more baronies can demand homage (off: anyone can)
 feature	war.weariness	on			the dead of a war slow the next one (off: no weariness)
 feature	war.leave	on			a vassal in revolt, or stronger than its liege, can fight to go free (off: vassals stay)

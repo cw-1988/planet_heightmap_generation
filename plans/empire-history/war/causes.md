@@ -53,6 +53,12 @@ The target is the neighbour (within [`army_reach`](battle.md#the-shape-campaigns
 Unclaimed land and chiefdoms are the first targets. Early on, pressure mostly drives the "grow" step into empty
 baronies; war proper begins once realms touch.
 
+**Built (crude, 2026-12-02):** the score is expected gain − expected cost, in people (`war.js`). Gain: the demand's
+value (the barony's people, or homage's `TRIBUTE_YEARS` of tribute) if the target would give in, else the odds × it.
+Cost, for a fight: the share of the attacker's own levy it can expect to lose, `p × LOSS_WIN + (1 − p) × LOSS_LOSE`.
+Before, the score was the odds × the barony's people with no cost, so two equal empires kept trading rich border
+baronies instead of turning on weaker neighbours. Trouble, tolls and the culture border don't count yet.
+
 ### No outside target: the pressure turns inward
 
 If every neighbour is too strong or too far, the pressure doesn't vanish. It turns inward into feuds, revolts and civil
@@ -139,6 +145,10 @@ its own noisy guess of the odds against the cost of giving in, and **yields** (t
   `guess` is the target's noisy view of the odds. Cultures differ through what already feeds these sums: the glory
   term, faith's conviction and the [honour axis](../cultures/README.md#honour-decided-2026-11-26) raise the meter hit of
   yielding, so a proud people fights wars it should have bought off.
+
+  **Built (crude):** `guess` is the true odds, the war damage is `FIGHT_DAMAGE` × the target's people, and (2026-12-02)
+  a realm gives in only to an attacker favoured to beat it (p_lose > ½). Without that gate a big realm gave a barony to
+  anyone, an equal rival too, since its fight's damage counts all its people against one barony's worth.
 - [ ] Not chosen: titles only (no tribute empire without a war, no "submit"), or a full menu in the core (ports,
   faith, hostages, marriages: module content pulled into the core).
 

@@ -11,6 +11,27 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### War picks on the weak: gain minus cost, and no giving in to an equal
+
+**What changed.** Two rules in `war.js`:
+- **Whom to attack.** A realm scores each neighbouring barony by expected gain − expected cost, in people. Gain: the
+  demand's value (the barony's people, or homage's tribute) if the target would give in, else the odds × it. Cost, if
+  it would fight: the share of the attacker's own levy it can expect to lose, `p × LOSS_WIN + (1 − p) × LOSS_LOSE`.
+  Before: the odds × the barony's people, with no cost. The demand (barony or homage) is now worked out for every
+  candidate realm, not only the one picked.
+- **Giving in** (`war.yield`): a realm gives in only to an attacker favoured to beat it (odds above ½), and then, as
+  before, when that costs less than fighting.
+
+**What we saw.** Not measured. The owner saw baronies of two competing big empires flip back and forth instead of
+the empires taking smaller realms or lone baronies. Read from the code with the pack's defaults: a realm of more than
+about ten baronies' worth of people gave a border barony to anyone, an equal rival too (its fight's damage,
+`FIGHT_DAMAGE` × all its people, outweighs one barony), while a lone barony never gave in. So the rival's rich border
+barony was the softest prize, the loser's land hunger rose, and it took the barony back the same way.
+
+**What it tells us.** A realm doesn't give in to an equal, whatever a fight would cost: yielding to one you could beat
+only invites the next demand (Fearon's commitment problem). And once a fight's cost is counted, a ruler picks on the
+weak: against an equal, the expected loss of his own men dwarfs any one barony.
+
 ### Siege, the cost of new land, cohesion, culture drift and learning at work
 
 **What changed.** Three more tech stats are wired (`techs.js` `WIRED`), each step `TECH_STEP` (15%):
