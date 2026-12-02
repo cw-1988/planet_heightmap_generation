@@ -112,9 +112,11 @@ A **What's New** modal is shown once per release to returning users (those who h
 | Show how smoothly the page draws | Shift + F (kept in this browser) | Add `?fps` to the address |
 
 The frame meter (`v2/js/view/frame-meter.js`), above the scale bar at the lower left, reads over the last second: the
-frames the page drew a second and the slowest one, how often the globe or map was drawn (only when something changed),
+frames the page drew a second, the slowest one and how many took over 50 ms (the hitches the eye sees, which an
+average hides), how often the globe or map was drawn (only when something changed),
 and each part of the page's frame (painting a picture, the close-up tiles, the history, drawing): its average and
-slowest ms. The history's own parts are indented under it (the map played to the month, the realms' and peoples' colours,
+slowest ms. The history's own parts are indented under it, each with its ms each time it runs, how often a second and
+its slowest (a whole draw, then the map played to the month, the realms' and peoples' colours,
 the flags, sending it to the globe, the census, techs, chronicle and tally, the card, the film taken in, the names).
 Off, it measures nothing.
 

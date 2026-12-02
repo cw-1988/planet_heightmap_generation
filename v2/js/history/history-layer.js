@@ -212,7 +212,10 @@ async function start(fin, seed, riverQ, fresh = false) {
             r.grid = d.grid; r.gridRows = d.gridRows;
             const rows = Math.max(1, Math.ceil(d.n / SW));
             r.fill = new Uint8Array(4 * SW * rows); r.hold = new Uint8Array(4 * SW * rows); r.extra = new Uint8Array(4 * SW * rows);
-        } else if (d.type === 'film' || d.type === 'year') { r.inbox.push(d); if (document.hidden) drain(r); }   // (a hidden page draws no frames)   // (taken a little each frame, drain; 'film': a kept run's film, in pieces, before its first year)
+        } else if (d.type === 'film' || d.type === 'year') {
+            if (d.type === 'year') pace(r, d.m);
+            r.inbox.push(d); if (document.hidden) drain(r);
+        }   // (a hidden page draws no frames)   // (taken a little each frame, drain; 'film': a kept run's film, in pieces, before its first year)
         else if (d.type === 'sickDead') { r.sickDeadAnswer = { k: `${d.b}:${d.m}`, at: d.at }; if (r.sickDeadAsked === r.sickDeadAnswer.k) r.sickDeadAsked = null; readoutHook?.(); }
         else if (d.type === 'techsOf') { if (!d.known) { r.techAsked = null; return; } r.techAnswer = { k: `${d.r}:${d.m}`, t: d.r, list: d.list }; if (r.techAsked === r.techAnswer.k) r.techAsked = null; if (ui?.goto && Number(ui.goto.dataset.goto) === d.r) gotoTip(r, d.r); }
         else if (d.type === 'failed') { r.status = `The history stopped: ${d.message}. Run again starts it afresh.`; if (r.prep) prep(r, null); }
@@ -248,11 +251,26 @@ function drain(r) {
     }
     if (played) {
         r.film.headFrom = r.headM; r.film.cool();   // (the centuries the head has passed may be deflated now, film-store.js)
-        if (!r.done) {
-            const s = (performance.now() - r.began) / 1000;
-            r.status = `Simulated to ${yearText(r.start + Math.floor(r.headM / 12))} · ${(1000 * s / Math.max(1, r.headM)).toFixed(1)} ms a month`;
-        }
+        if (!r.done) r.status = `Simulated to ${yearText(r.start + Math.floor(r.headM / 12))}${paceText(r)}`;
     }
+}
+// (how fast the history thread simulates: the years it sent over the last PACE_MS, as they came. It was the time since
+// the baronies over every month the head had reached, which counted a kept run's months, read in seconds, as simulated
+// now: "2.4 ms a month" when it took far longer (owner, 2026-12-02). A gap of PACE_GAP_MS (paused, the tab hidden)
+// starts it afresh)
+const PACE_MS = 30000, PACE_GAP_MS = 5000;
+function pace(r, m) {
+    const t = performance.now(), P = r.pace ??= [];
+    if (P.length && (t - P[P.length - 1][0] > PACE_GAP_MS || m <= P[P.length - 1][1])) P.length = 0;
+    P.push([t, m]);
+    while (P.length > 2 && t - P[0][0] > PACE_MS) P.shift();
+}
+/** The pace as words: ms a month, and a century's time ('' till two years have come). */
+function paceText(r) {
+    const P = r.pace;
+    if (!P || P.length < 2) return '';
+    const [t0, m0] = P[0], [t1, m1] = P[P.length - 1], ms = (t1 - t0) / Math.max(1, m1 - m0), cent = ms * 1200 / 1000;
+    return ` · ${ms.toFixed(1)} ms a month, ${cent >= 90 ? `${(cent / 60).toFixed(1)} min` : `${Math.round(cent)} s`} a century`;
 }
 /** A year's message once its film is taken: its chronicle, peoples and count. */
 function onYear(r, d) {
@@ -1429,7 +1447,7 @@ export function syncHistory(fin, seed, now, g, riverQ = Infinity, busy = false, 
     if (ui.play.getAttribute('aria-pressed') !== fwd || ui.rewind.getAttribute('aria-pressed') !== bwd) { ui.play.setAttribute('aria-pressed', fwd); ui.rewind.setAttribute('aria-pressed', bwd); ui.pause.setAttribute('aria-pressed', String(!r.playing)); }
     if (m !== r.drawnM && (!moving || now - r.drawnAt >= Math.max(REDRAW_MS, DRAW_SHARE * r.drawMs)) && mapReady(r, m)) {
         const t0 = performance.now();
-        drawOverlay(r, m); r.drawnAt = now;
+        frameTime('History · a whole draw', () => drawOverlay(r, m)); r.drawnAt = now;
         frameTime('History · card', () => {
             censusShow(r.census); setHTML(ui.chron, r.chronicle); setHTML(ui.tally, r.tally);
             ui.techFold.hidden = !r.techs;

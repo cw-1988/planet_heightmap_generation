@@ -11,6 +11,20 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### The pace read honestly (the page, not the rules)
+
+**What changed.** No rule. The status's "ms a month" is the years the history thread sent over the last 30 seconds,
+with a century's time beside it; it was the time since the baronies were cut over every month reached, which after
+going on from a kept run counted the kept months (read from the browser in seconds) as simulated now. The frame meter
+counts the frames over 50 ms, and shows the history's parts per draw (with how many draws a second) instead of spread
+over all frames.
+
+**What we saw.** Owner: "it says it only takes 2.4 ms a month to simulate but it definitely takes longer", and the meter
+read smooth while the globe was not: a ~100 ms draw every fourth frame averaged to ~25 ms a frame.
+
+**What it tells us.** Nothing about realms: a pace has to be measured over what was done now, and a stall has to be
+counted, not averaged.
+
 ### The map drawn by its cost (the page, not the rules)
 
 **What changed.** No rule. While the map moves on by itself, the page draws it again no sooner than four times what the
