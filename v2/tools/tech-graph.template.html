@@ -65,6 +65,7 @@ h1 { font-family: var(--font-display); font-weight: 600; font-size: 2rem; margin
 .lanet.sub { font-family: var(--font-text); font-size: 15px; }
 .grouphead { fill: var(--accent-soft); }
 .grouprule { fill: var(--accent); opacity: .6; }
+.colband { fill: var(--bg); stroke: var(--rule); stroke-width: 1; }
 .colh { font-family: var(--font-ui); font-size: 10px; letter-spacing: .08em; fill: var(--muted); text-transform: uppercase; }
 .zoom { position: absolute; right: max(12px, env(safe-area-inset-right, 0px)); bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
 .zoom button { width: 40px; height: 40px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); border-radius: 6px; font: 600 18px var(--font-ui); cursor: pointer; }
@@ -247,7 +248,11 @@ HEADS.forEach(H => {
   mk('rect', { x: IN / 2 - 1.5, y: H.y + HEAD - 4, width: 3, height: end.y + end.h - (H.y + HEAD - 4), class: 'grouprule' }, g);
   laneLabels.push(g);
 });
-cols.forEach((c, d) => { const t = mk('text', { x: LX + d * CX, y: 24, class: 'colh' }, vp); t.textContent = d === 0 ? 'Needs nothing' : `Step ${d}`; });
+// the step headers stay at the top while panning down (like a table's sticky header row), over a band of their own
+const colHead = mk('g', {}), corner = mk('g', {});
+mk('rect', { x: 0, y: 0, width: W, height: 32, class: 'colband' }, colHead);
+cols.forEach((c, d) => { const t = mk('text', { x: LX + d * CX, y: 22, class: 'colh' }, colHead); t.textContent = d === 0 ? 'Needs nothing' : `Step ${d}`; });
+mk('rect', { x: 0, y: 0, width: LX - 16, height: 32, class: 'colband' }, corner);   // the top-left cell, fixed both ways
 const gE = mk('g', {}, vp), gN = mk('g', {}, vp), edges = [], nodes = {};
 for (const t of T) for (const [list, any] of [[nd(t), false], [na(t), true]]) for (const n of list) {
   const a = XY[n], b = XY[t.id], x1 = a.x + NW, y1 = a.y + NH / 2, x2 = b.x, y2 = b.y + NH / 2, mx = (x1 + x2) / 2;
@@ -265,10 +270,16 @@ for (const t of T) {
 }
 
 laneLabels.forEach(g => vp.append(g));   // over the lines and boxes, so they stay readable while panning
+vp.append(colHead, corner);
 // pan and zoom
 const box = document.getElementById('graph'); let k = 1, tx = 0, ty = 0;
-const apply = () => { vp.setAttribute('transform', `translate(${tx},${ty}) scale(${k})`); const lx = Math.max(0, -tx / k); laneLabels.forEach(g => g.setAttribute('transform', `translate(${lx},0)`)); };
-const fit = () => { const r = box.getBoundingClientRect(); k = Math.min(1, Math.max(0.35, r.width / W)); tx = Math.max(0, (r.width - W * k) / 2); ty = 0; apply(); };
+// panning stops at the edges, so the module column stays pinned left and the step row pinned top, as in a table
+const apply = () => { const r = box.getBoundingClientRect();
+  tx = Math.min(0, Math.max(tx, r.width - W * k)); ty = Math.min(0, Math.max(ty, r.height - H * k));
+  vp.setAttribute('transform', `translate(${tx},${ty}) scale(${k})`); const lx = -tx / k, ly = -ty / k;
+  laneLabels.forEach(g => g.setAttribute('transform', `translate(${lx},0)`));
+  colHead.setAttribute('transform', `translate(0,${ly})`); corner.setAttribute('transform', `translate(${lx},${ly})`); };
+const fit = () => { const r = box.getBoundingClientRect(); k = Math.min(1, Math.max(0.35, r.width / W)); tx = 0; ty = 0; apply(); };
 const zoomAt = (f, cx, cy) => { const nk = Math.min(3, Math.max(0.15, k * f)); tx = cx - (cx - tx) * nk / k; ty = cy - (cy - ty) * nk / k; k = nk; apply(); };
 box.addEventListener('wheel', ev => { ev.preventDefault(); const r = box.getBoundingClientRect();
   if (ev.ctrlKey || ev.metaKey) zoomAt(Math.exp(-ev.deltaY * 0.004), ev.clientX - r.left, ev.clientY - r.top);
