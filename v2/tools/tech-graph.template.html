@@ -210,7 +210,7 @@ document.getElementById('zfit').onclick = fit;
 const tip = document.getElementById('tip');
 function showTip(t, ev) {
   const needs = nd(t).map(name).join(', '), any = na(t).map(name).join(' or ');
-  tip.innerHTML = `<b>${esc(t.n)}</b> <span class="k">${esc(t.id)} · ${esc(t.m)} · ${ERA_NAME[t.e]} · ${esc(t.f)}</span><br>`
+  tip.innerHTML = `<b>${esc(t.n)}</b> <span class="k">${esc(t.id)} · ${esc(t.m)}${t.g ? ' / ' + esc(t.g) : ''} · ${ERA_NAME[t.e]} · ${esc(t.f)}</span><br>`
     + `<span class="k">Needs</span> ${needs ? esc(needs) : 'nothing'}${any ? `${needs ? '; ' : ''}one of ${esc(any)}` : ''}<br>`
     + `<span class="k">Does</span><div class="fxl">${fxHtml(t)}</div>` + `<span class="k">${esc(pace(t))}</span><br>` + (t.ea && t.ea !== '—' ? `<span class="k">On Earth</span> ${esc(t.ea)}<br>` : '')
     + (t.w && t.w !== '—' ? `<span class="k">Where</span> ${esc(t.w)}<br>` : '')
@@ -263,7 +263,7 @@ function drawTable(upS, downS) {
   for (const t of rows) {
     const tr = document.createElement('tr'); tr.className = 'row' + (t.id === sel ? ' sel' : sel && upS.has(t.id) ? ' up' : sel && downS.has(t.id) ? ' down' : '');
     const needs = nd(t).map(name).join(', ') + (na(t).length ? `${nd(t).length ? '; ' : ''}<span class="any">one of ${na(t).map(name).join(' or ')}</span>` : '');
-    tr.innerHTML = `<td>${esc(t.n)}<small>${esc(t.id)}</small></td><td class="ui">${esc(t.m)}</td><td class="ui"><span class="dot" style="background:${ECOL(t.e)}"></span> ${ERA_NAME[t.e]}</td><td class="ui">${esc(t.f)}</td><td class="ui">${depth[t.id]}</td><td>${needs || '<span class="root">NEEDS NOTHING</span>'}</td><td><div class="fxl">${fxHtml(t)}</div><small>${esc(pace(t))}</small></td><td class="ui">${fmtY(t.ty)}</td><td>${t.ea === '—' ? '' : esc(t.ea)}</td>`;
+    tr.innerHTML = `<td>${esc(t.n)}<small>${esc(t.id)}</small></td><td class="ui">${esc(t.m)}${t.g ? `<small>${esc(t.g)}</small>` : ''}</td><td class="ui"><span class="dot" style="background:${ECOL(t.e)}"></span> ${ERA_NAME[t.e]}</td><td class="ui">${esc(t.f)}</td><td class="ui">${depth[t.id]}</td><td>${needs || '<span class="root">NEEDS NOTHING</span>'}</td><td><div class="fxl">${fxHtml(t)}</div><small>${esc(pace(t))}</small></td><td class="ui">${fmtY(t.ty)}</td><td>${t.ea === '—' ? '' : esc(t.ea)}</td>`;
     tr.onclick = () => select(sel === t.id ? null : t.id);
     body.append(tr);
   }

@@ -163,7 +163,8 @@ without breaking another.
 ## Each module brings its own techs
 
 **Each module lists its own techs, in its own file** (`techs/<module>.tsv`, decided 2026-12-01, replacing one
-`techs.tsv` with a `module` column). **Any tech can be learned while the tech module is on, whichever module lists it;
+`techs.tsv` with a `module` column; a long list can be a folder of group files, `techs/<module>/<group>.tsv`, decided
+2026-12-02). **Any tech can be learned while the tech module is on, whichever module lists it;
 its effects apply only while its own module is on** (decided 2026-12-01). Switching a module off no longer prunes its
 techs: Trade off, bronze smelting is still learned so War's bronze weapons can follow, but its trade effects do nothing.
 The settings list each module's techs under it, built or not, so a module's gaps show. The rules below now say which

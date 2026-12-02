@@ -1,0 +1,9 @@
+id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_year	where	earth
+sling_and_mace	Sling and mace	War	neolithic	ground_stone			grant_edge slings_and_maces	common	fast	n		Peoples who have fought (war experience)	Clay sling shot at Çatalhöyük ~7000 BCE; the mace, the first weapon made only for people; Talheim's massacre ~5000 BCE
+bronze_weapons	Bronze weapons	War	bronze	tin_bronze			grant_edge bronze_arms; modify army_size +	rare	normal	n		—	—
+composite_bow	Composite bow	War	bronze	herding			unlock_recipe composite_bows; grant_edge composite_bows	rare	normal	n		Horn, sinew and wood	~2000 BCE
+iron_weapons	Iron weapons	War	iron	bloomery_iron			grant_edge iron_arms; modify army_size ++	common	fast	n		—	—
+early_crossbow	Early crossbow	War	iron	composite_bow	bronze_weapons | bloomery_iron		grant_edge crossbows	rare	guarded	n		—	China ~500 BCE
+crossbows	Crossbows	War	castle	early_crossbow			grant_edge crossbows; counter_edge heavy_cavalry	rare	fast	n		—	Europe ~1000
+longbows	Longbows	War	castle	iron_weapons	feudal_vassalage | land_for_service		grant_edge longbows; counter_edge heavy_cavalry	rare	slow	n		Yew, a people of trained archers	Wales, England
+greek_fire	Greek fire	War	castle	distilling galleys			grant_edge greek_fire	once	guarded	y		Oil seeps nearby (crude oil)	Byzantium ~672; the recipe was lost

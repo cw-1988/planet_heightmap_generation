@@ -1,7 +1,8 @@
 # The tech tree
 
 Part of the [empire history design](../README.md). Goes into the pack's `techs/<module>.tsv`, one file per module
-(decided 2026-12-01: one central `techs.tsv` was hard to read and to extend). To see them all as a graph (needs,
+(decided 2026-12-01: one central `techs.tsv` was hard to read and to extend), or a folder of group files,
+`techs/<module>/<group>.tsv`, when a module's list grows long (decided 2026-12-02; War is split this way). To see them all as a graph (needs,
 effects, odds), run `node v2/tools/tech-graph.mjs` and open `builds/tech-graph.html`. The techs themselves, era by era:
 
 > **Core.** Modules add stats and effects to it (the treasury's `unlock_fiscal`; features' too, like conviction's `rule_bound`); a stat
@@ -38,6 +39,9 @@ Belief is not a field: faiths are their own layer across realms (see [religion](
 alphabet, paper and printing lower a faith's drift, and core techs gate the institutions a faith earns ([steps](../religion/README.md#steps-earned-over-time)).
 
 ## Columns (`techs/<module>.tsv`)
+
+The module is the file a tech is in, or the folder: `techs/war/armour.tsv` is the War module's armour group. A group
+only organises the list; nothing in a run reads it.
 
 | Column | Meaning | Example |
 |---|---|---|
@@ -288,6 +292,12 @@ and five lists came in for what had no home (each module "Not built yet", off in
 | **Trade** | Only trade: weights, seals, markets, caravanserais, colonies, banking, bills, guilds, fairs, paper money |
 | **Technology** | Knowing: counting tokens, the sky calendar, astronomy, maps, writing's heirs, printing, numerals, schools |
 
+**Groups (2026-12-02).** A module with a long list becomes a folder of group files, each listed in `pack.tsv`'s
+`meta techs` row (`war/weapons`); the folder is the module, the groups only organise, and `check-pack` flags a group
+file the row leaves out. War is the first, in seven: weapons, armour, fortifications, siege, mounted, naval and
+armies. Ashlar masonry and Concrete sit in fortifications for now, though they are building crafts, not war.
+Industry and Transport are next.
+
 And the strays: chariot horses, the decimal army and motte-and-bailey to War, the arch and vault to Industry,
 primogeniture to Succession (a rule of inheritance), villages to Population, the kayak
 and toggling harpoon to Foragers. Spreading's list is empty (its boats went to Transport). Nothing in a run changes:
@@ -356,5 +366,5 @@ faster), and `TECH_PACE` scales everything.
 
 | File | Columns |
 |---|---|
-| `techs/<module>.tsv` | The columns above, with `target_year` on the marker techs; the files read are listed in `pack.tsv`'s `meta techs` row |
+| `techs/<module>.tsv` or `techs/<module>/<group>.tsv` | The columns above, with `target_year` on the marker techs; the files read are listed in `pack.tsv`'s `meta techs` row (a group as `war/weapons`) |
 | `pack.tsv` | `RATE` per invent class (derived from `TECH_PACE`), `TECH_PACE`, `SPREAD` per spread class, `CONTACT_MAX` (~4: copying up to five times likelier than inventing), `CONTACT_WEIGHT`, `CONTACT_DAYS`. Built (2026-12-01): `TECH_PACE`, `TECH_PEOPLE`, `RATE_COMMON`/`RARE`/`ONCE`/`HEARTH`, `COPY_FAST`/`NORMAL`/`SLOW`/`GUARDED`, `TECH_STEP` |

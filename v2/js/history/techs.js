@@ -1,4 +1,4 @@
-// The techs (tech/README.md): each module's own list, the pack's techs/<module>.tsv, read by pack.js into pack.techs.
+// The techs (tech/README.md): each module's own list, the pack's techs/<module>.tsv (or techs/<module>/<group>.tsv), read by pack.js into pack.techs.
 // A tech is known by realms, one bit each, in Int32 words (st.R.tk0, tk1, ...). Any tech can be learned while the tech
 // module is on, whichever module lists it; a module uses a tech's effects only while that module is on (off, Trade's
 // bronze smelting is still learned, so War's bronze weapons can follow).

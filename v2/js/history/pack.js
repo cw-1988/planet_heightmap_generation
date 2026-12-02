@@ -1,6 +1,8 @@
 // A data pack (v2/data/packs/<name>/): the setting the history runs. pack.tsv holds the pack's name and span, its
 // modules and their cadences, its features and its knobs (each a placeholder with the range the tuner keeps it in).
-// Each module's techs are its own file, techs/<module>.tsv (techs.js), listed in pack.tsv's `techs` row. An extending
+// Each module's techs are its own file, techs/<module>.tsv (techs.js), or a folder of group files,
+// techs/<module>/<group>.tsv (the groups only organise; the folder is the module), listed in pack.tsv's `techs` row
+// (`war/weapons`). An extending
 // pack names its parent and only adds or overrides rows (a tech by its id).
 
 import { techOf } from './techs.js';
@@ -32,7 +34,7 @@ export async function loadPack(name, readText, root = 'v2/data/packs') {
         const t = parseTsv(await readText(`${root}/${n}/pack.tsv`));
         const files = (t.rows.find(r => r.kind === 'meta' && r.id === 'techs')?.value || '').split(',').map(s => s.trim()).filter(Boolean);
         const techs = [];
-        for (const m of files) techs.push({ module: m, ...parseTsv(await readText(`${root}/${n}/techs/${m}.tsv`)) });
+        for (const f of files) techs.push({ module: f.split('/')[0], file: f, ...parseTsv(await readText(`${root}/${n}/techs/${f}.tsv`)) });
         chain.unshift({ name: n, ...t, techs });
         n = t.rows.find(r => r.kind === 'meta' && r.id === 'parent')?.value;
     }
@@ -42,8 +44,8 @@ export async function loadPack(name, readText, root = 'v2/data/packs') {
 export function packOf(chain) {
     const pack = { name: chain[chain.length - 1].name, meta: {}, modules: {}, features: {}, knobs: {}, ranges: {}, every: {}, techs: [] };
     const tech = new Map();   // (id → its place in pack.techs: a child's row replaces its parent's in place)
-    for (const { techs = [] } of chain) for (const { module, rows } of techs) for (const r of rows) {
-        const t = techOf(r, module);
+    for (const { techs = [] } of chain) for (const { module, file = module, rows } of techs) for (const r of rows) {
+        const t = { ...techOf(r, module), file };
         if (tech.has(t.id)) pack.techs[tech.get(t.id)] = t; else { tech.set(t.id, pack.techs.length); pack.techs.push(t); }
     }
     for (const { rows } of chain) for (const r of rows) {

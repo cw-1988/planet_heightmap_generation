@@ -18,11 +18,16 @@ const bad = [];
 const files = name => {
     const t = parseTsv(fs.readFileSync(`${ROOT}/${name}/pack.tsv`, 'utf8'));
     const list = (t.rows.find(r => r.kind === 'meta' && r.id === 'techs')?.value || '').split(',').map(s => s.trim()).filter(Boolean), techs = [];
-    for (const m of list) {
+    for (const m of list) {   // (a module's file, or one group of a module's folder: war/weapons)
         const f = `${ROOT}/${name}/techs/${m}.tsv`;
         if (!fs.existsSync(f)) { bad.push(`${name}: techs lists ${m}, but ${f} is missing`); continue; }
-        techs.push({ module: m, ...parseTsv(fs.readFileSync(f, 'utf8')) });
+        techs.push({ module: m.split('/')[0], file: m, ...parseTsv(fs.readFileSync(f, 'utf8')) });
     }
+    // every group file in a module's folder is listed (one left out would silently drop its techs)
+    const dir = `${ROOT}/${name}/techs`;
+    if (fs.existsSync(dir)) for (const d of fs.readdirSync(dir).filter(d => fs.statSync(`${dir}/${d}`).isDirectory()))
+        for (const g of fs.readdirSync(`${dir}/${d}`).filter(g => g.endsWith('.tsv')))
+            if (!list.includes(`${d}/${g.slice(0, -4)}`)) bad.push(`${name}: techs/${d}/${g} isn't listed in the techs row`);
     return { name, ...t, techs };
 };
 const names = fs.readdirSync(ROOT).filter(n => fs.existsSync(`${ROOT}/${n}/pack.tsv`));
@@ -71,20 +76,20 @@ for (const name of names) {
         for (const w of MODULE[id].world) if (!reads.includes(w)) bad.push(`${name}: ${id} is on but needs the world's ${w}, which the pack doesn't read`);
     }
     // the techs, as the run reads them (a child's row replaces its parent's)
-    for (const { module, head, rows } of own.techs) {
-        const at = r => `${name}/techs/${module}.tsv:${r.line}`;
-        if (!MODULE[module]) bad.push(`${name}/techs/${module}.tsv: no module ${module} in the registry`);
-        if (head.join('|') !== TECH_COLUMNS.join('|')) bad.push(`${name}/techs/${module}.tsv: columns are ${head.join(', ')}, not ${TECH_COLUMNS.join(', ')}`);
+    for (const { module, file, head, rows } of own.techs) {
+        const at = r => `${name}/techs/${file}.tsv:${r.line}`;
+        if (!MODULE[module]) bad.push(`${name}/techs/${file}.tsv: no module ${module} in the registry`);
+        if (head.join('|') !== TECH_COLUMNS.join('|')) bad.push(`${name}/techs/${file}.tsv: columns are ${head.join(', ')}, not ${TECH_COLUMNS.join(', ')}`);
         for (const r of rows) if (r.width !== TECH_COLUMNS.length) bad.push(`${at(r)}: ${r.width} fields, not ${TECH_COLUMNS.length}`);
     }
     const ids = new Map();
-    for (const { module, rows } of own.techs) for (const r of rows) {
-        if (ids.has(r.id)) bad.push(`${name}/techs/${module}.tsv:${r.line}: ${r.id} is also in ${ids.get(r.id)}`);
-        ids.set(r.id, `techs/${module}.tsv`);
+    for (const { file, rows } of own.techs) for (const r of rows) {
+        if (ids.has(r.id)) bad.push(`${name}/techs/${file}.tsv:${r.line}: ${r.id} is also in ${ids.get(r.id)}`);
+        ids.set(r.id, `techs/${file}.tsv`);
     }
     const known = new Set(pack.techs.map(t => t.id));
     for (const t of pack.techs) {
-        const at = `${t.id} (techs/${t.module}.tsv:${t.line})`;
+        const at = `${t.id} (techs/${t.file}.tsv:${t.line})`;
         if (!/^[a-z][a-z0-9_]*$/.test(t.id)) bad.push(`${at}: id isn't lower_snake`);
         if (!t.name) bad.push(`${at}: no name`);
         if (!FIELDS.includes(t.field)) bad.push(`${at}: field ${t.field}, not one of ${FIELDS.join(', ')}`);
@@ -109,7 +114,7 @@ for (const name of names) {
         grew = false;
         for (const t of pack.techs) if (!can.has(t.id) && t.needs.every(n => can.has(n)) && (!t.any.length || t.any.some(n => can.has(n)))) { can.add(t.id); grew = true; }
     }
-    for (const t of pack.techs) if (!can.has(t.id) && t.needs.concat(t.any).every(n => known.has(n))) bad.push(`${t.id} (techs/${t.module}.tsv:${t.line}): can never be learned (its needs loop back to it)`);
+    for (const t of pack.techs) if (!can.has(t.id) && t.needs.concat(t.any).every(n => known.has(n))) bad.push(`${t.id} (techs/${t.file}.tsv:${t.line}): can never be learned (its needs loop back to it)`);
     for (const k of [...Object.values(INVENT), ...Object.values(SPREAD), 'TECH_PACE', 'TECH_PEOPLE', 'TECH_STEP']) if (pack.techs.length && !(k in pack.knobs)) bad.push(`${name}: the techs read knob ${k}, which the pack lacks`);
     for (const k of used) if (!(k in pack.knobs)) bad.push(`${name}: the code reads knob ${k}, which the pack lacks`);
     if (pack.knobs.START_PEOPLE < pack.knobs.SETTLE_PEOPLE) bad.push(`${name}: START_PEOPLE below SETTLE_PEOPLE`);

@@ -118,6 +118,7 @@ the crowding curve, and the richness weights per source in `sources.tsv`.
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
 | Sling and mace | Ground stone | Peoples who have fought (war experience) | `grant_edge slings_and_maces` | common / fast | Clay sling shot at Çatalhöyük ~7000 BCE; the mace, the first weapon made only for people; Talheim's massacre ~5000 BCE |
+| Shields | Sling and mace | — | `modify defence +` in battle | common / fast | Shown on the Stele of the Vultures ~2450 BCE; older ones of hide and wood rotted, so how old is unknown |
 
 Bows are known from the start; this is the Neolithic's first war tech.
 

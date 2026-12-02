@@ -57,7 +57,9 @@ Neolithic's Fallow and manuring. Storage is served by Palaces and Palace stores;
 | Bronze weapons | Tin bronze | — | `grant_edge bronze_arms`; `modify army_size +` | rare / normal; *use* needs bronze | — |
 | Composite bow | Herding | Horn, sinew and wood | `unlock_recipe composite_bows`; `grant_edge composite_bows` | rare / normal | ~2000 BCE |
 | Chariot warfare | Chariot horses, bronze weapons | Flat open land | `grant_edge chariots` | rare / fast | ~1800–1200 BCE |
-| Bronze armour | Bronze weapons | — | `modify defence +` in battle | rare / normal | — |
+| Helmets | Copper working | — | `modify defence +` in battle | common / normal | Copper helmets in the royal tombs of Ur ~2500 BCE |
+| Bronze cuirass | Tin bronze | Bronze in plenty | `modify defence +` in battle | rare / normal | The Dendra panoply ~1400 BCE; the hoplite bell cuirass ~700 BCE |
+| Scale armour | Tin bronze, weaving | — | `modify defence +` in battle | rare / normal | Bronze scales sewn on cloth or leather: Nuzi and Egypt ~1500 BCE |
 | Rams and ladders | Bronze weapons | Realms that have fought walled seats (war experience) | `grant_edge siege_engines` (weak); `modify siege +` | common / normal | Egyptian reliefs ~2400 BCE; sapping; earth ramps, later Assyria's at Lachish (701 BCE) |
 | City walls | Mudbrick walls, kingship | Towns | `grant_edge walls` (strong); `modify defence +++` | common / fast | — |
 

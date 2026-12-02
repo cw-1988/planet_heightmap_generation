@@ -59,7 +59,10 @@ come with each module's own pass, after the castle era.
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
 | Iron weapons | Bloomery iron | — | `grant_edge iron_arms`; `modify army_size ++` (cheap arms for many) | common / fast | — |
-| Heavy infantry | Bronze armour, one of kingship or assemblies | A drilled people (a city-state or kingdom) | `grant_edge heavy_infantry`; `counter_edge chariots` | rare / normal | Phalanx, legion |
+| Heavy infantry | Bronze cuirass, one of kingship or assemblies | A drilled people (a city-state or kingdom) | `grant_edge heavy_infantry`; `counter_edge chariots` | rare / normal | Phalanx, legion |
+| Linen armour | Weaving | Flax | `modify defence +` in battle | common / normal | The Greek linothorax ~600 BCE, glued layers of linen |
+| Lamellar | Scale armour | — | `modify defence +` in battle | rare / normal | Small plates laced to each other: Assyria ~800 BCE, then the steppe, China and Japan |
+| Mail | Iron tools | — | `modify defence +` in battle; `counter_edge composite_bows` (part) | rare / normal | Riveted iron rings: Celtic Europe ~300 BCE, then Rome's *lorica hamata* |
 | Cavalry | Mounted warfare | Grass and horses | `grant_edge cavalry`; `counter_edge chariots` | rare / fast | — |
 | Torsion siege engines | Rams and ladders, geometry and engineering | — | `grant_edge siege_engines`; `modify siege ++`; `counter_edge walls` (part) | rare / normal | Syracuse ~400 BCE |
 | Early crossbow | Bronze weapons or bloomery iron, composite bow | — | `grant_edge crossbows` | rare / **guarded** | China ~500 BCE |

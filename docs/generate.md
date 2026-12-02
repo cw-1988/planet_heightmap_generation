@@ -685,7 +685,7 @@ years and then barely changes.
     barony's version and its court's lowers its people's mood, and homage across a people's line needs a bigger
     realm, while a vassal of the same people is held a little farther.
     Tech is the groundwork of the planned module (`modules/tech.js`, `techs.js`; see `plans/empire-history/tech/README.md`):
-    each module lists its techs in the pack's `techs/<module>.tsv`. On its cadence each realm may learn the techs whose
+    each module lists its techs in the pack's `techs/<module>.tsv` (or a folder of group files, `techs/war/weapons.tsv`). On its cadence each realm may learn the techs whose
     needs it knows and whose ground it holds (farmers, herders, a coast): it invents them more often the more people it
     has (`RATE_*` by how hard the tech is, per `TECH_PEOPLE`), and copies them from a realm across its border
     (`COPY_*` by how easily it spreads), all scaled by `TECH_PACE`. Any tech is learned while Tech is on; its effects

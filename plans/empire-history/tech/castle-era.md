@@ -56,8 +56,11 @@ lazaretto into Quarantine. Storage needs nothing new: State granaries and the ea
 
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
-| Heavy cavalry | Stirrups, warhorse breeding, mail and plate | — | `grant_edge heavy_cavalry`; *use* needs warhorses | rare / normal | Frankish, Byzantine *kataphraktoi*, Persian |
-| Mail and plate | Steel, water-powered forges | — | `modify defence +` in battle; `counter_edge composite_bows` (part) | rare / normal | — |
+| Heavy cavalry | Stirrups, warhorse breeding, mail | — | `grant_edge heavy_cavalry`; *use* needs warhorses | rare / normal | Frankish, Byzantine *kataphraktoi*, Persian |
+| Gambeson | Linen armour, mail | — | `modify defence +` in battle | common / fast | Quilted cloth under mail or worn alone, from the 1100s |
+| Coat of plates | Mail, steel | — | `modify defence +` in battle | rare / normal | Iron plates riveted inside a cloth or leather coat, ~1250 |
+| Brigandine | Coat of plates | — | `modify defence +` in battle | common / normal | Small plates riveted inside cloth, ~1350 |
+| Plate armour | Coat of plates, water-powered forges | Iron and water-powered forges | `modify defence ++` in battle; `counter_edge composite_bows` (part) | rare / normal | First pieces ~1300; a full harness by ~1400 (Milan, Augsburg) |
 | Crossbows | Early crossbow (or steel) | — | `grant_edge crossbows`; `counter_edge heavy_cavalry` (part) | rare / fast (once out) | Europe ~1000 |
 | Longbows | Iron weapons, one of feudal vassalage or land for service | Yew, a people of trained archers | `grant_edge longbows`; `counter_edge heavy_cavalry` | rare / slow (decades of training) | Wales, England |
 | Pike square | Iron weapons, heavy infantry | Mountains or towns of free men | `grant_edge pikes`; `counter_edge heavy_cavalry` | rare / normal | Scots *schiltron*, Swiss |

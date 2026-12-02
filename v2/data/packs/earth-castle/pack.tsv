@@ -7,7 +7,7 @@ meta	parent	none			no parent: the base pack
 meta	start_year	-10000			10,000 BCE
 meta	end_year	1450			1450 CE
 meta	reads	people,koppen,height,ocean,lake,rivers			the world fields the history reads
-meta	techs	administration,agriculture,culture,disease,food,foragers,husbandry,industry,meters,population,slavery,spreading,succession,tech,trade,transport,treasury,war			each module's techs, techs/<module>.tsv (any is learned while tech is on; its effects count while its module is on)
+meta	techs	administration,agriculture,culture,disease,food,foragers,husbandry,industry,meters,population,slavery,spreading,succession,tech,trade,transport,treasury,war/weapons,war/armour,war/fortifications,war/siege,war/mounted,war/naval,war/armies			each module's techs, techs/<module>.tsv or a folder of group files techs/<module>/<group>.tsv (any is learned while tech is on; its effects count while its module is on)
 module	population	3	1	12	core: growth to the land (phase 2)
 module	food	1	1	12	core: the harvest against need (phase 2)
 module	spreading	1	1	12	core stub: the farming front (phase 2)

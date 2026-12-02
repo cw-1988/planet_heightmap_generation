@@ -27,7 +27,10 @@ const RATE = { hearth: 'RATE_HEARTH', once: 'RATE_ONCE', rare: 'RATE_RARE', comm
 const COPY = { fast: 'COPY_FAST', normal: 'COPY_NORMAL', slow: 'COPY_SLOW', guarded: 'COPY_GUARDED' };
 
 const dir = path.join(PACK, 'techs'), techs = [];
-for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.tsv'))) {
+// (a module is a file, or a folder of group files: war/weapons.tsv is the war module's weapons group)
+const tsvs = fs.readdirSync(dir).flatMap(f => fs.statSync(path.join(dir, f)).isDirectory()
+    ? fs.readdirSync(path.join(dir, f)).filter(g => g.endsWith('.tsv')).map(g => `${f}/${g}`) : f.endsWith('.tsv') ? [f] : []);
+for (const f of tsvs) {
     const L = fs.readFileSync(path.join(dir, f), 'utf8').split(/\r?\n/).filter(Boolean);
     const head = L[0].split('\t');
     for (const line of L.slice(1)) {
@@ -40,7 +43,7 @@ for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.tsv'))) {
             return { t, live: e.fields.length > 0, mod: e.module, raw: e.text };
         });
         techs.push({
-            id: o.id, n: o.name, m: f.replace('.tsv', ''), f: o.field, e: o.era, nd: o.needs, na: o.needs_any,
+            id: o.id, n: o.name, m: f.split('/')[0].replace('.tsv', ''), g: f.includes('/') ? f.split('/')[1].replace('.tsv', '') : '', f: o.field, e: o.era, nd: o.needs, na: o.needs_any,
             inv: o.invent, sp: o.spread, ty: o.target_year, w: o.where, ea: o.earth, fx,
             ir: knob[RATE[o.invent]], cr: knob[COPY[o.spread]], fr: o.fragile === 'y',
         });

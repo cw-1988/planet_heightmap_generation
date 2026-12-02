@@ -1,0 +1,5 @@
+id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_year	where	earth
+rams_and_ladders	Rams and ladders	War	bronze	bronze_weapons			grant_edge siege_engines; modify siege +	common	normal	n		Realms that have fought walled seats (war experience)	Egyptian reliefs ~2400 BCE; sapping; earth ramps, later Assyria's at Lachish (701 BCE)
+torsion_siege_engines	Torsion siege engines	War	iron	rams_and_ladders geometry_and_engineering			grant_edge siege_engines; modify siege ++; counter_edge walls	rare	normal	n		—	Syracuse ~400 BCE
+siegecraft	Siegecraft	War	castle	torsion_siege_engines			modify siege ++	common	normal	n		Realms used to long campaigns (the supply edge)	—
+counterweight_trebuchet	Counterweight trebuchet	War	castle	torsion_siege_engines			modify siege +++; counter_edge castles	rare	normal	n		—	—

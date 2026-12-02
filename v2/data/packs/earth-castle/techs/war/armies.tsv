@@ -1,0 +1,6 @@
+id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_year	where	earth
+heavy_infantry	Heavy infantry	War	iron	bronze_armour	kingship | assemblies		grant_edge heavy_infantry; counter_edge chariots	rare	normal	n		A drilled people (a city-state or kingdom)	Phalanx, legion
+professional_army	Professional army	War	iron	coinage census_and_tax			modify army_size ++	rare	normal	y		—	Marian Rome, Qin
+pike_square	Pike square	War	castle	iron_weapons heavy_infantry			grant_edge pikes; counter_edge heavy_cavalry	rare	normal	n		Mountains or towns of free men	Scots *schiltron*, Swiss
+land_for_service	Land for service	Rule	castle		feudal_vassalage | provinces_and_governors		unlock_structure land_for_service; modify army_size +	common	fast	n		—	*Iqta*, *pronoia*, fief
+decimal_army_and_horde	Decimal army and horde	Rule	castle	mounted_warfare writing			unlock_structure decimal; modify army_size ++; modify admin_reach +++ steppe	once	normal	n		Steppe	The Mongol *tumen*

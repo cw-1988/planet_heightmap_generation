@@ -58,7 +58,8 @@ or a **gap**: a tech to add, with candidates from Earth.
 
 | Purpose | Reads | Neolithic | Bronze Age | Iron Age | Castle era |
 |---|---|---|---|---|---|
-| Field edges | [edges](../war/edges.md) | Sling and mace (bows are known from the start) | Bronze weapons, Composite bow, Chariot warfare, Bronze armour | Iron weapons, Heavy infantry, Cavalry, Horse archery, Early crossbow, War elephants, Camel saddle | Heavy cavalry, Mail and plate, Crossbows, Longbows, Pike square |
+| Field edges | [edges](../war/edges.md) | Sling and mace (bows are known from the start) | Bronze weapons, Composite bow, Chariot warfare | Iron weapons, Heavy infantry, Cavalry, Horse archery, Early crossbow, War elephants, Camel saddle | Heavy cavalry, Crossbows, Longbows, Pike square |
+| Armour | `defence` | Shields | Helmets, Bronze cuirass, Scale armour | Linen armour, Lamellar, Mail | Gambeson, Coat of plates, Brigandine, Plate armour |
 | Siege | `siege`, siege edges | none needed (few walls) | Rams and ladders | Torsion siege engines | Counterweight trebuchet, Siegecraft |
 | Walls and forts | `defence`, walls and castles, [fortifications](../realms/fortifications.md) | Palisade and rampart, Mudbrick walls | City walls, Ashlar masonry | Stone fortifications, Frontier walls, Cisterns | Motte and bailey, Stone keep, Concentric castle |
 | Army size and kind | `army_size`, [army](../war/army.md) | Wheel (supply) | Bronze weapons | Iron weapons, Professional army, Census and tax | Feudal vassalage, Land for service, Decimal army and horde |
