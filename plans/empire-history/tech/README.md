@@ -3,8 +3,8 @@
 Part of the [empire history design](../README.md). Goes into the pack's `techs/<module>.tsv`, one file per module
 (decided 2026-12-01: one central `techs.tsv` was hard to read and to extend), or a folder of group files,
 `techs/<module>/<group>.tsv`, when a module's list grows long (decided 2026-12-02; War is split this way). To see them all as a graph (needs,
-effects, odds), run `node v2/tools/tech-graph.mjs` and open `builds/tech-graph.html` (a row per module; War
-shows a sub-row per group, and Agriculture, Husbandry and Food sit as sub-rows under one Food heading). The techs themselves, era by era:
+effects, odds), run `node v2/tools/tech-graph.mjs` and open `builds/tech-graph.html` (a row per module; a module
+split into groups shows a sub-row per group, and Agriculture, Husbandry and Food sit as sub-rows under one Food heading). The techs themselves, era by era:
 
 > **Core.** Modules add stats and effects to it (the treasury's `unlock_fiscal`; features' too, like conviction's `rule_bound`); a stat
 > whose module is off is ignored. Each module lists its own techs in its own file. **Any tech can be learned while the
@@ -296,8 +296,9 @@ and five lists came in for what had no home (each module "Not built yet", off in
 **Groups (2026-12-02).** A module with a long list becomes a folder of group files, each listed in `pack.tsv`'s
 `meta techs` row (`war/weapons`); the folder is the module, the groups only organise, and `check-pack` flags a group
 file the row leaves out. War is the first, in seven: weapons, armour, fortifications, siege, mounted, naval and
-armies. Ashlar masonry and Concrete sit in fortifications for now, though they are building crafts, not war.
-Industry and Transport are next.
+armies. Industry is split into stone, clay and glass; metals and mines; cloth; and building (Ashlar masonry and
+Concrete moved there from War with Arch and vault: building crafts, not war). Transport is split into overland
+(wheels, beasts, roads, bridges, canals), ships, and navigation (wayfinding to the astrolabe, harbours).
 
 And the strays: chariot horses, the decimal army and motte-and-bailey to War, the arch and vault to Industry,
 primogeniture to Succession (a rule of inheritance), villages to Population, the kayak

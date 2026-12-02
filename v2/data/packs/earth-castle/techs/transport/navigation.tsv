@@ -1,0 +1,7 @@
+id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_year	where	earth
+wayfinding	Wayfinding	Transport	bronze	outrigger_canoe			modify sea_reach =1500	once	slow	n		Island seas	Austronesian, later Polynesian voyages
+monsoon_sailing	Monsoon sailing	Transport	iron	square_sail astronomy			modify trade_reach +++ sea; modify sea_reach =2500	once	normal	n		**Coasts with reversing monsoon winds**	Red Sea–India ~100 BCE
+compass	Compass	Transport	castle	maps iron_tools			modify sea_reach ++	once	normal	n	1040	**owns lodestone** (magnetite)	China ~1040, Europe ~1190
+portolan_charts	Portolan charts	Transport	castle	compass maps			modify sea_reach +	rare	normal	n		—	—
+astrolabe	Astrolabe	Scholarship	castle	astronomy geometry_and_engineering			modify sea_reach +	rare	normal	n		—	—
+harbours_and_lighthouses	Harbours and lighthouses	Transport	iron	plank_ships ashlar_masonry			modify trade_volume + sea; modify sea_reach +	rare	normal	y		Coast	Pharos of Alexandria

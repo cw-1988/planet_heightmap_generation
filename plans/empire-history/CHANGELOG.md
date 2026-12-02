@@ -11,6 +11,17 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### Industry and Transport in groups
+
+**What changed.**
+- Industry is split into stone, clay and glass; metals and mines; cloth; and building. Ashlar masonry and Concrete move
+  from War's fortifications to building, beside Arch and vault: they are building crafts, not war.
+- Transport is split into overland (wheels, beasts, roads, bridges, canals), ships, and navigation.
+- The tech graph shows a sub-row per group for both.
+- No tech's needs or effects change.
+
+**Measured.** Not measured: no rule changes.
+
 ### War in seven groups, and armour from shields to plate
 
 **What changed.**

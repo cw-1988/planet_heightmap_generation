@@ -148,8 +148,9 @@ for (let it = 0; it < 8; it++) {
 const NW = 168, NH = 22, CX = 222, RY = 28, LX = 166, PAD = 12, HEAD = 30, IN = 18;
 const ORDER = ['food','population','disease','foragers','industry','transport','trade','treasury','administration','meters','succession','war','culture','spreading','slavery','tech'];
 const UNDER = { agriculture: 'food', husbandry: 'food', food: 'food' };   // modules shown as sub-rows of another
-const SUBS = { food: ['agriculture', 'husbandry', 'food'], war: ['weapons', 'armour', 'fortifications', 'siege', 'mounted', 'naval', 'armies'] };
-const NAME = { meters: 'Moods', tech: 'Technology', 'food/food': 'Keeping food' };
+const SUBS = { food: ['agriculture', 'husbandry', 'food'], war: ['weapons', 'armour', 'fortifications', 'siege', 'mounted', 'naval', 'armies'],
+  industry: ['stone_and_clay', 'metals', 'cloth', 'building'], transport: ['overland', 'ships', 'navigation'] };
+const NAME = { meters: 'Moods', tech: 'Technology', 'food/food': 'Keeping food', 'industry/stone_and_clay': 'Stone, clay and glass', 'industry/metals': 'Metals and mines' };
 const topOf = t => UNDER[t.m] || t.m, sub = t => UNDER[t.m] ? t.m : t.g;
 const cap = s => s[0].toUpperCase() + s.slice(1);
 const MODS = [...ORDER.filter(m => T.some(t => topOf(t) === m)), ...[...new Set(T.map(topOf))].filter(m => !ORDER.includes(m)).sort()];

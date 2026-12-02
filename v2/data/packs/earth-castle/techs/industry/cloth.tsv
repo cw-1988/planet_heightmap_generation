@@ -1,0 +1,8 @@
+id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_year	where	earth
+weaving	Weaving	Craft	neolithic		cultivation | herding		unlock_recipe cloth	common	fast	n		Flax, cotton or wool	—
+purple_dye	Purple dye	Craft	bronze	weaving			unlock_good dyes	once	guarded	n		Murex shells on a warm coast	Crete, Phoenicia
+silk_reeling	Silk reeling	Craft	bronze	weaving			unlock_good silk	once	guarded	n		Where silkworms are kept (mulberry: Cfa, Cwa)	China ~3000 BCE
+lacquer_and_fine_silk_weaving	Lacquer and fine silk weaving	Craft	iron	silk_reeling				rare	guarded	n		—	—
+spinning_wheel	Spinning wheel	Craft	castle	weaving			modify yield cloth ++	rare	fast	n		—	India ~500–1000 CE
+treadle_loom	Treadle loom	Craft	castle	weaving			modify yield cloth ++	rare	fast	n		—	—
+fulling_mill	Fulling mill	Craft	castle	water_mill fleece_breeding			modify yield cloth + wool	rare	normal	n		Wool	—

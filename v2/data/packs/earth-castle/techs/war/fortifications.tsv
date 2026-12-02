@@ -2,9 +2,7 @@ id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_
 palisade_and_rampart	Palisade and rampart	Building	neolithic	villages			grant_edge walls; modify defence +	common	fast	n		—	—
 mudbrick_walls	Mudbrick walls	Building	neolithic	villages			grant_edge walls; modify defence ++	common	normal	n		Dry land, clay	Jericho ~8000 BCE
 city_walls	City walls	War	bronze	mudbrick_walls kingship			grant_edge walls; modify defence +++	common	fast	n		Towns	—
-ashlar_masonry	Ashlar masonry	Building	bronze	monuments copper_working			modify defence +	rare	normal	n		Good building stone	—
 stone_fortifications	Stone fortifications	Building	iron	city_walls ashlar_masonry			grant_edge walls; modify defence ++	common	normal	n		Good stone	—
-concrete	Concrete	Building	iron	arch_and_vault			modify defence +	once	normal	y		Volcanic ash (or lime)	Rome; lost in the west after 500 CE
 cisterns	Cisterns	Building	iron	city_walls			modify defence +; modify pop_cap + dry town; modify outbreak_odds people - water	common	normal	n		Dry land	—
 frontier_walls	Frontier walls	Building	iron	stone_fortifications census_and_tax			counter_edge horse_archers	rare	slow	n		A long border with nomads	Great Wall, Hadrian's Wall
 motte_and_bailey	Motte and bailey	Building	castle	palisade_and_rampart feudal_vassalage			grant_edge castles; modify admin_reach +	common	fast	n		—	Normans

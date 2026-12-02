@@ -1,0 +1,4 @@
+id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_year	where	earth
+ashlar_masonry	Ashlar masonry	Building	bronze	monuments copper_working			modify defence +	rare	normal	n		Good building stone	—
+arch_and_vault	Arch and vault	Building	iron	ashlar_masonry geometry_and_engineering				rare	normal	n		—	—
+concrete	Concrete	Building	iron	arch_and_vault			modify defence +	once	normal	y		Volcanic ash (or lime)	Rome; lost in the west after 500 CE
