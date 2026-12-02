@@ -361,6 +361,7 @@ function drawOverlay(r, m) {
     if (r.cultureOn) r.namesWant = namesSig(r, map);
     r.drawnM = m;
     r.census = censusHTML(r, map, m);
+    r.techs = techsView(r, m);
     r.chronicle = chronicleHTML(r, m);
     r.tally = tallyHTML(r, m);
 }
@@ -429,32 +430,34 @@ function censusHTML(r, map, m) {
     const alive = new Uint8Array(map.n);
     for (let b = 0; b < r.B.n; b++) if (map.holder[b] >= 0) { held++; alive[map.holder[b]] = 1; }
     for (let i = 0; i < map.n; i++) if (alive[i] && map.liege[i] >= 0) vassals++;
-    let p = null, dead = null, techs = null;
-    for (const e of r.people) { if (e.m > m) break; p = e.people; dead = e.dead; techs = e.techs; }
+    let p = null, dead = null;
+    for (const e of r.people) { if (e.m > m) break; p = e.people; dead = e.dead; }
     const rows = [['Free realms', fmt.format(free)], ['Vassals', fmt.format(vassals)],
         ['Baronies', `${fmt.format(held)} held of ${fmt.format(r.B.n)}`],
         ['Biggest', biggest < 0 ? '—' : `${esc(r.names.realm(biggest))}, ${fmt.format(sizes[biggest])} baronies`],
         ['People', p == null ? '—' : big(p)], ['Killed in war', dead == null ? '—' : big(dead)]];
     let html = rows.map(([a, b]) => `<div class="states-card__row"><b>${a}</b><span>${b}</span></div>`).join('');
     if (r.cultureOn && r.csize) html += peoplesHTML(r);
-    if (techs) html += techsHTML(r, techs);
     return html;
 }
-// the Info panel's fold-outs (Peoples, Techs): a summary row that keeps its count while closed; open or shut stays as
-// the reader left it, since the panel is drawn afresh each year (folds; the census's toggle listener)
+// the Info panel's Peoples fold-out: a summary row that keeps its count while closed; open or shut stays as the reader
+// left it, since the census is drawn afresh each year (folds; the census's toggle listener)
 const folds = new Set();
 const fold = (key, label, count, body) => `<details class="history-card__fold" data-fold="${key}"${folds.has(key) ? ' open' : ''}>`
     + `<summary><b>${label}</b><span>${count}</span></summary>${body}</details>`;
 // (each tech's share of the realms holding land that know it, as the worker counted it at the year shown; the known ones,
-// most widespread first)
-function techsHTML(r, techs) {
+// most widespread first). Its fold-out stays in the page and only its rows are replaced, so its scroll survives the
+// yearly redraw: { count, rows }, or null with techs off
+function techsView(r, m) {
+    let techs = null;
+    for (const e of r.people) { if (e.m > m) break; techs = e.techs; }
+    if (!techs) return null;
     const list = [];
     for (let j = 0; j < techs.length; j++) if (techs[j]) list.push(j);
     list.sort((a, b) => techs[b] - techs[a] || a - b);
     const pct = v => (v >= 1000 ? `${Math.round(v / 100)}%` : v >= 10 ? `${(v / 100).toFixed(1)}%` : '&lt;0.1%');
     const rows = list.map(j => `<li><span>${esc(r.names.tech(j))}</span><span>${pct(techs[j])}</span></li>`).join('');
-    return fold('techs', 'Techs', `${fmt.format(list.length)} known`,
-        `<ul class="history-card__techshare" aria-label="Share of the realms that know each tech">${rows || '<li class="history-card__none">None yet</li>'}</ul>`);
+    return { count: `${fmt.format(list.length)} known`, rows: rows || '<li class="history-card__none">None yet</li>' };
 }
 // (the largest peoples, by baronies held, each with its pattern as the map draws it; the rest counted)
 const PEOPLE_ROWS = 6;
@@ -751,7 +754,9 @@ function mountCard() {
         <label class="history-card__ctl history-card__speed">Speed <select data-h="speed" aria-label="Playback speed">${SPEEDS.map(([y, t]) => `<option value="${y}"${y === speed ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
         </div>
         <details class="history-card__mods-box"><summary>Info</summary>
-            <div data-h="census"></div></details>
+            <div data-h="census"></div>
+            <details class="history-card__fold" data-h="techFold" hidden><summary><b>Techs</b><span data-h="techCount"></span></summary>
+                <ul class="history-card__techshare" data-h="techList" aria-label="Share of the realms that know each tech"></ul></details></details>
         <details class="history-card__mods-box"><summary>Chronicle</summary>
             <div class="evo-farm-chips" data-h="filter" role="group" aria-label="Which entries the chronicle shows">${filterHTML()}</div>
             <label class="history-card__ctl">Only realm <input type="number" data-h="realm" min="0" step="1" placeholder="all"></label>
@@ -918,7 +923,7 @@ export function syncHistory(fin, seed, now, g, riverQ = Infinity) {
     else {
         ui.off.hidden = historyOverlay.on; ui.body.hidden = !historyOverlay.on;
         ui.wait.hidden = !!fin; ui.live.hidden = !fin;
-        if (!fin) { ui.status.hidden = true; setHTML(ui.census, ''); setHTML(ui.chron, ''); setHTML(ui.tally, ''); }
+        if (!fin) { ui.status.hidden = true; setHTML(ui.census, ''); setHTML(ui.chron, ''); setHTML(ui.tally, ''); ui.techFold.hidden = true; }
     }
     const dt = lastT ? Math.min(0.1, (now - lastT) / 1000) : 0; lastT = now;
     globe.setHistoryShown(on && !!run?.sent, INK && INK.map(v => v / 255));
@@ -955,5 +960,7 @@ export function syncHistory(fin, seed, now, g, riverQ = Infinity) {
     if (m !== r.drawnM && (!r.playing || now - r.drawnAt >= REDRAW_MS)) {
         drawOverlay(r, m); r.drawnAt = now;
         setHTML(ui.census, r.census); setHTML(ui.chron, r.chronicle); setHTML(ui.tally, r.tally);
+        ui.techFold.hidden = !r.techs;
+        if (r.techs) { setHTML(ui.techCount, r.techs.count); setHTML(ui.techList, r.techs.rows); }
     }
 }
