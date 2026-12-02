@@ -1,6 +1,6 @@
 # Faiths: a layer across realms
 
-Part of the [empire history design](../README.md). Status: **first ideas, 2026-11-25.** Goes into `doctrines.tsv` (and
+Part of the [empire history design](../README.md). Status: **first ideas, 2026-11-25; faiths grow their institutions, 2026-12-02.** Goes into `doctrines.tsv` (and
 the doctrine axes and drift rates in `pack.tsv`).
 
 > **Modules:** religion (faiths and drift; absent: one faith everywhere) and clergy (requires religion; absent: faiths
@@ -16,6 +16,26 @@ Like cultures, **real faiths are flavour only.** A generated world gets generate
 describes doctrines and drift, never a real religion by name. And the closer to people, the more care (see `VISION.md`):
 faiths are never ranked as better or truer. Their effects in the simulation are about **institutions** (who is
 organised, who keeps the teaching fixed, who holds land, who crowns kings), not about what they believe.
+
+## Faith and culture: how they differ
+
+At the start they are nearly one thing, and the design says so: each forager culture is seeded with its own folk faith,
+at the same places and in the same shares ([where faiths start](#where-faiths-start)). A folk faith is a people's way
+with the sacred, and it lives and drifts with that people. The two part ways over what a faith can become and a culture
+can't:
+
+| | Culture | Faith |
+|---|---|---|
+| How a person comes to it | Born and raised in it; a people changes it over generations | Can be taken up within one lifetime, by choice or by command: a ruler converts and the realm follows |
+| What it is | A way of life: language, customs, kin | A teaching about the sacred, which keepers or a scripture can hold fixed |
+| Who carries it | Everyone, with no one in charge | Specialists, once it has them: keepers, priests, monks |
+| Can it own and act | No: a culture has no head, land or purse | Yes, once established: houses, land, an income, a head, councils, holy war |
+| How far it reaches | One people; others join it slowly, by assimilation | Many peoples at once, once it is open and established (the *sangha* from Sri Lanka to Japan) |
+| How it breaks | Distance and separation | Drift too, and also splits over who leads it and what is true (schisms), which cultures don't have |
+
+So what separates a faith from its culture is **its establishment**: the [steps](#steps-earned-over-time) are exactly
+what pull it loose. A faith with no steps is in effect part of its culture; each step makes it more its own thing, able
+to outlive its people or win over others.
 
 ## Drift: why some faiths stay one and others become many
 
@@ -82,17 +102,17 @@ pull(a↔b) × (1 − GAP_CUT × cultureGap(a, b))      // cultureGap: 0 the sam
 | Source of fidelity | Effect | Comes from |
 |---|---|---|
 | Nothing (oral, no keepers) | High drift: every valley ends up with its own version | Default |
-| Recitation schools | Medium drift: trained keepers drill the exact words | A doctrine; needs a chiefdom or more |
-| Scripture | Low drift | Writing (tech) + the scripture doctrine |
+| Recitation schools | Medium drift: trained keepers drill the exact words | The Keepers step; needs a chiefdom |
+| Scripture | Low drift | The Scripture step (needs Writing) |
 | Cheap copies | Lower still | Alphabet, paper, printing (techs) |
-| A seat and councils | Pulls versions back towards the seat's (see below) | An organised clergy |
+| A seat and councils | Pulls versions back towards the seat's (see below) | The Hierarchy step (an organised clergy) |
 
 So the kinds of faith **emerge** instead of being rolled:
 
 - **Folk faiths** are what high drift makes: every people's version is its own, and nothing holds them together.
 - **Temple faiths** are held together by a realm and its king, so they drift apart when the realm breaks.
 - **Universal faiths** are those whose fidelity is high enough to stay one faith across far-apart realms and peoples.
-  Nothing fixes when they appear: they appear wherever writing, keepers and a missionary doctrine first come together.
+  Nothing fixes when they appear: they appear wherever a faith first earns Keepers, Scripture and Missions.
 
 This replaces the Axial Age (Karl Jaspers: new teachings in several literate regions ~800–200 BCE) as a gate. The idea
 is debated: the dates are stretched to fit, older ethics (Egypt's *ma'at*) are left out, and written teachings simply
@@ -106,61 +126,96 @@ the *imagistic* mode binds small groups). The Vedas, passed down orally with gre
 years, are why recitation schools count as fidelity too: the ingredient is a fixed form plus trained keepers, and
 writing is just the cheapest way to get it.
 
-## Doctrines (`doctrines.tsv`)
+## Leanings and steps (`doctrines.tsv`)
 
-A faith is founded with a few doctrines rolled from the pack, each with effects in the same [effect
-vocabulary](../tech/README.md) plus a few faith-only ones (`modify drift`, `modify conversion`). When a faith splits,
-the new one inherits its parent's doctrines with one or two changed, so faiths have family trees.
+**A faith grows its institutions; it isn't founded with them (decided 2026-12-02).** This replaces the founding roll of
+2026-11-26, where a faith was founded with its clergy, monasteries and missions in place, as if it had decided to be a
+church. Faiths start as folk faiths with none of that, and earn their institutions one by one as they gather followers,
+patrons and wealth; each institution then wins them more of all three. `doctrines.tsv` holds two kinds of row:
 
-**Doctrines are the faith's; techs only gate them (decided 2026-11-26).** Religion has no branch of the tech tree. What
-holds a teaching together is a doctrine, carried by the faith across realms; a core tech decides whether it can work in
-a barony's realm: Recitation school needs Chiefdom, Scripture needs Writing, and Alphabet, Paper and the printing techs
-lower drift further. One switch per idea, so a realm can't know a craft its faith lacks, or the other way round. Trained
-memory was a habit everywhere (Vedic reciters, druids, griots, Homeric bards), not an invention with a date and a place.
+- **Leanings**, rolled when a faith is founded or splits off, and kept: what a faith's origins set early.
+- **Steps**, earned over time, each when the faith's [standing](#standing-what-a-faith-has-to-build-with) passes its
+  threshold and a core tech is known where the faith is held.
 
-| Doctrine | Effects |
+Each has effects in the same [effect vocabulary](../tech/README.md) plus a few faith-only ones (`modify drift`,
+`modify conversion`). When a faith splits, the new one inherits its parent's leanings with one or two changed, and
+keeps the steps whose needs it still meets, so faiths have family trees.
+
+### Leanings: rolled at founding
+
+| Leaning | Effects |
 |---|---|
-| Missionary | Spreads faster beyond its realms |
+| Open | Takes converts from any people; can earn the Missions step |
+| Closed | Held by birth within a people or a caste; never earns Missions and spreads only with its people, but can earn every other step (Earth: the Parsis, the Druze) |
 | Exclusive | Converts away other faiths; less tolerant; raises unrest among other faiths |
 | Tolerant | Other faiths live alongside; less unrest; converts slowly; absorbs others' ideas (more drift) |
-| Organised clergy | A hierarchy with one head: can hold land, crown rulers, call holy wars, hold councils |
-| Scripture | `modify drift −−` (needs writing) |
-| Recitation school | `modify drift −` (needs no writing) |
-| Monastic | Monasteries: hold land, keep skills and books through collapse, spread techs |
-| Pilgrimage | Holy sites draw people: `modify trade_volume +` along the routes; pilgrims carry the seat's version home (drift −) |
 | Holy kingship | The ruler is the faith's head or its chosen one: cohesion up, a failed ruler shakes the faith |
-| Tithe | The clergy takes a share of output: its power up, the realm's down |
 
-### What leans the roll: the world, not the people (decided 2026-11-26)
+Open and Closed are one pair, Exclusive and Tolerant another (a faith may be neither of the second pair).
 
-- [ ] **A founding's doctrine roll is weighted by the founding realm's conditions**, never by its culture's flavour:
+**What leans the roll: the world, not the people (decided 2026-11-26, now for leanings only).**
 
-  | Doctrine | Likelier where | Earth |
+- [ ] **A founding's leaning roll is weighted by the founding realm's conditions**, never by its culture's flavour:
+
+  | Leaning | Likelier where | Earth |
   |---|---|---|
-  | Organised clergy, Tithe | A state with towns and a surplus to take | Temple economies of Sumer and Egypt |
-  | Monastic | A surplus and writing | The *sangha*'s *vihara*, Benedict's rule |
   | Holy kingship | Chiefdoms and sacral kingships | Divine kings from Egypt to Polynesia |
-  | Missionary | Trade routes through the founding barony | Buddhism on the Silk Road, Islam on the Indian Ocean |
+  | Open | Trade routes through the founding barony; peoples mixing there | Buddhism on the Silk Road, Islam on the Indian Ocean |
+  | Closed | One people, few neighbours of other faiths | — |
   | Exclusive | A border where faiths meet | — |
-  | Recitation school, Scripture | Keepers, writing (they are gated anyway) | — |
+  | Tolerant | Several faiths held side by side in the founding realm | — |
 
-  Weights are pack knobs; nothing is certain, so any doctrine can still come up anywhere.
+  Weights are pack knobs; nothing is certain, so any leaning can still come up anywhere.
 - [ ] **The theory, named:** Max Weber's sociology of religion (1920s) tied faiths to the social layer carrying them
   (warriors to heroic gods, peasants to nature and magic, townsmen and merchants to ethical salvation faiths,
   officials to an ethic of order). Used as a weighting, never a fixed tie; how far it holds is debated.
 - [ ] **Culture pulls only through its simulated axes**, where an axis says something about the founders' lives (way of
   life: herders and farmers carry different conditions). After founding, a faith takes on local colour through
-  syncretism (contact, above), so Buddhism changes from India to Japan without any culture owning a doctrine.
+  syncretism (contact, above), so Buddhism changes from India to Japan without any culture owning a leaning.
 - [ ] **The flavour stays presentation.** One people held many faiths in turn (the Arabs before and after Islam), one
   faith spread across many peoples, so no real people is tied to a real faith. Not chosen: the flavour leaning the roll
-  (ties presentation to the sim and real peoples to real faiths, Meitzen's mistake again), or doctrines rolled at random
-  (a herder chiefdom founds a monastic tithe church as easily as a trading city).
+  (ties presentation to the sim and real peoples to real faiths, Meitzen's mistake again), or leanings rolled at random.
+
+### Standing: what a faith has to build with
+
+- [ ] **A faith's standing is its followers × its backing × its wealth:**
+  - **Followers:** the people who hold it (its shares summed over the baronies) and how far they reach (the realms and
+    regions they live in).
+  - **Backing:** the rulers who hold it, weighted by the size of their realms (the same backing as the
+    [clergy's pull](#the-clergys-own-pull-decided-2026-11-29)).
+  - **Wealth:** what its houses hold and take (temple lands, offerings, tithe), once it has any.
+- [ ] **It feeds itself.** Each step raises the faith's pull or its income, which wins it followers and patrons, which
+  pays for the next step. A faith no ruler backs can still grow, slowly, on followers alone.
+- Still open: the formula and each step's threshold, and whether a faith that loses its patrons loses steps or keeps
+  them.
+
+### Steps: earned over time
+
+| Step | Needs (the faith) | Needs (a core tech, where it is held) | Effects | Earth |
+|---|---|---|---|---|
+| Keepers | Held in a chiefdom | Chiefdom | Trained keepers drill the exact words: `modify drift −`; its first house, a shrine | The Vedic reciters, the druids, the griots |
+| Temples | Keepers; a ruler of the faith as patron | Monuments | Temple houses with land and offerings: wealth and presence | The temple estates of Sumer, Egypt's priesthoods |
+| Scripture | Keepers | Writing | `modify drift −−`; Alphabet, Paper and the printing techs lower it further | The Torah, the Avesta, the Pali canon (written ~1st century BCE) |
+| Missions | The Open leaning; followers in more than one realm | — | Raises the clergy's pull (`W_MISSION`) and lets it found mission posts beyond its realms | Ashoka's missions, the Nestorians in China |
+| Hierarchy | Temples; followers across several realms | Writing, Roads | An organised clergy with a head and a seat: councils, crowning, holy war, land in other realms ([the clergy](#the-clergy-an-empire-across-empires-fighting-on-three-fronts)) | The bishops after Constantine, the Tibetan lamas |
+| Monasteries | Temples, Scripture | Writing | Houses that hold land, keep books and skills through a collapse and spread techs | The *vihara* networks, Benedict's rule (~529) |
+| Tithe | Hierarchy | Census and tax | The clergy takes a share of output: its power up, the realm's down | The Carolingian tithe (779), *zakat* collected by the state |
+| Pilgrimage | A [holy site](#holy-sites); followers in several realms | Roads | `modify trade_volume +` along the routes; pilgrims carry the seat's version home (`modify drift −`) | The Hajj, Bodh Gaya, Santiago |
+
+- [ ] **Steps spread between faiths by contact,** the way techs do and along the same contact: a faith meeting one that
+  has missions or monasteries earns them sooner (both were copied along the Silk Road). Each step still needs its own
+  standing and tech.
+- [ ] **Techs gate steps, never the faith's leanings.** A core tech decides whether a step can work in a barony's realm,
+  so a realm can't hold a step its techs can't carry. Trained memory (Keepers) was a habit everywhere, not an invention
+  with a date and a place, so it needs only a chiefdom.
+- [ ] **The tech graph shows the steps** in a Religion lane of their own, marked as earned by a faith, not learned by a
+  people.
 
 ## Where faiths start
 
 **Decided 2026-11-26.** Each starting forager culture ([cultures](../cultures/README.md#where-cultures-start)) is seeded
-with **its own folk faith**, at the same places, with no keepers, so it drifts fast. There's no world faith to split and
-no separate grid of faiths. Bigger faiths form later the way the table above says: peoples mix, chiefdoms train keepers,
+with **its own folk faith**, at the same places, with no steps (no keepers), so it drifts fast. There's no world faith to split and
+no separate grid of faiths. Bigger faiths form later as they earn [steps](#steps-earned-over-time): peoples mix, chiefdoms train keepers,
 writing and a clergy hold a faith together. A barony's faith shares start equal to its culture shares, and part ways
 from then on.
 
@@ -255,7 +310,7 @@ preach_f(b)   = W_PREACH × (1 + W_MISSION × missionary_f) × presence_f(b) × 
   faith too, only without his backing: weaker, never nothing.
 - **The ruler is a patron.** A ruler of the faith multiplies the clergy's pull (`W_PATRON`): he grants it land, protects
   it, builds it houses. That is what the old booster term was trying to say.
-- **Missionary** (a doctrine, [the table](#doctrines-doctrinestsv)) raises the pull, and lets the clergy found mission posts beyond
+- **Missions** (a step, [the table](#steps-earned-over-time)) raises the pull, and lets the clergy found mission posts beyond
   its own realms (along trade routes); without it, houses are founded only where a ruler of the faith holds the land.
 - **A hostile ruler can close houses**, an action for later: Tang China against the Buddhist monasteries (845), the
   Dissolution in England (1536–1541).
@@ -278,14 +333,14 @@ It can also rule land itself, at its seat or through **military orders** on a fr
 [clergy realms](#clergy-realms-and-military-orders-features-clergyrealm-and-clergyorders-default-on-decided-2026-11-26)).
 
 **What it can do, and when (decided 2026-11-26).** The clergy has no branch of the tech tree: its tools are its own
-actions and its faith's doctrines, and core techs decide when each can happen, so its acts never run ahead of the world
+actions and its faith's steps, and core techs decide when each can happen, so its acts never run ahead of the world
 it lives in.
 
 | Action | Needs (in the seat's realm) | Earth |
 |---|---|---|
 | Hold a council | Writing, roads (bishops travel; the ruling is written down) | Nicaea, 325 |
 | Found a military order | Any walls (Palisade and rampart or better), and a holy-war frontier or rich temple estates under a weak overlord | Shaolin, 621; the ribāṭs, 8th century; the Templars, 1119 |
-| Hold monastic lands that keep books through a collapse | The Monastic doctrine, writing | The Buddhist *vihara* networks; Benedict's rule, ~529 |
+| Hold monastic lands that keep books through a collapse | The Monasteries step, writing | The Buddhist *vihara* networks; Benedict's rule, ~529 |
 
 Canon law (Gratian's *Decretum*, ~1140; al-Shafi'i's legal method, ~800) is left out as a tech: most of what it does is
 core Law code's and Civil service exams', and a clergy's own courts are an action more than a craft.
@@ -342,7 +397,7 @@ shipwrights learned at the bench ([scholarship speeds only its own field](../tec
 - [ ] **Practitioners.** Where a faith has an organised clergy or keepers, its literate members count as Scholarship's
   practitioners: Babylon's temple scribes and their sky records, Maya calendar priests, Bede reckoning Easter, Yi Xing's
   astronomical clock (725), the *ulama* who were also physicians and astronomers.
-- [ ] **Experience.** Monasteries (Monastic doctrine) and the Recitation and Scripture doctrines' schools add Scholarship
+- [ ] **Experience.** Monasteries and the Keepers and Scripture steps' schools add Scholarship
   experience, as libraries do: the *vihara* universities (Nalanda), the madrasas, the scriptoria.
 - [ ] **Keeping.** Monastic lands keep fragile Scholarship techs through a collapse (the action above); craft techs still
   go with their skill.
@@ -371,7 +426,7 @@ Built from the war system; nothing here is a second war engine.
 - [ ] **Its demands** are conversion or a [holy place](#holy-sites)
   ([demands](../war/causes.md#what-can-be-demanded-core-decided-2026-11-26)). A holy place can't be yielded, so
   those wars are the hardest to end.
-- [ ] **A call across realms** (needs the clergy module and the Organised clergy doctrine). The clergy picks a target
+- [ ] **A call across realms** (needs the clergy module and the Hierarchy step). The clergy picks a target
   realm of another faith (a holy place it lacks, a frontier losing baronies) and **calls**: every ruler of its faith
   gains pressure towards that target, scaled by his conviction and his relation to the clergy, and those who go join
   as allies on the [calls to arms](../diplomacy/alliances.md#calls-to-arms-feature-diplocall-default-on-needs-diploalliance)

@@ -23,7 +23,7 @@ the tables live beside it, one topic per file:
 | | [fortifications.md](realms/fortifications.md) | `pack.tsv` | Walls and forts on places and fort sites: levels, when built, what they do |
 | | [food.md](realms/food.md) | (pack weights) | The harvest from the Food tab's potential, skill per staple, bad years, stores, getting food to people, the seed trap |
 | | [treasury.md](realms/treasury.md) | (pack weights) | Reserve, taxes by structure, debt and debasement, the death spiral and its responses; how fiscal techs plug in |
-| `religion/` | [README.md](religion/README.md) | `doctrines.tsv` | Faiths: a layer across realms, drift on doctrine axes, clergies on three fronts (other faiths, drift, hollowness) |
+| `religion/` | [README.md](religion/README.md) | `doctrines.tsv` | Faiths: a layer across realms, drift on doctrine axes, institutions earned as a faith grows, clergies on three fronts (other faiths, drift, hollowness) |
 | `disease/` | [README.md](disease/README.md) | (pack weights) | Disease: a layer across realms, crowd diseases, spread along trade, immunity and virgin soil |
 | `nomads/` | [README.md](nomads/README.md) | — | **Designed:** steppe and desert peoples as a module: rank by riders, pastures, the Pasture demand, the unifier |
 | `life/` | [README.md](life/README.md), [rolled.md](life/rolled.md) | — | **In design:** Earth life first, a fixed list of Earth plants and animals placed by climate as regional resources; rolled life parked as the later target |

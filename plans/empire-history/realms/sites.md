@@ -97,7 +97,7 @@ so this section answers where they go.
 |---|---|---|---|
 | **Temple** (a cathedral, a great temple) | In a town or city, the bigger the town the bigger the house | The faith is strong there and the town can pay | Every cathedral town; the temple cities of Mesopotamia and India |
 | **Monastery** | On remote or gifted land: a valley, an island, a mountain, a desert edge, land a ruler gave | A doctrine with monks (the Way axis), a patron's gift, or a retreat from the world | Monte Cassino, Cluny, Iona, Mount Athos, the Shaolin temple, the Tibetan gompas |
-| **Mission post** | At the faith's edge, in a barony where it is weak and a neighbour's is strong | A Missionary doctrine; often with a patron's backing | The Irish missions in Francia, the Nestorian posts on the Silk Road, the Spanish missions |
+| **Mission post** | At the faith's edge, in a barony where it is weak and a neighbour's is strong | The Missions step; often with a patron's backing | The Irish missions in Francia, the Nestorian posts on the Silk Road, the Spanish missions |
 | **Shrine** | At a [holy site](../religion/README.md#holy-sites) from the land: a striking mountain, a river's source, a great spring, the founder's town, a battle | The site itself; pilgrims grow it into a town | Delphi, Santiago, Varanasi, Mount Tai |
 
 - [ ] **Founding**: yearly, per faith with a clergy, a house is founded where the faith's pull and its wealth say so,

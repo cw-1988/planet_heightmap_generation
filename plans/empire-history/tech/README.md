@@ -34,7 +34,7 @@ Earth dates are only a guide for the pack; on a generated world a tech appears w
 | Scholarship | The written, scholarly tradition: counting, calendars, mathematics, astronomy, medicine, schools |
 
 Belief is not a field: faiths are their own layer across realms (see [religion](../religion/README.md)). Writing, the
-alphabet, paper and printing lower a faith's drift.
+alphabet, paper and printing lower a faith's drift, and core techs gate the institutions a faith earns ([steps](../religion/README.md#steps-earned-over-time)).
 
 ## Columns (`techs/<module>.tsv`)
 

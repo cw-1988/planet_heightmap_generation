@@ -180,7 +180,7 @@ file a tech belongs in.
 | Module | Its branch (examples) |
 |---|---|
 | Treasury | Funded public debt (decided 2026-11-26); Inspectors (moved in with corruption, 2026-11-26: it also raises `gather`). Banking, bills of exchange, census and tax (with tax farming) and bookkeeping stay core: they also feed trade, contact, armies or research, and their treasury effects are ignored when it's off |
-| Religion | — (decided 2026-11-26: its fidelity comes from doctrines, which core techs gate; see [religion](religion/README.md#doctrines-doctrinestsv)) |
+| Religion | — (decided 2026-12-02: a faith earns its institutions as steps of its own, which core techs gate; the tech graph shows them in a Religion lane. See [religion](religion/README.md#steps-earned-over-time)) |
 | Clergy | — (decided 2026-11-26: core techs gate its actions; see [religion](religion/README.md#the-clergy-an-empire-across-empires-fighting-on-three-fronts)) |
 | Culture | Chancery standard (a written standard and chancery language in one), translation schools (decided 2026-11-26; see [cultures](cultures/README.md#what-slows-and-pulls)) |
 | Goods and trade | — (decided 2026-11-26: the trade techs stay core, since they also widen contact for tech spread; the merchant quarter abroad is folded into Merchant colonies and Merchant leagues) |

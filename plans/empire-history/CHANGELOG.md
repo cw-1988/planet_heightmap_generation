@@ -11,6 +11,21 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### Religion: a faith earns its institutions as it grows
+
+**What changed.** A faith is no longer founded with its clergy, monasteries and missions. Its founding rolls only its
+leanings (Open or Closed, Exclusive or Tolerant, Holy kingship). Its institutions are eight steps it earns over time:
+Keepers, Temples, Scripture, Missions, Hierarchy, Monasteries, Tithe and Pilgrimage
+([steps](religion/README.md#steps-earned-over-time)). Each step needs the faith's standing (followers × backing ×
+wealth) to pass a threshold, plus a core tech where the faith is held, and steps spread between faiths by contact. A new
+section says how a faith differs from a culture: what separates the two is the faith's establishment. This replaces the
+2026-11-26 founding roll of doctrines. Design only; nothing runs yet.
+
+**What we saw.** Not measured: the old design read as if a faith decided to be a church on the day it was founded.
+
+**What it tells us.** Faiths began as a people's folk cult. They became powers step by step, as keepers, patrons,
+temple wealth, a scripture, missions and a hierarchy came in turn, and each step paid for the next.
+
 ### Tech: culture's list, what holds a people together and what spreads the court's culture
 
 **What changed.** Seven culture techs. Against breaking apart (`culture_drift −`): Oral epic and sacred song (Bronze
