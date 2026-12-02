@@ -653,7 +653,8 @@ years and then barely changes.
     Technology module, a Techs fold-out: how many techs some realm knows, and each one's share of the realms holding
     land that know it, sorted by **%** (most widespread first) or by **Name** with the two chips above the list (counted
     by the worker once a simulated year; the list scrolls while it refreshes). Hovering a tech (or focusing it, a tap on a
-    phone) lists its stats as its tech file gives them ("admin reach ++"), one the history doesn't read yet marked later. Fold-outs stay as the reader
+    phone) lists its stats in numbers ("admin reach +30%": a + in its tech file is
+    TECH_STEP, +15 %; "span ×1.5": a span step multiplies by SPAN_STEP), one the history doesn't read yet marked later. Fold-outs stay as the reader
     left them while the census refreshes. Realms, peoples and baronies have names: each people has its own
     sounds (a people that splits off keeps most of its parent's), a barony is named by its first settlers and keeps the
     name, and a realm takes the name of the barony it was founded on (a later realm founded there gets a numeral,

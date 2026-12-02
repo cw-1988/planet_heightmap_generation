@@ -490,11 +490,17 @@ function techsView(r, m) {
     const rows = list.map(j => `<li tabindex="0" data-hover-tip="${esc(r.techTips[j] ?? '')}"><span>${esc(r.names.tech(j))}</span><span>${pct(techs[j])}</span></li>`).join('');
     return { count: `${fmt.format(list.length)} known`, rows: rows || '<li class="history-card__none">None yet</li>' };
 }
-// (each tech's stats for its row's hover, js/a11y.js data-hover-tip: its modify rows as the settings' Techs lists give
-// them, one a line, a stat nothing reads yet marked "later")
+// (each tech's stats for its row's hover, js/a11y.js data-hover-tip: its modify rows with what they do in numbers, as
+// modules/tech.js learn applies them: a step adds TECH_STEP to the stat's multiplier (a % row adds that %), a span step
+// multiplies the span by SPAN_STEP (state.js spanOf); a stat nothing reads yet marked "later")
 function techTips(pack) {
+    const K = pack.knobs, step = K.TECH_STEP ?? 0.15, spanStep = K.SPAN_STEP ?? 1.5;
+    const pct = v => `${v >= 0 ? '+' : '−'}${Math.round(Math.abs(v) * 100)}%`;
     return pack.techs.map(t => {
-        const stats = t.effects.filter(e => e.verb === 'modify').map(e => `- ${e.text.replace(/^modify\s+/, '').replace(/_/g, ' ')}${e.fields.length ? '' : ' (later)'}`);
+        const stats = t.effects.filter(e => e.verb === 'modify').map(e => {
+            const by = e.stat === 'span' ? `×${+Math.pow(spanStep, e.steps).toFixed(2)}` : pct(e.pct || e.steps * step);
+            return `- ${[e.stat, e.good, by, e.where].filter(Boolean).join(' ').replace(/_/g, ' ')}${e.fields.length ? '' : ' (later)'}`;
+        });
         return stats.length ? stats.join('\n') : 'No stats';
     });
 }
