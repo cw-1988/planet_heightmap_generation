@@ -175,7 +175,7 @@ async function start(fin, seed, riverQ, fresh = false) {
             r.fill = new Uint8Array(4 * SW * rows); r.hold = new Uint8Array(4 * SW * rows);
         } else if (d.type === 'film') takeFilm(r, d);   // (a kept run's film, in pieces, before its first year)
         else if (d.type === 'year') onYear(r, d);
-        else if (d.type === 'techsOf') { if (!d.known) { r.techAsked = null; return; } r.techAnswer = { k: `${d.r}:${d.m}`, t: d.r, list: d.list }; if (r.techAsked === r.techAnswer.k) r.techAsked = null; readoutHook?.(); }
+        else if (d.type === 'techsOf') { if (!d.known) { r.techAsked = null; return; } r.techAnswer = { k: `${d.r}:${d.m}`, t: d.r, list: d.list }; if (r.techAsked === r.techAnswer.k) r.techAsked = null; if (ui?.goto && Number(ui.goto.dataset.goto) === d.r) gotoTip(r, d.r); }
         else if (d.type === 'failed') { r.status = `The history stopped: ${d.message}. Run again starts it afresh.`; if (r.prep) prep(r, null); }
         else if (d.type === 'done') { r.done = true; r.status = `Done: ${yearText(r.start + Math.floor(r.months / 12) - 1)} reached in ${fmt.format(Math.round((performance.now() - r.began) / 1000))} s`; }
     };
@@ -450,7 +450,7 @@ const big = p => (p >= 1e9 ? `${(p / 1e9).toFixed(2)} billion` : p >= 1e6 ? `${(
 // biggest realm's name, a fold-out's open or shut and a list's scroll all survive the yearly redraw.
 const CENSUS = [['free', 'Free realms'], ['vassals', 'Vassals'], ['held', 'Baronies'], ['biggest', 'Biggest'], ['people', 'People'], ['dead', 'Killed in war']];
 const CENSUS_HTML = CENSUS.map(([k, label]) => `<div class="states-card__row"><b>${label}</b><span${k === 'biggest' ? '' : ` data-h="c_${k}"`}>${k === 'biggest'
-    ? '<button type="button" class="history-card__goto" data-h="goto" title="Show it in the middle of the view" hidden></button><span data-h="c_biggest"></span>' : ''}</span></div>`).join('')
+    ? '<button type="button" class="history-card__goto" data-h="goto" data-hover-tip="Show it in the middle of the view." hidden></button><span data-h="c_biggest"></span>' : ''}</span></div>`).join('')
     + `<details class="history-card__fold" data-h="pplFold" hidden><summary><b>Peoples</b><span data-h="pplCount"></span></summary>
         <ul class="history-card__peoples" data-h="pplList" aria-label="The largest peoples"></ul></details>`;
 /** The census's values at month m: { free, vassals, held, goto (the biggest realm, -1 none), gotoName, biggest (the
@@ -471,12 +471,23 @@ function censusHTML(r, map, m) {
         peoples: r.cultureOn && r.csize ? peoplesView(r) : null,
     };
 }
+/** The biggest realm's name's hover: what a click does, then the techs it knows at the month shown, the latest first
+ *  (asked of the worker, which keeps when each realm got each, history-worker.js techsOf; each month drawn asks again,
+ *  so the words are ready by the time the pointer gets there, and the answer fills them in when it comes). */
+function gotoTip(r, t) {
+    const tl = r ? techsAt(r, t, r.drawnM) : null;
+    const techs = !tl ? '' : tl.length ? `
+Techs it knows (${tl.length}), the latest first: ${Array.from(tl, j => r.names.tech(j)).join(', ')}.` : '
+It knows no techs yet.';
+    ui.goto.removeAttribute('title');
+    ui.goto.dataset.hoverTip = `Show it in the middle of the view.${techs}`;
+}
 /** The census into its fixed rows (c: censusHTML's, or null to empty them). */
 function censusShow(c) {
     for (const [k] of CENSUS) if (k !== 'biggest') setHTML(ui[`c_${k}`], c ? c[k] : '');
     setHTML(ui.c_biggest, c ? c.biggest : '');
     ui.goto.hidden = !c || c.goto < 0;
-    if (c && c.goto >= 0) { setHTML(ui.goto, c.gotoName); ui.goto.dataset.goto = c.goto; }
+    if (c && c.goto >= 0) { setHTML(ui.goto, c.gotoName); ui.goto.dataset.goto = c.goto; gotoTip(run, c.goto); }
     ui.pplFold.hidden = !c?.peoples;
     if (c?.peoples) { setHTML(ui.pplCount, c.peoples.count); setHTML(ui.pplList, c.peoples.rows); }
 }
@@ -982,10 +993,6 @@ export function historyLinesAt(uv) {
     for (let i = 0; i < 64 && map.liege[t] >= 0; i++) t = map.liege[t];
     const lg = map.liege[h];
     out.push(L('Realm', `${esc(N.realm(h))}${lg >= 0 ? `, vassal of ${esc(N.realm(lg))}${t !== lg ? `, under ${esc(N.realm(t))}` : ''}` : ''}`));
-    // (the free realm's techs at the month shown, the latest first: asked of the worker, which keeps when each realm got
-    // each, history-worker.js techsOf; the line comes once it answers, the readout drawn again then)
-    const tl = techsAt(r, t, r.drawnM);
-    if (tl) out.push(L('Techs', `${lg >= 0 ? `of ${esc(N.realm(t))} · ` : ''}${tl.length ? `${tl.length}: ${tl.map(j => esc(N.tech(j))).join(', ')}` : 'none yet'}`));
     const md = unpackMood(map.mood[b]), c = map.cult[b], pp = map.pop[b], folk = [];
     // (first how many, as the film last showed them, then who they are and how far their speech is from the court's)
     if (pp >= 0) folk.push(aboutPeople(pp));

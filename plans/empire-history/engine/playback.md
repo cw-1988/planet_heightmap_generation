@@ -181,13 +181,6 @@ opens it as a sheet.
   2026-11-29: "the people numbers in a barony, that isnt in the infobox").
 - [x] **Mood:** the people's meter and the lords', each in words (*content*, *uneasy*, *angry*, *in revolt* at ≤ −80,
   where war.js reads revolt; the other bands are placeholders).
-- [x] **Techs** (built 2026-12-02; owner: "when hovering the biggest empire … i could see the list of techs it has
-  unlocked"): the free realm's techs at the month shown, how many and each by name, the latest first ("of" the free
-  realm on a vassal's barony). Not from the film: the worker notes, once a year, the month each realm got each tech off
-  the state's tech words (`history-worker.js` `watchTechs`; nothing is forgotten yet, so a realm's techs at a month are
-  those got by then), and answers the page's `techsOf` question. A side record beside the film, never read by the sim,
-  so the sim still doesn't depend on what's watched; to a year's precision, and a run resumed from a kept checkpoint
-  counts what each realm knew there as known all along. When techs can be lost, they go in the film instead.
 - [x] **Off with the module:** a line whose module is off isn't shown (no people line without culture).
 - [x] **It reads only the film**, never the running sim ([the sim never depends on what's watched](#the-sim-never-depends-on-whats-watched-core)).
   The film has holders, lieges and cultures; it gains each barony's mood **as the readout words it** (built

@@ -648,7 +648,7 @@ years and then barely changes.
   - **The scrub bar**: any month already simulated; the playhead never runs past the simulation. Its track is
     filled up to the playhead, then tinted as far as the history is built, so it shows how far the worker has got.
   - **The year and the census** (the census in the Info foldout, closed by default): free realms, vassals, baronies held, the biggest realm, people, and everyone killed
-    in war so far. The biggest realm's name is a link: it turns the globe, or pans the map, to the middle of its land. With the Culture module, how many peoples, and in its own fold-out (the count shows while it is
+    in war so far. The biggest realm's name is a link: it turns the globe, or pans the map, to the middle of its land; hovering it lists the techs that realm knows at the month shown, the latest first (with the Tech module; the history's worker notes once a year when each realm got each tech, beside the film). With the Culture module, how many peoples, and in its own fold-out (the count shows while it is
     closed) the six largest by baronies held, each with its pattern as a swatch and the people it split from; with the
     Technology module, a Techs fold-out: how many techs some realm knows, and each one's share of the realms holding
     land that know it, sorted by **%** (most widespread first) or by **Name** with the two chips above the list (counted
@@ -728,8 +728,7 @@ years and then barely changes.
   the barony's name and its first settlers; its realm, with "vassal of" its liege and the top realm; its people: first
   how many (to two figures, as the film last showed them: it shows a barony's count again when it moves by a tenth),
   then with the Culture module who they are and how close its speech is to its court's (the court's own speech, a dialect, a far dialect,
-  another tongue); the mood of its people and its lords (content, uneasy, angry, in revolt); and with the Tech module
-  the techs its free realm knows at the month drawn, how many and each by name, the latest first. The **Coord** line ends with the month drawn (June 1203 CE), so a place and
+  another tongue); and the mood of its people and its lords (content, uneasy, angry, in revolt). The **Coord** line ends with the month drawn (June 1203 CE), so a place and
   its moment can be found again.
 - **Not yet**: clicking a realm on the planet; export.
 
