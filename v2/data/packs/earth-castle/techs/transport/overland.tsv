@@ -1,6 +1,6 @@
 id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_year	where	earth
 sledge	Sledge	Transport	neolithic				modify trade_reach + snow	common	fast	n		Snow and ice, or for hauling stone	—
-wheel	Wheel	Transport	neolithic	castration copper_working			modify trade_reach +; modify army_size +	once	normal	n	-3500	Flat open land	Mesopotamia / steppe ~3500 BCE; known in Mesoamerica only on toys (no draught animals)
+wheel	Wheel	Transport	neolithic	copper_working			modify trade_reach +; modify army_size +	once	normal	n	-3500	Flat open land	Mesopotamia / steppe ~3500 BCE; known in Mesoamerica only on toys (no draught animals)
 spoked_wheel	Spoked wheel	Transport	bronze	wheel tin_bronze			modify trade_reach +	once	normal	n		—	~2000 BCE
 donkey_caravans	Donkey caravans	Transport	bronze	animal_packing			modify trade_reach ++ land	common	fast	n		Dry land	Assyrian tin trade
 breast_strap_harness	Breast-strap harness	Animals	iron	wheel bit_and_bridle			modify trade_reach + land	rare	normal	n		—	China

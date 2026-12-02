@@ -11,6 +11,19 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### Castration goes; the ard plough needs Herding
+
+**What changed.** Castration is no longer a tech. It had no effect of its own and only gated four others.
+- The Ard plough needs Cultivation and Herding (its Earth note now says it was pulled by oxen).
+- The Wheel needs only Copper working.
+- Pack animals and Bit and bridle need Herding.
+
+**Measured.** Not measured.
+
+**What it tells us.** A step with no effect of its own only earns its place where it truly gates something. Castration
+gated the wheel, pack animals and riding, which never needed it: the ox belongs to the plough. A tech that is
+really part of another belongs inside that one.
+
 ### Industry and Transport in groups
 
 **What changed.**

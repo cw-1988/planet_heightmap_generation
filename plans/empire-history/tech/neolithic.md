@@ -90,8 +90,7 @@ the crowding curve, and the richness weights per source in `sources.tsv`.
 | Culling and folding | Herding | Herding peoples | `modify yield livestock +` | common / normal | Keep the females, cull young males (Ganj Dareh ~8000 BCE); dung from night folds on fields (~6000 BCE) |
 | Dairying | Herding, pottery | Herding peoples with pots | `unlock_recipe cheese`; `modify yield livestock +` | common / fast | Milk residue in pots, northwest Anatolia, 7th millennium BCE; Linear Pottery cheese sieves ~5500 BCE |
 | Transhumance | Herding | Herders with hills or mountains beside lowlands (herd losses suffered) | `modify outbreak_odds herds − vector`; `modify yield livestock +` | common / normal | Alpine and Zagros herding (Neolithic is debated; firm by the Bronze Age); East African herders' moves away from the tsetse |
-| Castration | Herding | Herding peoples | none yet (a step) | common / normal | Oxen with draught wear ~4000–3500 BCE (Sherratt's "secondary products", a debated idea); calm enough to yoke |
-| Pack animals | Castration | Where a pack animal is kept | `modify trade_reach +` | common / normal | Pack donkeys in Egypt and Uruk, 4th millennium BCE |
+| Pack animals | Herding | Where a pack animal is kept | `modify trade_reach +` | common / normal | Pack donkeys in Egypt and Uruk, 4th millennium BCE |
 
 ## Craft
 
@@ -135,7 +134,7 @@ Bows are known from the start; this is the Neolithic's first war tech.
 | Dugout canoe | Ground stone | Rivers, lakes, sheltered coasts with big trees | `modify trade_reach + rivers`; `modify sea_reach =80`; `modify sail_km_per_day =40` | common / fast | — |
 | Outrigger canoe | Dugout canoe | Warm coasts and islands | `modify sea_reach =400`; `modify sail_km_per_day =80`; `unlock_way_of_life island_seafarers` | once / slow | Austronesians ~3000 BCE |
 | Sledge | — | Snow and ice, or for hauling stone | `modify trade_reach + snow` | common / fast | — |
-| Wheel | Castration, copper working | Flat open land | `modify trade_reach +`; `modify army_size +` (supply) | once / normal | Mesopotamia / steppe ~3500 BCE; known in Mesoamerica only on toys (no draught animals) |
+| Wheel | Copper working | Flat open land | `modify trade_reach +`; `modify army_size +` (supply) | once / normal | Mesopotamia / steppe ~3500 BCE; known in Mesoamerica only on toys (no draught animals) |
 
 ## Rule
 

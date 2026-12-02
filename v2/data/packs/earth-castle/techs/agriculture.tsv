@@ -4,7 +4,7 @@ paddy_fields	Paddy fields	Food	neolithic	cultivation			modify yield grain ++ flo
 irrigation_ditches	Irrigation ditches	Food	neolithic	cultivation			unlock_chip canals 1; modify yield grain + dry river land	common	normal	n		Dry land beside a river	Mesopotamia ~6000 BCE
 terraces	Terraces	Food	neolithic	cultivation			unlock_chip terraces; modify expand_cost - mountain; modify yield + slopes	common	normal	n		Steep farmed slopes	Andes, China, Levant
 fallow_and_manuring	Fallow and manuring	Food	neolithic	cultivation culling_and_folding			modify yield grain +; modify outbreak_odds crops -	common	fast	n		Mixed farming and herding	—
-ard_plough	Ard plough	Food	bronze	cultivation castration			modify yield grain ++; modify pop_cap +	rare	normal	n		Light soils	Mesopotamia ~4000–3000 BCE
+ard_plough	Ard plough	Food	bronze	cultivation herding			modify yield grain ++; modify pop_cap +	rare	normal	n		Light soils	Mesopotamia ~4000–3000 BCE; pulled by oxen
 canal_irrigation	Canal irrigation	Food	bronze	irrigation_ditches writing			unlock_chip canals 2, flood_farming 2; modify yield grain +++ dry river land; modify cohesion +	rare	normal	y		One big river through dry land	Mesopotamia, Egypt, Indus
 shaduf	Shaduf	Food	bronze	irrigation_ditches			modify yield grain +	common	fast	n		Dry river land	~2000 BCE
 orchards_and_vines	Orchards and vines	Food	bronze	cultivation			unlock_good oil_fruit; modify yield wine +	rare	normal	n		Mediterranean-type climate (Cs)	Levant, Aegean
