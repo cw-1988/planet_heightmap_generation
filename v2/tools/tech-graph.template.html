@@ -280,7 +280,7 @@ headBars = HEADS.map(H => {
 });
 LANES.forEach((L, i) => {
   mk('rect', { x: 0, y: L.y, width: W, height: L.h, class: 'lane' + (i % 2 ? ' odd' : '') }, gL);
-  const x0 = IN;   // (every row is set in under its module's heading)
+  const x0 = 0;   // (the heading bar above says whose rows these are, so they need no indent)
   const g = mk('g', { class: 'lanelab' }, gL), lw = LX - GAP - x0; mk('rect', { x: x0, y: L.y, width: lw, height: L.h, class: 'lanehead' }, g);
   // (a module with no groups has no row name: its heading bar carries the name and count)
   if (L.g && NARROW) {   // the name and its tech count read bottom to top, centred in the row
@@ -290,13 +290,6 @@ LANES.forEach((L, i) => {
     const a = mk('text', { x: x0 + 12, y: L.y + 22, class: 'lanet sub' }, g); a.textContent = laneTitle(L.m, L.g);
     const b = mk('text', { x: x0 + 12, y: L.y + 38, class: 'lanen' }, g); b.textContent = `${L.n} tech${L.n === 1 ? '' : 's'}`;
   }
-  laneLabels.push(g);
-});
-// a rule down the left joins a module's rows to its heading
-HEADS.forEach(H => {
-  const mine = LANES.filter(L => L.m === H.m), end = mine[mine.length - 1];
-  const g = mk('g', { class: 'lanelab' }, gL);
-  mk('rect', { x: IN / 2 - 1.5, y: H.y + HEAD - 4, width: 3, height: end.y + end.h - (H.y + HEAD - 4), class: 'grouprule' }, g);
   laneLabels.push(g);
 });
 // the step headers stay at the top while panning down (like a table's sticky header row), over a band of their own
