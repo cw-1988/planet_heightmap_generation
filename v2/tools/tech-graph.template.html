@@ -63,6 +63,7 @@ h1 { font-family: var(--font-display); font-weight: 600; font-size: 2rem; margin
 .lanet { font-family: var(--font-display); font-size: 17px; font-weight: 600; fill: var(--ink); }
 .lanen { font-family: var(--font-ui); font-size: 11px; fill: var(--muted); }
 .lanet.sub { font-family: var(--font-text); font-size: 15px; }
+.lanet.vert { font-family: var(--font-text); font-size: 13px; font-weight: 500; text-anchor: middle; dominant-baseline: central; }
 .grouphead { fill: var(--accent-soft); }
 .grouprule { fill: var(--accent); opacity: .6; }
 .colband { fill: var(--bg); stroke: var(--rule); stroke-width: 1; }
@@ -197,7 +198,10 @@ for (let it = 0; it < 8; it++) {
 }
 // one row (lane) per module, like a game's tech screen; columns stay the steps of needs. A module split into groups
 // (a folder: war/weapons.tsv) gets a sub-row per group under one heading; so do the food modules, under Food
-const NW = 168, NH = 22, CX = 222, RY = 28, LX = 166, PAD = 12, HEAD = 30, IN = 18;
+// on a narrow screen (a phone) the row names stand vertical in a slim left column, and a row grows tall enough for its name
+const NARROW = matchMedia('(max-width: 768px)').matches;
+matchMedia('(max-width: 768px)').addEventListener('change', () => location.reload());
+const NW = 168, NH = 22, CX = 222, RY = 28, PAD = 12, HEAD = 30, LX = NARROW ? 50 : 166, IN = NARROW ? 10 : 18, GAP = NARROW ? 8 : 16;
 const ORDER = ['food','population','disease','foragers','industry','transport','trade','treasury','administration','meters','succession','war','culture','spreading','slavery','tech'];
 const UNDER = { agriculture: 'food', husbandry: 'food', food: 'food' };   // modules shown as sub-rows of another
 const SUBS = { food: ['agriculture', 'husbandry', 'food'], war: ['weapons', 'armour', 'fortifications', 'siege', 'mounted', 'naval', 'armies'],
@@ -205,6 +209,8 @@ const SUBS = { food: ['agriculture', 'husbandry', 'food'], war: ['weapons', 'arm
 const NAME = { meters: 'Moods', tech: 'Technology', 'food/food': 'Keeping food', 'industry/stone_and_clay': 'Stone, clay and glass', 'industry/metals': 'Metals and mines' };
 const topOf = t => UNDER[t.m] || t.m, sub = t => UNDER[t.m] ? t.m : t.g;
 const cap = s => s[0].toUpperCase() + s.slice(1);
+const laneTitle = (m, g) => g ? NAME[`${m}/${g}`] || cap(g).replace(/_/g, ' ') : NAME[m] || cap(m);
+const vertLen = s => s.length * 6.4 + 16;   // the height a vertical name needs (13px serif)
 const MODS = [...ORDER.filter(m => T.some(t => topOf(t) === m)), ...[...new Set(T.map(topOf))].filter(m => !ORDER.includes(m)).sort()];
 const XY = {}, LANES = [], HEADS = [];
 let yTop = 36;
@@ -216,7 +222,7 @@ for (const m of MODS) {
     const cells = cols.map(c => c.filter(id => topOf(byId[id]) === m && sub(byId[id]) === g));   // already in barycentre order
     const rows = Math.max(...cells.map(c => c.length));
     cells.forEach((c, d) => c.forEach((id, i) => XY[id] = { x: LX + d * CX, y: yTop + PAD + i * RY }));
-    const h = rows * RY + PAD * 2 - (RY - NH);
+    const h = Math.max(rows * RY + PAD * 2 - (RY - NH), NARROW ? vertLen(laneTitle(m, g)) : 0);
     LANES.push({ m, g, y: yTop, h, n: cells.flat().length });
     yTop += h + 4;
   }
@@ -237,9 +243,14 @@ const headBars = HEADS.map(H => {
 LANES.forEach((L, i) => {
   mk('rect', { x: 0, y: L.y, width: W, height: L.h, class: 'lane' + (i % 2 ? ' odd' : '') }, gL);
   const x0 = L.g ? IN : 0;   // (a group's sub-row is set in under its module's heading)
-  const g = mk('g', { class: 'lanelab' }, gL); mk('rect', { x: x0, y: L.y, width: LX - 16 - x0, height: L.h, class: 'lanehead' }, g);
-  const a = mk('text', { x: x0 + 12, y: L.y + 22, class: L.g ? 'lanet sub' : 'lanet' }, g); a.textContent = L.g ? NAME[`${L.m}/${L.g}`] || cap(L.g) : NAME[L.m] || cap(L.m);
-  const b = mk('text', { x: x0 + 12, y: L.y + 38, class: 'lanen' }, g); b.textContent = `${L.n} tech${L.n === 1 ? '' : 's'}`;
+  const g = mk('g', { class: 'lanelab' }, gL), lw = LX - GAP - x0; mk('rect', { x: x0, y: L.y, width: lw, height: L.h, class: 'lanehead' }, g);
+  if (NARROW) {   // the name reads bottom to top, centred in the row; the count is in the tooltip
+    const a = mk('text', { transform: `translate(${x0 + lw / 2},${L.y + L.h / 2}) rotate(-90)`, class: 'lanet vert' }, g); a.textContent = laneTitle(L.m, L.g);
+    mk('title', {}, a).textContent = `${L.n} tech${L.n === 1 ? '' : 's'}`;
+  } else {
+    const a = mk('text', { x: x0 + 12, y: L.y + 22, class: L.g ? 'lanet sub' : 'lanet' }, g); a.textContent = laneTitle(L.m, L.g);
+    const b = mk('text', { x: x0 + 12, y: L.y + 38, class: 'lanen' }, g); b.textContent = `${L.n} tech${L.n === 1 ? '' : 's'}`;
+  }
   laneLabels.push(g);
 });
 // a rule down the left joins a module's sub-rows to its heading
@@ -253,7 +264,7 @@ HEADS.forEach(H => {
 const colHead = mk('g', {}), corner = mk('g', {});
 mk('rect', { x: 0, y: 0, width: W, height: 32, class: 'colband' }, colHead);
 cols.forEach((c, d) => { const t = mk('text', { x: LX + d * CX, y: 22, class: 'colh' }, colHead); t.textContent = d === 0 ? 'Needs nothing' : `Step ${d}`; });
-mk('rect', { x: 0, y: 0, width: LX - 16, height: 32, class: 'colband' }, corner);   // the top-left cell, fixed both ways
+mk('rect', { x: 0, y: 0, width: LX - GAP, height: 32, class: 'colband' }, corner);   // the top-left cell, fixed both ways
 const gE = mk('g', {}, vp), gN = mk('g', {}, vp), edges = [], nodes = {};
 for (const t of T) for (const [list, any] of [[nd(t), false], [na(t), true]]) for (const n of list) {
   const a = XY[n], b = XY[t.id], x1 = a.x + NW, y1 = a.y + NH / 2, x2 = b.x, y2 = b.y + NH / 2, mx = (x1 + x2) / 2;
