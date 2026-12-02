@@ -78,7 +78,7 @@ the crowding curve, and the richness weights per source in `sources.tsv`.
 | Paddy fields | Cultivation | Where a paddy staple grows: monsoon floodplains | `yield grain ++ floodplain` | hearth roll / slow | Yangtze ~7000 BCE |
 | Irrigation ditches | Cultivation | Dry land beside a river | `unlock_chip canals 1`; `yield grain + dry river land` | common / normal | Mesopotamia ~6000 BCE |
 | Terraces | Cultivation | Steep farmed slopes | `unlock_chip terraces`; `expand_cost − mountain`; `yield + slopes` | common / normal | Andes, China, Levant |
-| Fallow and manuring | Cultivation, herding | Mixed farming and herding | `yield grain +`; `modify outbreak_odds crops −` (stubble burnt, fields rested) | common / fast | — |
+| Fallow and manuring | Cultivation, culling and folding | Mixed farming and herding | `yield grain +`; `modify outbreak_odds crops −` (stubble burnt, fields rested) | common / fast | — |
 | Mixed planting | Cultivation | Several crops in reach; harvests that swing (crop losses suffered) | `modify outbreak_spread crops −`; the weather swing is smaller (food reads it) | common / normal | Maslin (wheat and barley sown together) in the Near East; later the Three Sisters in the Americas |
 | Pits and drying | — | Seasonal lands: a long winter or a dry season (storage experience) | `modify storage +`; `modify collapse_resist +` | common / fast | Natufian pits in the Levant, before 10,000 BCE; the salmon-drying peoples |
 
@@ -87,8 +87,11 @@ the crowding curve, and the richness weights per source in `sources.tsv`.
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
 | Herding | — | Wild sheep and goat range: dry hills | `unlock_way_of_life herding`; `unlock_good livestock` | hearth roll / normal | Zagros ~9000 BCE |
-| Milk and wool | Herding | Herding peoples | `unlock_recipe cheese`; `unlock_good wool` | common / fast | ~4000 BCE (Sherratt's "secondary products revolution", a debated idea) |
-| Transhumance | Herding | Herders with hills or mountains beside lowlands (herd losses suffered) | `modify outbreak_odds herds − vector` (out of the fly belts); `modify yield livestock +` | common / normal | Alpine and Zagros herding (how early is debated); East African herders' moves away from the tsetse |
+| Culling and folding | Herding | Herding peoples | `modify yield livestock +` | common / normal | Keep the females, cull young males (Ganj Dareh ~8000 BCE); dung from night folds on fields (~6000 BCE) |
+| Dairying | Herding, pottery | Herding peoples with pots | `unlock_recipe cheese`; `modify yield livestock +` | common / fast | Milk residue in pots, northwest Anatolia, 7th millennium BCE; Linear Pottery cheese sieves ~5500 BCE |
+| Transhumance | Herding | Herders with hills or mountains beside lowlands (herd losses suffered) | `modify outbreak_odds herds − vector`; `modify yield livestock +` | common / normal | Alpine and Zagros herding (Neolithic is debated; firm by the Bronze Age); East African herders' moves away from the tsetse |
+| Castration | Herding | Herding peoples | none yet (a step) | common / normal | Oxen with draught wear ~4000–3500 BCE (Sherratt's "secondary products", a debated idea); calm enough to yoke |
+| Pack animals | Castration | Where a pack animal is kept | `modify trade_reach +` | common / normal | Pack donkeys in Egypt and Uruk, 4th millennium BCE |
 
 ## Craft
 
@@ -96,7 +99,7 @@ the crowding curve, and the richness weights per source in `sources.tsv`.
 |---|---|---|---|---|---|
 | Ground stone | — | Flint, greenstone or jade nearby | `unlock_recipe polished_stone_tools`; `expand_cost − forest` | common / fast | — |
 | Pottery | — | Settled people (farming or rich fishing); clay nearby | `unlock_recipe pottery`; `modify collapse_resist +` (stored food); `modify storage +` (grain keeps longer) | common / fast | Japan (Jōmon) ~14,000 BCE, before farming |
-| Weaving | Cultivation or milk and wool | Flax, cotton or wool | `unlock_recipe cloth` | common / fast | — |
+| Weaving | Cultivation or herding | Flax, cotton or wool | `unlock_recipe cloth` | common / fast | — |
 | Fermenting | Cultivation | Grain, grapes, honey or fruit | `unlock_recipe wine, ale, mead` | common / fast | China ~7000 BCE, Georgia (wine) ~6000 BCE |
 | Salt-making | Pottery | Brine springs, salt lakes, warm coasts | `unlock_good salt`; `unlock_recipe salted_food` | common / normal | — |
 | Copper working | Ground stone | Native copper or rich copper ore | `unlock_recipe copper_tools` | rare / normal | Balkans, Anatolia ~5000 BCE |
@@ -131,7 +134,7 @@ Bows are known from the start; this is the Neolithic's first war tech.
 | Dugout canoe | Ground stone | Rivers, lakes, sheltered coasts with big trees | `modify trade_reach + rivers`; `modify sea_reach =80`; `modify sail_km_per_day =40` | common / fast | — |
 | Outrigger canoe | Dugout canoe | Warm coasts and islands | `modify sea_reach =400`; `modify sail_km_per_day =80`; `unlock_way_of_life island_seafarers` | once / slow | Austronesians ~3000 BCE |
 | Sledge | — | Snow and ice, or for hauling stone | `modify trade_reach + snow` | common / fast | — |
-| Wheel | Copper working (tools for the axle and hub); a draught animal to pull it | Flat open land, where a draught animal is kept | `modify trade_reach +`; `modify army_size +` (supply) | once / normal | Mesopotamia / steppe ~3500 BCE; known in Mesoamerica only on toys (no draught animals) |
+| Wheel | Castration, copper working | Flat open land | `modify trade_reach +`; `modify army_size +` (supply) | once / normal | Mesopotamia / steppe ~3500 BCE; known in Mesoamerica only on toys (no draught animals) |
 
 ## Rule
 

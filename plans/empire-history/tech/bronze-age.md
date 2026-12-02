@@ -18,7 +18,7 @@ Neolithic's Fallow and manuring. Storage is served by Palaces and Palace stores;
 
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
-| Ard plough | Cultivation | Light soils, where a draught animal is kept | `yield grain ++`; `modify pop_cap +` | rare / normal | Mesopotamia ~4000–3000 BCE |
+| Ard plough | Cultivation, castration | Light soils | `yield grain ++`; `modify pop_cap +` | rare / normal | Mesopotamia ~4000–3000 BCE |
 | Canal irrigation | Irrigation ditches, writing | One big river through dry land | `unlock_chip canals 2, flood_farming 2`; `yield grain +++ dry river land`; `modify cohesion +` | rare / normal † | Mesopotamia, Egypt, Indus |
 | Shaduf | Irrigation ditches | Dry river land | `yield grain +` | common / fast | ~2000 BCE |
 | Orchards and vines | Cultivation | Mediterranean-type climate (Cs) | `unlock_good oil_fruit`; `yield wine +` | rare / normal | Levant, Aegean |
@@ -28,9 +28,12 @@ Neolithic's Fallow and manuring. Storage is served by Palaces and Palace stores;
 
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
-| Riding | Herding | Steppe, where a mount is kept | `modify trade_reach + steppe`; `modify expand_cost − steppe` | rare / normal | Steppe ~3000 BCE (debated) |
+| Fleece breeding | Dairying, weaving | Where sheep are kept | `unlock_good wool` | rare / normal | Woolly sheep in Mesopotamia, 4th millennium BCE; wool cloth common by ~3000 BCE |
+| Bit and bridle | Castration | Steppe, where a mount is kept | `modify trade_reach + steppe`; `modify expand_cost − steppe` | rare / normal | Riding with a bit ~2000 BCE (Sintashta); Botai's earlier bit wear is disputed |
+| Mule breeding | Bit and bridle, pack animals | Where horses and donkeys are both kept | `modify trade_reach + land` | rare / normal | Anatolia and the Near East, 2nd millennium BCE |
+| Hive beekeeping | Pottery | Where honeybees live wild | none yet (a step) | rare / normal | Niuserre's relief, Egypt ~2400 BCE; the hives of Tel Rehov ~900 BCE |
 | Animal healing | Herding, herbal lore | Herders who have lost herds (herd losses suffered) | `modify lethality herds −` | common / slow | The Kahun veterinary papyrus, Egypt ~1800 BCE |
-| Chariot horses | Riding, spoked wheel | Steppe edge | `unlock_recipe chariots` | once / normal | Sintashta ~2000 BCE |
+| Chariot horses | Bit and bridle, spoked wheel | Steppe edge | `unlock_recipe chariots` | once / normal | Sintashta ~2000 BCE |
 
 ## Craft
 
@@ -74,7 +77,7 @@ Neolithic's Fallow and manuring. Storage is served by Palaces and Palace stores;
 | Square sail | Dugout canoe, weaving | Coasts, big rivers with steady wind | `modify sea_reach =150`; `modify sail_km_per_day =80`; `modify trade_reach ++ sea` | rare / normal | Nile ~3500 BCE |
 | Plank ships | Square sail, tin bronze | Ship timber | `unlock_recipe ships`; `grant_edge navy`; `modify sea_reach =500`; `modify sail_km_per_day =90` | rare / normal | — |
 | Wayfinding | Outrigger canoe | Island seas | `modify sea_reach =1500` (open ocean) | once / slow | Austronesian, later Polynesian voyages |
-| Donkey caravans | Herding | Dry land, where a pack animal is kept | `modify trade_reach ++ land` | common / fast | Assyrian tin trade |
+| Donkey caravans | Pack animals | Dry land | `modify trade_reach ++ land` | common / fast | Assyrian tin trade |
 
 ## Trade
 

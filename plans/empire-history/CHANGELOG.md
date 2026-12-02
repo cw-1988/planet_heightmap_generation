@@ -11,6 +11,36 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### Husbandry: real techniques
+
+**What changed.** Husbandry's techs are now techniques of keeping and using animals, with 16 rows instead of 6. The
+dates were checked against the archaeology, and the doubtful ones are marked in the earth notes.
+- **Kept:** Herding, Transhumance, Camel saddle and Warhorse breeding.
+- **Replaced:** Milk and wool became Dairying (needs Pottery) and Fleece breeding (needs Dairying and Weaving). Riding
+  became Bit and bridle (needs Castration).
+- **New:**
+  - Neolithic: Culling and folding, Castration, Pack animals.
+  - Bronze Age: Mule breeding, Hive beekeeping.
+  - Iron Age: Hay and byres, Royal studs, Fish ponds.
+  - Castle era: Sheep walks.
+
+Every tech that needed a species role now needs a technique instead:
+- the Ard plough and the Wheel need Castration;
+- Donkey caravans and the Camel saddle need Pack animals;
+- Fallow and manuring needs Culling and folding;
+- Warhorse breeding needs Royal studs;
+- the Fulling mill needs Fleece breeding;
+- Weaving needs Cultivation or Herding;
+- whatever needed Riding needs Bit and bridle.
+
+Castration and Hive beekeeping have no effect yet (honey is not a good yet). The era docs' Animals tables were
+rewritten from the files, which dropped a few side notes.
+
+**What we saw.** Not measured. `check-pack` passes.
+
+**What it tells us.** Each animal tech now grows from something people actually did with animals, so the graph shows
+why ploughs and caravans came when they did.
+
 ### Techs: the species tokens are gone
 
 **What changed.** The 13 species tokens are out of the tech files: Maize, Root crops, Date palms, Fast-ripening rice and

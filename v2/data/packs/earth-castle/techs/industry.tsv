@@ -2,7 +2,7 @@ id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_
 ground_stone	Ground stone	Craft	neolithic				unlock_recipe polished_stone_tools; modify expand_cost - forest	common	fast	n		Flint, greenstone or jade nearby	—
 pottery	Pottery	Craft	neolithic				unlock_recipe pottery; modify collapse_resist +; modify storage +	common	fast	n		Settled people (farming or rich fishing); clay nearby	Japan (Jōmon) ~14,000 BCE, before farming
 copper_working	Copper working	Craft	neolithic	ground_stone			unlock_recipe copper_tools	rare	normal	n	-5000	Native copper or rich copper ore	Balkans, Anatolia ~5000 BCE
-weaving	Weaving	Craft	neolithic		cultivation | milk_and_wool		unlock_recipe cloth	common	fast	n		Flax, cotton or wool	—
+weaving	Weaving	Craft	neolithic		cultivation | herding		unlock_recipe cloth	common	fast	n		Flax, cotton or wool	—
 potters_wheel	Potter's wheel	Craft	bronze	pottery			modify yield pottery ++	rare	fast	n		Towns	Mesopotamia ~3500 BCE
 stoneware	Stoneware and glaze	Craft	bronze	potters_wheel				rare	slow	n		Kaolin or fire clay; a hot kiln tradition	China (Shang) ~1500 BCE: high-fired, glazed
 faience_and_glass	Faience and glass	Craft	bronze	pottery copper_smelting			unlock_recipe glass	rare	slow	n		Glass sand + soda	Egypt, Mesopotamia ~1500 BCE
@@ -26,5 +26,5 @@ water_powered_forges	Water-powered forges	Craft	castle	water_mill steel			modify
 blast_furnace	Blast furnace	Craft	castle	water_powered_forges cast_iron			modify yield iron +++	rare	normal	n		—	Europe ~1150 (China much earlier)
 spinning_wheel	Spinning wheel	Craft	castle	weaving			modify yield cloth ++	rare	fast	n		—	India ~500–1000 CE
 treadle_loom	Treadle loom	Craft	castle	weaving			modify yield cloth ++	rare	fast	n		—	—
-fulling_mill	Fulling mill	Craft	castle	water_mill milk_and_wool			modify yield cloth + wool	rare	normal	n		Wool	—
+fulling_mill	Fulling mill	Craft	castle	water_mill fleece_breeding			modify yield cloth + wool	rare	normal	n		Wool	—
 adits_and_pumps	Adits and pumps	Building	castle	drainage_wheels water_powered_forges			modify mine_depth ++	rare	normal	n		Old mines drowned or worked out	Central European adits; the Erzgebirge and Kutná Hora

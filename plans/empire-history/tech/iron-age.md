@@ -33,11 +33,14 @@ come with each module's own pass, after the castle era.
 
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
-| Mounted warfare | Riding, composite bow | Steppe | `unlock_way_of_life steppe_nomads`; `grant_edge cavalry` | rare / fast | Cimmerians, Scythians ~900 BCE |
+| Hay and byres | Iron tools | Herders with cold winters | `modify lethality herds −`; `modify yield livestock +` | common / normal | Byres in north European longhouses ~1500 BCE; hay cut with the long scythe, Iron Age and Roman |
+| Camel saddle | Pack animals | Hot desert, where a desert mount is kept | `modify trade_reach +++ desert`; `grant_edge camel_corps`; `unlock_way_of_life desert_nomads` | once / normal | North Arabian saddle ~500–100 BCE |
+| Royal studs | Bit and bridle, kingship | Realms that keep horses | `modify army_size + cavalry` | rare / slow | Achaemenid Nisaean horses ~500 BCE; Han China's "heavenly horses" ~100 BCE |
+| Fish ponds | Irrigation ditches | River land | `modify yield + river` | rare / normal | Roman piscinae, 1st century BCE; carp ponds credited to Fan Li (~500 BCE, by tradition) |
+| Mounted warfare | Bit and bridle, composite bow | Steppe | `unlock_way_of_life steppe_nomads`; `grant_edge cavalry` | rare / fast | Cimmerians, Scythians ~900 BCE |
 | Horse archery | Mounted warfare | Steppe | `grant_edge horse_archers`; *use* needs horses + grass | rare / normal | Scythians, Xiongnu, Parthians |
-| Camel saddle | Herding | Hot desert, where a desert mount is kept | `modify trade_reach +++ desert`; `grant_edge camel_corps`; `unlock_way_of_life desert_nomads` | once / normal | North Arabian saddle ~500 BCE |
 | War elephants | Kingship | Where a war beast is caught: wild elephant range (Aw, Am, forest edge) | `grant_edge elephants`; *use* needs elephants | rare / slow | India, then the Hellenistic kingdoms and Carthage |
-| Breast-strap harness | Wheel, riding | — | `modify trade_reach + land` | rare / normal | China |
+| Breast-strap harness | Wheel, bit and bridle | — | `modify trade_reach + land` | rare / normal | China |
 
 ## Craft
 
@@ -104,7 +107,7 @@ come with each module's own pass, after the castle era.
 | Alphabet | Writing | — | `modify spread ++`; `modify scholarship +`; writing is no longer fragile once it has the alphabet | once / **fast** | Proto-Sinaitic ~1800 BCE, then Phoenician |
 | Provinces and governors | Writing, kingship | — | `unlock_structure appointed`; `modify admin_reach +++`; `unlock_fiscal sell_offices` | rare / normal | Assyria, Persia |
 | Census and tax | Provinces and governors | — | `modify army_size +`; `unlock_fiscal land_tax` (full); `unlock_fiscal tax_farming`; `modify gather ++` | rare / normal † | — |
-| Relay posts | Roads, riding | — | `modify admin_reach ++` | rare / normal † | Persian *angarium*, Roman *cursus publicus* |
+| Relay posts | Roads, bit and bridle | — | `modify admin_reach ++` | rare / normal † | Persian *angarium*, Roman *cursus publicus* |
 | Assemblies | Law code | City-states | `unlock_structure league, elective`; `modify cohesion +` within a town | rare / slow | Athens, Rome, the Licchavi |
 | Civic religion | Kingship | — | `modify cohesion +` | common / normal | — |
 | State granaries | Granaries, writing | A state with a treasury and harvests that swing | `modify storage ++`; `modify collapse_resist +`; famine relief: the treasury buys cheap and sells dear | rare / normal † | Li Kui's price-levelling granaries in Wei ~400 BCE; Han China's ever-normal granaries, 54 BCE |

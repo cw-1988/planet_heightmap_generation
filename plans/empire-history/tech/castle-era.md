@@ -31,10 +31,11 @@ lazaretto into Quarantine. Storage needs nothing new: State granaries and the ea
 
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
+| Sheep walks | Transhumance, fleece breeding, merchant leagues and guilds | Herders with hills or mountains beside lowlands | `modify trade_reach +` | rare / slow | Cistercian granges, 12th century; the Mesta's charter, 1273 |
+| Warhorse breeding | Royal studs, three-field rotation | — | `unlock_good warhorses`; `modify lethality herds −` | rare / normal | Destrier; the Byzantine *Hippiatrica* (10th century), the Arab *baytara* |
 | Stirrups | Mounted warfare | — | enables heavy cavalry; `modify army_size + cavalry` | once / **fast** | China ~300 CE, spread west by ~700 |
 | Kayak and toggling harpoon | Ground stone | Sea-ice coasts (seals, whales) | `unlock_way_of_life arctic_hunters`; `modify sea_reach + ice coasts` | once / normal | The Thule, ~1000 CE, from Alaska to Greenland |
-| Horseshoes | Iron tools, riding | Wet or stony ground | `modify trade_reach + land`; cavalry works in the wet | rare / fast | — |
-| Warhorse breeding | Stirrups, three-field rotation (oats) | — | `unlock_good warhorses`; *use* needs grass or fodder; `modify lethality herds −` (horse medicine: costly horses are worth healing) | rare / normal | Destrier; the Byzantine *Hippiatrica* (10th century), the Arab *baytara* |
+| Horseshoes | Iron tools, bit and bridle | Wet or stony ground | `modify trade_reach + land`; cavalry works in the wet | rare / fast | — |
 
 ## Craft
 
@@ -44,7 +45,7 @@ lazaretto into Quarantine. Storage needs nothing new: State granaries and the ea
 | Blast furnace | Water-powered forges, cast iron | — | `yield iron +++` | rare / normal | Europe ~1150 (China much earlier) |
 | Spinning wheel | Weaving | — | `yield cloth ++` | rare / fast | India ~500–1000 CE |
 | Treadle loom | Weaving | — | `yield cloth ++` | rare / fast | — |
-| Fulling mill | Water mill, milk and wool | Wool | `yield cloth + wool` | rare / normal | — |
+| Fulling mill | Water mill, fleece breeding | Wool | `yield cloth + wool` | rare / normal | — |
 | Porcelain | Stoneware and glaze | Kaolin clay; a hot kiln tradition | `unlock_good porcelain` (top luxury) | once / **guarded** | China; copied in Europe only in 1708 |
 | Distilling | Fermenting, faience and glass | — | `unlock_recipe spirits` | rare / normal | — |
 | Paper mills | Paper, water mill | — | `modify scholarship +`; `modify admin_reach +` | rare / normal | Baghdad ~800, after Talas |
@@ -105,7 +106,7 @@ lazaretto into Quarantine. Storage needs nothing new: State granaries and the ea
 
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
-| Feudal vassalage | Kingship, riding | Realms whose central rule has broken, with heavy cavalry or after coin ran short | `unlock_structure feudal`; `modify admin_reach −`; `modify army_size +`; crown share ~0.2 (lords keep most revenue); `unlock_fiscal sell_offices` | common / normal | Carolingian Europe, Japan |
+| Feudal vassalage | Kingship, bit and bridle | Realms whose central rule has broken, with heavy cavalry or after coin ran short | `unlock_structure feudal`; `modify admin_reach −`; `modify army_size +`; crown share ~0.2 (lords keep most revenue); `unlock_fiscal sell_offices` | common / normal | Carolingian Europe, Japan |
 | Land for service | Feudal vassalage or provinces and governors | — | `unlock_structure land_for_service`; `modify army_size +`; vassals hold baronies for duty | common / fast | *Iqta*, *pronoia*, fief |
 | Primogeniture | Feudal vassalage | — | `modify cohesion +`: realms no longer split between all sons; `modify elite_growth −` (younger sons get no land: they go to the church, the army or abroad) | rare / slow | — |
 | Civil service exams | Provinces and governors, paper | — | `unlock_structure bureaucratic`; `modify cohesion ++`; `modify corruption_growth −−`; `modify rule_bound ++`; `modify elite_posts +` (posts open to the examined, not only the born); reform odds up | once / slow | China, Korea |

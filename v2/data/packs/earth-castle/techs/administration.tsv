@@ -11,8 +11,8 @@ palaces	Palaces	Building	bronze	kingship			modify admin_reach +; modify trade_vo
 kingship	Kingship	Rule	bronze	chiefdom	mudbrick_walls | monuments		unlock_title_tier king; modify admin_reach ++	rare	normal	n		—	—
 emperors	Emperors	Rule	bronze	kingship writing			unlock_title_tier emperor	rare	normal	n		A king who rules other kings	Sargon of Akkad ~2300 BCE
 provinces_and_governors	Provinces and governors	Rule	iron	writing kingship			unlock_structure appointed; modify admin_reach +++; unlock_fiscal sell_offices	rare	normal	n		—	Assyria, Persia
-relay_posts	Relay posts	Rule	iron	roads riding			modify admin_reach ++	rare	normal	y		—	Persian *angarium*, Roman *cursus publicus*
+relay_posts	Relay posts	Rule	iron	roads bit_and_bridle			modify admin_reach ++	rare	normal	y		—	Persian *angarium*, Roman *cursus publicus*
 assemblies	Assemblies	Rule	iron	law_code			unlock_structure league, elective; modify cohesion +	rare	slow	n		City-states	Athens, Rome, the Licchavi
-feudal_vassalage	Feudal vassalage	Rule	castle	kingship riding			unlock_structure feudal; modify admin_reach -; modify army_size +; unlock_fiscal sell_offices	common	normal	n		Realms whose central rule has broken, with heavy cavalry or after coin ran short	Carolingian Europe, Japan
+feudal_vassalage	Feudal vassalage	Rule	castle	kingship bit_and_bridle			unlock_structure feudal; modify admin_reach -; modify army_size +; unlock_fiscal sell_offices	common	normal	n		Realms whose central rule has broken, with heavy cavalry or after coin ran short	Carolingian Europe, Japan
 civil_service_exams	Civil service exams	Rule	castle	provinces_and_governors paper			unlock_structure bureaucratic; modify cohesion ++; modify corruption_growth --; modify rule_bound ++; modify elite_posts +	once	slow	n		—	China, Korea
 parliaments	Parliaments	Rule	castle	feudal_vassalage charters_and_free_towns			modify cohesion +; modify collapse_resist +; modify credit +	rare	slow	n		—	England, Aragon, Iceland's *Althing*
