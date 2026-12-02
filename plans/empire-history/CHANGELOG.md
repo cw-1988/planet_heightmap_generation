@@ -11,6 +11,26 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### Memory: the film packed and handed on, the checks small (engine/memory.md)
+
+**What changed.** No rule: the same history, bit for bit. How the run is held:
+- The history thread lets go of the land once the baronies are cut, and of the film once the page has it (and, keeping,
+  the browser too): `trimFilm`. It held the whole film for the run beside the page's copy.
+- The page keeps the film packed (`film-store.js`): centuries of months as byte arrays, each change two varints (its
+  kind and the gap from the last barony or realm of that kind; its value as the gap from the last value). It was two
+  ints, 8 bytes, in one list grown by copying.
+- The page's map checks keep each field at its width (moods and epidemics a byte, peoples two bytes), the lieges only
+  for the realms made, and thin out: every century in the last thousand years, every five centuries before.
+- The techs watched for the readout are one int each, chained per realm, not a JS array per realm.
+- A kept run's film loads into arrays made once (its size now kept with it), not joined from all its parts at once.
+- `window.orogenHistory.memory()` reads what the page and the history thread hold, by part.
+
+**What we saw.** The tab ran out of memory about 3,000 years short of 1450 CE on the 1.4M-cell world. Not measured
+since: `memory()` is there for the next long run. On made-up months the packed film took 5.9 bytes a change against 8
+(random baronies and values, the worst case; a real film's changes run in barony order and should pack tighter).
+
+**What it tells us.** Nothing about realms; about the engine, that what grows with the years must not be held twice.
+
 ### Disease: the crowd disease of people
 
 **What changed.** The disease module was an empty hook (off). Now a first form of disease/README.md runs every 3

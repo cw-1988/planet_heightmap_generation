@@ -40,6 +40,22 @@ None of these sizes has been measured on the world that crashed. Step 1 measures
 
 ## Steps
 
+**Where it stands (2026-12-02, not yet measured on a long run):**
+- **Done:** 1 (`memory()`), 3, 4, 6 (narrow and thinned; not yet as differences), 7, and 9's resume (a kept film
+  loads into arrays made once; its size is kept with it from now on).
+- **Step 4 as built:** the pairs keep their record order rather than being grouped by kind and sorted, because the
+  names read which barony a realm took first. Each pair is two varints: the kind with the gap from the last index of
+  its kind in the month, and the value as the gap from the last value of its kind. On made-up random months that is
+  5.9 bytes a change against 8. Real films should pack tighter; `check-history.mjs --sizes` prints the figure.
+- **Not yet:**
+  - 2 (resizable buffers): the helpers share the state's lists as `SharedArrayBuffer`s (pool.js), so moving `List`
+    onto growable buffers touches the pool's sync. The film, the biggest list, no longer grows on the worker, so this
+    waits for `memory()` to show it is still needed.
+  - 5 (compressing and spilling old centuries) also waits for the figures.
+  - 8 (small records).
+  - 9's checkpoint spike: with helpers the state is in shared memory, which IndexedDB cannot store without a copy.
+  - 10.
+
 1. **Measure first (owner's tab, owner's run).** Add `window.orogenHistory.memory()`. It returns the bytes of each part
    above: the page's parts counted on the page, the worker's sent back on request (a `memory` message, like `techsOf`).
    It also gives `performance.memory`'s JS heap (plain objects, as against buffers), and, since the page is

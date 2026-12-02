@@ -20,6 +20,7 @@ import { landOf } from './land.js';
 import { drawnRiverLine } from '../evolution/river-draw.js';
 import { List, CHRONICLE, DEAD } from './state.js';
 import { mapOf, playTo, topsOn, CULT, MOOD, unpackMood, NO_GAP } from './film.js';
+import { FilmStore, packCheck, unpackCheck, checkBytes, thinChecks } from './film-store.js';
 import { makeNames } from './names.js';
 import { words } from './chronicle.js';
 import { namesAtlas, SIDE } from './history-names-atlas.js';
@@ -30,7 +31,7 @@ import { OFF as KEEP_OFF } from '../save/world-cache.js';
 /** The switch: off at first on every visit (a history is minutes of work in the background, not to start unasked). */
 export const historyOverlay = { on: false };
 export function setHistoryOverlay(on) { historyOverlay.on = !!on; const c = document.getElementById('chkHistory'); if (c) c.checked = !!on; }
-const PACK = 'earth-castle', CHECK = 1200, ROOT = new URL('../../../', import.meta.url);
+const PACK = 'earth-castle', CHECK = 1200, CHECK_NEAR = 12 * 1000, CHECK_FAR = 5 * CHECK, ROOT = new URL('../../../', import.meta.url);
 // (the playback speed, in years a second: a few fixed steps in a dropdown, a month a second to fifty years a second;
 // owner, 2026-11-30: the slider was "too finnicky")
 const SPEEDS = [[1 / 12, '1 month a second'], [0.5, '6 months a second'], [1, '1 year a second'], [2, '2 years a second'], [5, '5 years a second'], [10, '10 years a second'], [25, '25 years a second'], [50, '50 years a second']];
@@ -144,12 +145,18 @@ function append(list, a, add = 0) {
     list.n += a.length;
 }
 const cloneMap = M => ({ holder: M.holder.slice(), liege: M.liege.slice(), cult: M.cult.slice(), mood: M.mood.slice(), pop: M.pop.slice(), sick: M.sick.slice(), n: M.n });
+// (the map every CHECK months, kept small and thinned as the run goes on: every one in the last thousand years, one in
+// five centuries before; memory.md, step 6. A full copy each century came to hundreds of MB by the end of a long run)
+function addCheck(r) {
+    r.checks.push({ m: r.headM, map: packCheck(r.headMap) });
+    thinChecks(r.checks, r.headM, CHECK_NEAR, CHECK_FAR);
+}
 
 // (fresh: Run again — the history simulated anew, not gone on from where a kept one got to)
 async function start(fin, seed, riverQ, fresh = false) {
     stop();
     const r = run = {
-        fin, seed, riverQ, gridRows: 0, worker: null, B: null, w: 0, h: 0, film: { off: new List(1 << 14), data: new List(1 << 16) }, chron: new List(1 << 14),
+        fin, seed, riverQ, gridRows: 0, worker: null, B: null, w: 0, h: 0, film: new FilmStore(), chron: new List(1 << 14),
         people: [], headM: 0, headMap: null, checks: [], done: false, months: 1, start: 0, began: 0, status: 'Reading the land…',
         playhead: 0, playing: true, shown: null, tops: null, colour: new Int8Array(0), sizes: null, grid: null, fill: null, hold: null,
         charge: new Int8Array(0), pattern: new Int8Array(0), lands: null, stripe: null,
@@ -218,7 +225,7 @@ function onYear(r, d) {
     while (r.headM < d.m) {
         const to = Math.min(d.m, (Math.floor(r.headM / CHECK) + 1) * CHECK);
         playTo(r.film, r.headMap, r.headM, to); r.headM = to;
-        if (r.headM % CHECK === 0) r.checks.push({ m: r.headM, map: cloneMap(r.headMap) });
+        if (r.headM % CHECK === 0) addCheck(r);
     }
     const s = (performance.now() - r.began) / 1000;
     r.status = `Simulated to ${yearText(r.start + Math.floor(r.headM / 12))} · ${(1000 * s / Math.max(1, r.headM)).toFixed(1)} ms a month`;
@@ -227,7 +234,7 @@ function onYear(r, d) {
 function takeFilm(r, d) {
     if (!r.headMap) {
         const k = d.keys[0];
-        r.headMap = mapOf(k); r.checks.push({ m: 0, map: cloneMap(r.headMap) });
+        r.headMap = mapOf(k); addCheck(r);
         r.firstCult = k.bar.cult ? k.bar.cult.slice() : new Int32Array(k.bar.holder.length).fill(-1);
         r.homed = new Int32Array(k.bar.holder.length);
         for (let x = 0; x < k.Rn; x++) { const s = k.R.seat ? k.R.seat[x] : -1; if (s >= 0) homeAt(r, x, s); }
@@ -238,9 +245,8 @@ function takeFilm(r, d) {
         else if (a <= MOOD) continue;
         else if (a <= CULT) { const b = CULT - a; if (x >= 0 && r.firstCult[b] < 0) r.firstCult[b] = x; }
     }
-    if (d.total) { reserve(r.film.data, d.total); reserve(r.film.off, d.months); }
-    append(r.film.off, d.offsets, r.film.data.n);
-    append(r.film.data, d.frames);
+    // (packed as it comes, film-store.js: the pairs' ints let go once read)
+    r.film.push(d.offsets, d.frames);
 }
 /** Room in a list for n in all, made once (and a little over, for the months the run goes on). */
 function reserve(list, n) {
@@ -255,10 +261,11 @@ function homeAt(r, x, b) {
 // ── the map at the playhead
 function mapAt(r, m) {
     const s = r.shown;
-    if (s && s.m <= m && m - s.m < CHECK) { playTo(r.film, s.map, s.m, m); s.m = m; return s.map; }
     let k = r.checks.length - 1;
     while (k > 0 && r.checks[k].m > m) k--;
-    r.shown = { m, map: cloneMap(r.checks[k].map) };
+    // (on from the map shown when it is nearer than the check: the checks thin out far back, addCheck)
+    if (s && s.m <= m && (m - s.m < CHECK || s.m >= r.checks[k].m)) { playTo(r.film, s.map, s.m, m); s.m = m; return s.map; }
+    r.shown = { m, map: unpackCheck(r.checks[k].map) };
     playTo(r.film, r.shown.map, r.checks[k].m, m);
     return r.shown.map;
 }
@@ -1238,11 +1245,51 @@ function historyState() {
         built: { m: r.headM, at: at(r, r.headM) }, shown: { m: r.drawnM, at: at(r, r.drawnM) },
         modules: Object.fromEntries(Object.entries(choice.modules)), knobs: { ...choice.knobs }, features: { ...choice.features },
         baronies: r.shown?.map?.holder?.length ?? null,
-        film: { pairs: r.film.data.n / 2, months: r.film.off.n, mb: +(4 * (r.film.data.a.length + r.film.off.a.length) / 2 ** 20).toFixed(1) },
+        film: { pairs: r.film.pairs, months: r.film.n, mb: +(r.film.bytesHeld() / 2 ** 20).toFixed(1) },
         lastYear: y && { at: at(r, y.m - 1), people: Math.round(y.people), dead: Object.fromEntries(DEAD_KEYS.map((k, i) => [k, Math.round(y.dead?.[i] ?? 0)])), top: y.top, now: y.now },
         pick: r.pick, follow, followBy: bigBy, census: plain(r.census),
         heapMb: mem ? { used: Math.round(mem.usedJSHeapSize / 2 ** 20), limit: Math.round(mem.jsHeapSizeLimit / 2 ** 20) } : null,
     };
+}
+const MB = b => +(b / 2 ** 20).toFixed(1);
+/** The parts of the run in memory, in MB: the page's own count, the history thread's (asked, a small message), the JS
+ *  heap, and the browser's own measure of the whole tab split by page and threads (measureUserAgentSpecificMemory, only
+ *  on a cross-origin isolated page; it may take a while, the browser measures at its next collection). */
+async function historyMemory() {
+    const r = run;
+    if (!r) return { running: false };
+    const ta = a => (a && ArrayBuffer.isView(a) ? a.byteLength : 0);
+    const people = r.people.length * (400 + ta(r.people[0]?.tally) + ta(r.people[0]?.techs));
+    const page = {
+        film: MB(r.film.bytesHeld()), filmPairs: r.film.pairs,
+        checks: MB(r.checks.reduce((s, c) => s + checkBytes(c.map), 0)), checksKept: r.checks.length,
+        shown: MB(r.shown ? Object.values(r.shown.map).reduce((s, a) => s + ta(a), 0) : 0),
+        head: MB(r.headMap ? Object.values(r.headMap).reduce((s, a) => s + ta(a), 0) : 0),
+        chronicle: MB(ta(r.chron.a)), peoples: MB(ta(r.cults.a)), years: MB(people),
+        grid: MB(ta(r.grid) + ta(r.fill) + ta(r.hold) + ta(r.extra)),
+    };
+    const thread = await new Promise(res => {
+        if (!r.worker) { res(null); return; }
+        const id = Math.random(), t = setTimeout(() => { r.worker.removeEventListener('message', on); res(null); }, 5000);
+        const on = ({ data }) => { if (data?.type === 'memory' && data.id === id) { clearTimeout(t); r.worker.removeEventListener('message', on); res(data.parts); } };
+        r.worker.addEventListener('message', on);
+        r.worker.postMessage({ type: 'memory', id });
+    });
+    const history = thread && { state: MB(thread.state), realms: thread.realms, film: MB(thread.film), filmMonthsHeld: thread.filmMonthsHeld, techs: MB(thread.techs), years: MB(thread.years) };
+    const mem = performance.memory;
+    let tab = null;
+    if (globalThis.crossOriginIsolated && performance.measureUserAgentSpecificMemory) {
+        try {
+            const m = await performance.measureUserAgentSpecificMemory(), by = {};
+            for (const b of m.breakdown) {
+                if (!b.bytes) continue;
+                const where = b.attribution.map(a => (a.scope === 'Window' ? 'page' : (a.url || a.scope).split('/').pop())).join(', ') || (b.types.join(', ') || 'shared');
+                by[where] = MB((by[where] ?? 0) * 2 ** 20 + b.bytes);
+            }
+            tab = { total: MB(m.bytes), by };
+        } catch (e) { tab = { error: String(e?.message ?? e) }; }
+    }
+    return { at: at(r, r.headM), page, history, heap: mem ? { used: MB(mem.usedJSHeapSize), limit: MB(mem.jsHeapSizeLimit) } : null, tab };
 }
 if (typeof window !== 'undefined') {
     window.orogenHistory = Object.freeze({
@@ -1252,6 +1299,9 @@ if (typeof window !== 'undefined') {
         at: (u, v) => historyLinesAt([u, v]).map(plain),
         /** The census card's text at the month shown. */
         census: () => plain(run?.census),
+        /** What the run holds, in MB, by part (memory.md, step 1): the page's and the history thread's, and the tab's
+         *  whole as the browser measures it, split by page and threads, where it can (a promise). */
+        memory: historyMemory,
     });
 }
 

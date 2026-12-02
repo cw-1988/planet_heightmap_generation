@@ -79,7 +79,24 @@ export const packMood = (p, l, g) => p | (l << 2) | (g << 4);
 /** { people, lords, gap } bands (gap NO_GAP: none), or null for no mood yet. */
 export function unpackMood(x) { return x < 0 ? null : { people: x & 3, lords: (x >> 2) & 3, gap: (x >> 4) & 7 }; }
 
-export function makeFilm() { return { off: new List(1 << 14), data: new List(1 << 16) }; }
+/** A film being recorded: off (each month's start in data), data (the pairs); m0 the months and d0 the ints let go from
+ *  its front (trimFilm), so off.a[k − m0] is month k's start in data.a. */
+export function makeFilm() { return { off: new List(1 << 14), data: new List(1 << 16), m0: 0, d0: 0 }; }
+
+/** Lets go of the film's months before m (memory.md, step 3): the worker keeps only what it has not yet sent to the page
+ *  or kept in the browser, rather than the whole run beside the page's copy. The months from m on stay, their offsets
+ *  moved down with the data. Lists far bigger than what they hold are made smaller again. */
+export function trimFilm(film, m) {
+    const k = m - film.m0, off = film.off, data = film.data;
+    if (k <= 0) return;
+    if (k > off.n) throw new Error(`trimFilm: month ${m} is past the film (${film.m0 + off.n})`);
+    const cut = k < off.n ? off.a[k] : data.n;
+    off.a.copyWithin(0, k, off.n); off.n -= k;
+    for (let i = 0; i < off.n; i++) off.a[i] -= cut;
+    data.a.copyWithin(0, cut, data.n); data.n -= cut;
+    film.m0 = m; film.d0 += cut;
+    for (const l of [off, data]) if (l.a.length > 4 * Math.max(l.n, 1 << 16)) l.a = l.a.slice(0, Math.max(2 * l.n, 1 << 16));
+}
 
 /** The month just stepped: its changes onto the film. */
 export function record(film, st) {
@@ -105,9 +122,13 @@ export function mapOf(key) {
 /** The map at the start of month m, from `map` (the map at the start of month `from`), played forward. */
 export function playTo(film, map, from, m) {
     for (let k = from; k < m; k++) {
-        const end = k + 1 < film.off.n ? film.off.a[k + 1] : film.data.n;
-        for (let i = film.off.a[k]; i < end; i += 2) {
-            const a = film.data.a[i], x = film.data.a[i + 1];
+        // (a packed film, the page's FilmStore (film-store.js), hands each month's pairs as ints; a recorded film is read
+        // as it lies)
+        let A, i0, end;
+        if (film.span) { const s = film.span(k); A = s.a; i0 = 0; end = s.n; }
+        else { A = film.data.a; i0 = film.off.a[k]; end = k + 1 < film.off.n ? film.off.a[k + 1] : film.data.n; }
+        for (let i = i0; i < end; i += 2) {
+            const a = A[i], x = A[i + 1];
             if (a >= 0) { map.holder[a] = x; if (x >= map.n) grow(map, x + 1); }
             else if (a <= SICK) map.sick[SICK - a] = x;
             else if (a <= POP) map.pop[POP - a] = x;

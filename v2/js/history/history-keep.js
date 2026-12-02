@@ -114,18 +114,27 @@ export async function findHistory(id) {
         if (head && head.id === id.run) {
             // (part by part, each part's keyframes let go as it is read but the very first, all the page reads: a run kept
             // before 2026-12-02 holds one every KEY_SECONDS, many GB on a big world, and getAll held them all at once)
+            // (a head that says the film's size (filmN, kept since 2026-12-02) has its film copied into arrays made once,
+            // each part let go as it is read: joined at the end, every part and the whole film were held at once;
+            // memory.md, step 9)
+            const N = head.filmN, film = N ? { off: new Int32Array(N.off), data: new Int32Array(N.data), o: 0, d: 0, bad: false } : null;
             const list = await tx('readonly', s => new Promise((res, rej) => {
                 const out = [], q = s.openCursor(parts(id.cut));
                 q.onsuccess = () => {
                     const c = q.result;
                     if (!c || out.length >= head.parts) { res(out); return; }
                     const p = c.value;
-                    out.push({ off: p.off, data: p.data, years: p.years, keys: out.length === 0 ? (p.keys ?? []).slice(0, 1) : [] });
+                    if (film && !film.bad) {
+                        if (film.o + p.off.length > N.off || film.d + p.data.length > N.data) film.bad = true;
+                        else { film.off.set(p.off, film.o); film.o += p.off.length; film.data.set(p.data, film.d); film.d += p.data.length; }
+                    }
+                    out.push({ off: film ? null : p.off, data: film ? null : p.data, years: p.years, keys: out.length === 0 ? (p.keys ?? []).slice(0, 1) : [] });
                     c.continue();
                 };
                 q.onerror = () => rej(q.error);
             }));
-            if (list.length === head.parts) run = { ...head, film: { off: join(list, 'off'), data: join(list, 'data') }, keys: list.flatMap(p => p.keys), years: list.flatMap(p => p.years) };
+            const whole = film ? (!film.bad && film.o === N.off && film.d === N.data ? { off: film.off, data: film.data } : null) : null;
+            if (list.length === head.parts && (whole || !film)) run = { ...head, film: whole ?? { off: join(list, 'off'), data: join(list, 'data') }, keys: list.flatMap(p => p.keys), years: list.flatMap(p => p.years) };
         }
         return cut || run ? { cut: cut ?? null, run } : null;
     } catch (err) { console.warn(`[history cache] could not look the history up (${why(err)})`); return null; }

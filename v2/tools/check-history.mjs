@@ -9,7 +9,9 @@
 //     them: the same hash.
 // Silent when clean; prints each failure and exits 1 otherwise.
 //
-//   node v2/tools/check-history.mjs [--seed 2] [--cells 160000] [--years 300] [--threads 3]
+//   - the film packed as the page keeps it (film-store.js), and let go of as the worker does (trimFilm): the same pairs.
+//
+//   node v2/tools/check-history.mjs [--seed 2] [--cells 160000] [--years 300] [--threads 3] [--sizes: the film packed and not]
 
 import fs from 'node:fs';
 import { generateWorld } from './lib/generate-world.mjs';
@@ -20,7 +22,8 @@ import { runHistory, replayTo, step, beginHistory } from '../js/history/run.js';
 import { makeState, snapshot, stateHash } from '../js/history/state.js';
 import { seedPeoples } from '../js/history/seed-peoples.js';
 import { plan } from '../js/history/tick.js';
-import { mapOf, playTo, topsOn } from '../js/history/film.js';
+import { mapOf, playTo, topsOn, makeFilm, trimFilm } from '../js/history/film.js';
+import { FilmStore } from '../js/history/film-store.js';
 import { MODULES } from '../js/history/registry.js';
 import { HistoryPool } from '../js/history/pool.js';
 
@@ -81,6 +84,21 @@ if (off) bad.push(`the film played to the end differs from the last map in ${off
 if (offC) bad.push(`the film's cultures played to the end differ from the last map's in ${offC} baronies`);
 if (offM) bad.push(`the film's moods played to the end differ from the last map's in ${offM} baronies`);
 if (offP) bad.push(`the film's people played to the end differ from the last map's in ${offP} baronies`);
+
+// the film as the page keeps it (film-store.js): packed a year at a time, as the worker sends it, the same pairs back;
+// and the worker's film let go of month by month (trimFilm), the rest still the same
+{
+    const F = base.film, S = new FilmStore(), at = k => (k < F.off.n ? F.off.a[k] : F.data.n);
+    for (let m = 0; m < F.off.n; m += 12) { const to = Math.min(F.off.n, m + 12), b0 = at(m); S.push(F.off.a.slice(m, to).map(o => o - b0), F.data.a.slice(b0, at(to))); }
+    let diff = 0;
+    for (let k = 0; k < F.off.n && !diff; k++) { const s = S.span(k), i0 = at(k); if (s.n !== at(k + 1) - i0) diff++; else for (let i = 0; i < s.n; i++) if (s.a[i] !== F.data.a[i0 + i]) { diff++; break; } }
+    if (diff) bad.push('the packed film (film-store.js) differs from the film');
+    const T = makeFilm();
+    T.off.a = F.off.a.slice(); T.off.n = F.off.n; T.data.a = F.data.a.slice(); T.data.n = F.data.n;
+    for (let m = 0; m <= F.off.n; m += 97) trimFilm(T, m);
+    if (T.d0 + T.data.n !== F.data.n || T.data.a.subarray(0, T.data.n).some((v, i) => v !== F.data.a[T.d0 + i])) bad.push('the film let go of (trimFilm) differs from the film');
+    if (process.argv.includes('--sizes')) console.log(`film: ${F.data.n / 2} changes, ${(4 * F.data.n / 2 ** 20).toFixed(1)} MB as pairs, ${(S.bytesHeld() / 2 ** 20).toFixed(1)} MB packed (${(S.bytesHeld() / (F.data.n / 2)).toFixed(2)} bytes a change)`);
+}
 
 pool?.close();
 if (bad.length) { for (const b of bad) console.log(b); process.exit(1); }

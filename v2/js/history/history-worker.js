@@ -21,7 +21,8 @@ import { beginHistory, stateHash } from './run.js';
 import { cutSteps } from './baronies.js';
 import { semiCells, semiTexture } from './semi-cells.js';
 import { makeTally, tallyNew } from './tally.js';
-import { snapshot } from './state.js';
+import { snapshot, List } from './state.js';
+import { trimFilm } from './film.js';
 import { sickDeadAt } from './modules/disease.js';
 import { HistoryPool } from './pool.js';
 import { historyId, findHistory, keepCut, keepRun, dropRun } from './history-keep.js';
@@ -40,36 +41,43 @@ const breathe = () => new Promise(res => { const c = new MessageChannel(); c.por
 
 // (each realm's techs and the month it got each, for the hover readout's Techs line: watched here, once a year, off the
 // state's tech words, never part of the state or the kept run. A realm only gains techs, nothing is forgotten yet, so
-// its techs at a month are those got by then. got[r]: [month, tech, month, tech, …]; seen[w]: the words already noted.
-// A run resumed from a kept checkpoint notes what each realm knew there as got at month -1, known all along.)
-let got = [], seen = [], watched = null;
-let liveSt = null;   // (the running state, for the hover's questions: the dead of an epidemic, modules/disease.js sickDeadAt)
+// its techs at a month are those got by then. Each tech got is one int in got.v, (month + 1) × TN + tech, chained per
+// realm newest first by got.next from got.head[r] (−1: none); a JS array per realm, as before, sat on the worker's heap
+// for every realm ever made (memory.md, step 7). seen[w]: the words already noted. A run resumed from a kept checkpoint
+// notes what each realm knew there as got at month -1, known all along.)
+const got = { v: new List(1 << 12), next: new List(1 << 12), head: new Int32Array(0) };
+let seen = [], watched = null, TN = 1;
+let liveSt = null, liveFilm = null, liveYears = null;   // (the running state, for the hover's questions: the dead of an epidemic, modules/disease.js sickDeadAt)
 function watchTechs(st, m) {
     if (!st.T) return;
     const R = st.R, W = st.T.W;
-    watched = st;
+    watched = st; TN = 32 * W;
     for (let w = 0; w < W; w++) if (!seen[w] || seen[w].length < R.size) { const a = new Int32Array(R.size); if (seen[w]) a.set(seen[w]); seen[w] = a; }
+    if (got.head.length < R.size) { const h = new Int32Array(R.size).fill(-1); h.set(got.head); got.head = h; }
     for (let i = 0; i < st.live.n; i++) {
         const r = st.live.a[i];
         for (let w = 0; w < W; w++) {
             let x = R[st.tk[w]][r] & ~seen[w][r];
             if (!x) continue;
             seen[w][r] |= x;
-            const list = got[r] ??= [];
-            while (x) { const lo = x & -x; list.push(m, (w << 5) + 31 - Math.clz32(lo)); x ^= lo; }
+            while (x) { const lo = x & -x; got.v.push((m + 1) * TN + (w << 5) + 31 - Math.clz32(lo)); got.next.push(got.head[r]); got.head[r] = got.v.n - 1; x ^= lo; }
         }
     }
 }
 /** Realm r's techs at month m, the latest got first (an Int32Array of their places in pack.techs). */
 function techsOf(r, m) {
-    const list = got[r] ?? [], out = [];
-    for (let i = list.length - 2; i >= 0; i -= 2) if (list[i] <= m) out.push(list[i + 1]);
+    const out = [];
+    for (let i = r < got.head.length ? got.head[r] : -1; i >= 0; i = got.next.a[i]) {
+        const v = got.v.a[i], t = v % TN;
+        if ((v - t) / TN - 1 <= m) out.push(t);
+    }
     return Int32Array.from(out);
 }
 
 self.onmessage = ({ data }) => {
     if (data.type === 'techsOf') { const list = techsOf(data.r, data.m); self.postMessage({ type: 'techsOf', r: data.r, m: data.m, known: !!watched, list }, [list.buffer]); return; }
     if (data.type === 'sickDead') { const a = liveSt ? sickDeadAt(liveSt, data.b, data.m) : null; self.postMessage({ type: 'sickDead', b: data.b, m: data.m, at: a }); return; }
+    if (data.type === 'memory') { self.postMessage({ type: 'memory', id: data.id, parts: memoryParts() }); return; }
     if (data.type === 'pause') { paused = true; return; }
     if (data.type === 'resume') { paused = false; wake?.(); wake = null; return; }
     paused = !!data.paused;
@@ -111,7 +119,12 @@ function sliceRivers(xy, w, h) {
     });
 }
 
-async function go({ B, L, pack, seed, keep, fresh }) {
+async function go(msg) {
+    // (the land is let go once the baronies are cut, the only step that reads it: held for the whole run it was a second
+    // copy of every grid beside the page's; memory.md, step 3)
+    let { B, L } = msg;
+    const { pack, seed, keep, fresh } = msg;
+    msg.L = null;
     let id = null, kept = null;
     if (keep && L && typeof indexedDB !== 'undefined') {
         try { id = await historyId(L, pack, seed); kept = await findHistory(id); } catch (err) { console.warn('[history cache] off for this run', err); id = null; }
@@ -138,6 +151,7 @@ async function go({ B, L, pack, seed, keep, fresh }) {
         if (id) keepCut(id, B, { ...view, grid: T.data.slice() });
         self.postMessage({ type: 'baronies', ...view }, [T.data.buffer]);
     }
+    L = null;
     const R = kept?.run ?? null;
     let fromM = 0, fromC = 0, fromK = 0, fromP = 0, tallyC = R ? R.snap.chronicle.length : 0, lastKeep = performance.now();
     const tally = R ? Int32Array.from(R.tally) : makeTally(), years = R ? R.years.slice() : [];
@@ -147,9 +161,11 @@ async function go({ B, L, pack, seed, keep, fresh }) {
     const checkpoint = (st, film, keys) => {
         if (keeping) return keeping;
         lastKeep = performance.now();
-        const n = { off: film.off.n, data: film.data.n, keys: keys.length, years: years.length, part: at.part + 1 };
-        const part = { off: film.off.a.slice(at.off, n.off), data: film.data.a.slice(at.data, n.data), keys: keys.slice(at.keys, n.keys), years: years.slice(at.years, n.years) };
-        return (keeping = keepRun(id, { snap: snapshot(st), dead: Array.from(st.dead), tally: tally.slice() }, part, at.part)
+        // (the film's months and ints counted from the run's start; the worker holds only those from film.m0 and film.d0 on)
+        const { m0, d0 } = film, n = { off: m0 + film.off.n, data: d0 + film.data.n, keys: keys.length, years: years.length, part: at.part + 1 };
+        const part = { off: film.off.a.slice(at.off - m0, n.off - m0).map(o => o + d0), data: film.data.a.slice(at.data - d0, n.data - d0), keys: keys.slice(at.keys, n.keys), years: years.slice(at.years, n.years) };
+        // (filmN: the kept film's size, so loading it makes room once, history-keep.js findHistory)
+        return (keeping = keepRun(id, { snap: snapshot(st), dead: Array.from(st.dead), tally: tally.slice(), filmN: { off: n.off, data: n.data } }, part, at.part)
             .then(ok => { if (ok) Object.assign(at, n); keeping = null; }));
     };
     // (resumed: the first message is everything kept, no year stepped; its count the last kept, the ones before as past)
@@ -157,18 +173,19 @@ async function go({ B, L, pack, seed, keep, fresh }) {
         // (resumed: the kept film goes in pieces of FILM_PIECE ints first, each moved, not copied, to the page; whole, a
         // long run's film was cloned once more on top of the worker's copies and ran out of memory, 2026-12-02:
         // "DataCloneError: … Data cannot be cloned, out of memory")
-        if (resumed) while (st.m - fromM > 1 && film.data.n - film.off.a[fromM] > FILM_PIECE) {
-            const b0 = film.off.a[fromM];
+        const O = k => film.off.a[k - film.m0];   // (month k's start in film.data.a)
+        if (resumed) while (st.m - fromM > 1 && film.data.n - O(fromM) > FILM_PIECE) {
+            const b0 = O(fromM);
             let to = fromM + 1;
-            while (to < st.m - 1 && film.off.a[to + 1] - b0 <= FILM_PIECE) to++;
-            const offsets = film.off.a.slice(fromM, to).map(o => o - b0), frames = film.data.a.slice(b0, film.off.a[to]);
+            while (to < st.m - 1 && O(to + 1) - b0 <= FILM_PIECE) to++;
+            const offsets = film.off.a.slice(fromM - film.m0, to - film.m0).map(o => o - b0), frames = film.data.a.slice(b0, O(to));
             // (total, months: the whole film's size, so the page makes room for it once rather than doubling as it comes)
-            self.postMessage({ type: 'film', from: fromM, offsets, frames, total: film.data.n, months: st.m, keys: fromK === 0 ? [keys[0] = slim(keys[0])] : [] }, [offsets.buffer, frames.buffer]);
+            self.postMessage({ type: 'film', from: fromM, offsets, frames, total: film.d0 + film.data.n, months: st.m, keys: fromK === 0 ? [keys[0] = slim(keys[0])] : [] }, [offsets.buffer, frames.buffer]);
             if (fromK === 0) fromK = 1;
             fromM = to;
         }
-        const base = film.off.a[fromM];
-        liveSt = st;
+        const base = O(fromM);
+        liveSt = st; liveFilm = film; liveYears = years;
         watchTechs(st, resumed ? -1 : fromM === 0 ? 0 : st.m);   // (a year's techs as got at its end; the first year's, the starting ones, from month 0)
         if (!resumed) {
             let people = 0;
@@ -177,7 +194,7 @@ async function go({ B, L, pack, seed, keep, fresh }) {
             years.push({ m: st.m, people, dead: Array.from(st.dead), now: nowOf(st), top: topOf(st), tally: tally.slice(), techs: techShares(st) });
         }
         const y = years[years.length - 1];
-        const offsets = film.off.a.slice(fromM, st.m).map(o => o - base), frames = film.data.a.slice(base, film.data.n);
+        const offsets = film.off.a.slice(fromM - film.m0, st.m - film.m0).map(o => o - base), frames = film.data.a.slice(base, film.data.n);
         self.postMessage({
             type: 'year', from: fromM, m: st.m, people: y.people, dead: y.dead, now: y.now, top: y.top, tally: y.tally, techs: y.techs, past: resumed ? years.slice(0, -1) : undefined,
             offsets, frames,
@@ -189,6 +206,9 @@ async function go({ B, L, pack, seed, keep, fresh }) {
         for (let i = Math.max(1, fromK); i < keys.length; i++) keys[i] = slim(keys[i]);
         fromM = st.m; fromC = st.chronicle.n; fromK = keys.length; fromP = st.cultures.n; tallyC = st.chronicle.n;
         if (id && !resumed && performance.now() - lastKeep > KEEP_MS) checkpoint(st, film, keys);
+        // (the months the page has and, keeping, the browser has too: let go here, memory.md step 3. Before, the worker
+        // held the whole film for the run beside the page's copy)
+        trimFilm(film, id ? Math.min(fromM, at.off) : fromM);
     };
     if (!R) while (paused) await hold();
     // (helpers for the decide passes, pool.js: none where the page cannot share memory, and then all runs here)
@@ -217,6 +237,32 @@ async function go({ B, L, pack, seed, keep, fresh }) {
     if (fromM < st.m) send(st, film, keys);
     if (id && st.m !== keptM) { await keeping; await checkpoint(st, film, keys); }
     self.postMessage({ type: 'done', m: st.m, hash: stateHash(st) });
+}
+
+/** The bytes the history thread holds, by part (memory.md, step 1): the state (its shared arrays counted once, as the
+ *  helpers see the same memory), the film not yet handed on, the techs watched, the yearly records. Typed arrays by
+ *  their buffers; the yearly records a rough count. */
+function memoryParts() {
+    const seenBuf = new Set();
+    const ta = a => (ArrayBuffer.isView(a) && !seenBuf.has(a.buffer) ? (seenBuf.add(a.buffer), a.buffer.byteLength) : 0);
+    const walk = (o, depth = 0) => {
+        if (!o || typeof o !== 'object') return 0;
+        if (ArrayBuffer.isView(o)) return ta(o);
+        if (o instanceof List) return ta(o.a);
+        if (depth > 2) return 0;
+        let n = 0;
+        for (const k in o) n += walk(o[k], depth + 1);
+        return n;
+    };
+    const st = liveSt, film = liveFilm, y0 = liveYears?.[0];
+    return {
+        state: st ? walk({ bar: st.bar, R: st.R, scratch: st.scratch, heap: st.heap, techFirst: st.techFirst, mark: st.mark,
+            lists: [st.src, st.dst, st.waiting, st.chronicle, st.changed, st.lieged, st.live, st.dirty, st.cultures, st.cultMoved, st.moodMoved, st.popMoved, st.sickMoved] }) : 0,
+        realms: st ? st.R.n : 0,
+        film: film ? ta(film.off.a) + ta(film.data.a) : 0, filmMonthsHeld: film ? film.off.n : 0,
+        techs: ta(got.v.a) + ta(got.next.a) + ta(got.head) + seen.reduce((n, a) => n + ta(a), 0),
+        years: liveYears ? liveYears.length * (400 + (y0?.tally?.byteLength ?? 0) + (y0?.techs?.byteLength ?? 0)) : 0,
+    };
 }
 
 /** Each tech's share of the living realms that hold land and know it, in hundredths of a percent (the Info panel's
