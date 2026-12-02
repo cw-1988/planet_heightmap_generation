@@ -60,6 +60,7 @@
     --map-halo: rgba(10,20,35,0.9);  /* The soft halo under map labels (text-shadow). */
     --map-road: #C29A66;  /* Roads: a dusty tan, quieter than the names' white (the removed States view's). */
     --map-road-casing: rgba(40,26,12,0.9);  /* The darker casing under the roads (drawn at 45 %). */
+    --map-pick: #FFFFFF;  /* The outline of a picked realm (the History card's Biggest name, clicked), 3 px over every other line. */
     --stage-space: #04060C;  /* Space, the optional cinematic stage (with stars). The default stage is desk. */
     /* Pins */
     --pin-fill: #FFFFFF;  /* A map pin’s face; an open pin swaps fill and ink. */

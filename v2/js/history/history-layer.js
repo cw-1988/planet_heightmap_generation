@@ -134,7 +134,7 @@ async function start(fin, seed, riverQ, fresh = false) {
         people: [], headM: 0, headMap: null, checks: [], done: false, months: 1, start: 0, began: 0, status: 'Reading the land…',
         playhead: 0, playing: true, shown: null, tops: null, colour: new Int8Array(0), sizes: null, grid: null, fill: null, hold: null,
         charge: new Int8Array(0), pattern: new Int8Array(0), lands: null, stripe: null,
-        cults: new List(1 << 10), cultureOn: false, cpat: new Int8Array(0), pcol: new Int8Array(0), csize: null,
+        cults: new List(1 << 10), cultureOn: false, cpat: new Int8Array(0), pcol: new Int8Array(0), csize: null, pick: -1,
         drawnM: -1, drawnAt: 0, sent: false, census: '', chronicle: '',
         // (for the names, names.js: each barony's first people, each realm's first barony and how many came before it there)
         firstCult: null, home: new List(1 << 10), nth: new List(1 << 10), homed: null, names: null,
@@ -413,7 +413,7 @@ function drawOverlay(r, m) {
         const t = tops[b], k = 4 * b;
         if (t < 0) continue;
         const pc = folk && cult[b] >= 0 ? pcol[cult[b]] : -1, f = CAT[pc >= 0 ? pc : colour[t]], hb = Hd[b] + 1;
-        fill[k] = f[0]; fill[k + 1] = f[1]; fill[k + 2] = f[2]; fill[k + 3] = 129 + t % 126;   // (the shader parts two touching realms of one colour by it)
+        fill[k] = f[0]; fill[k + 1] = f[1]; fill[k + 2] = f[2]; fill[k + 3] = t === r.pick ? 255 : 129 + t % 126;   // (the shader parts two touching realms of one colour by it; 255 the picked realm, outlined)
         hold[k] = hb & 255; hold[k + 1] = (hb >> 8) & 255; hold[k + 2] = hb >> 16; hold[k + 3] = folk ? 1 + pattern[t] : stripe[t];
     }
     if (!r.sent) { globe.setHistoryGrid(r.grid, r.w, r.h, r.gridRows); globe.setHistoryColours(CAT); sendStripes(); r.sent = true; }
@@ -426,6 +426,9 @@ function drawOverlay(r, m) {
     r.chronicle = chronicleHTML(r, m);
     r.tally = tallyHTML(r, m);
 }
+// (the picked realm's outline (the Biggest name's click): its colour, map-pick, and width in px)
+let PICK = null;
+const PICK_PX = 3;
 let namesOn = true, ATLAS = null, HN_INK = null, HN_HALO = null;
 // (the peoples' names: laid in their own worker (names-worker.js) when who lives where has changed, at most every
 // NAMES_MS while the film plays (each new layout moves the names) and at once when it stops; drawn by the ground's shader
@@ -544,7 +547,7 @@ function gotoTip(r, t) {
         techs = `\nTechs it knows: ${tl.length}\n${rows.join('\n')}`;
     }
     ui.goto.removeAttribute('title');
-    ui.goto.dataset.hoverTip = `Show it in the middle of the view.${techs}`;
+    ui.goto.dataset.hoverTip = `${r?.pick === t ? 'Stop outlining it.' : 'Show it in the middle of the view, outlined.'}${techs}`;
 }
 /** The census into its fixed rows (c: censusHTML's, or null to empty them). */
 function censusShow(c) {
@@ -552,7 +555,7 @@ function censusShow(c) {
     for (const k of ['dead', ...DEATHS.map(([d]) => d), ...NOW.map(([d]) => d)]) setHTML(ui[`c_${k}`], c ? c[k] : '');
     setHTML(ui.c_biggest, c ? c.biggest : '');
     ui.goto.hidden = !c || c.goto < 0;
-    if (c && c.goto >= 0) { setHTML(ui.goto, c.gotoName); ui.goto.dataset.goto = c.goto; gotoTip(run, c.goto); }
+    if (c && c.goto >= 0) { setHTML(ui.goto, c.gotoName); ui.goto.dataset.goto = c.goto; ui.goto.setAttribute('aria-pressed', String(run.pick === c.goto)); gotoTip(run, c.goto); }
     ui.pplFold.hidden = !c?.peoples;
     if (c?.peoples) { setHTML(ui.pplCount, c.peoples.count); setHTML(ui.pplList, c.peoples.rows); }
 }
@@ -819,6 +822,7 @@ const sendStripes = () => {
     globe?.setHistoryStripes(stripeLook.on ? (run?.cultureOn ? 3 : 1) : 0, stripeLook.km, stripeLook.duty);
     globe?.setHistoryLines?.(L.R.px, L.P.px, L.B.px, L.S.px, L.U.px, L.W.px); globe?.setHistoryOpacity?.(stripeLook.alpha);
     globe?.setHistoryPattern?.(stripeLook.pat.rgb, stripeLook.pat.op);
+    PICK ??= rgbOf('--map-pick'); globe?.setHistoryPick?.(PICK.map(v => v / 255), PICK_PX);
     for (const k in L) { const c = L[k].rgb ?? (INK && INK.map(v => v / 255)); if (c) globe?.setHistoryLineColour?.(k, c, L[k].op); }
 };
 // (the realms' pattern foldout, its own set (owner, 2026-11-30: "the size and weight sliders ... are supposed to be part
@@ -918,10 +922,16 @@ function mountCard() {
         </div>`;
     (host ?? document.body).append(card);
     ui = Object.fromEntries([...card.querySelectorAll('[data-h]')].map(e => [e.dataset.h, e]));
-    // (the biggest realm's name: the view turned to the middle of its land, its vassals' too)
+    // (the biggest realm's name: the view turned to the middle of its land, its vassals' too, and the realm outlined in
+    // map-pick for as long as it lives (owner, 2026-12-02: "when clicking the biggest empire link it should highlight its
+    // borders in a certain color"); a second click on the same realm clears the outline)
     ui.goto.addEventListener('click', () => {
         if (!run?.tops || !globe?.centreOn) return;
         const k = Number(ui.goto.dataset.goto), B = run.B, D = Math.PI / 180;
+        const was = run.pick === k;
+        run.pick = was ? -1 : k; run.drawnM = -1;   // (drawn again on the next frame, playing or not)
+        ui.goto.setAttribute('aria-pressed', String(!was)); gotoTip(run, k);
+        if (was) return;
         let x = 0, y = 0, z = 0;
         for (let b = 0; b < B.n; b++) if (run.tops[b] === k) {
             const la = B.lat[b] * D, lo = B.lon[b] * D;
