@@ -266,7 +266,10 @@ monthly, per realm R, per tech T not known in R whose needs are all known in R (
   counts as a food (farming's cap), and an effect named for some land only (`where`: river, dry, forest, town …) counts
   for the whole realm for now, a plain step (2026-12-02: Fish weirs and nets, Irrigation ditches, Paddy fields, Wells,
   Aqueducts …; Decimal army and horde's steppe reach, Royal studs' cavalry, Pile dwellings' lake walls). The rest are
-  listed in the settings as "later".
+  listed in the settings as "later". Wired the same day: `siege` (war: a target's walls count walls ÷ siege,
+  never below open ground), `expand_cost` (spreading: the front's time to a new barony × the source holder's
+  multiplier, at least 0.5) and `cohesion` (meters: the people's standing grievances, far rule and a foreign court, ÷
+  the holder's cohesion).
 - **Every seeded people starts with Cultivation** (and Herding on herders' land), whose effects are already the
   field shares. A new realm takes its techs from the realm it came from; nothing is forgotten yet.
 - **The settings list every module's techs** (Modules and features, under each module, built or not), with how many

@@ -36,7 +36,7 @@ const SUMS = 6;   // per realm and slot: people, room, lords (its own), then its
 // in st.live), sums (slot × realm × SUMS), stamp (the pass each slot was last cleared for)
 const DECIDE = job('meters', (st, a, lo, hi, slot) => {
     const { K, bar, R } = st, reach = a[0], f = a[1], pass = a[2], L = a[3], topOf = st.scratch.tops;
-    const caps = capsOf(st), tReach = R.tReach || null;
+    const caps = capsOf(st), tReach = R.tReach || null, tCoh = R.tCoh || null;
     const shown = bar.mood, moved = st.scratch.moved, at = st.scratch.at, S = st.scratch.sums, stamp = st.scratch.stamp;
     const byLiege = st.F['meters.liege'], gap = st.scratch.lgap;
     const base = slot * L * SUMS;
@@ -49,9 +49,10 @@ const DECIDE = job('meters', (st, a, lo, hi, slot) => {
         const food = bar.food[b], spoils = R.spoils[t];
         const cg = st.on.culture ? cultureGap(K, bar.cult[b], bar.lx[b], bar.ly[b], R.cult[h], R.clx[h], R.cly[h]) : 0;
         if (bar.expFood[b] === 0) { bar.expFood[b] = food; bar.expTax[b] = tax; bar.expSpoils[b] = spoils; }
+        // (far rule and a foreign court are standing grievances: the holder's cohesion techs divide them)
         const pS = mood(K.W_TAX, bar.expTax[b] - tax) + mood(K.W_FOOD, food - bar.expFood[b])
-            - K.W_DIST * Math.max(0, bar.distH[b] / (tReach ? reach * tReach[h] : reach) - 1)
-            - (st.on.culture ? K.W_CULTURE * cg : 0);
+            - (K.W_DIST * Math.max(0, bar.distH[b] / (tReach ? reach * tReach[h] : reach) - 1)
+            + (st.on.culture ? K.W_CULTURE * cg : 0)) / (tCoh ? tCoh[h] : 1);
         const rr = tReach ? reach * tReach[t] : reach, far = Math.max(0, bar.distC[b] / rr - 1);
         const dist = byLiege && R.liege[h] >= 0 ? Math.max(0, (bar.distH[b] + gap[h]) / rr - 1) + K.CAPITAL_PULL * far : far;
         const lS = mood(K.W_SPOILS, spoils - bar.expSpoils[b]) - K.W_DIST * dist - R.shame[h];

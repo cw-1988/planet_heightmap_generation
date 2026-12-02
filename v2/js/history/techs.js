@@ -51,7 +51,7 @@ export const LANDS = ['tropical_forest', 'savanna', 'desert', 'steppe', 'mediter
 /** The realm multipliers the wired effects build (state.js makes them when techs are on). Two are not multipliers:
  *  tSpan counts the span's steps (each `span +` one, `-` one off; vassals.md, the span: SPAN_BASE × SPAN_STEP^steps) and
  *  tRank is the highest title tier the realm's Rule techs unlock (TIERS; vassals.md, the rank gate). */
-export const TECH_FIELDS = ['tFarm', 'tHerd', 'tReach', 'tArmy', 'tDef', 'tSpan', 'tRank'];
+export const TECH_FIELDS = ['tFarm', 'tHerd', 'tReach', 'tArmy', 'tDef', 'tSpan', 'tRank', 'tSiege', 'tExpand', 'tCoh'];
 /** Each field's value before any tech: 1 for a multiplier, no span steps, rank 1 (one barony, no vassals). */
 export const TECH_START = { tSpan: 0, tRank: 1 };
 export const techStart = f => TECH_START[f] ?? 1;
@@ -69,6 +69,12 @@ const WIRED = [
     ['army_size', g => g === '', ['tArmy'], 'war'],
     ['defence', g => g === '', ['tDef'], 'war'],
     ['span', g => g === '', ['tSpan'], 'war'],
+    // (2026-12-02: siege works against the target's walls (war.js), expand_cost on the farming front's time to a new
+    // barony (spreading.js: − a step is 15% sooner), cohesion against the people's standing grievances, far rule and a
+    // foreign court (meters.js))
+    ['siege', g => g === '', ['tSiege'], 'war'],
+    ['expand_cost', g => g === '', ['tExpand'], 'spreading'],
+    ['cohesion', g => g === '', ['tCoh'], 'meters'],
 ];
 
 /** One effect read: { text, verb, stat, good, steps, pct, where, fields, module } (fields empty: not wired yet). */

@@ -11,6 +11,25 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### Siege, the cost of new land and cohesion at work
+
+**What changed.** Three more tech stats are wired (`techs.js` `WIRED`), each step `TECH_STEP` (15%):
+- `siege` (`tSiege`, war): a target's walls count walls ÷ the attacker's siege, never below open ground. Rams and
+  ladders, Torsion siege engines, Siegecraft, Counterweight trebuchet, Sapping.
+- `expand_cost` (`tExpand`, spreading): the farming front's time to a new barony × the source holder's multiplier, at
+  least 0.5 (at most twice as fast). Iron tools, Swidden, Ground stone, Heavy plough, Terraces, Wells, Qanats, Pile
+  dwellings, Raised fields, Marsh drainage, Dug houses, Felt and yurts, Bit and bridle, Skis and snowshoes, Dog sleds.
+- `cohesion` (`tCoh`, meters): the people's standing grievances, far rule (`W_DIST`) and a foreign court
+  (`W_CULTURE`), divided by the holder's cohesion. Scribes, Law code, Divine kingship, Assemblies, Civil service exams,
+  Parliaments, Canal irrigation, Ancestor shrines, Megaliths, Monuments, Civic religion, Great temples, Causewayed
+  enclosures, Primogeniture.
+
+**What we saw.** Not measured. The owner: "maybe its generally time to finally implement those techs that are
+actually easy to implement".
+
+**What it tells us.** Nothing yet: each is a stat the sim already had a place for (walls, the front's pace, the
+people's grievances).
+
 ### The food techs named for some land count as food
 
 **What changed.** An effect of a stat already in the sim that names some land (`where`: `yield grain + dry river land`,

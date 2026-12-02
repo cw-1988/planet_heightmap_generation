@@ -277,6 +277,13 @@ export const reachOf = (st, r) => st.K.ADMIN_DAYS * st.K.ADMIN_REACH * (st.R.tRe
 /** Realm r's techs' multiplier on its levy (army) or on its strength when attacked (walls); 1 with techs off. */
 export const levyOf = (st, r) => st.R.tArmy ? st.R.tArmy[r] : 1;
 export const wallsOf = (st, r) => st.R.tDef ? st.R.tDef[r] : 1;
+/** Realm r's siege against walls: a target's walls count walls ÷ siege, never below open ground (1). */
+export const siegeOf = (st, r) => st.R.tSiege && r >= 0 ? st.R.tSiege[r] : 1;
+/** Realm r's techs' multiplier on the farming front's time to a new barony (expand_cost; below 1 sooner): at most twice
+ *  as fast (the steps add, and a realm with most of the land techs would otherwise sit at learn's floor, 0.1). */
+export const expandOf = (st, r) => st.R.tExpand && r >= 0 ? Math.max(0.5, st.R.tExpand[r]) : 1;
+/** Realm r's cohesion: its people's standing grievances (far rule, a foreign court) are divided by it. */
+export const cohOf = (st, r) => st.R.tCoh && r >= 0 ? st.R.tCoh[r] : 1;
 /** How many direct vassals each holder in realm r's tree can handle (vassals.md, the span): SPAN_BASE × SPAN_STEP to
  *  the power of its techs' span steps, at least 1; SPAN_BASE with techs off. */
 export const spanOf = (st, r) => Math.max(1, st.K.SPAN_BASE * Math.pow(st.K.SPAN_STEP, st.R.tSpan ? st.R.tSpan[r] : 0));

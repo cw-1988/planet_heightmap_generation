@@ -28,6 +28,7 @@
 // seat (a few days' walk, as tribes did), and homage binds only a realm whose seat is within the reach,
 // ADMIN_DAYS × ADMIN_REACH × its techs' tReach (state.js reachOf), seat to seat over the two realms' land; farther, the
 // demand is a barony. Its techs also raise its levy (tArmy, levyOf) and its walls (tDef, wallsOf: a target's strength).
+// A siege (tSiege, siegeOf) divides the target's walls, never below open ground.
 //
 // Growing past the tribe (vassals.md, decided and built 2026-12-02), each a feature:
 // - war.chain: a realm's armies march from every seat in its tree, not its own seat alone: the targets and the levy
@@ -48,7 +49,7 @@ import { exp, ln } from '../math.js';
 import { roll, what } from '../roll.js';
 import { job, par, scratch } from '../jobs.js';
 import { refreshDistances } from '../dist.js';
-import { top, topsOf, topsLive, group, setHolder, setLiege, fall, chronicle, CHRONICLE, levyOf, wallsOf, reachOf, newRealm, spanOf, rankOf, seatDays } from '../state.js';
+import { top, topsOf, topsLive, group, setHolder, setLiege, fall, chronicle, CHRONICLE, levyOf, wallsOf, siegeOf, reachOf, newRealm, spanOf, rankOf, seatDays } from '../state.js';
 import { cultureGap } from './culture.js';
 
 const W_WAR = what('war'), W_BATTLE = what('battle');
@@ -190,7 +191,7 @@ export default {
                 if (h < 0 || D[b] + g.days[e] > K.ARMY_DAYS) continue;   // (the target itself lies within the army's reach)
                 const t = stale ? top(st, h) : tops[h];
                 if (t === r || busy(t)) continue;
-                if (oddsAt[t] !== sid) { oddsAt[t] = sid; oddsOf[t] = odds(A.S, armyOf(t).S * wallsOf(st, t), K.BATTLE_GAMMA); }
+                if (oddsAt[t] !== sid) { oddsAt[t] = sid; oddsOf[t] = odds(A.S, armyOf(t).S * Math.max(1, wallsOf(st, t) / siegeOf(st, r)), K.BATTLE_GAMMA); }
                 const p = oddsOf[t], s = p * bar.people[c];
                 if (s > best || s === best && (t < T || t === T && c < q)) { best = s; T = t; q = c; pw = p; apart = bar.distC[b] + g.days[e] + bar.distC[c]; }
             }
