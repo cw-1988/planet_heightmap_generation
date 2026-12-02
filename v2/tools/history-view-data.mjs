@@ -43,7 +43,7 @@ for (let y = 0; y < h; y++) {
 }
 
 const arrays = {
-    owner: B.owner, seat: B.seat, lat: B.lat, lon: B.lon, castle: B.castle, first: B.first, area: B.area, cells: B.cells, way: B.way,
+    owner: B.owner, seat: B.seat, lat: B.lat, lon: B.lon, castle: B.castle, first: B.first, area: B.area, cells: B.cells, way: B.way, iceAge: B.iceAge, kinds: B.kinds,
     'graph.off': B.graph.off, 'graph.to': B.graph.to, 'graph.days': B.graph.days, 'graph.sea': B.graph.sea, kind, shade,
 };
 const fields = [];

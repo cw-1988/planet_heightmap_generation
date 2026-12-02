@@ -24,7 +24,7 @@ async function readWorld(name) {
     const head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, len))), pad = Math.ceil((4 + len) / 8) * 8, a = {};
     for (const f of head.fields) a[f.name] = new globalThis[f.type](buf, pad + f.offset, f.length);
     const B = { n: head.n, owner: a.owner, seat: a.seat, lat: a.lat, lon: a.lon, castle: a.castle, first: a.first, area: a.area,
-        cells: a.cells, way: a.way, graph: { off: a['graph.off'], to: a['graph.to'], days: a['graph.days'], sea: a['graph.sea'] } };
+        cells: a.cells, way: a.way, iceAge: a.iceAge, kinds: a.kinds, graph: { off: a['graph.off'], to: a['graph.to'], days: a['graph.days'], sea: a['graph.sea'] } };
     return { head, B, kind: a.kind, shade: a.shade };
 }
 
@@ -66,7 +66,7 @@ function append(list, a, add = 0) {
     if (add) for (let i = 0; i < a.length; i++) list.a[list.n + i] = a[i] + add; else list.a.set(a, list.n);
     list.n += a.length;
 }
-const cloneMap = M => ({ holder: M.holder.slice(), liege: M.liege.slice(), n: M.n });
+const cloneMap = M => ({ holder: M.holder.slice(), liege: M.liege.slice(), cult: M.cult.slice(), mood: M.mood.slice(), pop: M.pop.slice(), n: M.n });
 function onYear(d) {
     if (!headMap) { headMap = mapOf(d.keys[0]); checks.push({ m: 0, map: cloneMap(headMap) }); }
     append(film.off, d.offsets, film.data.n);
