@@ -27,6 +27,8 @@ import { historyId, findHistory, keepCut, keepRun, dropRun } from './history-kee
 
 // (how often the run is kept as it goes, wall-clock: a reload loses at most this much)
 const KEEP_MS = 15000;
+// (a resumed film's pieces to the page, in ints: 64 MB each)
+const FILM_PIECE = 1 << 24;
 
 const slim = k => (k.bar.people ? { m: k.m, Rn: k.Rn, R: { liege: k.R.liege, seat: k.R.seat }, bar: { holder: k.bar.holder, cult: k.bar.cult, mood: k.bar.mood, pop: k.bar.pop } } : k);
 
@@ -120,6 +122,18 @@ async function go({ B, L, pack, seed, keep, fresh }) {
     };
     // (resumed: the first message is everything kept, no year stepped; its count the last kept, the ones before as past)
     const send = (st, film, keys, resumed = false) => {
+        // (resumed: the kept film goes in pieces of FILM_PIECE ints first, each moved, not copied, to the page; whole, a
+        // long run's film was cloned once more on top of the worker's copies and ran out of memory, 2026-12-02:
+        // "DataCloneError: … Data cannot be cloned, out of memory")
+        if (resumed) while (st.m - fromM > 1 && film.data.n - film.off.a[fromM] > FILM_PIECE) {
+            const b0 = film.off.a[fromM];
+            let to = fromM + 1;
+            while (to < st.m - 1 && film.off.a[to + 1] - b0 <= FILM_PIECE) to++;
+            const offsets = film.off.a.slice(fromM, to).map(o => o - b0), frames = film.data.a.slice(b0, film.off.a[to]);
+            self.postMessage({ type: 'film', from: fromM, offsets, frames, keys: fromK === 0 ? [keys[0] = slim(keys[0])] : [] }, [offsets.buffer, frames.buffer]);
+            if (fromK === 0) fromK = 1;
+            fromM = to;
+        }
         const base = film.off.a[fromM];
         if (!resumed) {
             let people = 0;
@@ -128,14 +142,16 @@ async function go({ B, L, pack, seed, keep, fresh }) {
             years.push({ m: st.m, people, dead: st.dead, tally: tally.slice(), techs: techShares(st) });
         }
         const y = years[years.length - 1];
+        const offsets = film.off.a.slice(fromM, st.m).map(o => o - base), frames = film.data.a.slice(base, film.data.n);
         self.postMessage({
             type: 'year', from: fromM, m: st.m, people: y.people, dead: y.dead, tally: y.tally, techs: y.techs, past: resumed ? years.slice(0, -1) : undefined,
-            offsets: film.off.a.slice(fromM, st.m).map(o => o - base),
-            frames: film.data.a.slice(base, film.data.n),
+            offsets, frames,
             chronicle: st.chronicle.a.slice(fromC, st.chronicle.n),
             cultures: st.cultures.a.slice(fromP, st.cultures.n),
-            keys: keys.slice(fromK).map((k, i) => (keys[fromK + i] = slim(k))),
-        });
+            // (the page reads only the first keyframe, its map at month 0; the rest are slimmed here, for the checkpoints)
+            keys: fromK === 0 && keys.length ? [keys[0] = slim(keys[0])] : [],
+        }, [offsets.buffer, frames.buffer]);
+        for (let i = Math.max(1, fromK); i < keys.length; i++) keys[i] = slim(keys[i]);
         fromM = st.m; fromC = st.chronicle.n; fromK = keys.length; fromP = st.cultures.n; tallyC = st.chronicle.n;
         if (id && !resumed && performance.now() - lastKeep > KEEP_MS) checkpoint(st, film, keys);
     };
@@ -153,6 +169,9 @@ async function go({ B, L, pack, seed, keep, fresh }) {
         pool.close(); pool = null;
         h = beginHistory(B, pack, { seed, onYear: send, resume: R, pool: null });
     }
+    // (the kept run's own arrays are in the history's now: let them go before the film is sent)
+    const keptM = R ? R.snap.m : -1;
+    if (R) { R.film = R.keys = R.years = R.snap = null; if (kept) kept.run = null; }
     if (R) { send(h.st, h.film, h.keys, true); while (paused) await hold(); }
     for (let t = performance.now(); !h.done();) {
         h.year();
@@ -161,7 +180,7 @@ async function go({ B, L, pack, seed, keep, fresh }) {
     pool?.close();
     const { st, film, keys } = h;
     if (fromM < st.m) send(st, film, keys);
-    if (id && st.m !== R?.snap.m) { await keeping; await checkpoint(st, film, keys); }
+    if (id && st.m !== keptM) { await keeping; await checkpoint(st, film, keys); }
     self.postMessage({ type: 'done', m: st.m, hash: stateHash(st) });
 }
 

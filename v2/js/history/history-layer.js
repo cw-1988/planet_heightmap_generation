@@ -173,7 +173,8 @@ async function start(fin, seed, riverQ, fresh = false) {
             r.grid = d.grid; r.gridRows = d.gridRows;
             const rows = Math.max(1, Math.ceil(d.n / SW));
             r.fill = new Uint8Array(4 * SW * rows); r.hold = new Uint8Array(4 * SW * rows);
-        } else if (d.type === 'year') onYear(r, d);
+        } else if (d.type === 'film') takeFilm(r, d);   // (a kept run's film, in pieces, before its first year)
+        else if (d.type === 'year') onYear(r, d);
         else if (d.type === 'failed') { r.status = `The history stopped: ${d.message}. Run again starts it afresh.`; if (r.prep) prep(r, null); }
         else if (d.type === 'done') { r.done = true; r.status = `Done: ${yearText(r.start + Math.floor(r.months / 12) - 1)} reached in ${fmt.format(Math.round((performance.now() - r.began) / 1000))} s`; }
     };
@@ -181,6 +182,21 @@ async function start(fin, seed, riverQ, fresh = false) {
     r.worker.postMessage({ L, pack, seed, paused: !building, keep: !KEEP_OFF, fresh });
 }
 function onYear(r, d) {
+    takeFilm(r, d);
+    append(r.chron, d.chronicle);
+    if (d.cultures) append(r.cults, d.cultures);
+    if (d.past) for (const y of d.past) r.people.push(y);   // (a kept history gone on from: each year's count before)
+    r.people.push({ m: d.m, people: d.people, dead: d.dead, tally: d.tally, techs: d.techs });
+    while (r.headM < d.m) {
+        const to = Math.min(d.m, (Math.floor(r.headM / CHECK) + 1) * CHECK);
+        playTo(r.film, r.headMap, r.headM, to); r.headM = to;
+        if (r.headM % CHECK === 0) r.checks.push({ m: r.headM, map: cloneMap(r.headMap) });
+    }
+    const s = (performance.now() - r.began) / 1000;
+    r.status = `Simulated to ${yearText(r.start + Math.floor(r.headM / 12))} · ${(1000 * s / Math.max(1, r.headM)).toFixed(1)} ms a month`;
+}
+/** A message's film: the months' offsets and frames added (the first message's keyframe makes the map at month 0). */
+function takeFilm(r, d) {
     if (!r.headMap) {
         const k = d.keys[0];
         r.headMap = mapOf(k); r.checks.push({ m: 0, map: cloneMap(r.headMap) });
@@ -196,17 +212,6 @@ function onYear(r, d) {
     }
     append(r.film.off, d.offsets, r.film.data.n);
     append(r.film.data, d.frames);
-    append(r.chron, d.chronicle);
-    if (d.cultures) append(r.cults, d.cultures);
-    if (d.past) for (const y of d.past) r.people.push(y);   // (a kept history gone on from: each year's count before)
-    r.people.push({ m: d.m, people: d.people, dead: d.dead, tally: d.tally, techs: d.techs });
-    while (r.headM < d.m) {
-        const to = Math.min(d.m, (Math.floor(r.headM / CHECK) + 1) * CHECK);
-        playTo(r.film, r.headMap, r.headM, to); r.headM = to;
-        if (r.headM % CHECK === 0) r.checks.push({ m: r.headM, map: cloneMap(r.headMap) });
-    }
-    const s = (performance.now() - r.began) / 1000;
-    r.status = `Simulated to ${yearText(r.start + Math.floor(r.headM / 12))} · ${(1000 * s / Math.max(1, r.headM)).toFixed(1)} ms a month`;
 }
 function homeAt(r, x, b) {
     while (r.home.n <= x) { r.home.push(-1); r.nth.push(0); }
