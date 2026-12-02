@@ -34,8 +34,9 @@ can't:
 | How it breaks | Distance and separation | Drift too, and also splits over who leads it and what is true (schisms), which cultures don't have |
 
 So what separates a faith from its culture is **its establishment**: the [steps](#steps-earned-over-time) are exactly
-what pull it loose. A faith with no steps is in effect part of its culture; each step makes it more its own thing, able
-to outlive its people or win over others.
+what pull it loose. A faith with no steps is part of its culture, and moves with it ([a folk faith moves with its
+people](#a-folk-faith-moves-with-its-people-decided-2026-12-02)); each step makes it more its own thing, able to outlive
+its people or win over others.
 
 ## Drift: why some faiths stay one and others become many
 
@@ -216,8 +217,21 @@ Open and Closed are one pair, Exclusive and Tolerant another (a faith may be nei
 **Decided 2026-11-26.** Each starting forager culture ([cultures](../cultures/README.md#where-cultures-start)) is seeded
 with **its own folk faith**, at the same places, with no steps (no keepers), so it drifts fast. There's no world faith to split and
 no separate grid of faiths. Bigger faiths form later as they earn [steps](#steps-earned-over-time): peoples mix, chiefdoms train keepers,
-writing and a clergy hold a faith together. A barony's faith shares start equal to its culture shares, and part ways
-from then on.
+writing and a clergy hold a faith together. A barony's faith shares start equal to its culture shares.
+
+### A folk faith moves with its people (decided 2026-12-02)
+
+- [ ] **A faith with no steps follows its culture.** In each barony, a stepless faith's share moves with the share of
+  the culture that holds it: where the people spreads, settles or migrates, its folk faith comes along; where the
+  people is assimilated, the folk faith fades with it. The faith's own pulls (the ruler's, trade's) still act on top,
+  so a folk faith can still be lost to a bigger faith while its people stays.
+- [ ] **A new people takes its folk faith with it.** When a culture's version becomes a people of its own
+  ([ethnogenesis](../cultures/README.md#ethnogenesis-when-a-version-becomes-a-people)), the folk faith it holds splits
+  the same way, so a new people gets its own folk faith, a daughter of the old one.
+- [ ] **Keepers cut the tie.** From its first step on, a faith moves only by its own pulls, and parts ways with its
+  people: it can outlive them, and win others.
+- [ ] **Why:** a folk faith has no one to carry it but its people (Whitehouse's imagistic mode: rites that bind one
+  group, with no specialists to take them further). A faith travels apart from its people only once someone keeps it.
 
 ## How a faith spreads
 

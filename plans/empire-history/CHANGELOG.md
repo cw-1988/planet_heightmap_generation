@@ -11,6 +11,20 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### Religion: a folk faith moves with its people
+
+**What changed.** A faith with no steps follows its culture. Its share in each barony moves with the share of the
+culture that holds it, and a new people (ethnogenesis) gets a daughter folk faith of its own. The Keepers step cuts the
+tie, and from then on the faith moves only by its own pulls
+([a folk faith moves with its people](religion/README.md#a-folk-faith-moves-with-its-people-decided-2026-12-02)).
+Design only.
+
+**What we saw.** Not measured: folk faiths and cultures started as the same shares and then drifted apart for no reason.
+A folk faith with no keepers had nothing to carry it but its people.
+
+**What it tells us.** A faith becomes separable from a people only once someone keeps it. Before that, it is part of the
+people's culture.
+
 ### Religion: a faith earns its institutions as it grows
 
 **What changed.** A faith is no longer founded with its clergy, monasteries and missions. Its founding rolls only its
