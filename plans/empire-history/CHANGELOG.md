@@ -11,6 +11,19 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### Tech, the module sort: each list one kind of thing
+
+**What changed.** 131 techs moved to the list they belong to ([the module sort](tech/README.md#the-module-sort-2026-12-02)),
+with five new lists, each an empty module for now: Administration (rule, from chiefs to parliaments), Agriculture
+(crops), Husbandry (animals), Industry (crafts, metals, mines) and Transport (land and sea travel). Trade keeps only
+trade, Food keeps storing and preserving, and Moods what binds people to their rulers.
+
+**What we saw.** Not measured, and nothing to measure: a wired effect counts under the module that reads its stat,
+whichever list holds the tech, so a run is unchanged. The lists showed salt-making and fermenting under Trade.
+
+**What it tells us.** A tech belongs where it comes from (a field, a herd, a workshop, a road, a court), not where one
+of its effects lands; listed that way, a missing tech shows.
+
 ### Tech, the needs pass: every need a real step
 
 **What changed.** Every tech's needs were checked against how it came about on Earth

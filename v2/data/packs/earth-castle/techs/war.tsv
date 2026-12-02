@@ -2,7 +2,6 @@ id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_
 palisade_and_rampart	Palisade and rampart	Building	neolithic	villages			grant_edge walls; modify defence +	common	fast	n		—	—
 mudbrick_walls	Mudbrick walls	Building	neolithic	villages			grant_edge walls; modify defence ++	common	normal	n		Dry land, clay	Jericho ~8000 BCE
 sling_and_mace	Sling and mace	War	neolithic	ground_stone			grant_edge slings_and_maces	common	fast	n		Peoples who have fought (war experience)	Clay sling shot at Çatalhöyük ~7000 BCE; the mace, the first weapon made only for people; Talheim's massacre ~5000 BCE
-arsenical_bronze	Arsenical bronze	Craft	bronze	copper_smelting			grant_edge bronze_arms	rare	normal	n		Copper ores with arsenic (sulfide deposits)	~4000 BCE
 bronze_weapons	Bronze weapons	War	bronze	tin_bronze			grant_edge bronze_arms; modify army_size +	rare	normal	n		—	—
 composite_bow	Composite bow	War	bronze	herding			unlock_recipe composite_bows; grant_edge composite_bows	rare	normal	n		Horn, sinew and wood	~2000 BCE
 chariot_warfare	Chariot warfare	War	bronze	chariot_horses bronze_weapons			grant_edge chariots	rare	fast	n	-2000	Flat open land	~1800–1200 BCE
@@ -10,11 +9,10 @@ bronze_armour	Bronze armour	War	bronze	bronze_weapons			modify defence +	rare	no
 rams_and_ladders	Rams and ladders	War	bronze	bronze_weapons			grant_edge siege_engines; modify siege +	common	normal	n		Realms that have fought walled seats (war experience)	Egyptian reliefs ~2400 BCE; sapping; earth ramps, later Assyria's at Lachish (701 BCE)
 city_walls	City walls	War	bronze	mudbrick_walls kingship			grant_edge walls; modify defence +++	common	fast	n		Towns	—
 ashlar_masonry	Ashlar masonry	Building	bronze	monuments copper_working			modify defence +	rare	normal	n		Good building stone	—
+chariot_horses	Chariot horses	Animals	bronze	riding spoked_wheel			unlock_recipe chariots	once	normal	n		Steppe edge	Sintashta ~2000 BCE
 mounted_warfare	Mounted warfare	Animals	iron	riding composite_bow			unlock_way_of_life steppe_nomads; grant_edge cavalry	rare	fast	n		Steppe	Cimmerians, Scythians ~900 BCE
 horse_archery	Horse archery	Animals	iron	mounted_warfare			grant_edge horse_archers	rare	normal	n		Steppe	Scythians, Xiongnu, Parthians
-elephant_taming	Elephant taming	Animals	bronze	herding chiefdom				rare	slow	n		Wild elephant range (Aw, Am, forest edge)	Indus valley ~2000 BCE: wild elephants caught and trained, never bred
 war_elephants	War elephants	Animals	iron	elephant_taming kingship			grant_edge elephants	rare	slow	n		Wild elephant range (Aw, Am, forest edge)	India, then the Hellenistic kingdoms and Carthage
-steel	Steel	Craft	iron	bloomery_iron			grant_edge iron_arms	rare	normal	n		—	—
 iron_weapons	Iron weapons	War	iron	bloomery_iron			grant_edge iron_arms; modify army_size ++	common	fast	n		—	—
 heavy_infantry	Heavy infantry	War	iron	bronze_armour	kingship | assemblies		grant_edge heavy_infantry; counter_edge chariots	rare	normal	n		A drilled people (a city-state or kingdom)	Phalanx, legion
 cavalry	Cavalry	War	iron	mounted_warfare			grant_edge cavalry; counter_edge chariots	rare	fast	n		Grass and horses	—
@@ -29,7 +27,6 @@ concrete	Concrete	Building	iron	arch_and_vault			modify defence +	once	normal	y	
 cisterns	Cisterns	Building	iron	city_walls			modify defence +; modify pop_cap + dry town; modify outbreak_odds people - water	common	normal	n		Dry land	—
 frontier_walls	Frontier walls	Building	iron	stone_fortifications census_and_tax			counter_edge horse_archers	rare	slow	n		A long border with nomads	Great Wall, Hadrian's Wall
 stirrups	Stirrups	Animals	castle	mounted_warfare			modify army_size + cavalry	once	fast	n	300	—	China ~300 CE, spread west by ~700
-warhorse_breeding	Warhorse breeding	Animals	castle	stirrups three_field_rotation			unlock_good warhorses; modify lethality herds -	rare	normal	n		—	Destrier; the Byzantine *Hippiatrica* (10th century), the Arab *baytara*
 heavy_cavalry	Heavy cavalry	War	castle	stirrups warhorse_breeding mail_and_plate			grant_edge heavy_cavalry	rare	normal	n		—	Frankish, Byzantine *kataphraktoi*, Persian
 mail_and_plate	Mail and plate	War	castle	steel water_powered_forges			modify defence +; counter_edge composite_bows	rare	normal	n		—	—
 crossbows	Crossbows	War	castle	early_crossbow			grant_edge crossbows; counter_edge heavy_cavalry	rare	fast	n		—	Europe ~1000
@@ -41,3 +38,5 @@ siegecraft	Siegecraft	War	castle	torsion_siege_engines			modify siege ++	common	
 stone_keep	Stone keep	Building	castle	motte_and_bailey stone_fortifications			grant_edge castles; modify defence +++	rare	normal	n		Good stone, hills, river narrows (today's fort sites)	—
 concentric_castle	Concentric castle	Building	castle	stone_keep siegecraft			grant_edge castles	rare	normal	n		—	Crusader castles, Edward I in Wales
 land_for_service	Land for service	Rule	castle		feudal_vassalage | provinces_and_governors		unlock_structure land_for_service; modify army_size +	common	fast	n		—	*Iqta*, *pronoia*, fief
+decimal_army_and_horde	Decimal army and horde	Rule	castle	mounted_warfare writing			unlock_structure decimal; modify army_size ++; modify admin_reach +++ steppe	once	normal	n		Steppe	The Mongol *tumen*
+motte_and_bailey	Motte and bailey	Building	castle	palisade_and_rampart feudal_vassalage			grant_edge castles; modify admin_reach +	common	fast	n		—	Normans

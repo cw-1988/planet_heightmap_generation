@@ -1,9 +1,13 @@
 id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_year	where	earth
+sky_calendar	Sky calendar	Scholarship	neolithic	cultivation			modify yield grain +	common	fast	n		—	—
+counting_tokens	Counting tokens	Scholarship	neolithic	granaries			modify trade_volume +; modify gather +	rare	normal	n		—	Clay tokens in Mesopotamia ~8000 BCE
 mathematics	Mathematics	Scholarship	bronze	writing			modify scholarship +	rare	normal	n		—	Base 60 in Mesopotamia
+astronomy	Astronomy	Scholarship	bronze	sky_calendar writing			modify yield grain +; modify sea_reach +	rare	normal	n		—	—
 paper	Paper	Craft	iron	writing weaving			modify scholarship +; modify admin_reach +	once	guarded	n	-100	Bark, hemp or rag fibre	China: hemp paper ~100 BCE; Cai Lun's ~105 CE
 alphabet	Alphabet	Rule	iron	writing			modify spread ++; modify scholarship +	once	fast	n		—	Proto-Sinaitic ~1800 BCE, then Phoenician
 geometry_and_engineering	Geometry and engineering	Scholarship	iron	mathematics				rare	normal	n		—	—
 libraries	Libraries	Scholarship	iron	writing	palaces | monuments		modify scholarship ++	rare	slow	y		Big towns	Alexandria, Nineveh
+maps	Maps	Scholarship	iron	geometry_and_engineering astronomy			modify sea_reach +; modify admin_reach +	rare	normal	n		—	—
 paper_mills	Paper mills	Craft	castle	paper water_mill			modify scholarship +; modify admin_reach +	rare	normal	n		—	Baghdad ~800, after Talas
 woodblock_printing	Woodblock printing	Craft	castle	paper seals			modify scholarship +; modify spread +	rare	normal	n	700	—	China ~700
 movable_type	Movable type	Craft	castle	woodblock_printing			modify scholarship ++; modify spread ++	rare	slow	n		—	Bi Sheng ~1040, Korea's metal type ~1377

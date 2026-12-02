@@ -20,9 +20,9 @@ const empty = (id, phase, more = {}) => ({ id, phase, requires: [], world: [], e
 export const MODULES = [
     empty('shocks', 'world'), empty('disease', 'world'), empty('religion', 'world'), culture,
     empty('clergy', 'world', { requires: ['religion'] }),
-    food, population, spreading,
+    food, empty('agriculture', 'land'), empty('husbandry', 'land'), population, spreading,
     empty('foragers', 'land', { world: ['life'] }), empty('nomads', 'land'), empty('slavery', 'land'),
-    empty('treasury', 'economy'), empty('trade', 'economy'),
+    empty('administration', 'economy'), empty('industry', 'economy'), empty('transport', 'economy'), empty('treasury', 'economy'), empty('trade', 'economy'),
     meters, empty('traits', 'meters'),
     war, revolt, succession,
     tech,
@@ -32,6 +32,11 @@ export const MODULE = Object.fromEntries(MODULES.map(m => [m.id, m]));
 export const ABOUT = {
     population: ['Population', 'People have children until their land can feed no more.'],
     food: ['Food', 'How much each harvest brings in, against what people eat.'],
+    agriculture: ['Agriculture', 'Not built yet. Crops and fields: what is grown, and how.'],
+    husbandry: ['Husbandry', 'Not built yet. Tamed animals: herds, mounts and beasts of burden.'],
+    administration: ['Administration', 'Not built yet. How a realm is ruled: chiefs and kings, scribes, laws, governors, assemblies.'],
+    industry: ['Industry', 'Not built yet. Crafts that make goods: pots, cloth, metal, glass, mines.'],
+    transport: ['Transport', 'Not built yet. Moving people and goods: carts, roads, boats and sails.'],
     spreading: ['Spreading', 'Farmers move into the empty land next to them.'],
     meters: ['Moods', 'How happy the common people and the lords are. Unhappy people can rebel.'],
     war: ['War', 'Realms demand land or loyalty from their neighbours, who give in or fight.'],

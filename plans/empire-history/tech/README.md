@@ -5,8 +5,9 @@ Part of the [empire history design](../README.md). Goes into the pack's `techs/<
 
 > **Core.** Modules add stats and effects to it (the treasury's `unlock_fiscal`; features' too, like conviction's `rule_bound`); a stat
 > whose module is off is ignored. Each module lists its own techs in its own file. **Any tech can be learned while the
-> tech module is on, whichever module lists it; its effects apply only while its own module is on** (decided
-> 2026-12-01: Trade off, bronze smelting is still learned, so War's bronze weapons can follow). See
+> tech module is on, whichever module lists it; each effect counts only while the module that reads its stat is on**
+> (decided 2026-12-01: Trade off, bronze smelting is still learned, so War's bronze weapons can follow; a crop's yield
+> counts under Food whichever list holds it). See
 > [modules](../modules.md#each-module-brings-its-own-techs).
 
 - [Neolithic](neolithic.md) (10,000–3,300 BCE)
@@ -263,6 +264,29 @@ The other ways techs move and fade stay as they were:
    trigger (below). Books outlast workshops: a realm with Libraries, or a clergy's monastic lands inside it
    ([religion](../religion/README.md#what-a-faith-does-for-scholarship-decided-2026-11-26)), keeps its fragile
    **Scholarship** techs; craft techs still go with their skill.
+
+### The module sort (2026-12-02)
+
+**A tech is listed under what it is, not what it touches.** The first lists put a tech wherever one of its effects
+landed, so Trade held salt, fermenting, pottery, bronze, donkeys and the wheel. Now each list is one kind of thing,
+and five lists came in for what had no home (each module "Not built yet", off in the pack, its techs listed):
+
+| List | What it holds |
+|---|---|
+| **Agriculture** | Crops and fields: Cultivation, the ploughs, irrigation, terraces, rotations, mills, orchards, date palms |
+| **Husbandry** | Tamed animals: herds, horses, camels, llamas, donkeys, riding, silk, elephants, warhorses |
+| **Administration** | How a realm is ruled: elders, chiefs, kings and emperors, writing and scribes, law codes, tribute, palaces, governors, relay posts, assemblies, vassals, exams, parliaments |
+| **Industry** | Crafts that make goods: stone, pots and kilns, glass, metals from copper to the blast furnace, cloth, dye, mines |
+| **Transport** | Moving people and goods: sledge, wheels, harness, roads, bridges, canals, every boat, sail and navigator's tool |
+| **Moods** | What binds people to their rulers: megaliths, monuments, civic religion, great temples |
+| **Food** | Keeping food: pits and drying, salt, fermenting, distilling, granaries |
+| **Trade** | Only trade: weights, seals, markets, caravanserais, colonies, banking, bills, guilds, fairs, paper money |
+| **Technology** | Knowing: counting tokens, the sky calendar, astronomy, maps, writing's heirs, printing, numerals, schools |
+
+And the strays: chariot horses, the decimal army and motte-and-bailey to War, the arch and vault to Industry,
+primogeniture to Succession (a rule of inheritance), villages to Population, the kayak
+and toggling harpoon to Foragers. Spreading's list is empty (its boats went to Transport). Nothing in a run changes:
+a wired effect counts under the module that reads its stat (`WIRED` in `techs.js`), whichever list holds the tech.
 
 ### Before a realm: techs per barony
 

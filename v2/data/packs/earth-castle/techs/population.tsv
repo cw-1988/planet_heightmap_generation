@@ -1,2 +1,3 @@
 id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_year	where	earth
+villages	Villages	Building	neolithic				modify pop_cap +; unlock_title_tier tribe	common	fast	n		Farmers, or foragers on rich fishing	—
 aqueducts	Aqueducts	Building	iron	arch_and_vault			modify pop_cap ++ town; modify outbreak_odds people - water	rare	normal	y		Towns	—

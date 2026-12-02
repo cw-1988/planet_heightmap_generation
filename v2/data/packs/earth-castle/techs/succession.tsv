@@ -1,6 +1,2 @@
 id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_year	where	earth
-villages	Villages	Building	neolithic				modify pop_cap +; unlock_title_tier tribe	common	fast	n		Farmers, or foragers on rich fishing	—
-elders_and_big_men	Elders and big men	Rule	neolithic	villages			unlock_title_tier tribe	common	fast	n		—	—
-chiefdom	Chiefdom	Rule	neolithic	granaries			unlock_title_tier chiefdom; modify admin_reach +; unlock_fiscal land_tax	common	normal	n		A big surplus in a few baronies	—
-kingship	Kingship	Rule	bronze	chiefdom	mudbrick_walls | monuments		unlock_title_tier king; modify admin_reach ++	rare	normal	n		—	—
-emperors	Emperors	Rule	bronze	kingship writing			unlock_title_tier emperor	rare	normal	n		A king who rules other kings	Sargon of Akkad ~2300 BCE
+primogeniture	Primogeniture	Rule	castle	feudal_vassalage			modify cohesion +; modify elite_growth -	rare	slow	n		—	—

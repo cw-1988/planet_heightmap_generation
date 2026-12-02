@@ -1,0 +1,2 @@
+id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_year	where	earth
+kayak_and_toggling_harpoon	Kayak and toggling harpoon	Animals	castle	ground_stone			unlock_way_of_life arctic_hunters; modify sea_reach + ice coasts	once	normal	n		Sea-ice coasts (seals, whales)	The Thule, ~1000 CE, from Alaska to Greenland

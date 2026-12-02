@@ -250,6 +250,8 @@ weights), so switching one off is one line, and a pack that has no data for a mo
 - ~~Which modules the first build ships with~~ (settled by the [build plan](build.md#rules): Lean first, then trade,
   disease, religion and traits one per phase, then Full's modules).
 - Sorting today's techs into core and branches: part of the tech-tree pass.
+- **Tech lists with no module yet** (2026-12-02, [the module sort](tech/README.md#the-module-sort-2026-12-02)):
+  **administration**, **agriculture**, **husbandry**, **industry** and **transport** hold their techs; each is an empty hook until built.
 - **Proposed later modules:** **nomads** (steppe and desert peoples: rank by men led, pastures that move, whole
   peoples on the move, living off the settled; see [nomads](nomads/README.md), designed 2026-11-26), **slavery** ([slavery](slavery/README.md), designed and trimmed 2026-11-26: the unfree as one share per barony,
   where land is cheap and labour scarce; serfdom stays the core's bondage). Fleets and piracy were designed and folded

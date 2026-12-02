@@ -1,26 +1,5 @@
 id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_year	where	earth
 megaliths	Megaliths	Building	neolithic	villages			modify cohesion +	common	slow	n		Big stone nearby	Göbekli Tepe ~9500 BCE, Stonehenge
-granaries	Granaries	Rule	neolithic	cultivation	pottery | mudbrick_walls		modify collapse_resist +; modify storage +	common	normal	n		Grain surplus	—
 monuments	Monuments	Building	bronze	chiefdom granaries			modify cohesion ++	common	slow	n		—	Pyramids, ziggurats
-palaces	Palaces	Building	bronze	kingship			modify admin_reach +; modify trade_volume +; modify storage +	common	normal	y		—	Knossos, Mycenae
-writing	Writing	Rule	bronze	counting_tokens kingship			modify admin_reach ++; modify scholarship +; modify spread +; modify gather +	rare	slow	y	-3200	Cities	Mesopotamia, Egypt, China, Mesoamerica (independently)
-scribes	Scribes	Rule	bronze	writing			unlock_structure appointed; modify cohesion +; modify gather +	rare	normal	y		—	—
-law_code	Law code	Rule	bronze	writing kingship			modify cohesion ++; modify corruption_growth -; modify rule_bound +	rare	normal	n		—	Code of Ur-Nammu, Hammurabi
-divine_kingship	Divine kingship	Rule	bronze	kingship monuments			modify cohesion ++; modify collapse_resist -	common	slow	n		—	Egypt
-tribute	Tribute	Rule	bronze	kingship			unlock_structure tribute	common	fast	n		—	—
-roads	Roads	Building	iron	provinces_and_governors			modify admin_reach ++; modify trade_reach ++ land; modify army_size +	rare	normal	y		—	Persian royal road, Roman roads, Qin roads
-arch_and_vault	Arch and vault	Building	iron	ashlar_masonry geometry_and_engineering				rare	normal	n		—	—
-provinces_and_governors	Provinces and governors	Rule	iron	writing kingship			unlock_structure appointed; modify admin_reach +++; unlock_fiscal sell_offices	rare	normal	n		—	Assyria, Persia
-relay_posts	Relay posts	Rule	iron	roads riding			modify admin_reach ++	rare	normal	y		—	Persian *angarium*, Roman *cursus publicus*
-assemblies	Assemblies	Rule	iron	law_code			unlock_structure league, elective; modify cohesion +	rare	slow	n		City-states	Athens, Rome, the Licchavi
 civic_religion	Civic religion	Rule	iron	kingship			modify cohesion +	common	normal	n		—	—
-state_granaries	State granaries	Rule	iron	granaries writing			modify storage ++; modify collapse_resist +	rare	normal	y		A state with a treasury and harvests that swing	Li Kui's price-levelling granaries in Wei ~400 BCE; Han China's ever-normal granaries, 54 BCE
-motte_and_bailey	Motte and bailey	Building	castle	palisade_and_rampart feudal_vassalage			grant_edge castles; modify admin_reach +	common	fast	n		—	Normans
 great_temples	Great temples	Building	castle	arch_and_vault civic_religion			modify cohesion ++	rare	normal	n		Big towns	—
-stone_bridges	Stone bridges	Building	castle	arch_and_vault roads			modify trade_reach + land; modify admin_reach +	rare	normal	n		Rivers	—
-grand_canals	Grand canals	Building	castle	canal_irrigation census_and_tax			modify trade_volume +++; modify admin_reach ++	rare	slow	y		Two big rivers close together	China's Grand Canal ~600
-feudal_vassalage	Feudal vassalage	Rule	castle	kingship riding			unlock_structure feudal; modify admin_reach -; modify army_size +; unlock_fiscal sell_offices	common	normal	n		Realms whose central rule has broken, with heavy cavalry or after coin ran short	Carolingian Europe, Japan
-primogeniture	Primogeniture	Rule	castle	feudal_vassalage			modify cohesion +; modify elite_growth -	rare	slow	n		—	—
-civil_service_exams	Civil service exams	Rule	castle	provinces_and_governors paper			unlock_structure bureaucratic; modify cohesion ++; modify corruption_growth --; modify rule_bound ++; modify elite_posts +	once	slow	n		—	China, Korea
-parliaments	Parliaments	Rule	castle	feudal_vassalage charters_and_free_towns			modify cohesion +; modify collapse_resist +; modify credit +	rare	slow	n		—	England, Aragon, Iceland's *Althing*
-decimal_army_and_horde	Decimal army and horde	Rule	castle	mounted_warfare writing			unlock_structure decimal; modify army_size ++; modify admin_reach +++ steppe	once	normal	n		Steppe	The Mongol *tumen*
