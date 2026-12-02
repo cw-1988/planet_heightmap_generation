@@ -143,6 +143,7 @@ Bows are known from the start; this is the Neolithic's first war tech.
 | Elders and big men | Villages | — | `unlock_title_tier tribe` | common / fast | — |
 | Granaries | Pottery or mudbrick walls, cultivation | Grain surplus | `modify collapse_resist +`; enables redistribution; `modify storage +` | common / normal | — |
 | Chiefdom | Granaries | A big surplus in a few baronies | `unlock_title_tier chiefdom`; `modify admin_reach +`; `unlock_fiscal land_tax` (crude: gifts and dues); the first realm treasury | common / normal | — |
+| Nobility | Chiefdom | A chiefdom whose chiefs rule chiefs | `unlock_title_tier nobility`: a ranked class of chiefly families ruling districts under a high chief | common / normal | Hawaii's aliʻi, Cahokia ~1050 CE, Wessex in Stonehenge's time |
 
 ## Scholarship
 

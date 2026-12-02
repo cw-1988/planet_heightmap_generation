@@ -1,6 +1,7 @@
 id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_year	where	earth
 elders_and_big_men	Elders and big men	Rule	neolithic	villages			unlock_title_tier tribe	common	fast	n		—	—
 chiefdom	Chiefdom	Rule	neolithic	granaries			unlock_title_tier chiefdom; modify admin_reach +; unlock_fiscal land_tax	common	normal	n		A big surplus in a few baronies	—
+nobility	Nobility	Rule	neolithic	chiefdom			unlock_title_tier nobility	common	normal	n		A chiefdom whose chiefs rule chiefs	Ranked chiefly families over district chiefs: Hawaii's aliʻi, Cahokia ~1050 CE, Wessex in Stonehenge's time
 knot_records	Knot records	Rule	bronze	chiefdom			modify gather +	rare	slow	y		No writing nearby	Inca *quipu*
 writing	Writing	Rule	bronze	counting_tokens kingship			modify admin_reach ++; modify scholarship +; modify spread +; modify gather +	rare	slow	y	-3200	Cities	Mesopotamia, Egypt, China, Mesoamerica (independently)
 scribes	Scribes	Rule	bronze	writing			unlock_structure appointed; modify cohesion +; modify gather +	rare	normal	y		—	—
@@ -8,7 +9,7 @@ law_code	Law code	Rule	bronze	writing kingship			modify cohesion ++; modify corr
 divine_kingship	Divine kingship	Rule	bronze	kingship monuments			modify cohesion ++; modify collapse_resist -	common	slow	n		—	Egypt
 tribute	Tribute	Rule	bronze	kingship			unlock_structure tribute	common	fast	n		—	—
 palaces	Palaces	Building	bronze	kingship			modify admin_reach +; modify trade_volume +; modify storage +	common	normal	y		—	Knossos, Mycenae
-kingship	Kingship	Rule	bronze	chiefdom	mudbrick_walls | monuments		unlock_title_tier king; modify admin_reach ++	rare	normal	n		—	—
+kingship	Kingship	Rule	bronze	nobility	mudbrick_walls | monuments		unlock_title_tier king; modify admin_reach ++	rare	normal	n		—	—
 emperors	Emperors	Rule	bronze	kingship writing			unlock_title_tier emperor	rare	normal	n		A king who rules other kings	Sargon of Akkad ~2300 BCE
 provinces_and_governors	Provinces and governors	Rule	iron	writing kingship			unlock_structure appointed; modify admin_reach +++; unlock_fiscal sell_offices	rare	normal	n		—	Assyria, Persia
 relay_posts	Relay posts	Rule	iron	roads bit_and_bridle			modify admin_reach ++	rare	normal	y		—	Persian *angarium*, Roman *cursus publicus*

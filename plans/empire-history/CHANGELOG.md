@@ -11,6 +11,27 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### Nobility: a step between Chiefdom and Kingship
+
+**What changed.**
+- **Nobility** (Rule, Neolithic, needs Chiefdom) is a new tech: ranked chiefly families rule districts under a high
+  chief. It opens the duke tier.
+- Chiefdom now stops at the count tier.
+- Kingship needs Nobility instead of Chiefdom.
+
+The ladder follows Henry Wright's count (1984) of the levels of rule above the village:
+
+| Levels above the village | Tech | Tier |
+|---|---|---|
+| One | Chiefdom | Count |
+| Two | Nobility | Duke |
+| Three, with officials | Kingship | King (the state) |
+
+**What we saw.** Not measured.
+
+**What it tells us.** Chiefdoms grew one level of rule at a time, and the second level came with a hereditary class of
+chiefly families (Hawaii's aliʻi). That class is what later kings rose from.
+
 ### Ranks before states: the techs are the gate
 
 **What changed.** Each Rule tech now sets the highest rank a realm can reach. Without Chiefdom, a realm is one barony

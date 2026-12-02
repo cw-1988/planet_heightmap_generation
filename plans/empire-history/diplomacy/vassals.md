@@ -119,7 +119,8 @@ realm may reach is set by its Rule techs, the `unlock_title_tier` effects:
 | The realm knows | Highest rank | Called | On Earth |
 |---|---|---|---|
 | Nothing yet, or Villages, or Elders and big men | 1: one barony, no vassals | Village, tribe | Each village or kin group ruled itself; leagues (the Iroquois) were alliances, not rule |
-| Chiefdom | 3: the duke tier | Chiefdom, paramount chiefdom | Chiefs over sub-chiefs over villages: Hawaii, Cahokia, Polynesia |
+| Chiefdom | 2: the count tier | Chiefdom | One chief over a few villages: most Polynesian islands, the early Mississippian centres |
+| Nobility | 3: the duke tier | High chiefdom | A high chief over district chiefs over villages, all of ranked chiefly families: Hawaii, Cahokia, Wessex |
 | Kingship | 4: the king tier | State | — |
 | Emperors | 5: the emperor tier | Empire | A king who rules other kings |
 
@@ -132,8 +133,8 @@ realm may reach is set by its Rule techs, the `unlock_title_tier` effects:
   vassals beyond it go free, as on a lapse.
 - [ ] **The soft limit still works below the gate:** without writing and roads, `admin_reach` is short, so the demesne
   limit and the span (below) hand land down early and the lords' meter falls with distance. Big chiefdoms can form, but
-  they break at the next bad succession (Cahokia, the paramount chiefdoms of Hawaii and Polynesia).
-- [ ] The culture's ladder names the stateless ranks (village, tribe, chiefdom, paramount chiefdom).
+  they break at the next bad succession (Cahokia, the high chiefdoms of Hawaii and Polynesia).
+- [ ] The culture's ladder names the stateless ranks (village, tribe, chiefdom, high chiefdom).
 
 ### A new village and its mother (core)
 

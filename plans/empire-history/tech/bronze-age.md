@@ -93,7 +93,7 @@ Neolithic's Fallow and manuring. Storage is served by Palaces and Palace stores;
 
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
-| Kingship | Chiefdom, one of mudbrick walls or monuments | — | `unlock_title_tier king`; `modify admin_reach ++` | rare / normal | — |
+| Kingship | Nobility, one of mudbrick walls or monuments | — | `unlock_title_tier king`; `modify admin_reach ++` | rare / normal | — |
 | Writing | Counting tokens, kingship | Cities | `modify admin_reach ++`; `modify scholarship +`; `modify spread +`; `modify gather +` | rare / slow † | Mesopotamia, Egypt, China, Mesoamerica (independently) |
 | Knot records | Chiefdom | No writing nearby | Same as writing but weaker; `modify gather +` (weaker) | rare / slow † | Inca *quipu* |
 | Scribes | Writing | — | `unlock_structure appointed` (early); `modify cohesion +`; `modify gather +` | rare / normal † | — |

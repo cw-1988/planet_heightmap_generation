@@ -4,7 +4,7 @@ Part of the [empire history design](../README.md). Real cultures are **flavour o
 style of generated names, never a name on the map. Goes into `titles.tsv`.
 
 Tier 5 is the barony-sized unit everything grows from. Before Kingship a realm is a tribe (one barony, tier 5,
-no vassals) or a chiefdom (up to tier 3); the king tier is the state (one ladder, see [structures](structures.md)). The
+no vassals) or a chiefdom (up to tier 4; tier 3 with Nobility); the king tier is the state (one ladder, see [structures](structures.md)). The
 techs are the gate ([vassals](../diplomacy/vassals.md#rank-before-states-the-techs-are-the-gate-decided-2026-12-02)).
 
 | Culture | 1 Emperor | 2 King | 3 Duke-tier | 4 Count-tier | 5 Baron-tier | 6 Local |

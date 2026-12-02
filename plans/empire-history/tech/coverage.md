@@ -96,7 +96,7 @@ or a **gap**: a tech to add, with candidates from Earth.
 
 | Purpose | Reads | Neolithic | Bronze Age | Iron Age | Castle era |
 |---|---|---|---|---|---|
-| Title tiers | [structures](../cultures/structures.md) | Elders and big men, Villages (tribe, to tier 5); Chiefdom (to tier 3) | Kingship (the state, tier 2), Emperors | — | — |
+| Title tiers | [structures](../cultures/structures.md) | Elders and big men, Villages (tribe, to tier 5); Chiefdom (to tier 4), Nobility (to tier 3) | Kingship (the state, tier 2), Emperors | — | — |
 | Structures | the vassal link | — | Scribes (appointed), Tribute | Provinces (appointed), Assemblies (league, elective) | Feudal vassalage, Land for service, Mining freedom (free holding), Civil service exams (bureaucratic), Merchant leagues, Decimal army (decimal) |
 | Reach and gather | `admin_reach`, `gather` | Chiefdom, Counting tokens | Kingship, Writing, Knot records, Scribes, Palaces | Provinces, Roads, Relay posts, Census, Paper, Maps | Bills of exchange, Grand canals, Paper mills |
 | Cohesion | `cohesion`, `collapse_resist` | Megaliths | Monuments, Law code, Divine kingship, Canal irrigation | Civic religion, Assemblies | Primogeniture, Great temples, Parliaments, Civil service exams |

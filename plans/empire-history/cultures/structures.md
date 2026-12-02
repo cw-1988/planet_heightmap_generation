@@ -11,6 +11,7 @@ matters more to the simulation than the title names. Each [culture flavour](titl
 | Band | Dozens | No fixed leader | Hunter-gatherers in baronies not yet switched on |
 | Tribe | Hundreds to a few thousand | Elders, big men | Farming villages linked by kin |
 | Chiefdom | Thousands to tens of thousands | A hereditary chief | Needs a stored surplus; redistributes it |
+| Chiefdom with a nobility | Tens of thousands and more | A high chief over district chiefs, all of ranked chiefly families | Two levels of rule above the village (Hawaii, Cahokia) |
 | State | — | A king and officials | The king tier (tier 2), unlocked by Kingship; writing or a record (the Inca quipu) makes it last and reach far |
 
 Band → tribe → chiefdom → state is Elman Service's typology, a known simplification: real societies didn't always climb
@@ -18,7 +19,7 @@ it in order, and some went back down. Collapse can step a realm down a tier.
 
 **One ladder (decided 2026-11-26).** Service's names aren't a second ladder beside the [title tiers](titles.md); they
 name what a realm is called below tier 2. A tribe holds one barony and no vassals (tier 5), a chiefdom up to the
-duke tier (tier 3), the techs being the gate ([vassals](../diplomacy/vassals.md#rank-before-states-the-techs-are-the-gate-decided-2026-12-02)), and a **state** is the king tier, unlocked by Kingship (the emperor tier by Emperors). Writing and
+count tier (tier 4), one with Nobility up to the duke tier (tier 3), the techs being the gate ([vassals](../diplomacy/vassals.md#rank-before-states-the-techs-are-the-gate-decided-2026-12-02)), and a **state** is the king tier, unlocked by Kingship (the emperor tier by Emperors). Writing and
 Knot records don't gate it: they raise `admin_reach` and `gather`, so a state with records lasts and reaches further.
 Kongo, Benin, Buganda and Great Zimbabwe were states without writing; the Inca ran one on the quipu.
 
