@@ -156,7 +156,7 @@ function addCheck(r) {
 async function start(fin, seed, riverQ, fresh = false) {
     stop();
     const r = run = {
-        fin, seed, riverQ, gridRows: 0, worker: null, B: null, w: 0, h: 0, film: new FilmStore(), chron: new List(1 << 14),
+        fin, seed, riverQ, gridRows: 0, worker: null, B: null, w: 0, h: 0, film: new FilmStore(), inbox: [], chron: new List(1 << 14),
         people: [], headM: 0, headMap: null, checks: [], done: false, months: 1, start: 0, began: 0, status: 'Reading the land…',
         playhead: 0, playing: true, shown: null, tops: null, colour: new Int8Array(0), sizes: null, grid: null, fill: null, hold: null,
         charge: new Int8Array(0), pattern: new Int8Array(0), lands: null, stripe: null,
@@ -206,32 +206,57 @@ async function start(fin, seed, riverQ, fresh = false) {
             r.grid = d.grid; r.gridRows = d.gridRows;
             const rows = Math.max(1, Math.ceil(d.n / SW));
             r.fill = new Uint8Array(4 * SW * rows); r.hold = new Uint8Array(4 * SW * rows); r.extra = new Uint8Array(4 * SW * rows);
-        } else if (d.type === 'film') takeFilm(r, d);   // (a kept run's film, in pieces, before its first year)
-        else if (d.type === 'year') onYear(r, d);
+        } else if (d.type === 'film' || d.type === 'year') { r.inbox.push(d); if (document.hidden) drain(r); }   // (a hidden page draws no frames)   // (taken a little each frame, drain; 'film': a kept run's film, in pieces, before its first year)
         else if (d.type === 'sickDead') { r.sickDeadAnswer = { k: `${d.b}:${d.m}`, at: d.at }; if (r.sickDeadAsked === r.sickDeadAnswer.k) r.sickDeadAsked = null; readoutHook?.(); }
         else if (d.type === 'techsOf') { if (!d.known) { r.techAsked = null; return; } r.techAnswer = { k: `${d.r}:${d.m}`, t: d.r, list: d.list }; if (r.techAsked === r.techAnswer.k) r.techAsked = null; if (ui?.goto && Number(ui.goto.dataset.goto) === d.r) gotoTip(r, d.r); }
         else if (d.type === 'failed') { r.status = `The history stopped: ${d.message}. Run again starts it afresh.`; if (r.prep) prep(r, null); }
-        else if (d.type === 'done') { r.done = true; r.status = `Done: ${yearText(r.start + Math.floor(r.months / 12) - 1)} reached in ${fmt.format(Math.round((performance.now() - r.began) / 1000))} s`; }
+        else if (d.type === 'done') { r.inbox.push(d); if (document.hidden) drain(r); }   // (after the years before it are taken)
     };
     r.worker.onerror = e => { if (run === r) { r.status = `The history stopped: ${e.message}`; if (r.prep) prep(r, null); } };
     r.worker.postMessage({ L, pack, seed, paused: !building, keep: !KEEP_OFF, fresh });
 }
+// (what the history thread sends is taken a little each frame, DRAIN_MS at most, and the head map played on the same
+// way: a kept run gone on from sends its whole film first, and packing it and playing the map through all of it at once
+// held the page for seconds; owner, 2026-12-02: "spread the film replay over frames")
+const DRAIN_MS = 8, SLICE_INTS = 1 << 17, HEAD_MONTHS = 120;
+function drain(r) {
+    const t0 = performance.now(), left = () => performance.now() - t0 < DRAIN_MS;
+    while (r.inbox.length && left()) {
+        const d = r.inbox[0];
+        if (d.type === 'done') {
+            if (r.headM < r.film.n) break;   // (done once the head has played to the end)
+            r.inbox.shift();
+            r.done = true; r.status = `Done: ${yearText(r.start + Math.floor(r.months / 12) - 1)} reached in ${fmt.format(Math.round((performance.now() - r.began) / 1000))} s`;
+            continue;
+        }
+        if (!takeFilm(r, d)) continue;   // (more of its film left: on, while there is time)
+        r.inbox.shift();
+        if (d.type === 'year') onYear(r, d);
+    }
+    // the head map played on as far as the film goes, a few months at a time, a check every CHECK months
+    let played = false;
+    while (r.headMap && r.headM < r.film.n && left()) {
+        const to = Math.min(r.film.n, r.headM + HEAD_MONTHS, (Math.floor(r.headM / CHECK) + 1) * CHECK);
+        playTo(r.film, r.headMap, r.headM, to); r.headM = to; played = true;
+        if (r.headM % CHECK === 0) addCheck(r);
+    }
+    if (played) {
+        r.film.headFrom = r.headM; r.film.cool();   // (the centuries the head has passed may be deflated now, film-store.js)
+        if (!r.done) {
+            const s = (performance.now() - r.began) / 1000;
+            r.status = `Simulated to ${yearText(r.start + Math.floor(r.headM / 12))} · ${(1000 * s / Math.max(1, r.headM)).toFixed(1)} ms a month`;
+        }
+    }
+}
+/** A year's message once its film is taken: its chronicle, peoples and count. */
 function onYear(r, d) {
-    takeFilm(r, d);
     append(r.chron, d.chronicle);
     if (d.cultures) append(r.cults, d.cultures);
     if (d.past) for (const y of d.past) r.people.push(y);   // (a kept history gone on from: each year's count before)
     r.people.push({ m: d.m, people: d.people, dead: d.dead, now: d.now, top: d.top, tally: d.tally, techs: d.techs });
-    while (r.headM < d.m) {
-        const to = Math.min(d.m, (Math.floor(r.headM / CHECK) + 1) * CHECK);
-        playTo(r.film, r.headMap, r.headM, to); r.headM = to;
-        if (r.headM % CHECK === 0) addCheck(r);
-    }
-    r.film.headFrom = r.headM; r.film.cool();   // (the centuries the head has passed may be deflated now, film-store.js)
-    const s = (performance.now() - r.began) / 1000;
-    r.status = `Simulated to ${yearText(r.start + Math.floor(r.headM / 12))} · ${(1000 * s / Math.max(1, r.headM)).toFixed(1)} ms a month`;
 }
-/** A message's film: the months' offsets and frames added (the first message's keyframe makes the map at month 0). */
+/** Some of a message's film: its months' offsets and frames added from d.k on, about SLICE_INTS ints (the first
+ *  message's keyframe makes the map at month 0). True once all of it is taken. */
 function takeFilm(r, d) {
     if (!r.headMap) {
         const k = d.keys[0];
@@ -240,14 +265,19 @@ function takeFilm(r, d) {
         r.homed = new Int32Array(k.bar.holder.length);
         for (let x = 0; x < k.Rn; x++) { const s = k.R.seat ? k.R.seat[x] : -1; if (s >= 0) homeAt(r, x, s); }
     }
-    for (let i = 0; i < d.frames.length; i += 2) {   // (the names' firsts, from the frames as they come)
-        const a = d.frames[i], x = d.frames[i + 1];
+    const O = d.offsets, F = d.frames, M = O.length, j0 = d.k ?? 0, end = j => (j < M ? O[j] : F.length);
+    let j1 = j0 + 1;
+    while (j1 < M && end(j1 + 1) - O[j0] <= SLICE_INTS) j1++;
+    for (let i = j0 < M ? O[j0] : F.length, e = end(j1); i < e; i += 2) {   // (the names' firsts, from the frames as they come)
+        const a = F[i], x = F[i + 1];
         if (a >= 0) { if (x >= 0 && (x >= r.home.n || r.home.a[x] < 0)) homeAt(r, x, a); }
         else if (a <= MOOD) continue;
         else if (a <= CULT) { const b = CULT - a; if (x >= 0 && r.firstCult[b] < 0) r.firstCult[b] = x; }
     }
     // (packed as it comes, film-store.js: the pairs' ints let go once read)
-    r.film.push(d.offsets, d.frames);
+    r.film.pushMonths(O, F, j0, Math.min(j1, M));
+    d.k = j1;
+    return j1 >= M;
 }
 /** Room in a list for n in all, made once (and a little over, for the months the run goes on). */
 function reserve(list, n) {
@@ -899,8 +929,10 @@ let card = null, ui = null, lastT = 0, speed = 50, keysOn = false;
 // loading, the satellite view's pictures, the baronies drawn). The history starts on a planet once the page has been
 // calm for CALM_MS, and its helpers and simulation once calm again after the baronies came (SETTLE_MS, the worker's
 // 'settled'): one thing after another, not everything at once; owner, 2026-12-02)
-let lastLong = -Infinity;
-const LONG_MS = 120, CALM_MS = 1500, SETTLE_MS = 1000;
+// It waits too while the page says it is settling (the picture asked for still being painted, the Satellite's above all;
+// planet-view.js picturing), at most SETTLING_MAX_MS.
+let lastLong = -Infinity, waitFrom = null;
+const LONG_MS = 120, CALM_MS = 1500, SETTLE_MS = 1000, SETTLING_MAX_MS = 30000;
 // (the Layers choice: the patterns on (the peoples with the culture module, else the flags) or none, a cell's size in km,
 // the share of each cell in the pattern; live, mid-run. The shader's mode: 0 none, 1 flags, 3 cultures (2, the realm's
 // colour and the people's pattern, kept but no longer sent))
@@ -1327,8 +1359,9 @@ if (typeof window !== 'undefined') {
 
 /** Each frame (the page's tick): fin the planet shown (null while none is finished), seed the world's, g the GlobeView
  *  the shader draws it on. Starts the history the first time the switch is on over a planet, stops it when the planet
- *  changes, plays it on and sends the overlay again when the month shown moves. */
-export function syncHistory(fin, seed, now, g, riverQ = Infinity, busy = false) {
+ *  changes, plays it on and sends the overlay again when the month shown moves. busy: the world being built (the
+ *  simulation and playback wait); settling: the page's picture still on its way (only the start waits). */
+export function syncHistory(fin, seed, now, g, riverQ = Infinity, busy = false, settling = false) {
     globe = g;
     holdFor(busy);
     if (!card) mountCard();
@@ -1348,13 +1381,16 @@ export function syncHistory(fin, seed, now, g, riverQ = Infinity, busy = false) 
     const dt = lastT ? Math.min(0.1, (now - lastT) / 1000) : 0; lastT = now;
     globe.setHistoryShown(on && !!run?.sent, INK && INK.map(v => v / 255));
     if (INK && !ui.colR.dataset.set) { for (const { k } of LINE_KINDS) { ui['col' + k].dataset.set = '1'; ui['col' + k].value = hexOf(stripeLook.lines[k].rgb?.map(v => v * 255) ?? lineDefault(k)); } sendStripes(); }
+    if (run) drain(run);   // (the history's messages taken even with the tab off: the run goes on behind it)
     if (!on) return;
     if (!run) {
-        if (busy || now - lastLong < CALM_MS) { setText(ui.status, 'Waiting for the world to finish loading…'); ui.status.hidden = false; return; }
+        waitFrom ??= now;
+        if (busy || (settling && now - waitFrom < SETTLING_MAX_MS) || now - lastLong < CALM_MS) { setText(ui.status, 'Waiting for the world to finish loading…'); ui.status.hidden = false; return; }
+        waitFrom = null;
         start(fin, seed >>> 0, riverQ); ui.seed.value = String(seed >>> 0);
     }
     const r = run;
-    if (r.B && !r.calmSent && r.worker && now - lastLong >= SETTLE_MS) { r.calmSent = true; r.worker.postMessage({ type: 'settled' }); }
+    if (r.B && !r.calmSent && r.worker && !settling && now - lastLong >= SETTLE_MS) { r.calmSent = true; r.worker.postMessage({ type: 'settled' }); }
     setText(ui.layers.firstElementChild, layerName());
     ui.lineP.hidden = ui.lineU.hidden = ui.lineW.hidden = ui.lineR.hidden = !(r.cultureOn && stripeLook.on); ui.lineR.hidden = !ui.lineP.hidden;
     ui.lineS.hidden = ui.lineP.hidden; ui.pat.hidden = !stripeLook.on;

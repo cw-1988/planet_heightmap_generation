@@ -514,6 +514,10 @@ export class PlanetView {
     // ── the Satellite view drawn ahead (owner, 2026-11-01: "in the background right after Add detail"): a detailed moment's
     // styled picture (sat-style.js) a slice at a time beside the page's own work — the season shown first; the others once
     // the Satellite view is open — so opening it, or changing its season, has little or nothing left to draw ──
+    /** Whether the picture asked for is still on its way (painted in slices, or the Terrain one standing in while the
+     *  Satellite's is styled): the history waits for it before starting (history-layer.js syncHistory's settling). */
+    get picturing() { return !!(this.painter.job || this.standIn); }
+
     prepareSatelliteSoon(fin) {
         const R = fin?.climate?.raster, view = this.view;
         if (!R?.sat || !fin.raster?.heightM || this.satPrepFailed.has(R)) return;

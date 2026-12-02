@@ -50,8 +50,10 @@ export class FilmStore {
         this.prevI = new Float64Array(KINDS); this.prevV = new Float64Array(KINDS);
     }
     /** Months added: offsets (each month's start in frames, from 0), frames (their pairs), as the worker sends them. */
-    push(offsets, frames) {
-        for (let j = 0; j < offsets.length; j++) this.month(frames, offsets[j], j + 1 < offsets.length ? offsets[j + 1] : frames.length);
+    push(offsets, frames) { this.pushMonths(offsets, frames, 0, offsets.length); }
+    /** Months j0 … j1 − 1 of such a message (a slice of a big one, taken over several frames). */
+    pushMonths(offsets, frames, j0, j1) {
+        for (let j = j0; j < j1; j++) this.month(frames, offsets[j], j + 1 < offsets.length ? offsets[j + 1] : frames.length);
     }
     month(F, i0, i1) {
         const j = this.n % BLOCK_MONTHS;
