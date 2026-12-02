@@ -11,6 +11,19 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### Three population techs
+
+**What changed.**
+- **Dug houses** (Neolithic: loess and soft rock expand cost −15%), **Windcatchers** (Bronze Age: hot, dry pop cap
+  +15%), **Multi-storey houses** (Iron Age: big-town pop cap +15%).
+
+**Measured.** Not measured.
+
+**What it tells us.** Population stays a small module: food sets how many people the land feeds, cities grow out of
+food and trade, and living together belongs to culture. What is left is what lets people live where they couldn't, or
+more densely. Multi-storey houses carry no disease effect of their own: crowd diseases already follow density, so a
+second penalty would count the crowding twice.
+
 ### Twelve more techs, Bronze Age to Castle era
 
 **What changed.**

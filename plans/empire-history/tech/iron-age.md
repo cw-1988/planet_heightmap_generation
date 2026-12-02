@@ -86,6 +86,7 @@ come with each module's own pass, after the castle era.
 | Arch and vault | Ashlar masonry, geometry and engineering | — | enables aqueducts, bridges, big halls | rare / normal | — |
 | Concrete | Arch and vault | Volcanic ash (or lime) | `modify defence +`; harbours in open sea | once / normal † | Rome; lost in the west after 500 CE |
 | Treadwheel crane | Geometry and engineering | — | `modify build_cost −` (a new stat); `modify trade_volume + port` | rare / normal | Lifting holes in Greek blocks from ~515 BCE; Vitruvius's polyspastos ~25 BCE; harbour cranes at Utrecht 1244, Bruges 1288, Gdańsk 1442 |
+| Multi-storey houses | Ashlar masonry | Crowded big towns | `modify pop_cap + town` (more disease comes by itself: crowd diseases follow density) | rare / normal | Rome's insulae (Augustus capped them at ~20 m), Ostia; Fustat's 5–7 storey houses, up to 14 by Nasir Khusraw's count (1047) |
 | Aqueducts | Arch and vault | Towns | `modify pop_cap ++ town`; `modify outbreak_odds people − water` | rare / normal † | — |
 | Cisterns | City walls | Dry land | `modify defence +` (sieges); `modify pop_cap + dry town`; `modify outbreak_odds people − water` | common / normal | — |
 | Frontier walls | Stone fortifications, census and tax | A long border with nomads | `counter_edge horse_archers` (part); upkeep from the treasury | rare / slow | Great Wall, Hadrian's Wall |

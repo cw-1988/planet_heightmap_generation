@@ -70,6 +70,7 @@ Neolithic's Fallow and manuring. Storage is served by Palaces and Palace stores;
 |---|---|---|---|---|---|
 | Monuments | Chiefdom, granaries | — | `modify cohesion ++`; monument spending from the treasury | common / slow | Pyramids, ziggurats |
 | Ashlar masonry | Monuments, copper working | Good building stone | `modify defence +`; enables stone castles later | rare / normal | — |
+| Windcatchers | Villages | Hot, dry land | `modify pop_cap + hot dry` (a tower catches the wind and cools the house) | rare / slow | A windcatcher (malqaf) painted in Nebamun's tomb, Egypt ~1350 BCE; the Persian badgir towers of Yazd; the Gulf towns |
 | Palaces | Kingship | — | `modify admin_reach +`; `modify trade_volume +` (redistribution); `modify storage +`; a high crown share near the palace | common / normal † | Knossos, Mycenae |
 
 ## Transport
