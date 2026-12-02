@@ -127,8 +127,10 @@ function holdFor(busy) {
     }
 }
 function stop() { if (run?.prep) prepHook?.(null); run?.worker?.terminate(); run?.nw?.terminate(); if (run?.sent) globe?.setHistoryGrid(null); if (run?.namesSent) globe?.setHistoryNames(null); run = null; }
+// (a list grows by half, not double: growing, the old array and the new are held at once, and at double that was three
+// times the film; a loaded film's room is made once, from its total, reserve)
 function append(list, a, add = 0) {
-    if (list.n + a.length > list.a.length) { const A = new Int32Array(Math.max(list.a.length * 2, list.n + a.length)); A.set(list.a.subarray(0, list.n)); list.a = A; }
+    if (list.n + a.length > list.a.length) { const A = new Int32Array(Math.max(Math.ceil(list.a.length * 1.5), list.n + a.length)); A.set(list.a.subarray(0, list.n)); list.a = A; }
     if (add) for (let i = 0; i < a.length; i++) list.a[list.n + i] = a[i] + add; else list.a.set(a, list.n);
     list.n += a.length;
 }
@@ -225,8 +227,14 @@ function takeFilm(r, d) {
         else if (a <= MOOD) continue;
         else if (a <= CULT) { const b = CULT - a; if (x >= 0 && r.firstCult[b] < 0) r.firstCult[b] = x; }
     }
+    if (d.total) { reserve(r.film.data, d.total); reserve(r.film.off, d.months); }
     append(r.film.off, d.offsets, r.film.data.n);
     append(r.film.data, d.frames);
+}
+/** Room in a list for n in all, made once (and a little over, for the months the run goes on). */
+function reserve(list, n) {
+    if (list.a.length >= n) return;
+    const A = new Int32Array(Math.ceil(n * 1.05) + 1024); A.set(list.a.subarray(0, list.n)); list.a = A;
 }
 function homeAt(r, x, b) {
     while (r.home.n <= x) { r.home.push(-1); r.nth.push(0); }

@@ -159,7 +159,8 @@ async function go({ B, L, pack, seed, keep, fresh }) {
             let to = fromM + 1;
             while (to < st.m - 1 && film.off.a[to + 1] - b0 <= FILM_PIECE) to++;
             const offsets = film.off.a.slice(fromM, to).map(o => o - b0), frames = film.data.a.slice(b0, film.off.a[to]);
-            self.postMessage({ type: 'film', from: fromM, offsets, frames, keys: fromK === 0 ? [keys[0] = slim(keys[0])] : [] }, [offsets.buffer, frames.buffer]);
+            // (total, months: the whole film's size, so the page makes room for it once rather than doubling as it comes)
+            self.postMessage({ type: 'film', from: fromM, offsets, frames, total: film.data.n, months: st.m, keys: fromK === 0 ? [keys[0] = slim(keys[0])] : [] }, [offsets.buffer, frames.buffer]);
             if (fromK === 0) fromK = 1;
             fromM = to;
         }

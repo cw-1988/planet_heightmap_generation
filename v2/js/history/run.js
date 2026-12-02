@@ -26,7 +26,10 @@ export function beginHistory(B, pack, opts = {}) {
     const now = opts.now || (() => performance.now()), every = 1000 * st.K.KEY_SECONDS;
     if (opts.resume) {
         // (on from a kept checkpoint, history-keep.js: its state, its film to there and its keyframes so far)
-        const R = opts.resume, put = (l, a) => { l.a = new Int32Array(Math.max(l.a.length, a.length * 2)); l.a.set(a); l.n = a.length; };
+        // (the kept arrays taken as they are, not copied into lists twice their size: on a long run that was a second and
+        // third copy of the whole film in the worker at once, beside the page's, and loading ran out of memory where the
+        // same run had gone on fine, 2026-12-02; a list grows when the run pushes to it)
+        const R = opts.resume, put = (l, a) => { l.a = a instanceof Int32Array ? a : Int32Array.from(a); l.n = a.length; };
         restore(st, R.snap); st.dead = deadOf(R.dead);
         put(film.off, R.film.off); put(film.data, R.film.data);
         keys.push(...(opts.keyframes === false ? R.keys.slice(0, 1) : R.keys));
