@@ -31,7 +31,7 @@
 // realm's colour). A realm's line where it is only a vassal's (the holder's) is drawn at about half its opacity.
 // uHistAlpha: the whole overlay's opacity (the card's Opacity slider), 1 by default.
 // uHistPick: the picked realm's outline (the History card's Biggest name, clicked; owner, 2026-12-02), its colour (sRGB,
-// map-pick) and its width in px (w; 0 none): all round the baronies whose fill A is 255 (history-layer.js marks the
+// map-pick until the card's Picked realm foldout picks another) and its width in px (w; 0 none), uHistPickA its opacity: all round the baronies whose fill A is 255 (history-layer.js marks the
 // picked top realm so, in place of its realm key), coasts too, drawn over every other line and at full strength
 // whatever the overlay's opacity.
 // The Cultures layer now draws mode 3, the other way round (owner, 2026-12-02: "using the patterns for realms, but the
@@ -52,7 +52,7 @@
 // the north), its turn, its cell in the atlas, its size in km. uHnSize.y 1 while the names show. uHnInk, uHnHalo: the
 // letters' colour and their halo's (linear), map-label over map-halo, as the map's other names. A letter under
 // HN_MIN_PX on the screen fades out.
-export const HISTORY_GLSL = `uniform sampler2D uHistId, uHistState; uniform vec4 uHistSize; uniform float uHistOn; uniform vec3 uHistInk; uniform vec3 uHistCat[10]; uniform vec3 uHistStripe; uniform vec4 uHistLineR, uHistLineS, uHistLineP, uHistLineU, uHistLineW, uHistLineB; uniform vec4 uHistLines, uHistLines2, uHistPat, uHistPick; uniform float uHistAlpha;
+export const HISTORY_GLSL = `uniform sampler2D uHistId, uHistState; uniform vec4 uHistSize; uniform float uHistOn; uniform vec3 uHistInk; uniform vec3 uHistCat[10]; uniform vec3 uHistStripe; uniform vec4 uHistLineR, uHistLineS, uHistLineP, uHistLineU, uHistLineW, uHistLineB; uniform vec4 uHistLines, uHistLines2, uHistPat, uHistPick; uniform float uHistAlpha, uHistPickA;
 uniform sampler2D uHnTex; uniform vec4 uHnSize; uniform vec3 uHnOff; uniform vec3 uHnInk, uHnHalo;
 const float HN_CELL = 64.0, HN_EM = 44.0, HN_SPREAD = 8.0, HN_SIDE = 1024.0, HN_HALO = 0.07, HN_MIN_PX = 7.0;
 vec4 hnBytes(float k) { return floor(texelFetch(uHnTex, ivec2(int(mod(k, HN_SIDE)), int(floor(k / HN_SIDE))), 0) * 255.0 + 0.5); }
@@ -457,10 +457,10 @@ vec3 withHistory(vec3 base, vec2 tc) {
     // (the picked realm's outline, over everything, whatever the opacity)
     float hk = 0.5 * max(uHistPick.w, 1.0) - 1.0;
     float lineK = min(uHistPick.w, 1.0) * max(histLineS(histMajority(kK, wc).y, sK, hk), histLineS(mk / pxc, 1.0, hk));
-    return mix(mix(base, col, uHistAlpha), pow(uHistPick.rgb, vec3(2.2)), lineK);
+    return mix(mix(base, col, uHistAlpha), pow(uHistPick.rgb, vec3(2.2)), uHistPickA * lineK);
 }`;
 
 /** The uniforms HISTORY_GLSL reads, before any history is sent. */
 export function historyUniforms(THREE) {
-    return { uHistId: { value: null }, uHistState: { value: null }, uHistSize: { value: new THREE.Vector4(1, 1, 1, 1) }, uHistOn: { value: 0 }, uHistInk: { value: new THREE.Vector3(0.1, 0.1, 0.1) }, uHistCat: { value: Array.from({ length: 10 }, () => new THREE.Vector3(0.5, 0.5, 0.5)) }, uHistStripe: { value: new THREE.Vector3(1, 40, 0.34) }, uHistLines: { value: new THREE.Vector4(3.5, 1.5, 0, 0) }, uHistLineR: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.85) }, uHistLineS: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.6) }, uHistLineP: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.9) }, uHistLineU: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.9) }, uHistLineW: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.9) }, uHistLines2: { value: new THREE.Vector4(1.5, 1.5, 0, 0) }, uHistPat: { value: new THREE.Vector4(-1, 0, 0, 1) }, uHistPick: { value: new THREE.Vector4(1, 1, 1, 0) }, uHistLineB: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.7) }, uHistAlpha: { value: 1 }, uHnTex: { value: null }, uHnSize: { value: new THREE.Vector4(1, 0, 1, 1) }, uHnOff: { value: new THREE.Vector3() }, uHnInk: { value: new THREE.Vector3(1, 1, 1) }, uHnHalo: { value: new THREE.Vector3(0.004, 0.007, 0.017) } };
+    return { uHistId: { value: null }, uHistState: { value: null }, uHistSize: { value: new THREE.Vector4(1, 1, 1, 1) }, uHistOn: { value: 0 }, uHistInk: { value: new THREE.Vector3(0.1, 0.1, 0.1) }, uHistCat: { value: Array.from({ length: 10 }, () => new THREE.Vector3(0.5, 0.5, 0.5)) }, uHistStripe: { value: new THREE.Vector3(1, 40, 0.34) }, uHistLines: { value: new THREE.Vector4(3.5, 1.5, 0, 0) }, uHistLineR: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.85) }, uHistLineS: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.6) }, uHistLineP: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.9) }, uHistLineU: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.9) }, uHistLineW: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.9) }, uHistLines2: { value: new THREE.Vector4(1.5, 1.5, 0, 0) }, uHistPat: { value: new THREE.Vector4(-1, 0, 0, 1) }, uHistPick: { value: new THREE.Vector4(1, 1, 1, 0) }, uHistPickA: { value: 1 }, uHistLineB: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.7) }, uHistAlpha: { value: 1 }, uHnTex: { value: null }, uHnSize: { value: new THREE.Vector4(1, 0, 1, 1) }, uHnOff: { value: new THREE.Vector3() }, uHnInk: { value: new THREE.Vector3(1, 1, 1) }, uHnHalo: { value: new THREE.Vector3(0.004, 0.007, 0.017) } };
 }

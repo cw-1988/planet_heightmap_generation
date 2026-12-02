@@ -669,8 +669,8 @@ void main() {
     setHistoryLineColour(kind, rgb, opacity) { this.patch['uHistLine' + kind].value.set(rgb[0], rgb[1], rgb[2], opacity); this._dirty = true; }
     /** The realms' pattern's second colour (sRGB 0…1; null: the realm's own) and its opacity (0…1). */
     setHistoryPattern(rgb, opacity) { this.patch.uHistPat.value.set(rgb ? rgb[0] : -1, rgb ? rgb[1] : 0, rgb ? rgb[2] : 0, opacity); this._dirty = true; }
-    /** The picked realm's outline: its colour (sRGB 0…1) and width in px (0: none). */
-    setHistoryPick(rgb, px) { this.patch.uHistPick.value.set(rgb[0], rgb[1], rgb[2], px); this._dirty = true; }
+    /** The picked realm's outline: its colour (sRGB 0…1), width in px (0: none) and opacity (0…1). */
+    setHistoryPick(rgb, px, opacity = 1) { this.patch.uHistPick.value.set(rgb[0], rgb[1], rgb[2], px); this.patch.uHistPickA.value = opacity; this._dirty = true; }
     /** The whole overlay's opacity (0…1). */
     setHistoryOpacity(a) { this.patch.uHistAlpha.value = a; this._dirty = true; }
     setHistoryStripes(mode, km, duty) { this.patch.uHistStripe.value.set(+mode || 0, km, duty); this._dirty = true; }

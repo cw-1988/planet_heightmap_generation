@@ -618,8 +618,9 @@ years and then barely changes.
   land**, where a people's line meets or runs through baronies no realm holds yet (whether or not a people lives there,
   along a river too), and **People lines on wild land**, where it meets the
   wilderness, land too poor for any barony (both with the same defaults; where either runs along a realm's edge it is
-  drawn instead of the realm line, which stays wherever no people's line runs), and **Barony lines** (0–4 px, 0,
-  none, by default, 70 %). A people's line runs all round its land, along the coast and
+  drawn instead of the realm line, which stays wherever no people's line runs), **Barony lines** (0–4 px, 0,
+  none, by default, 70 %), and **Picked realm** (0–8 px, 3 by default, 100 %, white until a colour is picked; its
+  **White** chip puts it back): the outline of the realm picked from the census's biggest realm. A people's line runs all round its land, along the coast and
   unheld land too, so every people reads as one outlined shape; no line falls between a people and the daughter people
   that split from it, as the pattern's change already parts them. A barony's border on a river keeps to the drawn line;
   on dry land it meanders (the meander fades out near the rivers and the coast), and the edges between the history's
@@ -647,7 +648,7 @@ years and then barely changes.
     filled up to the playhead, then tinted as far as the history is built, so it shows how far the worker has got.
   - **The year and the census** (the census in the Info foldout, closed by default): free realms, vassals, baronies held, the biggest realm, people,
     **Right now** (a fold-out of the year shown: baronies short of food, baronies in an epidemic, realms in debt or taxing more than usual, and the average tax raise over the people; a dash where its module is off), and
-    **Deaths** so far, a fold-out with the total showing while it is closed and, inside, those killed in wars (for land or homage), in break-aways (vassals fighting to go free, and their lieges fighting to hold them), starved (Food) and dead of disease (Disease). The biggest realm's name is a link: it turns the globe, or pans the map, to the middle of its land and outlines the realm in white for as long as it lives (a second click clears the outline); hovering it lists the techs that realm knows at the month shown, one line a field (the biggest field first, each field's techs by era), with the Tech module ( the history's worker notes once a year when each realm got each tech, beside the film). With the Culture module, how many peoples, and in its own fold-out (the count shows while it is
+    **Deaths** so far, a fold-out with the total showing while it is closed and, inside, those killed in wars (for land or homage), in break-aways (vassals fighting to go free, and their lieges fighting to hold them), starved (Food) and dead of disease (Disease). The biggest realm's name is a link: it turns the globe, or pans the map, to the middle of its land and outlines the realm in white for as long as it lives (a second click clears the outline; the **Picked realm** foldout sets the outline's width, opacity and colour, **White** puts it back); hovering it lists the techs that realm knows at the month shown, one line a field (the biggest field first, each field's techs by era), with the Tech module ( the history's worker notes once a year when each realm got each tech, beside the film). With the Culture module, how many peoples, and in its own fold-out (the count shows while it is
     closed) the six largest by baronies held, each with its pattern as a swatch and the people it split from; with the
     Technology module, a Techs fold-out: how many techs some realm knows, and each one's share of the realms holding
     land that know it, sorted by **%** (most widespread first) or by **Name** with the two chips above the list (counted

@@ -426,9 +426,8 @@ function drawOverlay(r, m) {
     r.chronicle = chronicleHTML(r, m);
     r.tally = tallyHTML(r, m);
 }
-// (the picked realm's outline (the Biggest name's click): its colour, map-pick, and width in px)
+// (the picked realm's outline's colour until one is picked (the Picked realm foldout, LINE_KINDS K): map-pick)
 let PICK = null;
-const PICK_PX = 3;
 let namesOn = true, ATLAS = null, HN_INK = null, HN_HALO = null;
 // (the peoples' names: laid in their own worker (names-worker.js) when who lives where has changed, at most every
 // NAMES_MS while the film plays (each new layout moves the names) and at once when it stops; drawn by the ground's shader
@@ -786,7 +785,12 @@ const LINE_KINDS = [
     { k: 'U', name: 'People lines on unheld land', px: 1.5, max: 10, op: 0.9, what: 'the line round each people where it meets land no realm holds' },
     { k: 'W', name: 'People lines on wild land', px: 1.5, max: 10, op: 0.9, what: 'the line round each people where it meets land too poor for any barony' },
     { k: 'B', name: 'Barony lines', px: 0, max: 4, op: 0.7, what: 'the lines between baronies' },
+    // (owner, 2026-12-02: "Add a picker"; white, map-pick, by default rather than the ink)
+    { k: 'K', name: 'Picked realm', px: 3, max: 8, op: 1, what: 'the outline of the realm picked from the Biggest name', def: 'White' },
 ];
+/** A line kind's colour until one is picked: the ink, or map-pick for the picked realm (sRGB 0…255; null before the
+ *  page's style is read). */
+const lineDefault = k => (k === 'K' ? (PICK ??= rgbOf('--map-pick')) : INK);
 // (the pattern's own set, apart from the realm lines (owner, 2026-11-30: "realm pattern and realm line should be their
 // own sets. and the pattern should also have color and opacity"): its second colour, null the realm's own, and opacity)
 const stripeLook = { on: true, km: 40, duty: 0.34, alpha: 1, pat: { rgb: null, op: 1 }, lines: Object.fromEntries(LINE_KINDS.map(d => [d.k, { px: d.px, op: d.op, rgb: null }])) };
@@ -822,8 +826,8 @@ const sendStripes = () => {
     globe?.setHistoryStripes(stripeLook.on ? (run?.cultureOn ? 3 : 1) : 0, stripeLook.km, stripeLook.duty);
     globe?.setHistoryLines?.(L.R.px, L.P.px, L.B.px, L.S.px, L.U.px, L.W.px); globe?.setHistoryOpacity?.(stripeLook.alpha);
     globe?.setHistoryPattern?.(stripeLook.pat.rgb, stripeLook.pat.op);
-    PICK ??= rgbOf('--map-pick'); globe?.setHistoryPick?.(PICK.map(v => v / 255), PICK_PX);
-    for (const k in L) { const c = L[k].rgb ?? (INK && INK.map(v => v / 255)); if (c) globe?.setHistoryLineColour?.(k, c, L[k].op); }
+    globe?.setHistoryPick?.(L.K.rgb ?? lineDefault('K').map(v => v / 255), L.K.px, L.K.op);
+    for (const k in L) { if (k === 'K') continue; const c = L[k].rgb ?? (INK && INK.map(v => v / 255)); if (c) globe?.setHistoryLineColour?.(k, c, L[k].op); }
 };
 // (the realms' pattern foldout, its own set (owner, 2026-11-30: "the size and weight sliders ... are supposed to be part
 // of the realm pattern group"; "realm pattern and realm line should be their own sets"): Size, Weight, Opacity and the
@@ -847,7 +851,7 @@ const lineFoldout = d => `<details class="history-card__lines" data-h="line${d.k
                 </div>
                 <div class="history-card__ctl">
                     <label>Colour <input type="color" class="history-card__colour" data-h="col${d.k}" aria-label="The colour of ${d.what}"></label>
-                    <button type="button" class="evo-farm-chip" data-h="ink${d.k}">Ink</button>
+                    <button type="button" class="evo-farm-chip" data-h="ink${d.k}">${d.def ?? 'Ink'}</button>
                 </div></details>`;
 const hexOf = rgb => '#' + rgb.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
 const layerName = () => (run?.cultureOn ? 'Cultures' : 'Flags');
@@ -1001,7 +1005,7 @@ function mountCard() {
         ui['px' + k].oninput = e => { L.px = Number(e.target.value); sendStripes(); };
         ui['op' + k].oninput = e => { L.op = Number(e.target.value); sendStripes(); };
         col.oninput = () => { L.rgb = [1, 3, 5].map(i => parseInt(col.value.slice(i, i + 2), 16) / 255); sendStripes(); };
-        ui['ink' + k].onclick = () => { L.rgb = null; if (INK) col.value = hexOf(INK); sendStripes(); };
+        ui['ink' + k].onclick = () => { L.rgb = null; const d = lineDefault(k); if (d) col.value = hexOf(d); sendStripes(); };
     }
     ui.names.onclick = () => { namesOn = !namesOn; ui.names.classList.toggle('on', namesOn); ui.names.setAttribute('aria-pressed', String(namesOn)); saveLook(); };
     ui.scrub.oninput = () => { if (run) { run.playhead = Math.min(run.headM, Number(ui.scrub.value)); run.playing = false; } };
@@ -1103,7 +1107,7 @@ export function syncHistory(fin, seed, now, g, riverQ = Infinity, busy = false) 
     }
     const dt = lastT ? Math.min(0.1, (now - lastT) / 1000) : 0; lastT = now;
     globe.setHistoryShown(on && !!run?.sent, INK && INK.map(v => v / 255));
-    if (INK && !ui.colR.dataset.set) { for (const { k } of LINE_KINDS) { ui['col' + k].dataset.set = '1'; ui['col' + k].value = hexOf(stripeLook.lines[k].rgb?.map(v => v * 255) ?? INK); } sendStripes(); }
+    if (INK && !ui.colR.dataset.set) { for (const { k } of LINE_KINDS) { ui['col' + k].dataset.set = '1'; ui['col' + k].value = hexOf(stripeLook.lines[k].rgb?.map(v => v * 255) ?? lineDefault(k)); } sendStripes(); }
     if (!on) return;
     if (!run) { start(fin, seed >>> 0, riverQ); ui.seed.value = String(seed >>> 0); }
     const r = run;
