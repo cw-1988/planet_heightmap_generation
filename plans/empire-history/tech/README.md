@@ -3,7 +3,8 @@
 Part of the [empire history design](../README.md). Goes into the pack's `techs/<module>.tsv`, one file per module
 (decided 2026-12-01: one central `techs.tsv` was hard to read and to extend), or a folder of group files,
 `techs/<module>/<group>.tsv`, when a module's list grows long (decided 2026-12-02; War is split this way). To see them all as a graph (needs,
-effects, odds), run `node v2/tools/tech-graph.mjs` and open `builds/tech-graph.html`. The techs themselves, era by era:
+effects, odds), run `node v2/tools/tech-graph.mjs` and open `builds/tech-graph.html` (a row per module; War
+shows a sub-row per group, and Agriculture, Husbandry and Food sit as sub-rows under one Food heading). The techs themselves, era by era:
 
 > **Core.** Modules add stats and effects to it (the treasury's `unlock_fiscal`; features' too, like conviction's `rule_bound`); a stat
 > whose module is off is ignored. Each module lists its own techs in its own file. **Any tech can be learned while the

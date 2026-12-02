@@ -62,6 +62,8 @@ h1 { font-family: var(--font-display); font-weight: 600; font-size: 2rem; margin
 .lanehead { fill: var(--accent-soft); opacity: .92; }
 .lanet { font-family: var(--font-display); font-size: 17px; font-weight: 600; fill: var(--ink); }
 .lanen { font-family: var(--font-ui); font-size: 11px; fill: var(--muted); }
+.lanet.sub { font-family: var(--font-text); font-size: 15px; }
+.grouphead { fill: var(--accent-soft); }
 .colh { font-family: var(--font-ui); font-size: 10px; letter-spacing: .08em; fill: var(--muted); text-transform: uppercase; }
 .zoom { position: absolute; right: max(12px, env(safe-area-inset-right, 0px)); bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
 .zoom button { width: 40px; height: 40px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); border-radius: 6px; font: 600 18px var(--font-ui); cursor: pointer; }
@@ -86,7 +88,7 @@ td.ui { font-family: var(--font-ui); font-size: 13px; white-space: nowrap; font-
 </style>
 <div class="top">
   <h1>Earth-castle tech tree</h1>
-  <p class="lede">All 218 techs, each joined to what it needs. Columns count the steps from the techs that need nothing; colour is the era (a label, not a gate). Hover a tech for what it does: each + is +15% to that number (TECH_STEP); teal boxes are wired and working now, grey ones are written in but not wired yet. Click a tech to light up its chain of needs (gold) and what builds on it (green). Each row is a module; each column one more step of needs. Drag or scroll to move, Ctrl+scroll or pinch to zoom.</p>
+  <p class="lede">Every tech, each joined to what it needs. Columns count the steps from the techs that need nothing; colour is the era (a label, not a gate). Hover a tech for what it does: each + is +15% to that number (TECH_STEP); teal boxes are wired and working now, grey ones are written in but not wired yet. Click a tech to light up its chain of needs (gold) and what builds on it (green). Each row is a module (a long one split into groups, and the food modules under Food); each column one more step of needs. Drag or scroll to move, Ctrl+scroll or pinch to zoom.</p>
   <div class="stats" id="stats"></div>
   <div class="bar">
     <span class="tabs" role="group" aria-label="View"><button id="tGraph" aria-pressed="true">Graph</button><button id="tTable" aria-pressed="false">Table</button></span>
@@ -140,30 +142,48 @@ for (let it = 0; it < 8; it++) {
     c.sort((a, b) => m[a] - m[b]); c.forEach((id, i) => pos[id] = i);
   }
 }
-// one row (lane) per module, like a game's tech screen; columns stay the steps of needs
-const NW = 168, NH = 22, CX = 222, RY = 28, LX = 150, PAD = 12;
-const ORDER = ['agriculture','husbandry','food','population','disease','foragers','industry','transport','trade','treasury','administration','meters','succession','war','culture','spreading','slavery','tech'];
-const MODS = [...ORDER.filter(m => T.some(t => t.m === m)), ...[...new Set(T.map(t => t.m))].filter(m => !ORDER.includes(m)).sort()];
-const XY = {}, LANES = [];
+// one row (lane) per module, like a game's tech screen; columns stay the steps of needs. A module split into groups
+// (a folder: war/weapons.tsv) gets a sub-row per group under one heading; so do the food modules, under Food
+const NW = 168, NH = 22, CX = 222, RY = 28, LX = 150, PAD = 12, HEAD = 30;
+const ORDER = ['food','population','disease','foragers','industry','transport','trade','treasury','administration','meters','succession','war','culture','spreading','slavery','tech'];
+const UNDER = { agriculture: 'food', husbandry: 'food', food: 'food' };   // modules shown as sub-rows of another
+const SUBS = { food: ['agriculture', 'husbandry', 'food'], war: ['weapons', 'armour', 'fortifications', 'siege', 'mounted', 'naval', 'armies'] };
+const NAME = { meters: 'Moods', tech: 'Technology', 'food/food': 'Keeping food' };
+const topOf = t => UNDER[t.m] || t.m, sub = t => UNDER[t.m] ? t.m : t.g;
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const MODS = [...ORDER.filter(m => T.some(t => topOf(t) === m)), ...[...new Set(T.map(topOf))].filter(m => !ORDER.includes(m)).sort()];
+const XY = {}, LANES = [], HEADS = [];
 let yTop = 36;
 for (const m of MODS) {
-  const cells = cols.map(c => c.filter(id => byId[id].m === m));   // already in barycentre order
-  const rows = Math.max(...cells.map(c => c.length));
-  cells.forEach((c, d) => c.forEach((id, i) => XY[id] = { x: LX + d * CX, y: yTop + PAD + i * RY }));
-  const h = rows * RY + PAD * 2 - (RY - NH);
-  LANES.push({ m, y: yTop, h, n: cells.flat().length });
-  yTop += h + 4;
+  const mine = T.filter(t => topOf(t) === m), found = [...new Set(mine.map(sub))];
+  const subs = found.length > 1 || found[0] ? [...(SUBS[m] || []).filter(g => found.includes(g)), ...found.filter(g => !(SUBS[m] || []).includes(g)).sort()] : [''];
+  if (subs[0] !== '') { HEADS.push({ m, y: yTop, n: mine.length }); yTop += HEAD; }
+  for (const g of subs) {
+    const cells = cols.map(c => c.filter(id => topOf(byId[id]) === m && sub(byId[id]) === g));   // already in barycentre order
+    const rows = Math.max(...cells.map(c => c.length));
+    cells.forEach((c, d) => c.forEach((id, i) => XY[id] = { x: LX + d * CX, y: yTop + PAD + i * RY }));
+    const h = rows * RY + PAD * 2 - (RY - NH);
+    LANES.push({ m, g, y: yTop, h, n: cells.flat().length });
+    yTop += h + 4;
+  }
 }
 const W = LX + maxD * CX + NW + 20, H = yTop + 10;
 
 const NS = 'http://www.w3.org/2000/svg', vp = document.getElementById('vp');
 const mk = (tag, attrs, parent) => { const el = document.createElementNS(NS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); parent && parent.append(el); return el; };
 const gL = mk('g', {}, vp), laneLabels = [];
+HEADS.forEach(H => {
+  mk('rect', { x: 0, y: H.y, width: W, height: HEAD - 4, class: 'grouphead' }, gL);
+  const g = mk('g', { class: 'lanelab' }, gL);
+  const a = mk('text', { x: 12, y: H.y + 19, class: 'lanet' }, g); a.textContent = `${NAME[H.m] || cap(H.m)} `;
+  mk('tspan', { class: 'lanen' }, a).textContent = `${H.n} techs`;
+  laneLabels.push(g);
+});
 LANES.forEach((L, i) => {
   mk('rect', { x: 0, y: L.y, width: W, height: L.h, class: 'lane' + (i % 2 ? ' odd' : '') }, gL);
   const g = mk('g', { class: 'lanelab' }, gL); mk('rect', { x: 0, y: L.y, width: LX - 16, height: L.h, class: 'lanehead' }, g);
-  const a = mk('text', { x: 12, y: L.y + 22, class: 'lanet' }, g); a.textContent = { meters: 'Moods', tech: 'Technology' }[L.m] || L.m[0].toUpperCase() + L.m.slice(1);
-  const b = mk('text', { x: 12, y: L.y + 38, class: 'lanen' }, g); b.textContent = `${L.n} tech${L.n === 1 ? '' : 's'}`;
+  const a = mk('text', { x: L.g ? 20 : 12, y: L.y + 22, class: L.g ? 'lanet sub' : 'lanet' }, g); a.textContent = L.g ? NAME[`${L.m}/${L.g}`] || cap(L.g) : NAME[L.m] || cap(L.m);
+  const b = mk('text', { x: L.g ? 20 : 12, y: L.y + 38, class: 'lanen' }, g); b.textContent = `${L.n} tech${L.n === 1 ? '' : 's'}`;
   laneLabels.push(g);
 });
 cols.forEach((c, d) => { const t = mk('text', { x: LX + d * CX, y: 24, class: 'colh' }, vp); t.textContent = d === 0 ? 'Needs nothing' : `Step ${d}`; });
