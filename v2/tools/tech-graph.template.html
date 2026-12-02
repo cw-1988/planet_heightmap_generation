@@ -250,14 +250,14 @@ function layout() {
   for (const m of MODS) {
     const mine = T.filter(t => topOf(t) === m), found = [...new Set(mine.map(sub))];
     const subs = found.length > 1 || found[0] ? [...(SUBS[m] || []).filter(g => found.includes(g)), ...found.filter(g => !(SUBS[m] || []).includes(g)).sort()] : [''];
-    if (subs[0] !== '') { HEADS.push({ m, y: yTop, n: mine.length }); yTop += HEAD; }
+    HEADS.push({ m, y: yTop, n: mine.length }); yTop += HEAD;   // every module gets its heading bar, one with no groups too
     for (const g of subs) {
       const cells = cols.map(c => c.filter(id => topOf(byId[id]) === m && sub(byId[id]) === g));   // already in barycentre order
       const rows = Math.max(...cells.map(c => c.length));
       let y = yTop + PAD;   // a row is as tall as its tallest tech
       for (let i = 0; i < rows; i++) { const rh = Math.max(NH, ...cells.map(c => c[i] ? HT[c[i]] : 0));
         cells.forEach((c, d) => { if (c[i]) XY[c[i]] = { x: LX + d * CX, y }; }); y += rh + (RY - NH); }
-      const h = Math.max(y - (RY - NH) + PAD - yTop, NARROW ? vertLen(`${laneTitle(m, g)} ${cells.flat().length}`) : 0);
+      const h = Math.max(y - (RY - NH) + PAD - yTop, NARROW && g ? vertLen(`${laneTitle(m, g)} ${cells.flat().length}`) : 0);
       LANES.push({ m, g, y: yTop, h, n: cells.flat().length });
       yTop += h + 4;
     }
@@ -280,18 +280,19 @@ headBars = HEADS.map(H => {
 });
 LANES.forEach((L, i) => {
   mk('rect', { x: 0, y: L.y, width: W, height: L.h, class: 'lane' + (i % 2 ? ' odd' : '') }, gL);
-  const x0 = L.g ? IN : 0;   // (a group's sub-row is set in under its module's heading)
+  const x0 = IN;   // (every row is set in under its module's heading)
   const g = mk('g', { class: 'lanelab' }, gL), lw = LX - GAP - x0; mk('rect', { x: x0, y: L.y, width: lw, height: L.h, class: 'lanehead' }, g);
-  if (NARROW) {   // the name and its tech count read bottom to top, centred in the row
+  // (a module with no groups has no row name: its heading bar carries the name and count)
+  if (L.g && NARROW) {   // the name and its tech count read bottom to top, centred in the row
     const a = mk('text', { transform: `translate(${x0 + lw / 2},${L.y + L.h / 2}) rotate(-90)`, class: 'lanet vert' }, g); a.textContent = `${laneTitle(L.m, L.g)} `;
     mk('tspan', { class: 'lanen' }, a).textContent = `${L.n}`;
-  } else {
-    const a = mk('text', { x: x0 + 12, y: L.y + 22, class: L.g ? 'lanet sub' : 'lanet' }, g); a.textContent = laneTitle(L.m, L.g);
+  } else if (L.g) {
+    const a = mk('text', { x: x0 + 12, y: L.y + 22, class: 'lanet sub' }, g); a.textContent = laneTitle(L.m, L.g);
     const b = mk('text', { x: x0 + 12, y: L.y + 38, class: 'lanen' }, g); b.textContent = `${L.n} tech${L.n === 1 ? '' : 's'}`;
   }
   laneLabels.push(g);
 });
-// a rule down the left joins a module's sub-rows to its heading
+// a rule down the left joins a module's rows to its heading
 HEADS.forEach(H => {
   const mine = LANES.filter(L => L.m === H.m), end = mine[mine.length - 1];
   const g = mk('g', { class: 'lanelab' }, gL);
