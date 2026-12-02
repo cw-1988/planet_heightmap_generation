@@ -492,12 +492,14 @@ function techsView(r, m) {
 }
 // (each tech's stats for its row's hover, js/a11y.js data-hover-tip: its modify rows with what they do in numbers, as
 // modules/tech.js learn applies them: a step adds TECH_STEP to the stat's multiplier (a % row adds that %), a span step
-// multiplies the span by SPAN_STEP (state.js spanOf); a stat nothing reads yet marked "later")
+// multiplies the span by SPAN_STEP (state.js spanOf); a rank (unlock_title_tier) is the depth of the vassal ladder it opens
+// (state.js rankOf: rank − 1 tiers of vassals); a stat nothing reads yet marked "later")
 function techTips(pack) {
     const K = pack.knobs, step = K.TECH_STEP ?? 0.15, spanStep = K.SPAN_STEP ?? 1.5;
     const pct = v => `${v >= 0 ? '+' : '−'}${Math.round(Math.abs(v) * 100)}%`;
     return pack.techs.map(t => {
-        const stats = t.effects.filter(e => e.verb === 'modify').map(e => {
+        const stats = t.effects.filter(e => e.verb === 'modify' || e.tier).map(e => {
+            if (e.tier) return `- rank ${e.good.replace(/_/g, ' ')}: ${e.tier > 1 ? `vassals ${e.tier - 1} tier${e.tier > 2 ? 's' : ''} deep` : 'no vassals'}`;
             const by = e.stat === 'span' ? `×${+Math.pow(spanStep, e.steps).toFixed(2)}` : pct(e.pct || e.steps * step);
             return `- ${[e.stat, e.good, by, e.where].filter(Boolean).join(' ').replace(/_/g, ' ')}${e.fields.length ? '' : ' (later)'}`;
         });
