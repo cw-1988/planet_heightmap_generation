@@ -5,7 +5,10 @@
 //           under a liege), food (food.js), distance from the holder's seat past its reach, and (culture module on)
 //           mismatch: W_CULTURE × the culture gap between the barony and its holder's court (culture.js)
 //   lords:  spoils (what the top realm won lately, a share of its people, fading over SPOILS_YEARS), distance from the
-//           top seat past its reach, and the shame of having yielded
+//           top seat past its reach, and the shame of having yielded. With meters.liege (factors.md, distance, decided
+//           2026-12-02) a vassal's lords count the distance to their own liege's seat instead (the barony to its holder's
+//           seat, then seat to seat: over the group's land when the liege is the top, else as the crow flies at cart
+//           speed, as grip.js), and CAPITAL_PULL × the distance to the top seat past its reach.
 // Reach is ADMIN_DAYS × ADMIN_REACH, × the holder's (or the top's) techs' reach (tech.js). Then the realms' sums: people, the
 // land's room, and the lords' meter (people-weighted), for each realm and for each top realm's whole group.
 //
@@ -17,7 +20,7 @@
 import { exp, tanh } from '../math.js';
 import { job, par, scratch, slots } from '../jobs.js';
 import { refreshDistances } from '../dist.js';
-import { topsLive, capsOf, capAt } from '../state.js';
+import { topsLive, capsOf, capAt, seatDays } from '../state.js';
 import { cultureGap } from './culture.js';
 import { packMood, unpackMood, meterBand, gapBandOf, NO_GAP } from '../film.js';
 import { PEOPLE_BAND, LORDS_BAND } from './revolt.js';
@@ -35,6 +38,7 @@ const DECIDE = job('meters', (st, a, lo, hi, slot) => {
     const { K, bar, R } = st, reach = a[0], f = a[1], pass = a[2], L = a[3], topOf = st.scratch.tops;
     const caps = capsOf(st), tReach = R.tReach || null;
     const shown = bar.mood, moved = st.scratch.moved, at = st.scratch.at, S = st.scratch.sums, stamp = st.scratch.stamp;
+    const byLiege = st.F['meters.liege'], gap = st.scratch.lgap;
     const base = slot * L * SUMS;
     if (stamp[slot] !== pass) { S.fill(0, base, base + L * SUMS); stamp[slot] = pass; }
     for (let b = lo; b < hi; b++) {
@@ -48,7 +52,9 @@ const DECIDE = job('meters', (st, a, lo, hi, slot) => {
         const pS = mood(K.W_TAX, bar.expTax[b] - tax) + mood(K.W_FOOD, food - bar.expFood[b])
             - K.W_DIST * Math.max(0, bar.distH[b] / (tReach ? reach * tReach[h] : reach) - 1)
             - (st.on.culture ? K.W_CULTURE * cg : 0);
-        const lS = mood(K.W_SPOILS, spoils - bar.expSpoils[b]) - K.W_DIST * Math.max(0, bar.distC[b] / (tReach ? reach * tReach[t] : reach) - 1) - R.shame[h];
+        const rr = tReach ? reach * tReach[t] : reach, far = Math.max(0, bar.distC[b] / rr - 1);
+        const dist = byLiege && R.liege[h] >= 0 ? Math.max(0, (bar.distH[b] + gap[h]) / rr - 1) + K.CAPITAL_PULL * far : far;
+        const lS = mood(K.W_SPOILS, spoils - bar.expSpoils[b]) - K.W_DIST * dist - R.shame[h];
         bar.pH[b] = 100 * tanh(pS / 100); bar.lH[b] = 100 * tanh(lS / 100);
         bar.expTax[b] += (tax - bar.expTax[b]) * f;
         bar.expFood[b] += (food - bar.expFood[b]) * f;
@@ -88,6 +94,9 @@ let passes = 0;   // (each pass's number: a slot cleared for an earlier one is s
 
 export default {
     id: 'meters', phase: 'meters', requires: [], world: [],
+    features: [
+        { id: 'liege', name: 'Lords look to their own liege', desc: "A vassal's lords mind how far they are from their own liege, and only a little how far from the capital, so far provinces break away whole, with their great lords. Off: every lord minds the distance to the capital." },
+    ],
     run(st, ctx, dt) {
         refreshDistances(st);
         const { K, bar, R } = st, reach = K.ADMIN_DAYS * K.ADMIN_REACH;
@@ -100,6 +109,16 @@ export default {
         scratch(st, 'moved', Uint8Array, st.n);
         scratch(st, 'sums', Float64Array, k * L * SUMS, 2 * k * L * SUMS);
         scratch(st, 'stamp', Int32Array, k, 16);
+        // (meters.liege: each vassal's seat to its liege's, in days; read by DECIDE)
+        if (st.F['meters.liege']) {
+            const gap = scratch(st, 'lgap', Float64Array, R.n, R.size);
+            for (let i = 0; i < L; i++) {
+                const r = live.a[i], l = R.liege[r];
+                if (l < 0) { gap[r] = 0; continue; }
+                const d = R.liege[l] < 0 ? bar.distC[R.seat[r]] : Infinity;
+                gap[r] = Number.isFinite(d) ? d : seatDays(st, R.seat[l], R.seat[r]);
+            }
+        }
         par(st, ctx, DECIDE, st.n, [reach, f, pass, L]);
         // join: the film's moved moods in barony order, then the realms' sums
         st.moodMoved.pushFlagged(st.scratch.moved, st.n);

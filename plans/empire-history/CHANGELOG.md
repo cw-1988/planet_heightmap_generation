@@ -11,6 +11,27 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### Realms grow through their vassals: seats, span, grants, the liege's distance
+
+**What changed.** Four features, all on:
+- `war.chain`: armies march and levies gather from every seat in the realm's tree (`dist.js` `distS`).
+- `war.span`: homage no longer reads distance. A new vassal goes under the nearest lord of the winner's tree with room:
+  fewer direct vassals than the span (`SPAN_BASE` 4 × `SPAN_STEP` 1.5 per span step: Writing +, Provinces and governors
+  ++, Chancery standard +, Paper +, Coinage +, Feudal vassalage −), and a tier left under the rank the Rule techs open
+  (`unlock_title_tier`: tribe 1, chiefdom 2, nobility 3, king 4, emperor 5; a realm's tree goes rank − 1 tiers deep).
+- `war.grant`: a barony won goes to the nearest lord with room as a vassal of one barony; no room, the ruler keeps it.
+- `meters.liege`: a vassal's lords count the distance to their own liege, plus `CAPITAL_PULL` (0.1) of the distance
+  to the capital.
+
+**What we saw.** On Generate's world at 910K detail (71,248 baronies) the biggest realm stayed at 27–37 baronies from
+8,300 BCE to 871 BCE, while Kingship spread to most of the held land and vassals fell from about 350 to 40. A realm
+reached only 3 days from its own seat, homage bound only seats within about 4 days, and no tech raised either.
+
+**What it tells us.** Rulers didn't project power from one point: they reached through their vassals, and what grew
+with writing and paid officials was how many they could handle, not how far one seat reached (Persia's 20–30
+satrapies, Han's 100 commanderies, all three or four tiers deep). Not measured yet. Not built yet: below Chiefdom a
+realm still takes baronies; a lord over his span keeps his vassals; no middle title is raised over a cluster.
+
 ### The roll reads practice and land
 
 **What changed.**
@@ -422,7 +443,7 @@ ping) while the history's thread can still wait without blocking. Only then does
 until all have it.
 
 **What we saw.** In Chrome, on a world at 1,400,000 cells going on from kept baronies, the history never started:
-the card stayed at "Cutting the land into baronies�" and the console said the helpers did not answer. Six of the seven
+the card stayed at "Cutting the land into baronies…" and the console said the helpers did not answer. Six of the seven
 helpers had their state; the seventh got its first message only after the history's thread had blocked 60 s and given
 up. With the ping, the same world runs (to 7,911 BCE within a minute, 1.2 ms a month). Node never showed it, so
 check-history passed throughout.

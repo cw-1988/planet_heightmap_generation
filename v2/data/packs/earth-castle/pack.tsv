@@ -39,6 +39,10 @@ feature	war.weariness	on			the dead of a war slow the next one (off: no wearines
 feature	war.leave	on			a vassal in revolt, or stronger than its liege, can fight to go free (off: vassals stay)
 feature	succession.split	on			at a ruler's death several heirs can share the land, each a realm (off: one heir takes all)
 feature	war.loyal	on			the liege's other vassals, lords not in revolt, fight a break-away on its side (off: it fights alone)
+feature	war.chain	on			armies march and levies gather from every seat in the realm's tree, its vassals' too (off: its own seat only; vassals.md)
+feature	war.span	on			homage needs a lord with room in the realm's span and its rank's tiers, not a seat within reach (off: within ADMIN_DAYS x ADMIN_REACH; vassals.md)
+feature	war.grant	on			a barony won goes to the nearest lord with room, as his vassal (off: the ruler holds it; vassals.md)
+feature	meters.liege	on			a vassal's lords count the distance to their own liege, and CAPITAL_PULL of it to the capital (off: to the capital; factors.md)
 knob	BARONY_PEOPLE	60000	20000	150000	castle-era potential a barony holds (the Food tab's People with every technique; Earth ~30–60k baronies)
 knob	BARONY_MIN_DAYS	0.5	0.25	1	a barony is at least this many travel days across
 knob	BARONY_MAX_DAYS	3	1.5	6	and at most this many
@@ -90,6 +94,9 @@ knob	EXPECT_YEARS	27	20	35	half-life of expectations, in years
 knob	TAX_RATE	0.05	0.02	0.1	share taken by a stateless realm
 knob	TRIBUTE_SHARE	0.05	0.02	0.15	extra share a vassal pays its liege
 knob	HOMAGE_RATIO	3	1.5	5	how many times its target's baronies a realm must hold to demand homage (a rank's stand-in)
+knob	SPAN_BASE	4	3	6	how many direct vassals a lord can handle before any tech (a chief over a handful of villages; vassals.md, the span; placeholder)
+knob	SPAN_STEP	1.5	1.2	2	what each span step of a tech multiplies the span by (records and paid staff; placeholder)
+knob	CAPITAL_PULL	0.1	0	0.3	share of the distance to the capital a vassal's lords still mind, against that to their own liege (factors.md; placeholder)
 knob	TRIBUTE_YEARS	15	5	40	years of tribute a homage is worth, against a fight
 knob	W_DEAD	30	10	100	weariness per share of the people killed
 knob	WEARY_YEARS	10	3	30	half-life of war weariness, in years

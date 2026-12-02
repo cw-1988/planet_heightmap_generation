@@ -48,7 +48,13 @@ export function learn(st, r, j) {
     R[w][r] |= 1 << (j & 31);
     if (st.techFirst[j] < 0) { st.techFirst[j] = st.m; if (st.m > 0) chronicle(st, CHRONICLE.INVENTED, r, j, 0); }
     if (START.includes(T.list[j].id)) return;
-    for (const a of T.adds[j]) if (st.on[a.module]) R[TECH_FIELDS[a.f]][r] = Math.max(0.1, R[TECH_FIELDS[a.f]][r] + a.steps * st.K.TECH_STEP + a.pct);
+    for (const a of T.adds[j]) {
+        if (!st.on[a.module]) continue;
+        const f = TECH_FIELDS[a.f], F = R[f];
+        if (f === 'tRank') F[r] = Math.max(F[r], a.tier);              // (the highest tier unlocked)
+        else if (f === 'tSpan') F[r] += a.steps;                        // (steps, compounded where read: spanOf)
+        else F[r] = Math.max(0.1, F[r] + a.steps * st.K.TECH_STEP + a.pct);
+    }
 }
 
 /** A seeded people's techs: Cultivation, and Herding where its seat's land is for herds (seed-peoples.js). */

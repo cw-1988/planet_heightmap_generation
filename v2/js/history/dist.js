@@ -1,7 +1,9 @@
-// Travel days from each realm's seat to its baronies (distH) and from the top realm's seat to every barony of its group,
-// vassals' too (distC), over the barony graph and only through the realm's own land. Kept up to date lazily: a realm
-// whose land or vassals changed is marked dirty and is walked again the next time a module needs it.
-// A barony its realm can't reach over its own land (an exclave) counts the straight line at cart speed.
+// Travel days from each realm's seat to its baronies (distH), from the top realm's seat to every barony of its group,
+// vassals' too (distC), and from the nearest seat of any realm in the group to each of its baronies (distS: where its
+// armies march from, vassals.md "A realm reaches from its vassals' seats too"), over the barony graph and only through
+// the realm's own land. Kept up to date lazily: a realm whose land or vassals changed is marked dirty and is walked again
+// the next time a module needs it. A barony its realm can't reach over its own land (an exclave) counts the straight
+// line at cart speed from the seat (distS: from the top's seat).
 
 import { Heap } from './heap.js';
 import { arcKm } from './math.js';
@@ -10,12 +12,14 @@ import { group } from './state.js';
 const H = new Heap(1 << 12);
 let stamp = null, tag = 0, key = null;
 
-function walk(st, r, members, m, out) {
+function walk(st, r, members, m, out, seats = null) {
     const { B, bar } = st, g = B.graph, seat = st.R.seat[r];
     if (!stamp || stamp.length !== st.n) { stamp = new Int32Array(st.n); key = new Float64Array(st.n); tag = 0; }
     const t = ++tag, own = ++tag;
     for (let i = 0; i < m; i++) { const b = members[i]; stamp[b] = own; out[b] = Infinity; }
-    H.clear(); H.push(0, seat); key[seat] = 0; stamp[seat] = t;
+    H.clear();
+    if (!seats) { H.push(0, seat); key[seat] = 0; stamp[seat] = t; }
+    else for (const s of seats) if (stamp[s] === own) { H.push(0, s); key[s] = 0; stamp[s] = t; }   // (each seat on the group's land)
     while (H.n) {
         const k = H.k[0], b = H.pop();
         if (k > key[b]) continue;
@@ -48,8 +52,10 @@ export function refreshDistances(st) {
         if (m) walk(st, r, buf, m, bar.distH);
         if (R.liege[r] < 0) {
             m = 0;
-            group(st, r, x => { for (let b = R.head[x]; b >= 0; b = bar.next[b]) add(b); });
+            const seats = [];
+            group(st, r, x => { seats.push(R.seat[x]); for (let b = R.head[x]; b >= 0; b = bar.next[b]) add(b); });
             walk(st, r, buf, m, bar.distC);
+            if (st.F['war.chain']) walk(st, r, buf, m, bar.distS, seats);   // (only read with the feature on)
         }
     }
     D.n = 0;

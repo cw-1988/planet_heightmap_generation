@@ -29,13 +29,26 @@
 // ADMIN_DAYS × ADMIN_REACH × its techs' tReach (state.js reachOf), seat to seat over the two realms' land; farther, the
 // demand is a barony. Its techs also raise its levy (tArmy, levyOf) and its walls (tDef, wallsOf: a target's strength).
 //
+// Growing past the tribe (vassals.md, decided and built 2026-12-02), each a feature:
+// - war.chain: a realm's armies march from every seat in its tree, not its own seat alone: the targets and the levy
+//   are within ARMY_DAYS of the nearest seat (dist.js distS).
+// - war.span: homage no longer reads distance. A new vassal goes under the holder in the winner's tree whose seat is
+//   nearest the target's and who has room: fewer direct vassals than the realm's span (state.js spanOf: SPAN_BASE ×
+//   SPAN_STEP^its techs' span steps), and his tier + 1 + the target's own tree's depth within the rank gate (rankOf − 1
+//   tiers of vassals: Chiefdom one, Nobility two, Kingship three, Emperors four; techs off, no gate). No room: the demand
+//   is a barony. (Seat to seat as the crow flies at cart speed.)
+// - war.grant: a barony won goes to the same nearest holder with room, as a new vassal realm of one barony under him;
+//   no room anywhere: the ruler holds it himself, as before.
+// Not built yet: below Chiefdom a realm still takes baronies (the gate only keeps it from vassals), a holder over his
+// span (an heir's share, a lost tech) keeps them all, and no middle title is raised over a cluster (grants).
+//
 // Phase 1: the target's guess of the odds is the true odds; vassals don't start wars of their own.
 
 import { exp, ln } from '../math.js';
 import { roll, what } from '../roll.js';
 import { job, par, scratch } from '../jobs.js';
 import { refreshDistances } from '../dist.js';
-import { top, topsOf, topsLive, group, setHolder, setLiege, fall, chronicle, CHRONICLE, levyOf, wallsOf, reachOf } from '../state.js';
+import { top, topsOf, topsLive, group, setHolder, setLiege, fall, chronicle, CHRONICLE, levyOf, wallsOf, reachOf, newRealm, spanOf, rankOf, seatDays } from '../state.js';
 import { cultureGap } from './culture.js';
 
 const W_WAR = what('war'), W_BATTLE = what('battle');
@@ -66,17 +79,39 @@ function bleed(st, list, share, r) {
 }
 
 let buf = new Int32Array(1024);
-/** The baronies of r's group within ARMY_DAYS of its seat, in id order (an Int32Array). */
+/** The baronies of r's group within ARMY_DAYS of its seat (war.chain: of any seat in its tree), in id order (an Int32Array). */
 function inRange(st, r) {
-    const { R, bar, K } = st;
+    const { R, bar, K } = st, D = st.F['war.chain'] ? bar.distS : bar.distC;
     let n = 0;
     group(st, r, x => {
-        for (let b = R.head[x]; b >= 0; b = bar.next[b]) if (bar.distC[b] <= K.ARMY_DAYS) {
+        for (let b = R.head[x]; b >= 0; b = bar.next[b]) if (D[b] <= K.ARMY_DAYS) {
             if (n === buf.length) { const a = new Int32Array(2 * n); a.set(buf); buf = a; }
             buf[n++] = b;
         }
     });
     return buf.slice(0, n).sort();
+}
+/** How many tiers of vassals hang below realm r (0: none). */
+function depthOf(st, r) {
+    const R = st.R, stack = [r], lv = [0];
+    let d = 0;
+    while (stack.length) { const x = stack.pop(), l = lv.pop(); if (l > d) d = l; for (let v = R.vHead[x]; v >= 0; v = R.vNext[v]) { stack.push(v); lv.push(l + 1); } }
+    return d;
+}
+/** The holder in top realm r's tree that takes a new vassal whose own tree is `deep` tiers deep, nearest barony `at`:
+ *  one with fewer direct vassals than r's span whose tier + 1 + deep stays within r's rank gate; -1 if none has room. */
+function placeFor(st, r, deep, at) {
+    const R = st.R, span = spanOf(st, r), tiers = rankOf(st, r) - 1, stack = [r], lv = [0];
+    let best = -1, bd = Infinity;
+    while (stack.length) {
+        const x = stack.pop(), l = lv.pop();
+        let k = 0;
+        for (let v = R.vHead[x]; v >= 0; v = R.vNext[v]) { k++; stack.push(v); lv.push(l + 1); }
+        if (l + 1 + deep > tiers || k >= span) continue;
+        const d = seatDays(st, R.seat[x], at);
+        if (d < bd || d === bd && x < best) { bd = d; best = x; }
+    }
+    return best;
 }
 function levy(st, list) { let s = 0; for (const b of list) s += st.bar.people[b]; return st.K.LEVY_SHARE * s; }
 const odds = (a, t, g) => (a <= 0 ? 0 : t <= 0 ? 1 : 1 / (1 + exp(g * ln(t / a))));
@@ -116,10 +151,13 @@ export default {
         { id: 'rank', name: 'Only big realms take vassals', desc: 'A realm must be at least three times bigger than another to make it a vassal; a smaller one can only take a barony. Off: any realm can.' },
         { id: 'weariness', name: 'War weariness', desc: 'After a bloody war, a realm is slower to start the next one; this wears off over the years. Off: no weariness.' },
         { id: 'leave', name: 'Vassals break free', desc: 'A vassal can fight for its freedom when its lords are unhappy, or once it is stronger than its overlord. Off: vassals stay.' },
+        { id: 'chain', name: "Marching from vassals' seats", desc: "A realm's armies set out from every seat in its tree, its vassals' too, so a realm with vassals reaches farther. Off: only from its own seat." },
+        { id: 'span', name: 'Span and ranks', desc: 'A realm can take a vassal while one of its lords has room: a span of vassals that writing, governors and coin widen, and tiers that chiefdom, nobility, kingship and empire open. Off: a vassal must lie within a few days of the seat.' },
+        { id: 'grant', name: 'Land to the nearest lord', desc: 'A barony won in war goes to the nearest lord of the realm with room, as his vassal. Off: the ruler keeps it.' },
         { id: 'loyal', name: 'Loyal vassals', desc: 'When a vassal fights for its freedom, the overlord’s other contented vassals fight on the overlord’s side. Off: the overlord fights alone.' },
     ],
     run(st, ctx, dt) {
-        const { K, R, bar, B } = st, g = B.graph;
+        const { K, R, bar, B } = st, g = B.graph, D = st.F['war.chain'] ? bar.distS : bar.distC;
         // decide: each top realm steps its own hazard; those come due name a target and a demand (in id order: st.live's)
         const live = st.live;
         scratch(st, 'due', Uint8Array, R.n, R.size);
@@ -149,7 +187,7 @@ export default {
             let T = -1, q = -1, best = -1, pw = 0, apart = Infinity;
             for (const b of A.list) for (let e = g.off[b]; e < g.off[b + 1]; e++) {
                 const c = g.to[e], h = bar.holder[c];
-                if (h < 0 || bar.distC[b] + g.days[e] > K.ARMY_DAYS) continue;   // (the target itself lies within the army's reach)
+                if (h < 0 || D[b] + g.days[e] > K.ARMY_DAYS) continue;   // (the target itself lies within the army's reach)
                 const t = stale ? top(st, h) : tops[h];
                 if (t === r || busy(t)) continue;
                 if (oddsAt[t] !== sid) { oddsAt[t] = sid; oddsOf[t] = odds(A.S, armyOf(t).S * wallsOf(st, t), K.BATTLE_GAMMA); }
@@ -168,7 +206,9 @@ export default {
             const ratio = K.HOMAGE_RATIO * (st.on.culture ? 1 + K.HOMAGE_FOREIGN * gap : 1);
             const bond = reachOf(st, r) * (st.on.culture ? 1 + K.KIN_REACH * (1 - gap) : 1);
             if (kind === HOMAGE && st.F['war.rank'] && sizeOf(st, r) < ratio * sizeOf(st, T)) kind = TITLE;   // (a rank's stand-in; no tribute treaties yet)
-            if (kind === HOMAGE && apart > bond) kind = TITLE;   // (no bond holds past the reach: seat to seat)
+            let place = r;   // (who takes the new vassal: war.span, the nearest holder with room)
+            if (kind === HOMAGE && st.F['war.span']) { place = placeFor(st, r, depthOf(st, T), R.seat[T]); if (place < 0) kind = TITLE; }
+            else if (kind === HOMAGE && apart > bond) kind = TITLE;   // (no bond holds past the reach: seat to seat)
             const tribute = K.TRIBUTE_SHARE * R.gPeople[T];
             const value = kind === TITLE ? bar.people[q] : tribute * K.TRIBUTE_YEARS;
             const kin = (R.kin[T] === r || R.kin[r] === T) && Math.max(R.kinUntil[T], R.kinUntil[r]) > st.m;
@@ -185,12 +225,16 @@ export default {
             }
             if (!won) continue;
             if (R.gPeople[r] > 0) R.spoils[r] += (kind === TITLE ? value : tribute) / R.gPeople[r];   // (homage: a year's tribute)
-            if (kind === HOMAGE) { setLiege(st, T, r); stale = true; }
+            if (kind === HOMAGE) { setLiege(st, T, place); stale = true; }
             else {
                 const h = bar.holder[q];
                 setHolder(st, q, r);
                 if (R.count[h] <= 0) fall(st, h, r);
                 else if (R.seat[h] === q) R.seat[h] = biggest(st, h);
+                // war.grant: the barony to the nearest holder with room, as a vassal of one barony (its techs r's: newRealm
+                // reads the seat's holder, r by now)
+                const H = st.F['war.grant'] ? placeFor(st, r, 0, q) : -1;
+                if (H >= 0) { const v = newRealm(st, q); setHolder(st, q, v); setLiege(st, v, H); stale = true; }
             }
         }
     },

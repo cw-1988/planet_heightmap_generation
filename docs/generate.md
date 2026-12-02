@@ -666,9 +666,16 @@ years and then barely changes.
     by a realm three times its target's baronies or more (`HOMAGE_RATIO`, a rank's stand-in), a smaller one taking a
     barony; **War weariness**, the dead of a war slowing the next
     one; **Vassals break free**, a vassal that has outgrown its liege, or whose lords are in revolt and that has a fair chance (`BID_ODDS`, 1 in 4), fighting to go free;
-    **Loyal vassals**, the liege's other vassals whose lords are not in revolt fighting a break-away on its side). War
-    is tribal: a realm fights only for baronies within 3 days' walk of its seat
-    (`ARMY_DAYS`), and homage binds only a realm whose seat lies within its reach (3 days, longer with its rule techs), else the demand is a barony.
+    **Loyal vassals**, the liege's other vassals whose lords are not in revolt fighting a break-away on its side;
+    **Marching from vassals' seats**, armies setting out from every seat in the realm's tree, off from the ruler's alone;
+    **Span and ranks**, a vassal taken only while a lord of the realm has room: fewer direct vassals than its span
+    (`SPAN_BASE` 4 × `SPAN_STEP` 1.5 for each span step of Writing, Provinces and governors, Chancery, Paper and Coinage,
+    one fewer with Feudal vassalage) and within the tiers its Rule techs open (Chiefdom one tier of vassals, Nobility
+    two, Kingship three, Emperors four), going under the nearest such lord; off, homage binds only a seat within the
+    reach; **Land to the nearest lord**, a barony won going to the nearest lord with room as his vassal, off the ruler
+    keeping it). War starts tribal: a realm fights only for baronies within 3 days' walk (`ARMY_DAYS`) of a seat in its
+    tree. Moods' feature **Lords look to their own liege** has a vassal's lords mind the distance to their own liege
+    and `CAPITAL_PULL` (10%) of the distance to the capital; off, every lord minds the capital's.
     Succession is a simplified first version of the planned module: every realm has a ruler who ages, and dies each
     year with a chance that rises with age (`DEATH_AT_20`, 1.2%, doubling every `DEATH_DOUBLING`, 9 years); a new
     ruler is 15 to 35. Its feature **Shared inheritance** lets the land be shared at a death, as chiefdoms passed it

@@ -48,8 +48,15 @@ export const PRACTICE_BY = {
 export const LANDS = ['tropical_forest', 'savanna', 'desert', 'steppe', 'mediterranean', 'temperate_forest', 'boreal_forest', 'tundra',
     'sea_ice', 'mountains', 'hills', 'loess', 'river', 'lake', 'marsh', 'coast', 'islands'];
 
-/** The realm multipliers the wired effects build (state.js makes them when techs are on). */
-export const TECH_FIELDS = ['tFarm', 'tHerd', 'tReach', 'tArmy', 'tDef'];
+/** The realm multipliers the wired effects build (state.js makes them when techs are on). Two are not multipliers:
+ *  tSpan counts the span's steps (each `span +` one, `-` one off; vassals.md, the span: SPAN_BASE × SPAN_STEP^steps) and
+ *  tRank is the highest title tier the realm's Rule techs unlock (TIERS; vassals.md, the rank gate). */
+export const TECH_FIELDS = ['tFarm', 'tHerd', 'tReach', 'tArmy', 'tDef', 'tSpan', 'tRank'];
+/** Each field's value before any tech: 1 for a multiplier, no span steps, rank 1 (one barony, no vassals). */
+export const TECH_START = { tSpan: 0, tRank: 1 };
+export const techStart = f => TECH_START[f] ?? 1;
+/** The title tiers `unlock_title_tier` names, as ranks (vassals.md, the rank gate): a tribe still rules one barony. */
+export const TIERS = { tribe: 1, chiefdom: 2, nobility: 3, king: 4, emperor: 5 };
 const FOODS = new Set(['', 'grain', 'roots', 'oil_fruit', 'wine']);
 /** The wired effects: [stat, good test, the fields it raises, the module that must be on]. */
 const WIRED = [
@@ -59,13 +66,18 @@ const WIRED = [
     ['admin_reach', g => g === '', ['tReach'], 'meters'],
     ['army_size', g => g === '', ['tArmy'], 'war'],
     ['defence', g => g === '', ['tDef'], 'war'],
+    ['span', g => g === '', ['tSpan'], 'war'],
 ];
 
 /** One effect read: { text, verb, stat, good, steps, pct, where, fields, module } (fields empty: not wired yet). */
 export function parseEffect(text) {
     const w = text.trim().split(/\s+/), verb = w[0];
     const e = { text: text.trim(), verb, stat: '', good: '', steps: 0, pct: 0, where: '', fields: [], module: '' };
-    if (verb !== 'modify') { e.stat = verb; e.good = w.slice(1).join(' '); return e; }
+    if (verb !== 'modify') {
+        e.stat = verb; e.good = w.slice(1).join(' ');
+        if (verb === 'unlock_title_tier' && TIERS[e.good]) { e.tier = TIERS[e.good]; e.fields = ['tRank']; e.module = 'war'; }
+        return e;
+    }
     e.stat = w[1] || '';
     const i = w.findIndex((x, j) => j > 1 && /^[-+=]/.test(x));
     if (i < 0) { e.good = w.slice(2).join(' '); e.steps = 1; }
@@ -113,7 +125,7 @@ export function compileTechs(techs, K) {
         for (const l of t.land) land[i] |= 1 << LANDS.indexOf(l);
         rate[i] = K[INVENT[t.invent]] ?? 0;
         copy[i] = K[SPREAD[t.spread]] ?? 0;
-        adds.push(t.effects.flatMap(e => e.fields.map(f => ({ f: TECH_FIELDS.indexOf(f), steps: e.steps, pct: e.pct, module: e.module }))));
+        adds.push(t.effects.flatMap(e => e.fields.map(f => ({ f: TECH_FIELDS.indexOf(f), steps: e.steps, pct: e.pct, tier: e.tier || 0, module: e.module }))));
     });
     for (const [p, ids] of Object.entries(PRACTICE_BY)) for (const id of ids) { const j = index.get(id); if (j !== undefined) makes[j] |= 1 << PRACTICE.indexOf(p); }
     return { n, W, list: techs, index, needs, any, hasAny, discover, practice, land, makes, rate, copy, adds };

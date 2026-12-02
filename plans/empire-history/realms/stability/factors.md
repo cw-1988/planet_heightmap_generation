@@ -220,7 +220,7 @@ for the lords of a barony held by holder H, whose direct liege is L (none: H rul
   ([vassals](../../diplomacy/vassals.md#yielding-makes-a-vassal-or-a-tributary-core)) builds that chain by itself.
 - [ ] **The people's meter is unchanged:** it already counts the travel to the barony's own holder.
 - [ ] **Scale invariant:** travel days.
-- [ ] **Off** (feature `meters.liege`, default on once built): the capital only, as before.
+- [ ] **Off** (feature `meters.liege`, default on; built 2026-12-02): the capital only, as before.
 
 **Moving the capital is a roll**, like the other choices: its odds rise when the realm's people-weighted centre sits
 far from the capital, when the old capital is lost or exposed to a strong threat, or with a new dynasty or faith

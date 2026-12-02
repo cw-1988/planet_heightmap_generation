@@ -44,11 +44,12 @@ on demand(R → T) answered with yield:
 - [ ] A conquered seat (war, not yield) goes to the realm that started the war. A realm without
   Chiefdom can't hold a second barony: its won war ends in tribute instead ([the rank gate](#rank-before-states-the-techs-are-the-gate-decided-2026-12-02)).
 - [ ] **Won land goes to the nearest vassal with room (decided 2026-12-02).** The barony goes to the holder in the
-  winner's tree, at a rank above barony, whose seat is nearest it and whose span has room; if none has, to the ruler
-  as a new vassal barony while his own span has room; only then is it held by the ruler himself (the demesne limit
+  winner's tree whose seat is nearest it and who has room (his span, and a tier left under the rank gate), the ruler
+  among them, as a new vassal barony; only when none has room is it held by the ruler himself (the demesne limit
   below hands it down later). Rewarding the men who fought with the land they won is how followers were kept
   (William's barons after 1066, the Frankish counts), and it puts a lord a day or two away in charge of the new land,
-  not the distant ruler.
+  not the distant ruler. **Built 2026-12-02** (feature `war.grant`): any lord of the tree with room may take it, a
+  vassal of one barony too, so the tree deepens at the front as it is won.
 
 ### The bond across a culture line (culture module, decided 2026-11-29)
 
@@ -185,7 +186,7 @@ homage:  no distance test; bound while a holder in R's tree has room in his span
 - [ ] **Trade and goods come later as what decides the liege:** a richer realm wins the wars and pays for the levies.
   They make a realm stronger; this rule lets the stronger realm's reach grow with it.
 - [ ] **Scale invariant:** travel days, seat to seat, none in cells.
-- [ ] **Off** (feature `war.chain`, default on once built): the ruler's own seat only, as before.
+- [ ] **Off** (feature `war.chain`, default on; built 2026-12-02): the ruler's own seat only, as before.
 
 ### The span: how many a ruler can handle (decided 2026-12-02)
 
@@ -218,6 +219,8 @@ holder H (R's ruler or any vassal in R's tree, above barony) has room while H's 
   who rule many in turn, as they did.
 - [ ] **One span per realm**, read from the ruler's techs and used by every holder in its tree: a vassal's court runs
   by his liege's methods. (A vassal's own techs, later.)
+- [ ] **Built 2026-12-02** (feature `war.span`, with the rank gate's tiers for vassals): homage and grants read the span
+  and the tiers. Not built yet: the over-span rule below, and the gate's "below Chiefdom, one barony".
 - [ ] **Over the span:** a holder with more direct vassals than his span (the span fell with a lost tech, or a vassal
   was raised) bundles them under a new middle title ([grants](#grants-how-the-tree-gets-deep-core)) if his rank
   allows; if not, the farthest go free, as on a lapse.

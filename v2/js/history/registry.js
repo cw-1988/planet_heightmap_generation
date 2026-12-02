@@ -68,6 +68,8 @@ export const KNOBS = {
     'war.homage': [['TRIBUTE_SHARE', 'Extra tax a vassal pays its overlord', '%'], ['TRIBUTE_YEARS', 'How costly being a vassal feels, years of tax']],
     'war.yield': [['FIGHT_DAMAGE', 'Damage a fight is expected to do', '%'], ['YIELD_MOOD', 'Shame of giving in', '%'], ['KIN_YIELD', 'Giving in to family feels this costly, ×']],
     'war.rank': [['HOMAGE_RATIO', 'How many times bigger to take a vassal']],
+    'war.span': [['SPAN_BASE', 'Vassals a lord can handle before any tech'], ['SPAN_STEP', 'How much each step of writing, governors or coin widens that, ×']],
+    'meters.liege': [['CAPITAL_PULL', "How much a vassal's lords still mind the distance to the capital", '%']],
     'war.weariness': [['W_DEAD', 'How much the dead weigh on the next war'], ['WEARY_YEARS', 'How long weariness lasts, years']],
     'war.leave': [['LEAVE_PRESSURE', 'Eagerness a vassal needs to break free'], ['LEAVE_RATIO', 'Strength it needs against its overlord, ×'], ['BID_ODDS', 'Chance of winning it needs before it rebels', '%']],
     revolt: [['REVOLT_P', 'Yearly chance of revolt when people are angry', '%'], ['BANNER_MIN', 'People needed to start a revolt']],

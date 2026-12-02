@@ -8,7 +8,7 @@
 import { Heap } from './heap.js';
 import { arcKm } from './math.js';
 import { roll, what } from './roll.js';
-import { compileTechs, TECH_FIELDS } from './techs.js';
+import { compileTechs, TECH_FIELDS, techStart } from './techs.js';
 
 const W_RULER = what('ruler');
 
@@ -16,7 +16,7 @@ const I32 = ['seat', 'liege', 'born', 'lastWar', 'kin', 'kinUntil', 'head', 'cou
 const F64 = ['people', 'room', 'gPeople', 'gRoom', 'lords', 'shame', 'spoils', 'hazard', 'threshold', 'weary', 'clx', 'cly'];
 const U8 = ['alive', 'dirty'];
 const BAR_F64 = ['people'];
-const BAR_F32 = ['pH', 'lH', 'expTax', 'expFood', 'expSpoils', 'food', 'distH', 'distC', 'lx', 'ly'];
+const BAR_F32 = ['pH', 'lH', 'expTax', 'expFood', 'expSpoils', 'food', 'distH', 'distC', 'distS', 'lx', 'ly'];   // (distS: to the nearest seat of its top realm's tree, dist.js)
 const BAR_I32 = ['settled', 'holder', 'from', 'next', 'prev', 'cult', 'mood', 'pop'];   // (mood: the meters as the film last showed them; pop: the people, film.js)
 /** Each culture's row in st.cultures (cultures/README.md): the month it was born, its parent (-1: a seeded people) and
  *  the barony it was born at. */
@@ -71,7 +71,7 @@ export function makeState(B, pack, seed) {
     for (const f of BAR_F64) st.bar[f] = new Float64Array(n);
     for (const f of BAR_F32) st.bar[f] = new Float32Array(n);
     for (const f of BAR_I32) st.bar[f] = new Int32Array(n).fill(-1);
-    st.bar.distH.fill(Infinity); st.bar.distC.fill(Infinity);
+    st.bar.distH.fill(Infinity); st.bar.distC.fill(Infinity); st.bar.distS.fill(Infinity);
     growRealms(st, Math.max(64, n >> 2));
     // each edge's seat-to-seat km (the farming front's distance)
     const g = B.graph, km = new Float32Array(g.to.length);
@@ -115,7 +115,7 @@ export function newRealm(st, seat) {
     if (st.T) {
         const bar = st.bar, from = bar.holder[seat] >= 0 ? bar.holder[seat] : bar.from[seat] >= 0 ? bar.holder[bar.from[seat]] : -1;
         for (const f of st.tk) R[f][r] = from >= 0 ? R[f][from] : 0;
-        for (const f of TECH_FIELDS) R[f][r] = from >= 0 ? R[f][from] : 1;
+        for (const f of TECH_FIELDS) R[f][r] = from >= 0 ? R[f][from] : techStart(f);
     }
     return r;
 }
@@ -277,3 +277,12 @@ export const reachOf = (st, r) => st.K.ADMIN_DAYS * st.K.ADMIN_REACH * (st.R.tRe
 /** Realm r's techs' multiplier on its levy (army) or on its strength when attacked (walls); 1 with techs off. */
 export const levyOf = (st, r) => st.R.tArmy ? st.R.tArmy[r] : 1;
 export const wallsOf = (st, r) => st.R.tDef ? st.R.tDef[r] : 1;
+/** How many direct vassals each holder in realm r's tree can handle (vassals.md, the span): SPAN_BASE × SPAN_STEP to
+ *  the power of its techs' span steps, at least 1; SPAN_BASE with techs off. */
+export const spanOf = (st, r) => Math.max(1, st.K.SPAN_BASE * Math.pow(st.K.SPAN_STEP, st.R.tSpan ? st.R.tSpan[r] : 0));
+/** The highest rank realm r's techs allow (vassals.md, the rank gate: 1 a village, 2 a chiefdom ... 5 an empire);
+ *  with techs off, no gate. Its tree may go rank − 1 tiers of vassals deep. */
+export const rankOf = (st, r) => (st.R.tRank ? st.R.tRank[r] : Infinity);
+/** Travel days between two baronies' seats as the crow flies at cart speed (seat to seat across a realm's tree; over
+ *  the land later). */
+export const seatDays = (st, a, b) => arcKm(st.B.lat[a], st.B.lon[a], st.B.lat[b], st.B.lon[b]) / st.K.CART_KM;

@@ -119,7 +119,7 @@ its own noisy guess of the odds against the cost of giving in, and **yields** (t
   village); the long raids (an Iroquois party's 20 days) were small and took no land. `army_reach` grows with tech,
   and the range counts from every seat in the realm's tree, not the ruler's alone; homage stops reading distance and
   reads the span, how many vassals a holder can handle ([a realm reaches from its vassals' seats too](../diplomacy/vassals.md#a-realm-reaches-from-its-vassals-seats-too-decided-2026-12-02),
-  [the span](../diplomacy/vassals.md#the-span-how-many-a-ruler-can-handle-decided-2026-12-02); decided 2026-12-02, not built yet). With cultures on, the ratio grows across a culture line and the reach between kin ([the bond across a culture line](../diplomacy/vassals.md#the-bond-across-a-culture-line-culture-module-decided-2026-11-29)).
+  [the span](../diplomacy/vassals.md#the-span-how-many-a-ruler-can-handle-decided-2026-12-02); decided and built 2026-12-02: features `war.chain`, `war.span`, `war.grant`). With cultures on, the ratio grows across a culture line and the reach between kin ([the bond across a culture line](../diplomacy/vassals.md#the-bond-across-a-culture-line-culture-module-decided-2026-11-29)).
   Weariness and vassals leaving are built crudely too ([costs](costs.md#weariness-core),
   [vassals](../diplomacy/vassals.md#leaving-lords-revolts-and-breakaways-core)).
 - [ ] **Modules add their own demands:** religion adds **conversion** (Charlemagne's Saxon wars, the Northern Crusades)
