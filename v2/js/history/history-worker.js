@@ -2,7 +2,7 @@
 // cut on the page, baronies.js, and the loaded pack), or { L, pack, seed } (the land, land.js, with L.riverXY the drawn
 // rivers' segments: the cells sliced by them, semi-cells.js, on a worker of their own while the baronies grow, the baronies cut, and sent back first as { type:
 // 'baronies', n, owner, lat, lon, graph: { off, to, days }, grid, gridRows }, what the page draws them with: grid the
-// shader's, semi-cells.js semiTexture). Out, once a year of sim: { type: 'year', from, m, people, dead (by cause, state.js DEAD), tally (tally.js), techs
+// shader's, semi-cells.js semiTexture). Out, once a year of sim: { type: 'year', from, m, people, dead (by cause, state.js DEAD), now (nowOf), tally (tally.js), techs
 // (each tech's share of the realms, techShares), offsets, frames,
 // chronicle, cultures, keys }: months [from, m) of the film (offsets into frames, one per month), the chronicle's new records
 // (5 ints each, chronicle.js), the new peoples (3 ints each, state.js CULTURE_ROW) and any new keyframes, as maps only
@@ -169,12 +169,12 @@ async function go({ B, L, pack, seed, keep, fresh }) {
             let people = 0;
             for (let b = 0; b < st.n; b++) people += st.bar.people[b];
             tallyNew(st, tally, tallyC);
-            years.push({ m: st.m, people, dead: Array.from(st.dead), tally: tally.slice(), techs: techShares(st) });
+            years.push({ m: st.m, people, dead: Array.from(st.dead), now: nowOf(st), tally: tally.slice(), techs: techShares(st) });
         }
         const y = years[years.length - 1];
         const offsets = film.off.a.slice(fromM, st.m).map(o => o - base), frames = film.data.a.slice(base, film.data.n);
         self.postMessage({
-            type: 'year', from: fromM, m: st.m, people: y.people, dead: y.dead, tally: y.tally, techs: y.techs, past: resumed ? years.slice(0, -1) : undefined,
+            type: 'year', from: fromM, m: st.m, people: y.people, dead: y.dead, now: y.now, tally: y.tally, techs: y.techs, past: resumed ? years.slice(0, -1) : undefined,
             offsets, frames,
             chronicle: st.chronicle.a.slice(fromC, st.chronicle.n),
             cultures: st.cultures.a.slice(fromP, st.cultures.n),
@@ -216,6 +216,22 @@ async function go({ B, L, pack, seed, keep, fresh }) {
 
 /** Each tech's share of the living realms that hold land and know it, in hundredths of a percent (the Info panel's
  *  techs; null with techs off). Walks only the bits set. */
+/** The world right now, for the Info panel's Right now fold, once a year: [hungry (settled baronies short of food), sick
+ *  (baronies in an epidemic), broke (realms holding land that are in debt or have raised their tax, treasury.js), the
+ *  tax raise (its average over the people, a share)]; null where its module is off. */
+function nowOf(st) {
+    const { bar, R } = st, n = st.n;
+    let hungry = 0, sick = 0, raise = 0, people = 0, broke = 0;
+    for (let b = 0; b < n; b++) {
+        const h = bar.holder[b];
+        if (h < 0 || !(bar.people[b] > 0)) continue;
+        if (bar.food[b] < 1) hungry++;
+        if (bar.sick[b] > 0) sick++;
+        raise += R.taxUp[h] * bar.people[b]; people += bar.people[b];
+    }
+    for (let i = 0; i < st.live.n; i++) { const r = st.live.a[i]; if (R.count[r] > 0 && (R.debt[r] > 0 || R.taxUp[r] > 0.001)) broke++; }
+    return [st.on.food ? hungry : null, st.on.disease ? sick : null, st.on.treasury ? broke : null, st.on.treasury && people > 0 ? raise / people : null];
+}
 function techShares(st) {
     if (!st.T) return null;
     const { R, T } = st, n = new Int32Array(T.n);

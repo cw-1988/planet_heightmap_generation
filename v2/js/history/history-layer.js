@@ -188,7 +188,7 @@ function onYear(r, d) {
     append(r.chron, d.chronicle);
     if (d.cultures) append(r.cults, d.cultures);
     if (d.past) for (const y of d.past) r.people.push(y);   // (a kept history gone on from: each year's count before)
-    r.people.push({ m: d.m, people: d.people, dead: d.dead, tally: d.tally, techs: d.techs });
+    r.people.push({ m: d.m, people: d.people, dead: d.dead, now: d.now, tally: d.tally, techs: d.techs });
     while (r.headM < d.m) {
         const to = Math.min(d.m, (Math.floor(r.headM / CHECK) + 1) * CHECK);
         playTo(r.film, r.headMap, r.headM, to); r.headM = to;
@@ -452,14 +452,21 @@ const big = p => (p >= 1e9 ? `${(p / 1e9).toFixed(2)} billion` : p >= 1e6 ? `${(
 const CENSUS = [['free', 'Free realms'], ['vassals', 'Vassals'], ['held', 'Baronies'], ['biggest', 'Biggest'], ['people', 'People']];
 // (the deaths so far by cause, state.js DEAD's order, folded under their total)
 const DEATHS = [['dWar', 'In wars'], ['dBreak', 'In break-aways'], ['dFamine', 'Starved'], ['dDisease', 'Of disease']];
+// (the world right now, history-worker.js nowOf's order: each row's words for its count; — where its module is off)
+const NOW = [['nHungry', 'Hungry', n => `${fmt.format(n)} ${n === 1 ? 'barony' : 'baronies'} short of food`],
+    ['nSick', 'Sick', n => `${fmt.format(n)} ${n === 1 ? 'barony' : 'baronies'} in an epidemic`],
+    ['nBroke', 'Broke', n => `${fmt.format(n)} ${n === 1 ? 'realm' : 'realms'} in debt or taxing more`],
+    ['nTax', 'Tax raised', v => `+${(100 * v).toFixed(1)} % on average`]];
 const CENSUS_HTML = CENSUS.map(([k, label]) => `<div class="states-card__row"><b>${label}</b><span${k === 'biggest' ? '' : ` data-h="c_${k}"`}>${k === 'biggest'
     ? '<button type="button" class="history-card__goto" data-h="goto" data-hover-tip="Show it in the middle of the view." hidden></button><span data-h="c_biggest"></span>' : ''}</span></div>`).join('')
+    + `<details class="history-card__fold"><summary><b>Right now</b><span></span></summary>
+        ${NOW.map(([k, label]) => `<div class="states-card__row"><b>${label}</b><span data-h="c_${k}"></span></div>`).join('')}</details>`
     + `<details class="history-card__fold"><summary><b>Deaths</b><span data-h="c_dead"></span></summary>
         ${DEATHS.map(([k, label]) => `<div class="states-card__row"><b>${label}</b><span data-h="c_${k}"></span></div>`).join('')}</details>`
     + `<details class="history-card__fold" data-h="pplFold" hidden><summary><b>Peoples</b><span data-h="pplCount"></span></summary>
         <ul class="history-card__peoples" data-h="pplList" aria-label="The largest peoples"></ul></details>`;
 /** The census's values at month m: { free, vassals, held, goto (the biggest realm, -1 none), gotoName, biggest (the
- *  rest of its row), people, dead (the total), dWar, dBreak, dFamine, dDisease, peoples ({ count, rows }, or null without the Culture module) }. */
+ *  rest of its row), people, dead (the total), dWar, dBreak, dFamine, dDisease, nHungry, nSick, nBroke, nTax, peoples ({ count, rows }, or null without the Culture module) }. */
 function censusHTML(r, map, m) {
     let free = 0, vassals = 0, held = 0, biggest = -1;
     const sizes = r.sizes;
@@ -467,8 +474,8 @@ function censusHTML(r, map, m) {
     const alive = new Uint8Array(map.n);
     for (let b = 0; b < r.B.n; b++) if (map.holder[b] >= 0) { held++; alive[map.holder[b]] = 1; }
     for (let i = 0; i < map.n; i++) if (alive[i] && map.liege[i] >= 0) vassals++;
-    let p = null, dead = null;
-    for (const e of r.people) { if (e.m > m) break; p = e.people; dead = e.dead; }
+    let p = null, dead = null, now = null;
+    for (const e of r.people) { if (e.m > m) break; p = e.people; dead = e.dead; now = e.now ?? null; }
     return {
         free: fmt.format(free), vassals: fmt.format(vassals), held: `${fmt.format(held)} held of ${fmt.format(r.B.n)}`,
         goto: biggest, gotoName: biggest < 0 ? '' : esc(r.names.realm(biggest)), biggest: biggest < 0 ? '—' : `, ${fmt.format(sizes[biggest])} baronies`,
@@ -477,6 +484,7 @@ function censusHTML(r, map, m) {
         ...(() => {
             const d = dead == null ? null : typeof dead === 'number' ? [dead, 0, 0, 0] : dead, o = { dead: d ? big(d.reduce((a, x) => a + x, 0)) : '—' };
             DEATHS.forEach(([k], i) => { o[k] = d ? big(d[i] ?? 0) : '—'; });
+            NOW.forEach(([k, , say], i) => { o[k] = now && now[i] != null ? say(now[i]) : '—'; });
             return o;
         })(),
         peoples: r.cultureOn && r.csize ? peoplesView(r) : null,
@@ -504,7 +512,7 @@ function gotoTip(r, t) {
 /** The census into its fixed rows (c: censusHTML's, or null to empty them). */
 function censusShow(c) {
     for (const [k] of CENSUS) if (k !== 'biggest') setHTML(ui[`c_${k}`], c ? c[k] : '');
-    for (const k of ['dead', ...DEATHS.map(([d]) => d)]) setHTML(ui[`c_${k}`], c ? c[k] : '');
+    for (const k of ['dead', ...DEATHS.map(([d]) => d), ...NOW.map(([d]) => d)]) setHTML(ui[`c_${k}`], c ? c[k] : '');
     setHTML(ui.c_biggest, c ? c.biggest : '');
     ui.goto.hidden = !c || c.goto < 0;
     if (c && c.goto >= 0) { setHTML(ui.goto, c.gotoName); ui.goto.dataset.goto = c.goto; gotoTip(run, c.goto); }
