@@ -153,6 +153,7 @@ async function start(fin, seed, riverQ, fresh = false) {
         b => (r.firstCult ? r.firstCult[b] : -1), x => (x < r.home.n ? r.home.a[x] : -1), x => (x < r.nth.n ? r.nth.a[x] : 0));
     r.names.tech = t => pack.techs[t]?.name ?? `tech ${t}`;   // (the chronicle's inventions, chronicle.js)
     r.techTips = techTips(pack);
+    r.techList = pack.techs;   // (each tech's field and era, for the Biggest name's tip)
     r.w = L.w; r.h = L.h; r.start = Number(pack.meta.start_year); r.months = (Number(pack.meta.end_year) - r.start) * 12;
     r.status = 'Cutting the land into baronies…'; prep(r, r.status, 0);
     r.worker = new Worker(new URL('./history-worker.js', import.meta.url), { type: 'module' });
@@ -476,7 +477,17 @@ function censusHTML(r, map, m) {
  *  so the words are ready by the time the pointer gets there, and the answer fills them in when it comes). */
 function gotoTip(r, t) {
     const tl = r ? techsAt(r, t, r.drawnM) : null;
-    const techs = !tl ? '' : tl.length ? `\nTechs it knows (${tl.length}), the latest first: ${Array.from(tl, j => r.names.tech(j)).join(', ')}.` : '\nIt knows no techs yet.';
+    // (one line a field, the biggest field first, its techs by era then name: "Food (3): Cultivation, Herding, Irrigation")
+    let techs = '';
+    if (tl && !tl.length) techs = '\nIt knows no techs yet.';
+    else if (tl) {
+        const by = new Map(), T = r.techList ?? [];
+        for (const j of tl) { const f = T[j]?.field || 'Other'; if (!by.has(f)) by.set(f, []); by.get(f).push(j); }
+        const era = j => ERAS.indexOf(T[j]?.era), name = j => r.names.tech(j);
+        const rows = [...by].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
+            .map(([f, js]) => `{var(--ink)}${f} (${js.length}): ${js.sort((a, b) => era(a) - era(b) || name(a).localeCompare(name(b))).map(name).join(', ')}`);
+        techs = `\nTechs it knows: ${tl.length}\n${rows.join('\n')}`;
+    }
     ui.goto.removeAttribute('title');
     ui.goto.dataset.hoverTip = `Show it in the middle of the view.${techs}`;
 }

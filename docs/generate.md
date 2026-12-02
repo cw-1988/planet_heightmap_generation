@@ -648,7 +648,7 @@ years and then barely changes.
   - **The scrub bar**: any month already simulated; the playhead never runs past the simulation. Its track is
     filled up to the playhead, then tinted as far as the history is built, so it shows how far the worker has got.
   - **The year and the census** (the census in the Info foldout, closed by default): free realms, vassals, baronies held, the biggest realm, people, and everyone killed
-    in war so far. The biggest realm's name is a link: it turns the globe, or pans the map, to the middle of its land; hovering it lists the techs that realm knows at the month shown, the latest first (with the Tech module; the history's worker notes once a year when each realm got each tech, beside the film). With the Culture module, how many peoples, and in its own fold-out (the count shows while it is
+    in war so far. The biggest realm's name is a link: it turns the globe, or pans the map, to the middle of its land; hovering it lists the techs that realm knows at the month shown, one line a field (the biggest field first, each field's techs by era), with the Tech module ( the history's worker notes once a year when each realm got each tech, beside the film). With the Culture module, how many peoples, and in its own fold-out (the count shows while it is
     closed) the six largest by baronies held, each with its pattern as a swatch and the people it split from; with the
     Technology module, a Techs fold-out: how many techs some realm knows, and each one's share of the realms holding
     land that know it, sorted by **%** (most widespread first) or by **Name** with the two chips above the list (counted
