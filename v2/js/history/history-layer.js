@@ -497,7 +497,7 @@ const NOW = [['nHungry', 'Hungry', n => `${fmt.format(n)} ${n === 1 ? 'barony' :
     ['nBroke', 'Broke', n => `${fmt.format(n)} ${n === 1 ? 'realm' : 'realms'} in debt or taxing more`],
     ['nTax', 'Tax raised', v => `+${(100 * v).toFixed(1)} % on average`]];
 const CENSUS_HTML = CENSUS.map(([k, label]) => `<div class="states-card__row"><b>${label}</b><span${k === 'biggest' ? '' : ` data-h="c_${k}"`}>${k === 'biggest'
-    ? '<button type="button" class="history-card__goto" data-h="goto" data-hover-tip="Show it in the middle of the view." hidden></button><span data-h="c_biggest"></span>' : ''}</span></div>`).join('')
+    ? '<button type="button" class="history-card__goto" data-h="goto" data-hover-tip="Show it in the middle of the view." hidden></button><span data-h="c_biggest"></span><button type="button" class="evo-farm-chip history-card__follow" data-h="follow" aria-pressed="false" data-hover-tip="Keep the view on whichever realm is the biggest, outlined, moving only when another becomes the biggest." hidden>Follow</button>' : ''}</span></div>`).join('')
     + `<details class="history-card__fold"><summary><b>Right now</b><span></span></summary>
         ${NOW.map(([k, label]) => `<div class="states-card__row"><b>${label}</b><span data-h="c_${k}"></span></div>`).join('')}</details>`
     + `<details class="history-card__fold"><summary><b>Deaths</b><span data-h="c_dead"></span></summary>
@@ -553,7 +553,9 @@ function censusShow(c) {
     for (const [k] of CENSUS) if (k !== 'biggest') setHTML(ui[`c_${k}`], c ? c[k] : '');
     for (const k of ['dead', ...DEATHS.map(([d]) => d), ...NOW.map(([d]) => d)]) setHTML(ui[`c_${k}`], c ? c[k] : '');
     setHTML(ui.c_biggest, c ? c.biggest : '');
-    ui.goto.hidden = !c || c.goto < 0;
+    ui.goto.hidden = ui.follow.hidden = !c || c.goto < 0;
+    // (Follow: the biggest realm picked and the view on it, moved only when another becomes the biggest)
+    if (follow && run && c && c.goto >= 0 && c.goto !== run.pick) { run.pick = c.goto; run.drawnM = -1; centreRealm(c.goto); }
     if (c && c.goto >= 0) { setHTML(ui.goto, c.gotoName); ui.goto.dataset.goto = c.goto; ui.goto.setAttribute('aria-pressed', String(run.pick === c.goto)); gotoTip(run, c.goto); }
     ui.pplFold.hidden = !c?.peoples;
     if (c?.peoples) { setHTML(ui.pplCount, c.peoples.count); setHTML(ui.pplList, c.peoples.rows); }
@@ -624,6 +626,23 @@ function swatch(p) {
         at((x, y) => L(`M${x - 2.5} ${y}H${x + 2.5}M${x} ${y - 2.5}V${y + 2.5}`, 1.4)), at((x, y) => L(`M${x - 2} ${y - 2}L${x + 2} ${y + 2}M${x + 2} ${y - 2}L${x - 2} ${y + 2}`, 1.4)),
     ];
     return `<svg class="history-card__swatch" viewBox="0 0 16 16" aria-hidden="true">${P[p] ?? ''}</svg>`;
+}
+// (Follow: the view kept on the biggest realm; see censusShow)
+let follow = false;
+function setFollow(on) {
+    follow = on;
+    if (ui?.follow) { ui.follow.classList.toggle('on', on); ui.follow.setAttribute('aria-pressed', String(on)); }
+}
+/** The view turned to the middle of top realm k's land (its vassals' too), as it stands at the month drawn. */
+function centreRealm(k) {
+    if (!run?.tops || !globe?.centreOn) return;
+    const B = run.B, D = Math.PI / 180;
+    let x = 0, y = 0, z = 0;
+    for (let b = 0; b < B.n; b++) if (run.tops[b] === k) {
+        const la = B.lat[b] * D, lo = B.lon[b] * D;
+        x += Math.cos(la) * Math.cos(lo); y += Math.cos(la) * Math.sin(lo); z += Math.sin(la);
+    }
+    if (x || y || z) globe.centreOn(Math.atan2(z, Math.hypot(x, y)) / D, Math.atan2(y, x) / D);
 }
 // the chronicle's filter: which kinds of entry, and one realm or all (the foundings are thousands: off at first)
 const KINDS = [['Founded', [CHRONICLE.FOUNDED]], ['Rose up', [CHRONICLE.SPLIT]], ['Conquered', [CHRONICLE.FELL]],
@@ -929,19 +948,21 @@ function mountCard() {
     // (the biggest realm's name: the view turned to the middle of its land, its vassals' too, and the realm outlined in
     // map-pick for as long as it lives (owner, 2026-12-02: "when clicking the biggest empire link it should highlight its
     // borders in a certain color"); a second click on the same realm clears the outline)
+    // (a click on the name ends Follow: the realm picked by hand stays picked)
     ui.goto.addEventListener('click', () => {
         if (!run?.tops || !globe?.centreOn) return;
-        const k = Number(ui.goto.dataset.goto), B = run.B, D = Math.PI / 180;
+        const k = Number(ui.goto.dataset.goto);
         const was = run.pick === k;
+        setFollow(false);
         run.pick = was ? -1 : k; run.drawnM = -1;   // (drawn again on the next frame, playing or not)
         ui.goto.setAttribute('aria-pressed', String(!was)); gotoTip(run, k);
-        if (was) return;
-        let x = 0, y = 0, z = 0;
-        for (let b = 0; b < B.n; b++) if (run.tops[b] === k) {
-            const la = B.lat[b] * D, lo = B.lon[b] * D;
-            x += Math.cos(la) * Math.cos(lo); y += Math.cos(la) * Math.sin(lo); z += Math.sin(la);
-        }
-        if (x || y || z) globe.centreOn(Math.atan2(z, Math.hypot(x, y)) / D, Math.atan2(y, x) / D);
+        if (!was) centreRealm(k);
+    });
+    // (Follow (owner, 2026-12-02: "a follow function that focusses on every empire that is currently the biggest (stays
+    // the same when same)"): on, the biggest is picked and the view turned to it now and whenever another takes its place)
+    ui.follow.addEventListener('click', () => {
+        setFollow(!follow);
+        if (run) { run.pick = -1; run.drawnM = -1; }   // (off: the outline cleared; on: censusShow picks the biggest on the next draw)
     });
     ui.techSort.addEventListener('click', e => {
         const c = e.target.closest?.('[data-s]');

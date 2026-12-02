@@ -887,6 +887,7 @@ body:has(#helpBtn) { --bar-help: 64px; }
 .history-card__fold summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .history-card__goto { padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .history-card__goto:hover { text-decoration-thickness: 2px; }
+.history-card__follow { margin-left: var(--space-2); }
 .history-card__goto:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .history-card__fold .evo-farm-chips { margin: var(--space-1) 0; }
 .history-card__techshare { list-style: none; margin: 0 0 var(--space-1); padding: 0; max-height: 240px; overflow-y: auto; }
