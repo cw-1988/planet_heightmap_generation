@@ -17,7 +17,9 @@ drawing them, so it lands on exactly the same world.
 stream, so a roll is the same whether you reach that month by playing, fast-forwarding or replaying from a keyframe,
 and doesn't depend on the order things run in. The modules are fixed for a run. One live state is kept, not the whole
 history. To go back in time the sim keeps **keyframes**, saved to IndexedDB, and replays forward from the nearest
-one; they are spaced by compute time, not years, and the film scrubs on lighter film frames (see
+one; they are spaced by compute time, not years (built: `run.js` and the checks keep them; the page's worker and
+`run-history.mjs` turn them off, `keyframes: false`, as nothing there replays yet and on a big world they ran the
+worker out of memory, 2026-12-02; once replaying from the past is built they go to IndexedDB alone, not memory), and the film scrubs on lighter film frames (see
 [playback](playback.md)). The chronicle is kept whole, it is small.
 
 **Each module has its own cadence.** The tick is a month, but a module steps only every `n` months, where `n`
