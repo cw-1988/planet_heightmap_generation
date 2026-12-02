@@ -9,8 +9,9 @@
 // back from; the playhead never runs past what has been simulated. Colours are kept from one drawing to the next: a
 // realm that has a colour keeps it, the oldest first; a clash between two neighbours moves the younger. Each free realm
 // also flies a flag: a second colour in one of sixteen patterns, chosen when it first holds land and kept for its life.
-// With the culture module on, the Cultures layer draws the peoples instead of the flags: colour the realm, pattern the
-// people, tone on tone (cultures/README.md, "Seeing cultures").
+// With the culture module on, the Cultures layer draws the peoples too: colour the people, pattern the realm (its flag's
+// pattern), tone on tone (cultures/README.md, "Seeing cultures"; swapped 2026-12-02, it was colour the realm, pattern
+// the people).
 
 import { loadPack, withOverrides } from './pack.js';
 import { MODULES, ABOUT, KNOBS } from './registry.js';
@@ -133,7 +134,7 @@ async function start(fin, seed, riverQ, fresh = false) {
         people: [], headM: 0, headMap: null, checks: [], done: false, months: 1, start: 0, began: 0, status: 'Reading the land…',
         playhead: 0, playing: true, shown: null, tops: null, colour: new Int8Array(0), sizes: null, grid: null, fill: null, hold: null,
         charge: new Int8Array(0), pattern: new Int8Array(0), lands: null, stripe: null,
-        cults: new List(1 << 10), cultureOn: false, cpat: new Int8Array(0), csize: null,
+        cults: new List(1 << 10), cultureOn: false, cpat: new Int8Array(0), pcol: new Int8Array(0), csize: null,
         drawnM: -1, drawnAt: 0, sent: false, census: '', chronicle: '',
         // (for the names, names.js: each barony's first people, each realm's first barony and how many came before it there)
         firstCult: null, home: new List(1 << 10), nth: new List(1 << 10), homed: null, names: null,
@@ -362,6 +363,39 @@ function peoples(r, map) {
         pat[c] = p; count[KIN[p]]++;
     }
 }
+/** Each people's colour (the Cultures layer: the people the colour, the realm the pattern; owner, 2026-12-02: "using
+ *  the patterns for realms, but the main color for people"), as recolour does the realms': a people that has one keeps
+ *  it, the oldest first, a clash between two neighbouring peoples moving the younger; new peoples then choose, the
+ *  biggest first, the colour fewest have among those no neighbour has. Over held land only, as peoples() counts it. */
+function pcolours(r, map) {
+    const g = r.B.graph, n = r.B.n, cult = map.cult, C = r.cults.n / 3, size = r.csize;
+    if (r.pcol.length < C) { const p = new Int8Array(Math.max(C * 2, 64)).fill(-1); p.set(r.pcol); r.pcol = p; }
+    const col = r.pcol, at = b => (map.holder[b] >= 0 ? cult[b] : -1);
+    const start = new Int32Array(C + 1);
+    for (let b = 0; b < n; b++) { const c = at(b); if (c >= 0) start[c + 1]++; }
+    for (let c = 0; c < C; c++) start[c + 1] += start[c];
+    const put = start.slice(0, C), list = new Int32Array(start[C]);
+    for (let b = 0; b < n; b++) { const c = at(b); if (c >= 0) list[put[c]++] = b; }
+    const order = [], fresh = [];
+    for (let c = 0; c < C; c++) if (!size[c]) col[c] = -1; else (col[c] >= 0 ? order : fresh).push(c);
+    fresh.sort((a, b) => size[b] - size[a] || a - b);
+    order.push(...fresh);
+    const done = new Uint8Array(C), used = new Uint8Array(NC), count = new Int32Array(NC);
+    for (const c of order) {
+        used.fill(0);
+        for (let i = start[c]; i < start[c + 1]; i++) {
+            const b = list[i];
+            for (let e = g.off[b]; e < g.off[b + 1]; e++) { const u = at(g.to[e]); if (u >= 0 && u !== c && done[u]) used[col[u]] = 1; }
+        }
+        let k = col[c];
+        if (k < 0 || used[k]) {
+            k = -1;
+            for (let j = 0; j < NC; j++) if (!used[j] && (k < 0 || count[j] < count[k])) k = j;
+            if (k < 0) k = col[c] >= 0 ? col[c] : c % NC;   // (all ten around it: keep what it had)
+        }
+        col[c] = k; count[k]++; done[c] = 1;
+    }
+}
 /** The overlay at month m, sent to the shader: each barony's free realm's colour (none where no one holds it) and its
  *  holder — the shader draws the realms translucent over the view's own land, a dark line where free realms meet (or a
  *  realm meets unheld land or the sea), its vassals' borders faint inside. */
@@ -369,15 +403,18 @@ function drawOverlay(r, m) {
     CAT ??= REALM_TOKENS.map(rgbOf); INK ??= rgbOf('--pin-ink');
     const map = mapAt(r, m), Hd = map.holder, n = r.B.n, fill = r.fill, hold = r.hold;
     recolour(r, map);
-    if (r.cultureOn) peoples(r, map); else flags(r, map);
-    const tops = r.tops, colour = r.colour, stripe = r.stripe, cult = map.cult, cpat = r.cpat, tone = r.cultureOn;
+    // (the Cultures layer: the people's colour fills the land, the realm's pattern (its flag's, flags()) lies over it.
+    // The old look, the realm's colour and the people's pattern, is the shader's mode 2, kept)
+    if (r.cultureOn) { peoples(r, map); pcolours(r, map); }
+    flags(r, map);
+    const tops = r.tops, colour = r.colour, stripe = r.stripe, cult = map.cult, pcol = r.pcol, pattern = r.pattern, folk = r.cultureOn;
     fill.fill(0); hold.fill(0);
     for (let b = 0; b < n; b++) {
         const t = tops[b], k = 4 * b;
         if (t < 0) continue;
-        const f = CAT[colour[t]], hb = Hd[b] + 1;
+        const pc = folk && cult[b] >= 0 ? pcol[cult[b]] : -1, f = CAT[pc >= 0 ? pc : colour[t]], hb = Hd[b] + 1;
         fill[k] = f[0]; fill[k + 1] = f[1]; fill[k + 2] = f[2]; fill[k + 3] = 129 + t % 126;   // (the shader parts two touching realms of one colour by it)
-        hold[k] = hb & 255; hold[k + 1] = (hb >> 8) & 255; hold[k + 2] = hb >> 16; hold[k + 3] = tone ? (cult[b] >= 0 ? 1 + cpat[cult[b]] : 0) : stripe[t];
+        hold[k] = hb & 255; hold[k + 1] = (hb >> 8) & 255; hold[k + 2] = hb >> 16; hold[k + 3] = folk ? 1 + pattern[t] : stripe[t];
     }
     if (!r.sent) { globe.setHistoryGrid(r.grid, r.w, r.h, r.gridRows); globe.setHistoryColours(CAT); sendStripes(); r.sent = true; }
     globe.setHistoryState(fill, hold, SW, fill.length / (4 * SW));
@@ -553,7 +590,7 @@ function techTips(pack) {
         return stats.length ? stats.join('\n') : 'No stats';
     });
 }
-// (the largest peoples, by baronies held, each with its pattern as the map draws it; the rest counted)
+// (the largest peoples, by baronies held, each with its colour as the map draws it; the rest counted)
 const PEOPLE_ROWS = 6;
 function peoplesView(r) {
     const size = r.csize, list = [];
@@ -561,11 +598,13 @@ function peoplesView(r) {
     list.sort((a, b) => size[b] - size[a] || a - b);
     const rows = list.slice(0, PEOPLE_ROWS).map(c => {
         const parent = r.cults.a[3 * c + 1];
-        return `<li>${swatch(r.cpat[c])}<span><b>${esc(r.names.people(c))}</b>${parent >= 0 ? `, from the ${esc(r.names.people(parent))}` : ''} · ${fmt.format(size[c])} baronies</span></li>`;
+        return `<li>${chip(r.pcol[c])}<span><b>${esc(r.names.people(c))}</b>${parent >= 0 ? `, from the ${esc(r.names.people(parent))}` : ''} · ${fmt.format(size[c])} baronies</span></li>`;
     }).join('');
     const rest = list.length - PEOPLE_ROWS;
     return { count: fmt.format(list.length), rows: `${rows}${rest > 0 ? `<li class="history-card__none">and ${fmt.format(rest)} more</li>` : ''}` };
 }
+/** A people's colour as a small square (its token, so it follows the palette). */
+const chip = k => `<span class="history-card__swatch" style="background: var(${REALM_TOKENS[k] ?? '--rule'})" aria-hidden="true"></span>`;
 /** A people's pattern as a small picture, in the ink of the text around it (histBand's sixteen, simplified). */
 function swatch(p) {
     const L = (d, w = 1.3) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}"/>`;
@@ -728,9 +767,10 @@ function markChoice() { if (ui) { const dirty = JSON.stringify(choice) !== appli
 // ── the card
 let card = null, ui = null, lastT = 0, speed = 50, keysOn = false;
 // (the Layers choice: the patterns on (the peoples with the culture module, else the flags) or none, a cell's size in km,
-// the share of each cell in the pattern; live, mid-run. The shader's mode: 0 none, 1 flags, 2 cultures)
+// the share of each cell in the pattern; live, mid-run. The shader's mode: 0 none, 1 flags, 3 cultures (2, the realm's
+// colour and the people's pattern, kept but no longer sent))
 // (lines: each kind of line's own width in px, opacity and colour, sRGB 0…1, the ink until one is picked; R the realms',
-// S the realms' over the peoples' patterns (the Cultures layer), P the peoples', U the peoples' where they meet land no
+// S the realms' in the Cultures layer, P the peoples', U the peoples' where they meet land no
 // realm holds yet (owner, 2026-11-30: "another set for when a border touches a barony that isnt occupied yet"), W the
 // peoples' where they meet the wild, land too poor for any barony (owner, 2026-11-30: "another for un inhabitable land
 // border"), B the baronies'; owner, 2026-11-30:
@@ -738,7 +778,7 @@ let card = null, ui = null, lastT = 0, speed = 50, keysOn = false;
 // picker, and each one of them (barony, people, realm) should be its own foldout")
 const LINE_KINDS = [
     { k: 'R', name: 'Realm borders', px: 3.5, max: 6, op: 0.85, what: 'the borders between realms, with Flags or None' },
-    { k: 'S', name: 'Realm lines', px: 0, max: 6, op: 0.6, what: 'the lines between realms over the patterns of the peoples' },
+    { k: 'S', name: 'Realm lines', px: 0, max: 6, op: 0.6, what: 'the lines between realms in the Cultures layer, where the realms are the patterns' },
     { k: 'P', name: 'People lines', px: 1.5, max: 10, op: 0.9, what: 'the line round each people' },
     { k: 'U', name: 'People lines on unheld land', px: 1.5, max: 10, op: 0.9, what: 'the line round each people where it meets land no realm holds' },
     { k: 'W', name: 'People lines on wild land', px: 1.5, max: 10, op: 0.9, what: 'the line round each people where it meets land too poor for any barony' },
@@ -776,7 +816,7 @@ const saveLook = () => { try { localStorage.setItem(LOOK_KEY, JSON.stringify({ .
 const sendStripes = () => {
     saveLook();
     const L = stripeLook.lines;
-    globe?.setHistoryStripes(stripeLook.on ? (run?.cultureOn ? 2 : 1) : 0, stripeLook.km, stripeLook.duty);
+    globe?.setHistoryStripes(stripeLook.on ? (run?.cultureOn ? 3 : 1) : 0, stripeLook.km, stripeLook.duty);
     globe?.setHistoryLines?.(L.R.px, L.P.px, L.B.px, L.S.px, L.U.px, L.W.px); globe?.setHistoryOpacity?.(stripeLook.alpha);
     globe?.setHistoryPattern?.(stripeLook.pat.rgb, stripeLook.pat.op);
     for (const k in L) { const c = L[k].rgb ?? (INK && INK.map(v => v / 255)); if (c) globe?.setHistoryLineColour?.(k, c, L[k].op); }

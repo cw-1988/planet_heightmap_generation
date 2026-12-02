@@ -257,6 +257,13 @@ What the culture module does before the pieces it leans on exist. Each line says
 
 ## Seeing cultures: the History card's layers (decided 2026-11-29)
 
+**Swapped 2026-12-02** (owner: "using the patterns for realms, but the main color for people"): **colour is the people,
+pattern is the realm.** Each people takes a colour from the ten as the realms did (`pcolours`: kept, the oldest first,
+a clash between neighbouring peoples moving the younger); each realm draws its flag's pattern (`flags`, neighbours'
+families kept apart) in a darker shade of the colour beneath. The peoples' lines are keyed on the colour, the realms'
+lines (the Realm lines set) on the realm, with a hairline where two realms of one pattern meet. The shader's mode 3;
+mode 2, the look below, is kept but no longer sent. The pairs and daughters below are therefore unused for now.
+
 One map answers both questions at once (owner, 2026-11-29: "make the pattern a culture and the empire the colors"):
 **colour is the realm, pattern is the people.** One people across many realms reads as one pattern running under
 several colours; one realm over many peoples, as one colour with several patterns in it.

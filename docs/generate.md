@@ -586,17 +586,15 @@ years and then barely changes.
   (`v2/js/app/history-glsl.js`), so every zoomed-in tile shows the same year, and borders run smooth at any zoom. Dark lines are where free realms meet (or a
   realm meets unheld land or the sea); faint lines inside a colour are its vassals' borders; bare land is held by no
   one. A realm keeps its colour from one year to the next; when two neighbours clash, the younger one changes.
-  **Cultures** (while the Culture module runs, as it does at first): colour is the realm, the pattern is the people
-  who live there, tone on tone: a darker shade of the realm's own colour in one of twelve of the patterns below (not the waves or zigzags, which read as lines across a globe), laid on
-  the ground in km, so a people that runs under several realms runs on unbroken and only the shade changes. Each people's pattern is
-  chosen once, when it first appears, and kept for good: of the six pairs (dots and rings, checks and lozenges, plus
-  and saltire marks, the two grids, lines across and down, the two diagonals), the one whose nearest people, measured
-  between the middles of their lands, is farthest off, so it looks like none next to it (beyond 1,500 km, whichever pair fewest peoples have), so lines are no commoner
-  than shapes, and a people that splits off takes the other of its parent's pair, so related peoples look related. Where a people's line crosses a realm, the pattern changes along it as smoothly as a
-  border runs. The lines change with it: only the peoples are outlined, a thin line all round each people's land (inside a realm too, along
-  coasts and unheld land), none between a people and its daughter; realms and their vassals have no line, since their colours already tell them apart, and a
-  realm split from another may still be close to it. Only where two realms of the same colour touch (all ten taken
-  round one, rare) is a hairline drawn between them. With the Culture module off, the realms fly flags instead:
+  **Cultures** (while the Culture module runs, as it does at first): colour is the people who live there, the pattern
+  is the realm, tone on tone: each realm's pattern (its flag's, one of the sixteen below) is drawn in a darker shade of
+  the people's colour, laid on the ground in km, so a realm over several peoples runs on unbroken in one pattern and
+  only the colour changes under it. A people keeps its colour from one year to the next, the oldest first; when two
+  neighbouring peoples clash, the younger one changes, and a new people takes the colour fewest have among those no
+  neighbour has. The **Peoples** list shows each people's colour. The lines: a thin line all round each people's land
+  (inside a realm too, along coasts and unheld land), and the realms' own (the **Realm lines** set, none by default,
+  since the patterns already part realms); only where two realms of the same pattern touch is a hairline drawn between
+  them. (Until 2 December 2026 it was the other way round: colour the realm, pattern the people.) With the Culture module off, the realms fly flags instead:
   **Flags**: every free realm flies its own, so neighbours that look alike can be told apart. Its field is the realm's
   colour; a second colour (never the field's) is drawn over it in one of sixteen patterns: lines across, down and on
   both diagonals, a grid, a diagonal grid, dots, rings, checks, lozenges, waves across and down, zigzags across and

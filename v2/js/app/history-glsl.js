@@ -30,7 +30,13 @@
 // and the other for opacity, and also add a color picker"), the ink by default (owner, 2026-11-29: not a border in the
 // realm's colour). A realm's line where it is only a vassal's (the holder's) is drawn at about half its opacity.
 // uHistAlpha: the whole overlay's opacity (the card's Opacity slider), 1 by default.
-// uHistStripe: x the mode (0 none, 1 flags, 2 cultures), y a pattern cell's size on the ground in km, z the share of
+// The Cultures layer now draws mode 3, the other way round (owner, 2026-12-02: "using the patterns for realms, but the
+// main color for people"): the fill's RGB is the barony's people's colour (history-layer.js pcolours), the hold's A
+// 1 + its free realm's pattern (its flag's). The peoples' lines are keyed on the colour, the realms' lines (uHistLineS,
+// the realm lines set) on the fill's A, the realm key, at their own width and at least 1.5 px where two realms of one
+// pattern meet; the pattern's second colour is a shade of the people's colour. Mode 2 above is kept, unused.
+// uHistStripe: x the mode (0 none, 1 flags, 2 cultures (realm colour, people pattern), 3 cultures (people colour,
+// realm pattern)), y a pattern cell's size on the ground in km, z the share of
 // each cell in the pattern — the History card's Layers choice and sliders, live, mid-run.
 // The peoples' names (v2/js/history/names-worker.js lays them, history-names-atlas.js draws their letters), written on
 // the land beneath the realms' colours and patterns, which tint them as they tint the land (owner, 2026-11-29: "write the
@@ -259,12 +265,16 @@ float histLineS(float m, float s, float h) { return 1.0 - clamp(m / max(s, 1e-5)
 float histLinePx(float m, float px) { return min(px, 1.0) * histLineW(m, 0.5 * max(px, 1.0) - 1.0); }
 // (in a cut cell: where the neighbour other (at distance dist, in cells) differs from id in each layer's key — the
 // fill, the holder, the people's pair, the fill's A — the nearest such distance so far)
+// (the key a people's line parts: mode 3 the people's colour, else its pattern's pair; and the pattern's own key: mode 3
+// the realm's pattern itself, else the pair)
+float histFolk(float id) { return uHistStripe.x > 2.5 ? histKey(histFill(id)) : floor((histStripe(id) + 1.0) * 0.5); }
+float histPatKey(float id) { return uHistStripe.x > 2.5 ? histStripe(id) : floor((histStripe(id) + 1.0) * 0.5); }
 void histEdge(float id, float other, float dist, inout vec4 m) {
     if (other == id) return;
     vec4 fi = histFill(id), fo = histFill(other);
     if (histKey(fo) != histKey(fi)) m.x = min(m.x, dist);
     if (histHold(other) != histHold(id)) m.y = min(m.y, dist);
-    if (floor((histStripe(other) + 1.0) * 0.5) != floor((histStripe(id) + 1.0) * 0.5)) m.z = min(m.z, dist);
+    if (histPatKey(other) != histPatKey(id)) m.z = min(m.z, dist);
     if (floor(fo.a * 255.0 + 0.5) != floor(fi.a * 255.0 + 0.5)) m.w = min(m.w, dist);
 }
 vec3 withHistory(vec3 base, vec2 tc) {
@@ -332,7 +342,7 @@ vec3 withHistory(vec3 base, vec2 tc) {
         if (rd < 3.0 * pxc) {
             histEdge(id, across, rd, me);
             if (across != id && across >= 0.0 && id >= 0.0) mb = min(mb, rd);
-            if (across != id && floor((histStripe(across) + 1.0) * 0.5) != floor((histStripe(id) + 1.0) * 0.5)) {
+            if (across != id && histFolk(across) != histFolk(id)) {
                 if (id < -1.5 || across < -1.5) mw = min(mw, rd);
                 else if ((id >= 0.0 && histFill(id).a < 0.5) || (across >= 0.0 && histFill(across).a < 0.5)) mu = min(mu, rd);
             }
@@ -346,7 +356,8 @@ vec3 withHistory(vec3 base, vec2 tc) {
     // every people reads as one outlined shape (owner, 2026-11-29: "not only ... when the border another culture but
     // always"); keyed on the pattern's pair (1 + pattern: 1 and 2 one pair, 3 and 4 the next), so a people and its
     // daughter, the other pattern of one pair, draw no line: the pattern's change already parts them)
-    vec4 kPc = floor((pk + 1.0) * 0.5);
+    bool folk = uHistStripe.x > 2.5;
+    vec4 kPc = folk ? pk : floor((pk + 1.0) * 0.5);
     // (fill's A: 129 + the free realm mod 126, so two realms of one colour that touch (all ten round one: rare) still
     // part: a hairline where the realm changes but the colour doesn't)
     vec4 kT = floor(vec4(fa.a, fb.a, fc.a, fd.a) * 255.0 + 0.5);
@@ -370,7 +381,10 @@ vec3 withHistory(vec3 base, vec2 tc) {
     float hc = 0.5 * max(uHistLines.y, 1.0) - 1.0, ht = 0.5 * max(uHistLines.x, 1.0) - 1.0;
     float lineR = min(uHistLines.x, 1.0) * max(histLineS(R.y, sR, ht), histLineS(mp.x, 1.0, ht));
     float lineH = min(uHistLines.x, 1.0) * max(histLineS(H.y, sH, ht), histLineS(mp.y, 1.0, ht));
-    float lineC = min(uHistLines.y, 1.0) * max(histLineS(Pc.y, sC, hc), histLineS(mp.z, 1.0, hc));
+    // (the people's key: in mode 3 its colour (R, mp.x), else its pattern's pair (Pc, mp.z))
+    vec2 Pq = folk ? R : Pc;
+    float sq = folk ? sR : sC, mq = folk ? mp.x : mp.z;
+    float lineC = min(uHistLines.y, 1.0) * max(histLineS(Pq.y, sq, hc), histLineS(mq, 1.0, hc));
     // (the peoples' line where it meets land no realm holds yet: its own set, wherever the line runs between two pieces
     // of land and either is a barony no realm holds, whether a people lives there or not (a barony keeps its people when
     // its realm goes: keyed on the people, the line round such land was the plain one. Owner, 2026-11-30: "the orange
@@ -386,7 +400,7 @@ vec3 withHistory(vec3 base, vec2 tc) {
     float unheldHere = step(-0.5, kB[ih]) * (1.0 - step(-0.5, kR[ih]));
     float maskS = histLineS(histMajority(kS, wc).y, sS, hm);
     float maskU = max((1.0 - maskS) * max(histLineS(histMajority(kU, wc).y, sU, hm), unheldHere), histLineS(mu / pxc, 1.0, hm));
-    float lineCU = maskU * min(wU, 1.0) * max(histLineS(Pc.y, sC, hu), histLineS(mp.z, 1.0, hu));
+    float lineCU = maskU * min(wU, 1.0) * max(histLineS(Pq.y, sq, hu), histLineS(mq, 1.0, hu));
     // (and where it meets the wild, -2, land too poor for any barony: its own set again, by a third key, the wild against
     // all else, and on a river mw. Owner, 2026-11-30: the wild had the people's line of a coast, then "adding another
     // [foldout] for un inhabitable land border would make sense")
@@ -394,21 +408,23 @@ vec3 withHistory(vec3 base, vec2 tc) {
     vec4 kW = 1.0 - step(vec4(-1.5), kB);
     float sW = min(fwidth(histMajority(kW, w).y), sMax);
     float maskW = max(histLineS(histMajority(kW, wc).y, sW, max(hc, hw)), histLineS(mw / pxc, 1.0, max(hc, hw)));
-    float lineCW = maskW * min(wW, 1.0) * max(histLineS(Pc.y, sC, hw), histLineS(mp.z, 1.0, hw));
+    float lineCW = maskW * min(wW, 1.0) * max(histLineS(Pq.y, sq, hw), histLineS(mq, 1.0, hw));
     lineCU *= 1.0 - maskW;
     lineC *= (1.0 - maskU) * (1.0 - maskW);
     // (over the peoples' patterns: the realms' own set, any realm border at its width, and where two realms of one colour
     // meet at 1.5 px or more, as the colours cannot part them there; the colours' change, whatever the width, masks it)
     float wS = uHistLines.w, hs = 0.5 * max(wS, 1.0) - 1.0, hsame = 0.5 * max(wS, 1.5) - 1.0;
-    float lineRS = min(wS, 1.0) * max(histLineS(R.y, sR, hs), histLineS(mp.x, 1.0, hs));
-    float maskR = max(histLineS(R.y, sR, hsame), histLineS(mp.x, 1.0, hsame));
+    // (mode 3: the realms' lines on the realm key itself, and the 1.5 px where two realms of one pattern meet, the
+    // pattern's change masking it as the colour's does in mode 2)
+    float lineRS = min(wS, 1.0) * (folk ? max(histLineS(T.y, sT, hs), histLineS(mp.w, 1.0, hs)) : max(histLineS(R.y, sR, hs), histLineS(mp.x, 1.0, hs)));
+    float maskR = folk ? max(histLineS(Pc.y, sC, hsame), histLineS(mp.z, 1.0, hsame)) : max(histLineS(R.y, sR, hsame), histLineS(mp.x, 1.0, hsame));
     float lineSame = max(lineRS, max(histLineS(T.y, sT, hsame), histLineS(mp.w, 1.0, hsame)) * (1.0 - maskR));
     // (where a people's line meets the unheld or the wild, their line wins over the realm's: drawn last on the held side,
     // the realm line covered the unheld one along a held realm's edge, a river too. Where no people's line runs there, the
     // realm line stays. Owner, 2026-11-30: "the orange line here that covers the green line (which shouldnt happen)")
-    float peopleS = max(histLineS(Pc.y, sC, hsame), histLineS(mp.z, 1.0, hsame));
+    float peopleS = max(histLineS(Pq.y, sq, hsame), histLineS(mq, 1.0, hsame));
     lineSame *= 1.0 - max(maskU * step(0.01, uHistLineU.a * wU), maskW * step(0.01, uHistLineW.a * wW)) * peopleS;
-    float px = tone ? P.x : R.x;
+    float px = folk ? T.x : tone ? P.x : R.x;
     float sc = histStripe(px < 0.5 ? a : px < 1.5 ? b : px < 2.5 ? c : d) - 1.0;
     float band = histBand(tc, tone ? max(sc, 0.0) : floor(max(sc, 0.0) / 10.0));
     vec3 tint = lin;
