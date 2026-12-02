@@ -2,7 +2,7 @@
 // cut on the page, baronies.js, and the loaded pack), or { L, pack, seed } (the land, land.js, with L.riverXY the drawn
 // rivers' segments: the cells sliced by them, semi-cells.js, on a worker of their own while the baronies grow, the baronies cut, and sent back first as { type:
 // 'baronies', n, owner, lat, lon, graph: { off, to, days }, grid, gridRows }, what the page draws them with: grid the
-// shader's, semi-cells.js semiTexture). Out, once a year of sim: { type: 'year', from, m, people, dead, tally (tally.js), techs
+// shader's, semi-cells.js semiTexture). Out, once a year of sim: { type: 'year', from, m, people, dead (by cause, state.js DEAD), tally (tally.js), techs
 // (each tech's share of the realms, techShares), offsets, frames,
 // chronicle, cultures, keys }: months [from, m) of the film (offsets into frames, one per month), the chronicle's new records
 // (5 ints each, chronicle.js), the new peoples (3 ints each, state.js CULTURE_ROW) and any new keyframes, as maps only
@@ -146,7 +146,7 @@ async function go({ B, L, pack, seed, keep, fresh }) {
         lastKeep = performance.now();
         const n = { off: film.off.n, data: film.data.n, keys: keys.length, years: years.length, part: at.part + 1 };
         const part = { off: film.off.a.slice(at.off, n.off), data: film.data.a.slice(at.data, n.data), keys: keys.slice(at.keys, n.keys), years: years.slice(at.years, n.years) };
-        return (keeping = keepRun(id, { snap: snapshot(st), dead: st.dead, tally: tally.slice() }, part, at.part)
+        return (keeping = keepRun(id, { snap: snapshot(st), dead: Array.from(st.dead), tally: tally.slice() }, part, at.part)
             .then(ok => { if (ok) Object.assign(at, n); keeping = null; }));
     };
     // (resumed: the first message is everything kept, no year stepped; its count the last kept, the ones before as past)
@@ -169,7 +169,7 @@ async function go({ B, L, pack, seed, keep, fresh }) {
             let people = 0;
             for (let b = 0; b < st.n; b++) people += st.bar.people[b];
             tallyNew(st, tally, tallyC);
-            years.push({ m: st.m, people, dead: st.dead, tally: tally.slice(), techs: techShares(st) });
+            years.push({ m: st.m, people, dead: Array.from(st.dead), tally: tally.slice(), techs: techShares(st) });
         }
         const y = years[years.length - 1];
         const offsets = film.off.a.slice(fromM, st.m).map(o => o - base), frames = film.data.a.slice(base, film.data.n);

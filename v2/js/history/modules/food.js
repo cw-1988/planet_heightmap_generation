@@ -13,11 +13,12 @@
 // - Famine: what is still short kills, FAMINE_DEATH of the people a year per unit of shortfall, ÷ the holder's
 //   collapse_resist techs (tResist). Fewer mouths, so the next month's harvest goes further: a famine ends itself, and
 //   population regrows towards the cap.
+// The starved are counted (st.dead, DEAD.FAMINE) for the Info panel.
 // No raids on stores, state granaries or seed trap yet (food.md): those wait for the treasury and trade.
 // Region and swing kinds are per barony, worked out once per land on each thread (the helpers too).
 
-import { job, par } from '../jobs.js';
-import { capsOf, capAt } from '../state.js';
+import { job, par, scratch } from '../jobs.js';
+import { capsOf, capAt, DEAD } from '../state.js';
 import { exp, cos } from '../math.js';
 import { roll, what } from '../roll.js';
 import { LANDS } from '../techs.js';
@@ -51,10 +52,11 @@ const normal = (seed, m, w, who) => (roll(seed, m, w, who, 0) + roll(seed, m, w,
 // a: dt
 const HARVEST = job('food', (st, a, lo, hi) => {
     const { K, bar, R } = st, caps = capsOf(st), dt = a[0], L = layout(st), y0 = st.m - st.m % 12;
-    const tStore = R.tStore || null, tResist = R.tResist || null, holder = bar.holder;
+    const tStore = R.tStore || null, tResist = R.tResist || null, holder = bar.holder, lost = st.scratch.starved;
     const share = Math.sqrt(K.REGION_SHARE), own = Math.sqrt(1 - K.REGION_SHARE);
     for (let b = lo; b < hi; b++) {
         const p = bar.people[b];
+        lost[b] = 0;
         if (!(p > 0)) { bar.food[b] = 0; bar.store[b] = 0; continue; }
         const h = holder[b], kd = L.kind[b];
         const swing = K.HARVEST_SWING * (kd & 1 ? K.DRY_SWING : 1) * (kd & 2 ? K.WATERED_SWING : 1);
@@ -67,7 +69,7 @@ const HARVEST = job('food', (st, a, lo, hi) => {
         else if (f < 1 && s > 0) { const take = Math.min(s, (1 - f) * dt); s -= take; f += take / dt; }
         bar.store[b] = s;
         // famine: what is still short kills
-        if (f < 1) bar.people[b] = p * exp(-K.FAMINE_DEATH * (1 - f) * dt / (tResist && h >= 0 ? tResist[h] : 1));
+        if (f < 1) { bar.people[b] = p * exp(-K.FAMINE_DEATH * (1 - f) * dt / (tResist && h >= 0 ? tResist[h] : 1)); lost[b] = p - bar.people[b]; }
         bar.food[b] = Math.min(FOOD_MAX, f);
     }
 });
@@ -75,6 +77,11 @@ const HARVEST = job('food', (st, a, lo, hi) => {
 export default {
     id: 'food', phase: 'land', requires: [], world: ['people'],
     run(st, ctx, dt) {
+        const lost = scratch(st, 'starved', Float64Array, st.n);
         par(st, ctx, HARVEST, st.n, [dt]);
+        // join: the starved, added up in barony order (st.dead's famine)
+        let s = 0;
+        for (let b = 0; b < st.n; b++) s += lost[b];
+        st.dead[DEAD.FAMINE] += s;
     },
 };

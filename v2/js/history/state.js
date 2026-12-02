@@ -48,12 +48,18 @@ export class List {
 // parent, size = the barony at its heart); ADOPTED: a court took up its subjects' culture (realm, other = the culture it
 // left, size = the one it took up; culture.js).
 // INVENTED: a tech known nowhere before was worked out (realm, other = the tech's place in pack.techs; tech.js).
+/** The causes of death the history counts (st.dead[cause]): fights for land or homage (war.js), a vassal's fight to go
+ *  free or the liege's to hold it (war.js), famine (food.js), epidemics (disease.js). */
+export const DEAD = { WAR: 0, BREAK: 1, FAMINE: 2, DISEASE: 3 };
+const DEATHS = 4;
+/** A kept run's deaths as st.dead: an older run's single number was the war's. */
+export const deadOf = d => (d == null ? new Float64Array(DEATHS) : typeof d === 'number' ? Float64Array.from([d, 0, 0, 0]) : Float64Array.from({ length: DEATHS }, (_, i) => d[i] ?? 0));
 export const CHRONICLE = { FOUNDED: 1, SPLIT: 2, FELL: 3, LEFT_ANGRY: 4, LEFT_STRONG: 5, CRUSHED: 6, PARTED: 7, PEOPLE: 8, ADOPTED: 9, INVENTED: 10 };
 
 export function makeState(B, pack, seed) {
     const n = B.n, K = pack.knobs;
     const st = {
-        seed: seed | 0, K, B, n, m: 0, F: { ...pack.features }, dead: 0,   // (dead: everyone killed in war so far)
+        seed: seed | 0, K, B, n, m: 0, F: { ...pack.features }, dead: new Float64Array(DEATHS),   // (dead: everyone died so far, by cause: DEAD)
         months: (Number(pack.meta.end_year) - Number(pack.meta.start_year)) * 12,
         startYear: Number(pack.meta.start_year),
         bar: {}, R: { n: 0, size: 0 },

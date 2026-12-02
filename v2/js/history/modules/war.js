@@ -53,7 +53,7 @@ import { exp, ln } from '../math.js';
 import { roll, what } from '../roll.js';
 import { job, par, scratch } from '../jobs.js';
 import { refreshDistances } from '../dist.js';
-import { top, topsOf, topsLive, group, setHolder, setLiege, fall, chronicle, CHRONICLE, levyOf, wallsOf, siegeOf, reachOf, newRealm, spanOf, rankOf, seatDays, legOf, sailOf } from '../state.js';
+import { top, topsOf, topsLive, group, setHolder, setLiege, fall, chronicle, CHRONICLE, levyOf, wallsOf, siegeOf, reachOf, newRealm, spanOf, rankOf, seatDays, legOf, sailOf, DEAD } from '../state.js';
 import { lanesOf } from '../sea.js';
 import { cultureGap } from './culture.js';
 
@@ -74,13 +74,13 @@ function pressure(st, r) {
 function sizeOf(st, r) { let n = 0; group(st, r, x => { n += st.R.count[x]; }); return n; }
 /** The people of r's group. */
 function peopleOf(st, r) { let n = 0; group(st, r, x => { n += st.R.people[x]; }); return n; }
-/** The levies of a fight lose their men; both sides grow weary of it. */
-function bleed(st, list, share, r) {
+/** The levies of a fight lose their men (counted as `cause`: DEAD.WAR or DEAD.BREAK); both sides grow weary of it. */
+function bleed(st, list, share, r, cause) {
     const { bar, R, K } = st;
     let dead = 0;
     for (const b of list) { const d = bar.people[b] * K.LEVY_SHARE * share; bar.people[b] -= d; dead += d; }
     const P = R.liege[r] < 0 ? R.gPeople[r] : R.people[r];
-    st.dead += dead;
+    st.dead[cause] += dead;
     if (P > 0) R.weary[r] += K.W_DEAD * dead / P;
 }
 
@@ -264,8 +264,8 @@ export default {
                 const D = armyOf(T);
                 // (the campaign's cost, both sides, booked for the treasury's books: WAR_COST rations a man)
                 if (st.on.treasury) { R.spent[r] += K.WAR_COST * levy(st, A.list); R.spent[T] += K.WAR_COST * levy(st, D.list); }
-                bleed(st, A.list, won ? K.LOSS_WIN : K.LOSS_LOSE, r);
-                bleed(st, D.list, won ? K.LOSS_LOSE : K.LOSS_WIN, T);
+                bleed(st, A.list, won ? K.LOSS_WIN : K.LOSS_LOSE, r, DEAD.WAR);
+                bleed(st, D.list, won ? K.LOSS_LOSE : K.LOSS_WIN, T, DEAD.WAR);
             }
             if (!won) continue;
             if (R.gPeople[r] > 0) R.spoils[r] += (kind === TITLE ? value : tribute) / R.gPeople[r];   // (homage: a year's tribute)
@@ -306,8 +306,8 @@ function leave(st) {
         group(st, v, x => { for (let b = R.head[x]; b >= 0; b = bar.next[b]) mine.push(b); });
         for (let b = R.head[o]; b >= 0; b = bar.next[b]) theirs.push(b);
         for (const w of side) group(st, w, x => { for (let b = R.head[x]; b >= 0; b = bar.next[b]) theirs.push(b); });
-        bleed(st, mine, won ? K.LOSS_WIN : K.LOSS_LOSE, v);
-        bleed(st, theirs, won ? K.LOSS_LOSE : K.LOSS_WIN, top(st, o));
+        bleed(st, mine, won ? K.LOSS_WIN : K.LOSS_LOSE, v, DEAD.BREAK);
+        bleed(st, theirs, won ? K.LOSS_LOSE : K.LOSS_WIN, top(st, o), DEAD.BREAK);
         R.lastWar[v] = st.m; R.hazard[v] = 0; R.threshold[v] = -1;
         if (!won) { chronicle(st, CHRONICLE.CRUSHED, v, o, R.count[v]); continue; }
         setLiege(st, v, -1);

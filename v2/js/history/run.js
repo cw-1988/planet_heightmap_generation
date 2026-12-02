@@ -2,7 +2,7 @@
 // after month to the pack's end, recording the film and a keyframe every KEY_SECONDS of compute (taken at a January, so
 // a restore starts the year whole). Same in a worker and in node: the caller says what to do with each piece.
 
-import { makeState, snapshot, restore, stateHash } from './state.js';
+import { makeState, snapshot, restore, stateHash, deadOf } from './state.js';
 import { seedPeoples } from './seed-peoples.js';
 import { plan, tick } from './tick.js';
 import { makeFilm, record } from './film.js';
@@ -27,7 +27,7 @@ export function beginHistory(B, pack, opts = {}) {
     if (opts.resume) {
         // (on from a kept checkpoint, history-keep.js: its state, its film to there and its keyframes so far)
         const R = opts.resume, put = (l, a) => { l.a = new Int32Array(Math.max(l.a.length, a.length * 2)); l.a.set(a); l.n = a.length; };
-        restore(st, R.snap); st.dead = R.dead ?? 0;
+        restore(st, R.snap); st.dead = deadOf(R.dead);
         put(film.off, R.film.off); put(film.data, R.film.data);
         keys.push(...(opts.keyframes === false ? R.keys.slice(0, 1) : R.keys));
     } else {

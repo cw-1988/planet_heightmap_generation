@@ -23,7 +23,7 @@
 import { exp } from '../math.js';
 import { roll, what } from '../roll.js';
 import { job, par, scratch } from '../jobs.js';
-import { legOf } from '../state.js';
+import { legOf, DEAD } from '../state.js';
 import { lanesOf } from '../sea.js';
 
 const W_OUT = what('outbreak'), W_CATCH = what('catch'), W_SEV = what('severity');
@@ -32,19 +32,20 @@ const LN2 = 0.6931471805599453, OVER = 0.05;
 // a: dt; scratch: dSick, dSev, dImm (out)
 const STEP = job('disease', (st, a, lo, hi) => {
     const { K, B, bar, R } = st, dt = a[0], g = B.graph, S = st.scratch, lOff = S.laneOff, lTo = S.laneTo, lKm = S.laneKm;
-    const oSick = S.dSick, oSev = S.dSev, oImm = S.dImm, holder = bar.holder;
+    const oSick = S.dSick, oSev = S.dSev, oImm = S.dImm, lost = S.dDead, holder = bar.holder;
     const tOdds = R.tOdds || null, tContag = R.tContag || null, tLethal = R.tLethal || null;
     const fade = exp(-dt * LN2 / K.OUTBREAK_YEARS), immFade = exp(-dt * LN2 / K.IMMUNE_YEARS);
     for (let b = lo; b < hi; b++) {
         const p = bar.people[b], h = holder[b];
         let sick = bar.sick[b], sev = bar.sev[b], imm = bar.immune[b] * immFade;
+        lost[b] = 0;
         if (!(p > 0)) { oSick[b] = 0; oSev[b] = 0; oImm[b] = 0; continue; }
         if (sick > 0) {
             // passing through: the share it reaches this step, of whom sev die and the rest are immune
             const hit = Math.min(1, sick * LN2 / K.OUTBREAK_YEARS * dt) * (1 - imm);
             const hunger = bar.food[b] < 1 ? 2 - Math.max(0, bar.food[b]) : 1;
             const die = Math.min(0.9, hit * sev * hunger * (tLethal && h >= 0 ? tLethal[h] : 1));
-            bar.people[b] = p * (1 - die);
+            bar.people[b] = p * (1 - die); lost[b] = p * die;
             imm = Math.min(1, imm + hit);
             sick *= fade;
             if (sick < OVER) { sick = 0; sev = 0; }
@@ -76,8 +77,12 @@ export default {
     run(st, ctx, dt) {
         lanesOf(st, ctx);
         const n = st.n, S = scratch(st, 'dSick', Float32Array, n), V = scratch(st, 'dSev', Float32Array, n), I = scratch(st, 'dImm', Float32Array, n);
+        const lost = scratch(st, 'dDead', Float64Array, n);
         par(st, ctx, STEP, n, [dt]);
-        // join: the step's sick, strains and immunity in
+        // join: the dead of the step, added up in barony order (st.dead's disease), then its sick, strains and immunity in
+        let s = 0;
+        for (let b = 0; b < n; b++) s += lost[b];
+        st.dead[DEAD.DISEASE] += s;
         st.bar.sick.set(S.subarray(0, n)); st.bar.sev.set(V.subarray(0, n)); st.bar.immune.set(I.subarray(0, n));
     },
 };
