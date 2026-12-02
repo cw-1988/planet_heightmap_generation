@@ -587,13 +587,14 @@ years and then barely changes.
   realm meets unheld land or the sea); faint lines inside a colour are its vassals' borders; bare land is held by no
   one. A realm keeps its colour from one year to the next; when two neighbours clash, the younger one changes.
   **Cultures** (while the Culture module runs, as it does at first): colour is the people who live there, the pattern
-  is the realm, tone on tone: each realm's pattern (its flag's, one of the sixteen below) is drawn in a darker shade of
-  the people's colour, laid on the ground in km, so a realm over several peoples runs on unbroken in one pattern and
+  is the realm: each realm's flag, one of the sixteen patterns below in its own second colour, chosen from the history
+  seed apart from the colour of most of its people and from its neighbours' flags (where a people of that very colour
+  lives under it, a darker shade of the people's colour stands in), is drawn over the peoples' colours, laid on the ground in km, so a realm over several peoples runs on unbroken in one pattern and
   only the colour changes under it. A people keeps its colour from one year to the next, the oldest first; when two
   neighbouring peoples clash, the younger one changes, and a new people takes the colour fewest have among those no
   neighbour has. The **Peoples** list shows each people's colour. The lines: a thin line all round each people's land
   (inside a realm too, along coasts and unheld land), and the realms' own (the **Realm lines** set, none by default,
-  since the patterns already part realms); only where two realms of the same pattern touch is a hairline drawn between
+  since the patterns already part realms); only where two realms of the same flag touch is a hairline drawn between
   them. (Until 2 December 2026 it was the other way round: colour the realm, pattern the people.) With the Culture module off, the realms fly flags instead:
   **Flags**: every free realm flies its own, so neighbours that look alike can be told apart. Its field is the realm's
   colour; a second colour (never the field's) is drawn over it in one of sixteen patterns: lines across, down and on
@@ -646,7 +647,7 @@ years and then barely changes.
     **History seed** sits beside the pill.
   - **The scrub bar**: any month already simulated; the playhead never runs past the simulation. Its track is
     filled up to the playhead, then tinted as far as the history is built, so it shows how far the worker has got.
-  - **The year and the census** (the census in the Info foldout, closed by default): free realms, vassals, baronies held, the biggest realm, people,
+  - **The year and the census** (the census in the Info foldout, closed by default): free realms, vassals, baronies held, the biggest realm (by people, its vassals' counted in, as the history counted them at the end of the year; with its people and baronies), people,
     **Right now** (a fold-out of the year shown: baronies short of food, baronies in an epidemic, realms in debt or taxing more than usual, and the average tax raise over the people; a dash where its module is off), and
     **Deaths** so far, a fold-out with the total showing while it is closed and, inside, those killed in wars (for land or homage), in break-aways (vassals fighting to go free, and their lieges fighting to hold them), starved (Food) and dead of disease (Disease). The biggest realm's name is a link: it turns the globe, or pans the map, to the middle of its land and outlines the realm in white for as long as it lives (a second click clears the outline, and its **Follow** chip keeps the view on whichever realm is the biggest, outlined, turning to a new one only when another takes its place, until it or the name is clicked again; the **Picked realm** foldout sets the outline's width, opacity and colour, **White** puts it back); hovering it lists the techs that realm knows at the month shown, one line a field (the biggest field first, each field's techs by era), with the Tech module ( the history's worker notes once a year when each realm got each tech, beside the film). With the Culture module, how many peoples, and in its own fold-out (the count shows while it is
     closed) the six largest by baronies held, each with its pattern as a swatch and the people it split from; with the

@@ -36,9 +36,10 @@
 // whatever the overlay's opacity.
 // The Cultures layer now draws mode 3, the other way round (owner, 2026-12-02: "using the patterns for realms, but the
 // main color for people"): the fill's RGB is the barony's people's colour (history-layer.js pcolours), the hold's A
-// 1 + its free realm's pattern (its flag's). The peoples' lines are keyed on the colour, the realms' lines (uHistLineS,
-// the realm lines set) on the fill's A, the realm key, at their own width and at least 1.5 px where two realms of one
-// pattern meet; the pattern's second colour is a shade of the people's colour. Mode 2 above is kept, unused.
+// its free realm's flag (1 + second colour + 10 × pattern, as in Flags mode). The peoples' lines are keyed on the
+// colour, the realms' lines (uHistLineS, the realm lines set) on the fill's A, the realm key, at their own width and at
+// least 1.5 px where two realms of one flag meet; the pattern is drawn in the flag's second colour (chosen apart from the
+// colour of most of the realm's people and from its neighbours'), or a shade of the people's colour where the two match. Mode 2 above is kept, unused.
 // uHistStripe: x the mode (0 none, 1 flags, 2 cultures (realm colour, people pattern), 3 cultures (people colour,
 // realm pattern)), y a pattern cell's size on the ground in km, z the share of
 // each cell in the pattern — the History card's Layers choice and sliders, live, mid-run.
@@ -434,13 +435,16 @@ vec3 withHistory(vec3 base, vec2 tc) {
     lineSame *= 1.0 - max(maskU * step(0.01, uHistLineU.a * wU), maskW * step(0.01, uHistLineW.a * wW)) * peopleS;
     float px = folk ? T.x : tone ? P.x : R.x;
     float sc = histStripe(px < 0.5 ? a : px < 1.5 ? b : px < 2.5 ? c : d) - 1.0;
-    float band = histBand(tc, tone ? max(sc, 0.0) : floor(max(sc, 0.0) / 10.0));
+    float band = histBand(tc, tone && !folk ? max(sc, 0.0) : floor(max(sc, 0.0) / 10.0));
     vec3 tint = lin;
     // (the pattern's second colour: the card's Realm pattern colour, or the realm's own, a shade of its colour with the
     // Cultures pattern and its flag's second colour with Flags; uHistPat.a its opacity. Owner, 2026-11-30: "the pattern
     // should also have color and opacity")
     if (uHistStripe.x > 0.5 && sc >= 0.0 && held > 0.5) {
-        vec3 second = uHistPat.r >= 0.0 ? pow(uHistPat.rgb, vec3(2.2)) : tone ? lin * 0.45 : pow(uHistCat[int(mod(sc, 10.0))], vec3(2.2));
+        vec3 second = uHistPat.r >= 0.0 ? pow(uHistPat.rgb, vec3(2.2)) : tone && !folk ? lin * 0.45 : pow(uHistCat[int(mod(sc, 10.0))], vec3(2.2));
+        // (mode 3: the realm's flag's second colour; where it is the very colour of the people beneath (a minority people
+        // of the realm's ground colour), a shade of it instead, so the pattern never vanishes)
+        if (folk && uHistPat.r < 0.0 && distance(second, lin) < 0.02) second = lin * 0.45;
         tint = mix(lin, second, band * uHistPat.a);
     }
     // (the peoples' names, on the land beneath the colours: the colours tint them as they tint the land)

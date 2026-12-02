@@ -189,7 +189,7 @@ function onYear(r, d) {
     append(r.chron, d.chronicle);
     if (d.cultures) append(r.cults, d.cultures);
     if (d.past) for (const y of d.past) r.people.push(y);   // (a kept history gone on from: each year's count before)
-    r.people.push({ m: d.m, people: d.people, dead: d.dead, now: d.now, tally: d.tally, techs: d.techs });
+    r.people.push({ m: d.m, people: d.people, dead: d.dead, now: d.now, top: d.top, tally: d.tally, techs: d.techs });
     while (r.headM < d.m) {
         const to = Math.min(d.m, (Math.floor(r.headM / CHECK) + 1) * CHECK);
         playTo(r.film, r.headMap, r.headM, to); r.headM = to;
@@ -269,8 +269,11 @@ function recolour(r, map) {
  *  are chosen the first time it holds land and kept while it does. The pattern keeps clear of its neighbours' families
  *  first, then of their patterns; the charge is never the field and keeps clear of the neighbours' charges. The first
  *  try is a seeded hash of the realm, so a realm's flag is the same each time this history is watched. */
-function flags(r, map) {
-    const n = map.n, g = r.B.graph, tops = r.tops, sizes = r.sizes, colour = r.colour, { start, list } = r.lands;
+function flags(r, map, ground = r.colour) {
+    // (ground: the colour each realm's pattern lies on, which its second colour must not be: the realm's own with Flags,
+    // the colour of most of its people with Cultures (owner, 2026-12-02: "the secondary color that gets randomized so a
+    // pattern + main + secondary color stays as unique as possible"))
+    const n = map.n, g = r.B.graph, tops = r.tops, sizes = r.sizes, colour = ground, { start, list } = r.lands;
     if (r.pattern.length < n) {
         const p = new Int8Array(n * 2).fill(-1), c = new Int8Array(n * 2).fill(-1);
         p.set(r.pattern); c.set(r.charge); r.pattern = p; r.charge = c;
@@ -396,6 +399,19 @@ function pcolours(r, map) {
         col[c] = k; count[k]++; done[c] = 1;
     }
 }
+/** Each top realm's ground in the Cultures layer: the colour of most of its baronies' peoples (-1: none). */
+function groundOf(r, map) {
+    const { start, list } = r.lands, cult = map.cult, out = new Int8Array(map.n).fill(-1), count = new Int32Array(NC);
+    for (let t = 0; t < map.n; t++) {
+        if (start[t] === start[t + 1]) continue;
+        count.fill(0);
+        for (let i = start[t]; i < start[t + 1]; i++) { const c = cult[list[i]]; if (c >= 0 && r.pcol[c] >= 0) count[r.pcol[c]]++; }
+        let best = -1;
+        for (let k = 0; k < NC; k++) if (count[k] && (best < 0 || count[k] > count[best])) best = k;
+        out[t] = best >= 0 ? best : r.colour[t];
+    }
+    return out;
+}
 /** The overlay at month m, sent to the shader: each barony's free realm's colour (none where no one holds it) and its
  *  holder — the shader draws the realms translucent over the view's own land, a dark line where free realms meet (or a
  *  realm meets unheld land or the sea), its vassals' borders faint inside. */
@@ -406,7 +422,7 @@ function drawOverlay(r, m) {
     // (the Cultures layer: the people's colour fills the land, the realm's pattern (its flag's, flags()) lies over it.
     // The old look, the realm's colour and the people's pattern, is the shader's mode 2, kept)
     if (r.cultureOn) { peoples(r, map); pcolours(r, map); }
-    flags(r, map);
+    flags(r, map, r.cultureOn ? groundOf(r, map) : r.colour);
     const tops = r.tops, colour = r.colour, stripe = r.stripe, cult = map.cult, pcol = r.pcol, pattern = r.pattern, folk = r.cultureOn;
     fill.fill(0); hold.fill(0);
     for (let b = 0; b < n; b++) {
@@ -414,7 +430,7 @@ function drawOverlay(r, m) {
         if (t < 0) continue;
         const pc = folk && cult[b] >= 0 ? pcol[cult[b]] : -1, f = CAT[pc >= 0 ? pc : colour[t]], hb = Hd[b] + 1;
         fill[k] = f[0]; fill[k + 1] = f[1]; fill[k + 2] = f[2]; fill[k + 3] = t === r.pick ? 255 : 129 + t % 126;   // (the shader parts two touching realms of one colour by it; 255 the picked realm, outlined)
-        hold[k] = hb & 255; hold[k + 1] = (hb >> 8) & 255; hold[k + 2] = hb >> 16; hold[k + 3] = folk ? 1 + pattern[t] : stripe[t];
+        hold[k] = hb & 255; hold[k + 1] = (hb >> 8) & 255; hold[k + 2] = hb >> 16; hold[k + 3] = stripe[t];
     }
     if (!r.sent) { globe.setHistoryGrid(r.grid, r.w, r.h, r.gridRows); globe.setHistoryColours(CAT); sendStripes(); r.sent = true; }
     globe.setHistoryState(fill, hold, SW, fill.length / (4 * SW));
@@ -513,11 +529,15 @@ function censusHTML(r, map, m) {
     const alive = new Uint8Array(map.n);
     for (let b = 0; b < r.B.n; b++) if (map.holder[b] >= 0) { held++; alive[map.holder[b]] = 1; }
     for (let i = 0; i < map.n; i++) if (alive[i] && map.liege[i] >= 0) vassals++;
-    let p = null, dead = null, now = null;
-    for (const e of r.people) { if (e.m > m) break; p = e.people; dead = e.dead; now = e.now ?? null; }
+    let p = null, dead = null, now = null, top = null;
+    for (const e of r.people) { if (e.m > m) break; p = e.people; dead = e.dead; now = e.now ?? null; top = e.top ?? null; }
+    // (the biggest by people, as the worker counted it at the year's end, if that realm still holds land at the month
+    // shown; else, and in a run kept before 2026-12-02, by baronies)
+    const byPeople = top && top[0] < map.n && sizes[top[0]] > 0;
+    if (byPeople) biggest = top[0];
     return {
         free: fmt.format(free), vassals: fmt.format(vassals), held: `${fmt.format(held)} held of ${fmt.format(r.B.n)}`,
-        goto: biggest, gotoName: biggest < 0 ? '' : esc(r.names.realm(biggest)), biggest: biggest < 0 ? '—' : `, ${fmt.format(sizes[biggest])} baronies`,
+        goto: biggest, gotoName: biggest < 0 ? '' : esc(r.names.realm(biggest)), biggest: biggest < 0 ? '—' : `, ${byPeople ? `${big(top[1])} people, ` : ''}${fmt.format(sizes[biggest])} baronies`,
         people: p == null ? '—' : big(p),
         // (a run kept before 2026-12-02 counted the war's dead alone, as one number)
         ...(() => {
