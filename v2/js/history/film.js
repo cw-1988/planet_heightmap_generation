@@ -9,6 +9,9 @@
 // at steps of 5, against 0.8 million for holders, lieges and cultures).
 // A barony's people as the readout shows them is (POP − b, people): the count grows a little every month, so it goes on
 // the film only when it has moved by a tenth since the film last showed it (POP_STEP), or to or from none.
+// A barony's epidemic as the map shows it is (SICK − b, band): 0 none, 1 fading, 2 passing, 3 raging, from disease.js's
+// sick (sickBand), on the film only when the band changes, about four pairs an outbreak (2026-12-02, the Epidemics
+// layer).
 
 import { List, topsOf } from './state.js';
 import { job, par, scratch } from './jobs.js';
@@ -19,22 +22,38 @@ export const CULT = -0x40000000;
 export const MOOD = -0x60000000;
 /** The film's people pairs start here (a barony b's is POP − b), far below any mood pair. */
 export const POP = -0x70000000;
+/** The film's epidemic pairs start here (a barony b's is SICK − b), far below any people pair. */
+export const SICK = -0x78000000;
+/** An epidemic's band from its sick (0…1): 0 none, 1 fading (under SICK_EDGES[1]), 2 passing, 3 raging (SICK_EDGES[2]
+ *  and up); from the band shown, a band moves only once sick is SICK_MARGIN past the edge (and to none at once). */
+export const SICK_EDGES = [0, 0.25, 0.6], SICK_MARGIN = 0.05;
+export function sickBand(v, was) {
+    const b = !(v > 0) ? 0 : v >= SICK_EDGES[2] ? 3 : v >= SICK_EDGES[1] ? 2 : 1;
+    if (b === 0 || was <= 0 || b === was) return b;
+    const m = b > was ? -SICK_MARGIN : SICK_MARGIN, b2 = v + m >= SICK_EDGES[2] ? 3 : v + m >= SICK_EDGES[1] ? 2 : 1;
+    return b2 === was ? was : b;
+}
 /** How far a barony's people move before the film shows them again: by a tenth either way. */
 export const POP_STEP = 1.1;
 /** The month's people onto st.bar.pop: each barony whose count moved by POP_STEP since the film last showed it, or to
  *  or from none, joins st.popMoved. Part of the state (not the film), so a history replayed from a keyframe matches. */
 export function showPeople(st, ctx = { reverse: false }) {
     const moved = scratch(st, 'popShown', Uint8Array, st.n);
+    scratch(st, 'sickShown', Uint8Array, st.n);
     par(st, ctx, SHOW_PEOPLE, st.n);
     // (on every thread, 2026-11-30: one thread walking every barony was most of a month's own time; then the moved, here,
     // in barony order)
     st.popMoved.pushFlagged(moved, st.n);
+    st.sickMoved.pushFlagged(st.scratch.sickShown, st.n);
 }
 const SHOW_PEOPLE = job('show-people', (st, a, lo, hi) => {
-    const P = st.bar.people, S = st.bar.pop, moved = st.scratch.popShown;
+    const P = st.bar.people, S = st.bar.pop, moved = st.scratch.popShown, K = st.bar.sick, Ks = st.bar.sickShown, km = st.scratch.sickShown;
     for (let b = lo; b < hi; b++) {
         const p = Math.max(0, Math.round(P[b])), s = S[b];
         if (p === 0 ? s > 0 : (s <= 0 || p > s * POP_STEP || p * POP_STEP < s)) { S[b] = p; moved[b] = 1; } else moved[b] = 0;
+        // (the epidemic's band; none yet (−1) counts as none, so a run without epidemics films none)
+        const was = Ks[b] < 0 ? 0 : Ks[b], k = sickBand(K[b], was);
+        if (k !== was) { Ks[b] = k; km[b] = 1; } else { Ks[b] = was; km[b] = 0; }
     }
 });
 /** A mood as the readout words it (playback.md, "The hover readout"): each meter's band (0 content, 1 uneasy, 2 angry,
@@ -71,6 +90,8 @@ export function record(film, st) {
     for (let i = 0; i < u.n; i++) { const b = u.a[i]; film.data.push(CULT - b, C[b]); }
     for (let i = 0; i < w.n; i++) { const b = w.a[i]; film.data.push(MOOD - b, M[b]); }
     for (let i = 0; i < q.n; i++) { const b = q.a[i]; film.data.push(POP - b, Q[b]); }
+    const z = st.sickMoved, Z = st.bar.sickShown;
+    for (let i = 0; i < z.n; i++) { const b = z.a[i]; film.data.push(SICK - b, Z[b]); }
 }
 
 /** The political map at a keyframe: { holder, liege, cult, mood, pop, n } (copies, played forward by playTo). */
@@ -78,7 +99,8 @@ export function mapOf(key) {
     const liege = new Int32Array(Math.max(1024, key.Rn * 2)).fill(-1);
     liege.set(key.R.liege);
     const none = () => new Int32Array(key.bar.holder.length).fill(-1);
-    return { holder: key.bar.holder.slice(), liege, cult: key.bar.cult ? key.bar.cult.slice() : none(), mood: key.bar.mood ? key.bar.mood.slice() : none(), pop: key.bar.pop ? key.bar.pop.slice() : none(), n: key.Rn };
+    return { holder: key.bar.holder.slice(), liege, cult: key.bar.cult ? key.bar.cult.slice() : none(), mood: key.bar.mood ? key.bar.mood.slice() : none(), pop: key.bar.pop ? key.bar.pop.slice() : none(),
+        sick: key.bar.sickShown ? key.bar.sickShown.map(v => Math.max(0, v)) : new Int32Array(key.bar.holder.length), n: key.Rn };
 }
 /** The map at the start of month m, from `map` (the map at the start of month `from`), played forward. */
 export function playTo(film, map, from, m) {
@@ -87,6 +109,7 @@ export function playTo(film, map, from, m) {
         for (let i = film.off.a[k]; i < end; i += 2) {
             const a = film.data.a[i], x = film.data.a[i + 1];
             if (a >= 0) { map.holder[a] = x; if (x >= map.n) grow(map, x + 1); }
+            else if (a <= SICK) map.sick[SICK - a] = x;
             else if (a <= POP) map.pop[POP - a] = x;
             else if (a <= MOOD) map.mood[MOOD - a] = x;
             else if (a <= CULT) map.cult[CULT - a] = x;

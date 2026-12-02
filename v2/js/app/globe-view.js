@@ -649,14 +649,15 @@ void main() {
         this._dirty = true;
     }
     /** Each barony's realm colour (RGB sRGB, A 255: held) and holder + 1 (RGB), W-wide grids of `rows` rows. */
-    setHistoryState(fill, hold, W, rows) {
+    setHistoryState(fill, hold, W, rows, extra = null) {
         const U = this.patch, t = U.uHistState.value;
-        // (one texture, the fills' rows then the holders': HISTORY_GLSL histAt)
-        if (t && t.image.width === W && t.image.height === 2 * rows) { t.image.data.set(fill); t.image.data.set(hold, fill.length); t.needsUpdate = true; }
+        // (one texture, the fills' rows, the holders', then the extra's (the epidemics): HISTORY_GLSL histAt)
+        const put = d => { d.set(fill); d.set(hold, fill.length); if (extra) d.set(extra, 2 * fill.length); else d.fill(0, 2 * fill.length); };
+        if (t && t.image.width === W && t.image.height === 3 * rows) { put(t.image.data); t.needsUpdate = true; }
         else {
-            const both = new Uint8Array(fill.length + hold.length);
-            both.set(fill); both.set(hold, fill.length);
-            t?.dispose(); U.uHistState.value = regionTexture(THREE, both, W, 2 * rows);
+            const all = new Uint8Array(3 * fill.length);
+            put(all);
+            t?.dispose(); U.uHistState.value = regionTexture(THREE, all, W, 3 * rows);
         }
         U.uHistSize.value.setZ(W).setW(rows);
         this._dirty = true;
@@ -671,6 +672,11 @@ void main() {
     setHistoryPattern(rgb, opacity) { this.patch.uHistPat.value.set(rgb ? rgb[0] : -1, rgb ? rgb[1] : 0, rgb ? rgb[2] : 0, opacity); this._dirty = true; }
     /** The picked realm's outline: its colour (sRGB 0…1), width in px (0: none) and opacity (0…1). */
     setHistoryPick(rgb, px, opacity = 1) { this.patch.uHistPick.value.set(rgb[0], rgb[1], rgb[2], px); this.patch.uHistPickA.value = opacity; this._dirty = true; }
+    /** The epidemics' mottle: on, and the time (s) it has drifted by; a render whenever either changes. */
+    setHistorySick(on, t) {
+        const v = this.patch.uHistSick.value, x = on ? 1 : 0;
+        if (v.x !== x || (on && v.y !== t)) { v.set(x, t); this._dirty = true; }
+    }
     /** The whole overlay's opacity (0…1). */
     setHistoryOpacity(a) { this.patch.uHistAlpha.value = a; this._dirty = true; }
     setHistoryStripes(mode, km, duty) { this.patch.uHistStripe.value.set(+mode || 0, km, duty); this._dirty = true; }

@@ -18,7 +18,7 @@ const F64 = ['people', 'room', 'gPeople', 'gRoom', 'lords', 'shame', 'spoils', '
 const U8 = ['alive', 'dirty'];
 const BAR_F64 = ['people'];
 const BAR_F32 = ['pH', 'lH', 'expTax', 'expFood', 'expSpoils', 'food', 'store', 'sick', 'sev', 'immune', 'distH', 'distC', 'distS', 'lx', 'ly'];   // (distS: to the nearest seat of its top realm's tree, dist.js; store: food kept, in years of need, food.js; sick, sev, immune: disease.js)
-const BAR_I32 = ['settled', 'holder', 'from', 'next', 'prev', 'cult', 'mood', 'pop'];   // (mood: the meters as the film last showed them; pop: the people, film.js)
+const BAR_I32 = ['settled', 'holder', 'from', 'next', 'prev', 'cult', 'mood', 'pop', 'sickShown'];   // (mood: the meters as the film last showed them; pop: the people; sickShown: the epidemic's band, film.js)
 /** Each culture's row in st.cultures (cultures/README.md): the month it was born, its parent (-1: a seeded people) and
  *  the barony it was born at. */
 export const CULTURE_ROW = 3;
@@ -66,7 +66,7 @@ export function makeState(B, pack, seed) {
         heap: new Heap(1 << 12), src: new List(), dst: new List(), waiting: new List(),
         chronicle: new List(), changed: new List(), mark: new Uint8Array(n), lieged: new List(), live: new List(), dirty: new List(),   // (dirty: the realms marked R.dirty, dist.js)
         topsVer: 0,   // (bumped whenever a liege changes or a realm is made: topsLive's cache)
-        cultures: new List(), cultMoved: new List(), moodMoved: new List(), popMoved: new List(),   // (cultMoved / moodMoved / popMoved: baronies whose culture / shown mood / shown people changed this month, for the film)
+        cultures: new List(), cultMoved: new List(), moodMoved: new List(), popMoved: new List(), sickMoved: new List(),   // (cultMoved / moodMoved / popMoved: baronies whose culture / shown mood / shown people changed this month, for the film)
         on: Object.fromEntries(Object.entries(pack.modules).map(([k, v]) => [k, v > 0])),
     };
     // the techs (tech module on): each realm's known techs in words tk0…, its multipliers from them (techs.js), and the
@@ -254,7 +254,7 @@ export function restore(st, s) {
     if (s.techFirst) st.techFirst.set(s.techFirst);
     if (st.heap.k.length < s.heap.k.length) { st.heap.k = new Float64Array(s.heap.k.length); st.heap.v = new Int32Array(s.heap.k.length); }
     st.heap.k.set(s.heap.k); st.heap.v.set(s.heap.v); st.heap.n = s.heap.k.length;
-    st.changed.n = 0; st.mark.fill(0); st.lieged.n = 0; st.cultMoved.n = 0; st.moodMoved.n = 0; st.popMoved.n = 0;
+    st.changed.n = 0; st.mark.fill(0); st.lieged.n = 0; st.cultMoved.n = 0; st.moodMoved.n = 0; st.popMoved.n = 0; st.sickMoved.n = 0;
     st.live.n = 0; st.dirty.n = 0; st.topsVer++;
     for (let r = 0; r < s.Rn; r++) { if (st.R.alive[r]) st.live.push(r); if (st.R.dirty[r]) st.dirty.push(r); }   // (a dead realm's flag too: the walk clears it)
 }

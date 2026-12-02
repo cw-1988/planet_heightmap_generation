@@ -47,7 +47,7 @@ const ICON = {
 // them: lines across, down and both diagonals, a grid, a diagonal grid, dots, rings, checks, lozenges, waves across and
 // down, zigzags across and down, plus marks and saltire marks. FAMILY: the patterns that read alike, kept apart between
 // neighbours first)
-const NP = 16, FAMILY = [0, 0, 1, 1, 2, 2, 3, 4, 5, 5, 6, 6, 7, 7, 8, 8];
+const NP = 20, FAMILY = [0, 0, 1, 1, 2, 2, 3, 4, 5, 5, 6, 6, 7, 7, 8, 8];
 // (the realms' flags turned (owner, 2026-12-02: "a random rotation ... 15° steps where applicable ... make sure that
 // doesnt create the same pattern"): half of the sixteen are the other half turned (down is across at 90°, the diagonals
 // are lines at ±45°, the diagonal grid a grid at 45°, lozenges checks at 45°, waves and zigzags down are across at 90°,
@@ -55,7 +55,16 @@ const NP = 16, FAMILY = [0, 0, 1, 1, 2, 2, 3, 4, 5, 5, 6, 6, 7, 7, 8, 8];
 // pattern first looks the same again: lines, waves and zigzags every 180° (twelve turns; a zigzag turned over is the
 // same zigzag shifted half a cell), the grid, checks and plus marks every 90° (six), dots and rings not turned (a
 // square of dots turned reads as the same dots). 56 flags' patterns in all, none the same as another)
-const BASES = [0, 4, 6, 7, 8, 10, 12, 14], TURNS = { 0: 12, 4: 6, 6: 1, 7: 1, 8: 6, 10: 12, 12: 12, 14: 6 }, MAX_TURNS = 12;
+// (and four in alternating rows, one row of one mark, the next of another (owner, 2026-12-02: "add alternating rows
+// to patterns, so one row would be ... ring or circles and the other one would be something else"): 16 dots and rings,
+// 17 plus marks and dots, 18 rings and saltire marks, 19 squares and plus marks; the rows make a quarter turn a new
+// pattern, so they turn the whole half turn, twelve turns. 12 bases, 104 patterns)
+const BASES = [0, 4, 6, 7, 8, 10, 12, 14, 16, 17, 18, 19];
+const TURNS = { 0: 12, 4: 6, 6: 1, 7: 1, 8: 6, 10: 12, 12: 12, 14: 6, 16: 12, 17: 12, 18: 12, 19: 12 }, MAX_TURNS = 12;
+/** Turns of one base this close (in steps, round its period) read alike: within 30° for those that turn half a turn,
+ *  15° for those that turn a quarter, and any two for those that never turn. */
+const CLOSE = q => (TURNS[q] <= 1 ? 1 : Math.max(1, Math.round(TURNS[q] / 4)));
+const alike = (q, a, b) => { const T = TURNS[q], d = Math.abs(a - b) % T; return Math.min(d, T - d) < CLOSE(q); };
 // (the peoples' patterns: twelve of the sixteen in six pairs, shapes first, so a daughter people takes the other of its
 // parent's pair and related peoples look related; waves and zigzags left out, as across a globe they read as lines.
 // owner, 2026-11-29: "why is every pattern a line in a similar direction". A new people takes the pair fewest peoples
@@ -134,7 +143,7 @@ function append(list, a, add = 0) {
     if (add) for (let i = 0; i < a.length; i++) list.a[list.n + i] = a[i] + add; else list.a.set(a, list.n);
     list.n += a.length;
 }
-const cloneMap = M => ({ holder: M.holder.slice(), liege: M.liege.slice(), cult: M.cult.slice(), mood: M.mood.slice(), pop: M.pop.slice(), n: M.n });
+const cloneMap = M => ({ holder: M.holder.slice(), liege: M.liege.slice(), cult: M.cult.slice(), mood: M.mood.slice(), pop: M.pop.slice(), sick: M.sick.slice(), n: M.n });
 
 // (fresh: Run again — the history simulated anew, not gone on from where a kept one got to)
 async function start(fin, seed, riverQ, fresh = false) {
@@ -160,6 +169,7 @@ async function start(fin, seed, riverQ, fresh = false) {
     // semi-cells.js, the cut moves the barony borders near them onto them, and the shader colours each piece by its own)
     L.riverXY = fin.rivers ? drawnRiverLine(fin, riverQ) : new Float32Array(0); L.riverQ = riverQ;
     r.cultureOn = pack.modules.culture > 0;
+    r.diseaseOn = pack.modules.disease > 0;
     r.names = makeNames(seed, pack.knobs.SOUND_DRIFT ?? 3, r.cultureOn ? r.cults : null,
         b => (r.firstCult ? r.firstCult[b] : -1), x => (x < r.home.n ? r.home.a[x] : -1), x => (x < r.nth.n ? r.nth.a[x] : 0));
     r.names.tech = t => pack.techs[t]?.name ?? `tech ${t}`;   // (the chronicle's inventions, chronicle.js)
@@ -188,7 +198,7 @@ async function start(fin, seed, riverQ, fresh = false) {
             // semi-cells.js semiTexture)
             r.grid = d.grid; r.gridRows = d.gridRows;
             const rows = Math.max(1, Math.ceil(d.n / SW));
-            r.fill = new Uint8Array(4 * SW * rows); r.hold = new Uint8Array(4 * SW * rows);
+            r.fill = new Uint8Array(4 * SW * rows); r.hold = new Uint8Array(4 * SW * rows); r.extra = new Uint8Array(4 * SW * rows);
         } else if (d.type === 'film') takeFilm(r, d);   // (a kept run's film, in pieces, before its first year)
         else if (d.type === 'year') onYear(r, d);
         else if (d.type === 'techsOf') { if (!d.known) { r.techAsked = null; return; } r.techAnswer = { k: `${d.r}:${d.m}`, t: d.r, list: d.list }; if (r.techAsked === r.techAnswer.k) r.techAsked = null; if (ui?.goto && Number(ui.goto.dataset.goto) === d.r) gotoTip(r, d.r); }
@@ -286,8 +296,10 @@ function recolour(r, map) {
     }
 }
 /** Each top realm's flag (0: none, else 1 + charge + NC × pattern; r.turn its pattern's turn, 15° steps): the field is
- *  its colour, the charge, the pattern and its turn are chosen the first time it holds land and kept while it does. The
- *  pattern (one of BASES) keeps clear of its neighbours' first, then of their pattern and turn together; the charge is never the field and keeps clear of the neighbours' charges. The first
+ *  its colour, the charge, the pattern and its turn are chosen the first time it holds land and kept while it does,
+ *  unless it comes to touch an older realm whose pattern reads alike (one base, turns within CLOSE): then it chooses
+ *  again, as a colour does (owner, 2026-12-02: "a lot of patterns arent really unique, look at these 2 empires"). The
+ *  pattern (one of BASES) keeps clear of its neighbours' first, then of any turn of theirs that reads alike; the charge is never the field and keeps clear of the neighbours' charges. The first
  *  try is a seeded hash of the realm, so a realm's flag is the same each time this history is watched. */
 function flags(r, map, ground = r.colour) {
     // (ground: the colour each realm's pattern lies on, which its second colour must not be: the realm's own with Flags,
@@ -304,18 +316,24 @@ function flags(r, map, ground = r.colour) {
     const pat = new Uint8Array(NP), both = new Uint8Array(NP * MAX_TURNS), chg = new Uint8Array(NC);
     for (let t = 0; t < n; t++) {
         if (!sizes[t]) { pattern[t] = charge[t] = -1; continue; }
-        const needP = pattern[t] < 0, needC = charge[t] < 0 || charge[t] === colour[t];
-        if (needP || needC) {
-            pat.fill(0); both.fill(0); chg.fill(0);
-            for (let i = start[t]; i < start[t + 1]; i++) {
-                const b = list[i];
-                for (let e = g.off[b]; e < g.off[b + 1]; e++) {
-                    const u = tops[g.to[e]];
-                    if (u < 0 || u === t) continue;
-                    if (pattern[u] >= 0) { pat[pattern[u]] = 1; both[pattern[u] * MAX_TURNS + turn[u]] = 1; }
-                    if (charge[u] >= 0) chg[charge[u]] = 1;
-                }
+        // (its neighbours' patterns, the turns near theirs (both: every turn of that base reading alike) and charges; and
+        // whether an older one reads alike)
+        pat.fill(0); both.fill(0); chg.fill(0);
+        let clash = false;
+        for (let i = start[t]; i < start[t + 1]; i++) {
+            const b = list[i];
+            for (let e = g.off[b]; e < g.off[b + 1]; e++) {
+                const u = tops[g.to[e]];
+                if (u < 0 || u === t || pattern[u] < 0) continue;
+                const q = pattern[u];
+                pat[q] = 1;
+                for (let v = 0; v < TURNS[q]; v++) if (alike(q, v, turn[u])) both[q * MAX_TURNS + v] = 1;
+                if (charge[u] >= 0) chg[charge[u]] = 1;
+                if (u < t && pattern[t] === q && alike(q, turn[t], turn[u])) clash = true;
             }
+        }
+        const needP = pattern[t] < 0 || !TURNS[pattern[t]] || clash, needC = charge[t] < 0 || charge[t] === colour[t];
+        if (needP || needC) {
             const h = hash(seed, t, 7);
             if (needP) {
                 const h3 = hash(seed, t, 17), NB = BASES.length;
@@ -451,6 +469,11 @@ function drawOverlay(r, m) {
     flags(r, map, r.cultureOn ? groundOf(r, map) : r.colour);
     const tops = r.tops, colour = r.colour, stripe = r.stripe, turn = r.turn, cult = map.cult, pcol = r.pcol, pattern = r.pattern, folk = r.cultureOn;
     fill.fill(0); hold.fill(0);
+    // (the third row: each barony's epidemic band × 85, the shader's histSick; r.anySick, so the mottle drifts, and the
+    // globe draws every frame, only while one shows)
+    const extra = r.extra, sick = map.sick;
+    extra.fill(0); r.anySick = false;
+    if (sick) for (let b = 0; b < n; b++) if (sick[b] > 0) { extra[4 * b] = 85 * sick[b]; r.anySick = true; }
     for (let b = 0; b < n; b++) {
         const t = tops[b], k = 4 * b;
         if (t < 0) continue;
@@ -459,7 +482,7 @@ function drawOverlay(r, m) {
         hold[k] = hb & 255; hold[k + 1] = (hb >> 8) & 255; hold[k + 2] = (hb >> 16) | (hb < 1 << 20 ? turn[t] << 4 : 0); hold[k + 3] = stripe[t];   // (B's high half: the flag's turn)
     }
     if (!r.sent) { globe.setHistoryGrid(r.grid, r.w, r.h, r.gridRows); globe.setHistoryColours(CAT); sendStripes(); r.sent = true; }
-    globe.setHistoryState(fill, hold, SW, fill.length / (4 * SW));
+    globe.setHistoryState(fill, hold, SW, fill.length / (4 * SW), extra);
     r.lastMap = map;
     if (r.cultureOn) r.namesWant = namesSig(r, map);
     r.drawnM = m;
@@ -470,6 +493,10 @@ function drawOverlay(r, m) {
 }
 // (the picked realm's outline's colour until one is picked (the Picked realm foldout, LINE_KINDS K): map-pick)
 let PICK = null;
+// (the Epidemics chip: the mottle where an epidemic passes, with the Disease module on; remembered with the look)
+let sickOn = true;
+const STILL = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SICK_WORDS = ['', 'fading', 'passing through', 'raging'];
 let namesOn = true, ATLAS = null, HN_INK = null, HN_HALO = null;
 // (the peoples' names: laid in their own worker (names-worker.js) when who lives where has changed, at most every
 // NAMES_MS while the film plays (each new layout moves the names) and at once when it stops; drawn by the ground's shader
@@ -895,10 +922,11 @@ const LOOK_KEY = 'orogen.history.look';
         }
         if (SPEEDS.some(([y]) => y === s.speed)) speed = s.speed;
         if (typeof s.names === 'boolean') namesOn = s.names;
+        if (typeof s.sick === 'boolean') sickOn = s.sick;
         if (s.bigBy === 'people' || s.bigBy === 'baronies') bigBy = s.bigBy;
     }
 }
-const saveLook = () => { try { localStorage.setItem(LOOK_KEY, JSON.stringify({ ...stripeLook, speed, names: namesOn, bigBy })); } catch { /* (remembered only where the browser allows) */ } };
+const saveLook = () => { try { localStorage.setItem(LOOK_KEY, JSON.stringify({ ...stripeLook, speed, names: namesOn, bigBy, sick: sickOn })); } catch { /* (remembered only where the browser allows) */ } };
 const sendStripes = () => {
     saveLook();
     const L = stripeLook.lines;
@@ -996,6 +1024,7 @@ function mountCard() {
             ${LINE_KINDS.map(lineFoldout).join('')}
             <div class="evo-farm-chips" role="group" aria-label="What is drawn over the realms">
                 <button type="button" class="evo-farm-chip on" data-h="names" aria-pressed="true">People names</button>
+                <button type="button" class="evo-farm-chip on" data-h="sick" aria-pressed="true" data-hover-tip="A drifting mottle where an epidemic is passing through, stronger the harder it strikes." hidden>Epidemics</button>
             </div></details>
         <details class="history-card__mods-box"><summary>Break-aways, measured</summary>
             <div data-h="tally"></div></details>
@@ -1095,6 +1124,8 @@ function mountCard() {
         col.oninput = () => { L.rgb = [1, 3, 5].map(i => parseInt(col.value.slice(i, i + 2), 16) / 255); sendStripes(); };
         ui['ink' + k].onclick = () => { L.rgb = null; const d = lineDefault(k); if (d) col.value = hexOf(d); sendStripes(); };
     }
+    ui.sick.classList.toggle('on', sickOn); ui.sick.setAttribute('aria-pressed', String(sickOn));
+    ui.sick.onclick = () => { sickOn = !sickOn; ui.sick.classList.toggle('on', sickOn); ui.sick.setAttribute('aria-pressed', String(sickOn)); saveLook(); };
     ui.names.onclick = () => { namesOn = !namesOn; ui.names.classList.toggle('on', namesOn); ui.names.setAttribute('aria-pressed', String(namesOn)); saveLook(); };
     ui.scrub.oninput = () => { if (run) { run.playhead = Math.min(run.headM, Number(ui.scrub.value)); run.playing = false; } };
     ui.chron.onclick = e => {
@@ -1160,6 +1191,7 @@ export function historyLinesAt(uv) {
     const map = r.shown.map, N = r.names, h = map.holder[b], first = r.firstCult ? r.firstCult[b] : -1;
     const L = (k, t) => `<span class="hi-label">${k}</span> ${t}`, out = [];
     out.push(L('Barony', `<b>${esc(N.barony(b))}</b>${r.cultureOn && first >= 0 ? `, first settled by the ${esc(N.people(first))}` : ''}`));
+    if (map.sick && map.sick[b] > 0) out.push(L('Epidemic', SICK_WORDS[map.sick[b]]));
     if (h < 0) { out.push(L('Realm', 'held by no one')); return out; }
     let t = h;
     for (let i = 0; i < 64 && map.liege[t] >= 0; i++) t = map.liege[t];
@@ -1203,6 +1235,9 @@ export function syncHistory(fin, seed, now, g, riverQ = Infinity, busy = false) 
     ui.lineP.hidden = ui.lineU.hidden = ui.lineW.hidden = ui.lineR.hidden = !(r.cultureOn && stripeLook.on); ui.lineR.hidden = !ui.lineP.hidden;
     ui.lineS.hidden = ui.lineP.hidden; ui.pat.hidden = !stripeLook.on;
     ui.names.hidden = !r.cultureOn;
+    ui.sick.hidden = !r.diseaseOn;
+    // (the epidemics' mottle, drifting while one shows: the globe draws every frame then; still under reduced motion)
+    globe.setHistorySick?.(sickOn && r.diseaseOn && !!r.anySick, STILL ? 0 : (now / 1000) % 3600);
     const st = !building && !r.done ? `Simulation paused${r.headM ? ` at ${yearText(r.start + Math.floor(r.headM / 12))}` : ''}` : (r.prep && prepHook ? '' : r.status);
     setText(ui.status, st); ui.status.hidden = !st;
     ui.build.hidden = r.done;

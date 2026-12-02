@@ -30,6 +30,12 @@
 // and the other for opacity, and also add a color picker"), the ink by default (owner, 2026-11-29: not a border in the
 // realm's colour). A realm's line where it is only a vassal's (the holder's) is drawn at about half its opacity.
 // uHistAlpha: the whole overlay's opacity (the card's Opacity slider), 1 by default.
+// The state texture's third row (2026-12-02, the Epidemics layer): R each barony's epidemic band × 85 (0 none, 1 fading,
+// 2 passing, 3 raging; film.js sickBand); G, B, A spare. uHistSick: x 1 while the card's Epidemics is on, y the time in
+// seconds the mottle drifts by (held still under prefers-reduced-motion). Where an epidemic passes, the land takes a
+// slow drifting mottle (histMottle: two layers of noise, about 140 and 60 km, moving apart), greyed and darkened, as
+// strong as its band, blended across the corners as the colours are, so an outbreak reads as a wave, never as tiles; a
+// texture, not a hue, so it never says a people or a realm.
 // uHistPick: the picked realm's outline (the History card's Biggest name, clicked; owner, 2026-12-02), its colour (sRGB,
 // map-pick until the card's Picked realm foldout picks another) and its width in px (w; 0 none), uHistPickA its opacity: all round the baronies whose fill A is 255 (history-layer.js marks the
 // picked top realm so, in place of its realm key), coasts too, drawn over every other line and at full strength
@@ -53,7 +59,7 @@
 // the north), its turn, its cell in the atlas, its size in km. uHnSize.y 1 while the names show. uHnInk, uHnHalo: the
 // letters' colour and their halo's (linear), map-label over map-halo, as the map's other names. A letter under
 // HN_MIN_PX on the screen fades out.
-export const HISTORY_GLSL = `uniform sampler2D uHistId, uHistState; uniform vec4 uHistSize; uniform float uHistOn; uniform vec3 uHistInk; uniform vec3 uHistCat[10]; uniform vec3 uHistStripe; uniform vec4 uHistLineR, uHistLineS, uHistLineP, uHistLineU, uHistLineW, uHistLineB; uniform vec4 uHistLines, uHistLines2, uHistPat, uHistPick; uniform float uHistAlpha, uHistPickA;
+export const HISTORY_GLSL = `uniform sampler2D uHistId, uHistState; uniform vec4 uHistSize; uniform float uHistOn; uniform vec3 uHistInk; uniform vec3 uHistCat[10]; uniform vec3 uHistStripe; uniform vec4 uHistLineR, uHistLineS, uHistLineP, uHistLineU, uHistLineW, uHistLineB; uniform vec4 uHistLines, uHistLines2, uHistPat, uHistPick; uniform float uHistAlpha, uHistPickA; uniform vec2 uHistSick;
 uniform sampler2D uHnTex; uniform vec4 uHnSize; uniform vec3 uHnOff; uniform vec3 uHnInk, uHnHalo;
 const float HN_CELL = 64.0, HN_EM = 44.0, HN_SPREAD = 8.0, HN_SIDE = 1024.0, HN_HALO = 0.07, HN_MIN_PX = 7.0;
 vec4 hnBytes(float k) { return floor(texelFetch(uHnTex, ivec2(int(mod(k, HN_SIDE)), int(floor(k / HN_SIDE))), 0) * 255.0 + 0.5); }
@@ -170,7 +176,9 @@ float histAcrossRiver(vec2 ci, vec2 f, out float across) {
 }
 // (the fills in the state texture's first uHistSize.w rows, the holders in the next as many: one texture for both,
 // a fragment shader having 16 at most)
-vec2 histAt(float id, float half_) { return (vec2(mod(id, uHistSize.z), floor(id / uHistSize.z) + half_ * uHistSize.w) + 0.5) / vec2(uHistSize.z, 2.0 * uHistSize.w); }
+vec2 histAt(float id, float half_) { return (vec2(mod(id, uHistSize.z), floor(id / uHistSize.z) + half_ * uHistSize.w) + 0.5) / vec2(uHistSize.z, 3.0 * uHistSize.w); }
+// (a barony's epidemic band, 0…3, from the third row)
+float histSick(float id) { return id < 0.0 ? 0.0 : floor(textureLod(uHistState, histAt(id, 2.0), 0.0).r * 255.0 + 0.5) / 85.0; }
 vec4 histFill(float id) { return id < 0.0 ? vec4(0.0) : textureLod(uHistState, histAt(id, 0.0), 0.0); }
 float histHold(float id) {
     if (id < 0.0) return -1.0;
@@ -190,10 +198,19 @@ float histChecks(vec2 q, float w) {
     float tx = abs(fract(q.x) - 0.5) - 0.25, ty = abs(fract(q.y) - 0.5) - 0.25;
     return 0.5 - 0.5 * clamp(tx / w, -1.0, 1.0) * clamp(ty / w, -1.0, 1.0);
 }
-// (turn: in 15° steps, anticlockwise; pattern p: 0 lines across, 1 down, 2 and 3 the diagonals, 4 a grid, 5 a diagonal grid, 6 dots, 7 rings, 8 checks,
+// (turn: in 15° steps, anticlockwise; 16 to 19 marks in alternating rows (histMark); pattern p: 0 lines across, 1 down, 2 and 3 the diagonals, 4 a grid, 5 a diagonal grid, 6 dots, 7 rings, 8 checks,
 // 9 lozenges, 10 and 11 waves across and down, 12 and 13 zigzags across and down, 14 plus marks, 15 saltire marks; by
 // lat/long km, so they meet at the date line unevenly; where a cell is under a few pixels the pattern fades into the
 // two colours' mix)
+// (one mark in a cell, c the place from its middle: 0 a dot, 1 a ring, 2 a plus mark, 3 a saltire mark, 4 a square)
+float histMark(vec2 c, float m, float d, float w) {
+    if (m < 0.5) return histCov(length(c) - sqrt(d / 3.14159265), w);
+    if (m < 1.5) return histCov(abs(length(c) - 0.3) - d / (4.0 * 3.14159265 * 0.3), w);
+    vec2 k = m < 2.5 ? c : vec2(c.x + c.y, c.y - c.x) * 0.70710678;
+    float h = d / 2.56;
+    if (m < 3.5) return histCov(min(histBox(k, vec2(0.32, h)), histBox(k, vec2(h, 0.32))), w);
+    return histCov(histBox(c, vec2(0.5 * sqrt(d))), w);
+}
 float histBand(vec2 tc, float p, float turn) {
     float lat = (tc.y - 0.5) * 3.14159265, y = tc.y * 3.14159265 * 6371.0, x = fract(tc.x) * 6.2831853 * 6371.0 * cos(lat);
     vec2 q = vec2(x, y) / max(uHistStripe.y, 1.0);
@@ -216,10 +233,16 @@ float histBand(vec2 tc, float p, float turn) {
     else if (p < 11.5) v = histLines(q.x + 0.2 * sin(6.2831853 * q.y), d, w * 1.6);
     else if (p < 12.5) v = histLines(q.y + abs(fract(q.x) - 0.5), d, w * 1.4);
     else if (p < 13.5) v = histLines(q.x + abs(fract(q.y) - 0.5), d, w * 1.4);
-    else {
+    else if (p < 15.5) {
         vec2 k = p < 14.5 ? c : vec2(c.x + c.y, c.y - c.x) * 0.70710678;
         float h = d / 2.56;
         v = histCov(min(histBox(k, vec2(0.32, h)), histBox(k, vec2(h, 0.32))), w);
+    } else {
+        // (alternating rows: 16 dots and rings, 17 plus marks and dots, 18 rings and saltire marks, 19 squares and plus
+        // marks)
+        bool odd = mod(floor(q.y), 2.0) > 0.5;
+        float m = p < 16.5 ? (odd ? 1.0 : 0.0) : p < 17.5 ? (odd ? 0.0 : 2.0) : p < 18.5 ? (odd ? 3.0 : 1.0) : (odd ? 2.0 : 4.0);
+        v = histMark(c, m, d, w);
     }
     return mix(v, mean, clamp(w * 4.0 - 1.0, 0.0, 1.0));
 }
@@ -286,6 +309,16 @@ void histEdge(float id, float other, float dist, inout vec4 m) {
     if (histHold(other) != histHold(id)) m.y = min(m.y, dist);
     if (histPatKey(other) != histPatKey(id)) m.z = min(m.z, dist);
     if (floor(fo.a * 255.0 + 0.5) != floor(fi.a * 255.0 + 0.5)) m.w = min(m.w, dist);
+}
+// (smooth value noise, 0…1, and the epidemics' mottle from two layers of it drifting apart over t seconds)
+float histVN(vec2 p) {
+    vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(histHash(i), histHash(i + vec2(1.0, 0.0)), f.x), mix(histHash(i + vec2(0.0, 1.0)), histHash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float histMottle(vec2 tc, float t) {
+    float lat = (tc.y - 0.5) * 3.14159265, y = tc.y * 3.14159265 * 6371.0, x = fract(tc.x) * 6.2831853 * 6371.0 * cos(lat);
+    vec2 q = vec2(x, y) / 140.0;
+    return 0.6 * histVN(q + vec2(0.05, 0.02) * t) + 0.4 * histVN(q * 2.3 + vec2(-0.04, 0.06) * t + 7.1);
 }
 vec3 withHistory(vec3 base, vec2 tc) {
     if (uHistOn < 0.5) return base;
@@ -456,6 +489,10 @@ vec3 withHistory(vec3 base, vec2 tc) {
     vec2 nm = histNames(tc);
     vec3 under = mix(mix(base, uHnHalo, 0.85 * nm.y), uHnInk, nm.x);
     vec3 col = mix(under, tint, 0.55 * held);
+    // (the epidemics: their bands blended over the corners, a drifting mottle greying and darkening the land)
+    float sk = dot(wc, vec4(histSick(a), histSick(b), histSick(c), histSick(d))) / 3.0;
+    float mot = smoothstep(0.35, 0.7, histMottle(tc, uHistSick.y));
+    col = mix(col, vec3(dot(col, vec3(0.2126, 0.7152, 0.0722))) * 0.4, uHistSick.x * sk * mix(0.3, 0.85, mot));
     // (in the Cultures layer only the peoples are outlined: the colours already part the realms, and a vassal or a
     // realm split from another is no line (owner, 2026-11-29: "only culture outlines"); the one realm line left is
     // where two realms of one colour meet)
@@ -471,5 +508,5 @@ vec3 withHistory(vec3 base, vec2 tc) {
 
 /** The uniforms HISTORY_GLSL reads, before any history is sent. */
 export function historyUniforms(THREE) {
-    return { uHistId: { value: null }, uHistState: { value: null }, uHistSize: { value: new THREE.Vector4(1, 1, 1, 1) }, uHistOn: { value: 0 }, uHistInk: { value: new THREE.Vector3(0.1, 0.1, 0.1) }, uHistCat: { value: Array.from({ length: 10 }, () => new THREE.Vector3(0.5, 0.5, 0.5)) }, uHistStripe: { value: new THREE.Vector3(1, 40, 0.34) }, uHistLines: { value: new THREE.Vector4(3.5, 1.5, 0, 0) }, uHistLineR: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.85) }, uHistLineS: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.6) }, uHistLineP: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.9) }, uHistLineU: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.9) }, uHistLineW: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.9) }, uHistLines2: { value: new THREE.Vector4(1.5, 1.5, 0, 0) }, uHistPat: { value: new THREE.Vector4(-1, 0, 0, 1) }, uHistPick: { value: new THREE.Vector4(1, 1, 1, 0) }, uHistPickA: { value: 1 }, uHistLineB: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.7) }, uHistAlpha: { value: 1 }, uHnTex: { value: null }, uHnSize: { value: new THREE.Vector4(1, 0, 1, 1) }, uHnOff: { value: new THREE.Vector3() }, uHnInk: { value: new THREE.Vector3(1, 1, 1) }, uHnHalo: { value: new THREE.Vector3(0.004, 0.007, 0.017) } };
+    return { uHistId: { value: null }, uHistState: { value: null }, uHistSize: { value: new THREE.Vector4(1, 1, 1, 1) }, uHistOn: { value: 0 }, uHistInk: { value: new THREE.Vector3(0.1, 0.1, 0.1) }, uHistCat: { value: Array.from({ length: 10 }, () => new THREE.Vector3(0.5, 0.5, 0.5)) }, uHistStripe: { value: new THREE.Vector3(1, 40, 0.34) }, uHistLines: { value: new THREE.Vector4(3.5, 1.5, 0, 0) }, uHistLineR: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.85) }, uHistLineS: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.6) }, uHistLineP: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.9) }, uHistLineU: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.9) }, uHistLineW: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.9) }, uHistLines2: { value: new THREE.Vector4(1.5, 1.5, 0, 0) }, uHistPat: { value: new THREE.Vector4(-1, 0, 0, 1) }, uHistPick: { value: new THREE.Vector4(1, 1, 1, 0) }, uHistPickA: { value: 1 }, uHistLineB: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.7) }, uHistAlpha: { value: 1 }, uHistSick: { value: new THREE.Vector2(0, 0) }, uHnTex: { value: null }, uHnSize: { value: new THREE.Vector4(1, 0, 1, 1) }, uHnOff: { value: new THREE.Vector3() }, uHnInk: { value: new THREE.Vector3(1, 1, 1) }, uHnHalo: { value: new THREE.Vector3(0.004, 0.007, 0.017) } };
 }

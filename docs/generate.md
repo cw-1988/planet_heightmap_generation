@@ -597,12 +597,15 @@ years and then barely changes.
   since the patterns already part realms); only where two realms of the same flag touch is a hairline drawn between
   them. (Until 2 December 2026 it was the other way round: colour the realm, pattern the people.) With the Culture module off, the realms fly flags instead:
   **Flags**: every free realm flies its own, so neighbours that look alike can be told apart. Its field is the realm's
-  colour; a second colour (never the field's) is drawn over it in one of eight patterns, turned in 15° steps: lines,
+  colour; a second colour (never the field's) is drawn over it in one of twelve patterns, turned in 15° steps: lines,
   waves and zigzags (twelve turns each, as they look the same again after half a turn), a grid, checks and plus marks
-  (six each: the same again after a quarter turn), dots and rings (not turned), 56 patterns in all, none the same as
-  another (lines down, the diagonals, the diagonal grid, lozenges and saltire marks are among the turns). A realm's flag
-  is chosen the first time it holds land, from the history seed and the realm, avoiding its neighbours' patterns (then
-  their pattern and turn together) and their second colours, and kept for the
+  (six each: the same again after a quarter turn), dots and rings (not turned), and four of marks in alternating rows
+  (dots and rings, plus marks and dots, rings and saltire marks, squares and plus marks; twelve turns each), 104
+  patterns in all, none the same as another (lines down, the diagonals, the diagonal grid, lozenges and saltire marks
+  are among the turns). A realm's flag is chosen the first time it holds land, from the history seed and the realm,
+  avoiding its neighbours' patterns (then any turn of theirs within 30°, 15° for those that turn a quarter) and their
+  second colours; a realm that comes to touch an older one whose pattern reads alike (the same pattern, turned that
+  little) chooses again, and kept for the
   realm's life; a realm that loses all its land and comes back chooses again. The pattern cells are 40 km by default, a
   third of each the second colour; where a cell is under a few pixels the pattern fades into the two colours' mix.
   Under the card's **Layers** (folded), **Opacity** (0–100 %, full by default) sets how strongly the whole overlay (its colours, patterns, lines and names) shows over the land; **Cultures** (or **Flags**, with the Culture module off) and **None** pick what
@@ -627,7 +630,10 @@ years and then barely changes.
   unheld land too, so every people reads as one outlined shape; no line falls between a people and the daughter people
   that split from it, as the pattern's change already parts them. A barony's border on a river keeps to the drawn line;
   on dry land it meanders (the meander fades out near the rivers and the coast), and the edges between the history's
-  cells wobble a little everywhere, so no border runs along the grid in straight steps; **People names** (with the Culture
+  cells wobble a little everywhere, so no border runs along the grid in straight steps; **Epidemics** (with the Disease module on; on by default) lays a
+  slow drifting mottle, greyed and darkened, over the land where an epidemic is passing through, stronger the harder it
+  strikes (fading, passing through, raging, the band the history films, so an outbreak reads as a wave spreading and
+  fading; still under the system's reduced-motion setting); a barony's readout names it (Epidemic: raging); **People names** (with the Culture
   module on; on by default) writes each people's name across its land as an atlas letters a country, in white italic
   capitals over a dark halo, laid as the old States overlay laid a state's name (along the land's long way, letter-spaced
   up to 2.5 ems to fill it, every letter on the people's own land or on open land beside it: the wild (mountains, deserts, ice), baronies no

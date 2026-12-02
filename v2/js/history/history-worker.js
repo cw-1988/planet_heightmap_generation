@@ -30,7 +30,7 @@ const KEEP_MS = 15000;
 // (a resumed film's pieces to the page, in ints: 64 MB each)
 const FILM_PIECE = 1 << 24;
 
-const slim = k => (k.bar.people ? { m: k.m, Rn: k.Rn, R: { liege: k.R.liege, seat: k.R.seat }, bar: { holder: k.bar.holder, cult: k.bar.cult, mood: k.bar.mood, pop: k.bar.pop } } : k);
+const slim = k => (k.bar.people ? { m: k.m, Rn: k.Rn, R: { liege: k.R.liege, seat: k.R.seat }, bar: { holder: k.bar.holder, cult: k.bar.cult, mood: k.bar.mood, pop: k.bar.pop, sickShown: k.bar.sickShown } } : k);
 
 let paused = false, wake = null;
 const hold = () => new Promise(res => { wake = res; });
