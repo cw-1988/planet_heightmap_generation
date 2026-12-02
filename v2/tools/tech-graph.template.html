@@ -59,7 +59,7 @@ h1 { font-family: var(--font-display); font-weight: 600; font-size: 2rem; margin
 .card { box-sizing: border-box; width: 168px; padding: 4px 8px 8px 11px; font-family: var(--font-ui); font-size: 11px; line-height: 1.35; color: var(--ink); }
 .card .nm { display: block; font-weight: 600; padding-top: 1px; }
 .card dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 6px; margin: 6px 0 0; }
-.card dt { color: var(--muted); font-size: 10px; padding-top: 1px; }
+.card dt { max-width: 52px; color: var(--muted); font-size: 10px; padding-top: 1px; }   /* a long label wraps, so the details keep their width */
 .card dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .card .fxl { margin: 0; gap: 3px; } .card .fx { font-size: 10px; padding: 0 4px; } .card .k { color: var(--muted); }
 #measure { position: absolute; left: -9999px; top: 0; visibility: hidden; }
@@ -170,7 +170,7 @@ td .fx i { display: none; }   /* in the table, a dashed box is "not wired yet" (
     <span id="eras" role="group" aria-label="Era"></span>
     <select id="mod" aria-label="Module"><option value="">All modules</option></select>
   </div>
-  <div class="legend"><span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="var(--muted)"/></svg> needs</span><span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="var(--muted)" stroke-dasharray="3 3"/></svg> one of</span><span>◌ not wired yet</span><span>invented (chance a year per 1,000 people) · copied (chance a year from a neighbour)</span><button class="chip" id="earthT" aria-pressed="false">On Earth</button></div>
+  <div class="legend"><span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="var(--muted)"/></svg> needs</span><span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="var(--muted)" stroke-dasharray="3 3"/></svg> one of</span><span>◌ not wired yet</span><span>invented (chance a year per 1,000 people) · copied (chance a year from a neighbour)</span><button class="chip" id="earthT" aria-pressed="false">Historic examples</button></div>
   <div class="trace" id="trace">Click a tech to open it.</div>
 </div>
 <div class="main">
@@ -238,7 +238,7 @@ const open = new Set();
 const cardHtml = t => {   // what it needs and leads to are the lines, so the card leaves them out
   const row = (label, html, cls = '') => `<dt>${label}</dt><dd${cls ? ` class="${cls}"` : ''}>${html}</dd>`;
   return `<b class="nm">${esc(t.n)}</b><dl>` + row('Does', `<div class="fxl">${fxHtml(t)}</div>`)
-    + (showEarth && t.ea && t.ea !== '—' ? row('On Earth', esc(t.ea)) : '')
+    + (showEarth && t.ea && t.ea !== '—' ? row('Historic examples', esc(t.ea)) : '')
     + row('Invented', `${esc(t.inv)} (${esc(t.ir)})`, 'k')
     + row('Copied', `${esc(t.sp)} (${esc(t.cr)})${t.fr ? ' · can be lost' : ''}`, 'k') + '</dl>'; };
 let showEarth = false;   // the cards' Earth notes, switched on from the key
@@ -362,7 +362,7 @@ function showTip(t, ev) {
   const needs = nd(t).map(name).join(', '), any = na(t).map(name).join(' or ');
   tip.innerHTML = `<b>${esc(t.n)}</b> <span class="k">${esc(t.id)} · ${esc(t.m)}${t.g ? ' / ' + esc(t.g) : ''} · ${ERA_NAME[t.e]} · ${esc(t.f)}</span><br>`
     + `<span class="k">Needs</span> ${needs ? esc(needs) : 'nothing'}${any ? `${needs ? '; ' : ''}one of ${esc(any)}` : ''}<br>`
-    + `<span class="k">Does</span><div class="fxl">${fxHtml(t)}</div>` + `<span class="k">${esc(pace(t))}</span><br>` + (t.ea && t.ea !== '—' ? `<span class="k">On Earth</span> ${esc(t.ea)}<br>` : '')
+    + `<span class="k">Does</span><div class="fxl">${fxHtml(t)}</div>` + `<span class="k">${esc(pace(t))}</span><br>` + (t.ea && t.ea !== '—' ? `<span class="k">Historic examples</span> ${esc(t.ea)}<br>` : '')
     + (t.w && t.w !== '—' ? `<span class="k">Where</span> ${esc(t.w)}<br>` : '')
     + `<span class="k">Leads to</span> ${(kids[t.id] || []).map(name).map(esc).join(', ') || 'nothing yet'}`;
   tip.hidden = false; moveTip(ev);
@@ -411,7 +411,7 @@ function draw(pan) {
 
 // table view
 // sections follow the graph's rows (module, then group); a column header sorts the techs within each section
-const head = document.getElementById('head'), tcols = [['n','Tech'],['d','Step',1],['nd','Needs'],['fx','What it does'],['ty','On Earth']];
+const head = document.getElementById('head'), tcols = [['n','Tech'],['d','Step',1],['nd','Needs'],['fx','What it does'],['ty','Historic examples']];
 let sort = { k: 'd', dir: 1 };
 const ths = tcols.map(([key, l, num]) => { const th = document.createElement('th'); th.textContent = l; if (num) th.className = 'num'; th.onclick = () => { sort = { k: key, dir: sort.k === key ? -sort.dir : 1 }; draw(); }; head.append(th); return th; });
 const val = (t, key) => key === 'd' ? depth[t.id] * 1e4 + ERAS.indexOf(t.e) * 1e3 + (Number(t.ty) || 0) / 100 : key === 'ty' ? (t.ty === '' ? null : Number(t.ty)) : key === 'fx' ? t.fx.map(x => x.t).join(' ') || null : key === 'nd' ? [...nd(t), ...na(t)].map(name).join(' ') || null : t[key] || null;
@@ -440,7 +440,7 @@ function drawTable(upS, downS) {
           + `<td class="num">${depth[t.id]}</td>`
           + `<td class="needs" data-k="Needs">${needs || '<span class="none">nothing</span>'}</td>`
           + `<td class="does" data-k="Does"><div class="fxl">${fxHtml(t)}</div><small title="${esc(pace(t))}">${esc(paceShort(t))}</small></td>`
-          + `<td class="earth" data-k="On Earth">${t.ty !== '' && t.ty != null ? `<span class="yr">${fmtY(t.ty)}</span>` : ''}${ea || (t.ty === '' || t.ty == null ? '<span class="none">—</span>' : '')}</td>`;
+          + `<td class="earth" data-k="Historic examples">${t.ty !== '' && t.ty != null ? `<span class="yr">${fmtY(t.ty)}</span>` : ''}${ea || (t.ty === '' || t.ty == null ? '<span class="none">—</span>' : '')}</td>`;
         tr.onclick = () => select(sel === t.id ? null : t.id);
         body.append(tr);
       }
