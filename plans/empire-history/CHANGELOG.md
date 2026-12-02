@@ -11,6 +11,28 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### Ranks before states: the techs are the gate
+
+**What changed.** Each Rule tech now sets the highest rank a realm can reach. Without Chiefdom, a realm is one barony
+with no vassals:
+- a demand that is met gives tribute, never a vassal;
+- a war that is won ends in tribute, never in a second barony;
+- a new village is independent, tied to its mother by kin.
+
+Above that:
+- Chiefdom allows vassals up to the duke tier;
+- Kingship opens the king tier;
+- Emperors opens the emperor tier.
+
+This replaces "any realm stacks vassals from the start, capped at `STATELESS_MAX_RANK` 4". That knob is gone from the
+pack, and the docs had contradicted each other on it: [vassals](diplomacy/vassals.md) said there was no gate, while
+titles and structures said there was one.
+
+**What we saw.** Not measured. The code doesn't read `unlock_title_tier` yet.
+
+**What it tells us.** Historically, nobody ruled beyond their own village or kin group until chiefs did; leagues like
+the Iroquois were alliances, not rule. A tech gate states that cause directly, where a cap on numbers didn't.
+
 ### Husbandry: real techniques
 
 **What changed.** Husbandry's techs are now techniques of keeping and using animals, with 16 rows instead of 6. The

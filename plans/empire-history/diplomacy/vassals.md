@@ -25,7 +25,7 @@ A box is ticked when the rule is built and tested. Each group is a feature
 
 ```
 on demand(R → T) answered with yield:
-    if R.rank > T.rank:  T becomes R's vassal      // T's realm joins R's tree under its own holder
+    if R.rank > T.rank and R may hold vassals:  T becomes R's vassal      // T's realm joins R's tree under its own holder
     else:                T pays tribute to R        // TRIBUTE_SHARE of T's yearly revenue, for TRIBUTE_YEARS
 ```
 
@@ -35,7 +35,8 @@ on demand(R → T) answered with yield:
 - [ ] Tribute goes into R's treasury each year (or into its stores, without the treasury module).
 - [ ] Tribute is taken from production, not only from the surplus: a loser can be made to pay more than it can spare,
   which cuts into its own food and treasury.
-- [ ] A conquered seat (war, not yield) goes to the realm that started the war, as held land.
+- [ ] A conquered seat (war, not yield) goes to the realm that started the war, as held land. A realm without
+  Chiefdom can't hold a second barony: its won war ends in tribute instead ([the rank gate](#rank-before-states-the-techs-are-the-gate-decided-2026-12-02)).
 
 ### The bond across a culture line (culture module, decided 2026-11-29)
 
@@ -79,7 +80,7 @@ yearly, per holder H:
 - [ ] Creating a title gives the people's and lords' meters a one-off bonus (`TITLE_MOOD`) that fades over a few years.
 - [ ] A holder whose vassals fall below `MIN_VASSALS` of his tier for `LAPSE_YEARS` drops a rank; the title goes
   **dormant** (below), not away.
-- [ ] Before states the same rule runs: band, tribe and chiefdom are only the culture's names for the lower ranks.
+- [ ] Before states the same rule runs, up to the rank the realm's techs allow ([the rank gate](#rank-before-states-the-techs-are-the-gate-decided-2026-12-02)).
 
 ### Two titles, one holder (core)
 
@@ -110,16 +111,28 @@ on a split succession of title T into N shares:
   title's footprint as the claim.
 - [ ] A title with fewer blocks than shares gives some shares nothing: the roll is capped at the blocks.
 
-### Rank before states: a soft limit and a hard cap (core)
+### Rank before states: the techs are the gate (decided 2026-12-02)
 
-Nothing in the rank rule itself stops a Neolithic chiefdom stacking vassals up to an empire. Two things do:
+**Decided 2026-12-02** (was: any realm stacks vassals from the start, capped at `STATELESS_MAX_RANK` 4). The rank a
+realm may reach is set by its Rule techs, the `unlock_title_tier` effects:
 
-- [ ] **The soft limit:** without writing and roads, `admin_reach` is short, so the demesne limit and the span (below)
-  hand land down early and the lords' meter falls with distance. Big chiefdoms can form, but they break at the next
-  bad succession (Cahokia, the paramount chiefdoms of Hawaii and Polynesia).
-- [ ] **The hard cap:** without the state tier (writing, or an equivalent record such as the quipu;
-  [structures](../cultures/structures.md)), a holder's rank stops at `STATELESS_MAX_RANK` (placeholder 4). It's a safety
-  net against bad tuning while the numbers are placeholders; if the soft limit works, the cap is rarely reached.
+| The realm knows | Highest rank | Called | On Earth |
+|---|---|---|---|
+| Nothing yet, or Villages, or Elders and big men | 1: one barony, no vassals | Village, tribe | Each village or kin group ruled itself; leagues (the Iroquois) were alliances, not rule |
+| Chiefdom | 3: the duke tier | Chiefdom, paramount chiefdom | Chiefs over sub-chiefs over villages: Hawaii, Cahokia, Polynesia |
+| Kingship | 4: the king tier | State | — |
+| Emperors | 5: the emperor tier | Empire | A king who rules other kings |
+
+- [ ] **Below Chiefdom a realm is one barony.** A demand met gives tribute, never a vassal; a war won ends in tribute
+  (and the raid's loot), never in a second barony; a village founded by its settlers is independent, with the kin tie
+  below. Historically no one ruled beyond their own village or kin group before chiefs did.
+- [ ] **A holder never rises past the rank his realm allows.** The rank rule above stops there: a holder with enough
+  vassals for the next rank stays put until the tech comes.
+- [ ] **Losing the tech** (a collapse that forgets it, later) drops the rank to what the realm still allows; the
+  vassals beyond it go free, as on a lapse.
+- [ ] **The soft limit still works below the gate:** without writing and roads, `admin_reach` is short, so the demesne
+  limit and the span (below) hand land down early and the lords' meter falls with distance. Big chiefdoms can form, but
+  they break at the next bad succession (Cahokia, the paramount chiefdoms of Hawaii and Polynesia).
 - [ ] The culture's ladder names the stateless ranks (village, tribe, chiefdom, paramount chiefdom).
 
 ### A new village and its mother (core)
@@ -132,7 +145,7 @@ independent but tied to their mother city, Roman *coloniae* stayed in the state.
 ```
 on switch-on of barony B:
     mother M = the realm holding the barony most of B's settlers came from (none for foragers settling down)
-    if M and travel(M's seat → B) <= ADMIN_DAYS × admin_reach(M):
+    if M may hold vassals and travel(M's seat → B) <= ADMIN_DAYS × admin_reach(M):
         B joins M as a vassal barony, under the grants rule below
     else:
         B is independent, with a kin tie to M: a treaty of kind `kin` for KIN_YEARS
@@ -261,4 +274,4 @@ The first build, what needs nothing unbuilt: [cultures, names](../cultures/READM
 
 | File | Columns |
 |---|---|
-| `pack.tsv` | `TRIBUTE_SHARE`, `TRIBUTE_YEARS`, `ADMIN_DAYS`, `KIN_YEARS`, `KIN_YIELD`, `MIN_VASSALS` (placeholder 2), `STATELESS_MAX_RANK` (4), `SPAN` (~8), `DEMESNE_PEOPLE`, `LAPSE_YEARS`, `DRIFT_YEARS` (~100), `RESTORE_SHARE` (0.5), `FORGET_YEARS`, `TITLE_MOOD`, `TITLE_BONUS`, `LEAVE_PRESSURE`, `LEAVE_RATIO`, `BID_ODDS`, `RENAME`, `HOMAGE_FOREIGN` (1), `KIN_REACH` (0.5) |
+| `pack.tsv` | `TRIBUTE_SHARE`, `TRIBUTE_YEARS`, `ADMIN_DAYS`, `KIN_YEARS`, `KIN_YIELD`, `MIN_VASSALS` (placeholder 2), `SPAN` (~8), `DEMESNE_PEOPLE`, `LAPSE_YEARS`, `DRIFT_YEARS` (~100), `RESTORE_SHARE` (0.5), `FORGET_YEARS`, `TITLE_MOOD`, `TITLE_BONUS`, `LEAVE_PRESSURE`, `LEAVE_RATIO`, `BID_ODDS`, `RENAME`, `HOMAGE_FOREIGN` (1), `KIN_REACH` (0.5) |

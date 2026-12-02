@@ -103,7 +103,6 @@ knob	W_SPOILS	30	10	80	lords' meter per barony won (fading)
 knob	SPOILS_YEARS	20	5	40	half-life of spoils, in years
 knob	REVOLT_P	0.3	0.05	0.8	yearly chance of a revolt at the bottom of the band
 knob	BANNER_MIN	500	100	3000	smallest following (people × depth) that can raise a banner
-knob	STATELESS_MAX_RANK	4	4	4	highest rank stateless realms reach (fixed)
 knob	DRIFT	0.015	0.005	0.03	culture: the language's random step, per square root of a year (placeholder; two cut-off versions reach SPLIT_DIST in ~700–2800 years)
 knob	PULL	0.02	0.005	0.05	culture: how fast a version moves towards the versions it touches, a year (placeholder)
 knob	PULL_BORDER	0.25	0	1	culture: that pull across a top realm's border, × (shared rule holds a people together; placeholder)

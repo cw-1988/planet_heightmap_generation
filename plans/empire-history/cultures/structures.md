@@ -17,8 +17,8 @@ Band → tribe → chiefdom → state is Elman Service's typology, a known simpl
 it in order, and some went back down. Collapse can step a realm down a tier.
 
 **One ladder (decided 2026-11-26).** Service's names aren't a second ladder beside the [title tiers](titles.md); they
-name what a realm is called below tier 2. A tribe holds at most a barony-sized realm (tier 5), a chiefdom up to the
-duke tier (tier 3), and a **state** is the king tier, unlocked by Kingship (the emperor tier by Emperors). Writing and
+name what a realm is called below tier 2. A tribe holds one barony and no vassals (tier 5), a chiefdom up to the
+duke tier (tier 3), the techs being the gate ([vassals](../diplomacy/vassals.md#rank-before-states-the-techs-are-the-gate-decided-2026-12-02)), and a **state** is the king tier, unlocked by Kingship (the emperor tier by Emperors). Writing and
 Knot records don't gate it: they raise `admin_reach` and `gather`, so a state with records lasts and reaches further.
 Kongo, Benin, Buganda and Great Zimbabwe were states without writing; the Inca ran one on the quipu.
 

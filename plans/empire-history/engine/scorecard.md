@@ -21,8 +21,8 @@ enough.
   (elites outgrowing land, corruption with age, the treasury spiral, the expectation ratchet, split successions), not
   from "after 150 years, collapse is likelier". A realm whose dice went well lasts 600 years.
 - [ ] When a pattern misses: (1) the tuner moves knobs inside their ranges; (2) if no setting inside the ranges hits it,
-  a **cause is missing**, and that's a design question, not a cap; (3) safety nets only against runaway (like
-  `STATELESS_MAX_RANK`), each counted in the report. A net that fires often means step 2.
+  a **cause is missing**, and that's a design question, not a cap; (3) safety nets only against runaway, each counted in
+  the report. A net that fires often means step 2.
 
 ### Four kinds of check (core)
 
