@@ -11,6 +11,7 @@ import revolt from './modules/revolt.js';
 import succession from './modules/succession.js';
 import culture from './modules/culture.js';
 import tech from './modules/tech.js';
+import treasury from './modules/treasury.js';
 
 export const PHASES = ['world', 'land', 'economy', 'meters', 'events', 'tech'];
 
@@ -22,7 +23,7 @@ export const MODULES = [
     empty('clergy', 'world', { requires: ['religion'] }),
     food, empty('agriculture', 'land'), empty('husbandry', 'land'), population, spreading,
     empty('foragers', 'land', { world: ['life'] }), empty('nomads', 'land'), empty('slavery', 'land'),
-    empty('administration', 'economy'), empty('industry', 'economy'), empty('transport', 'economy'), empty('treasury', 'economy'), empty('trade', 'economy'),
+    empty('administration', 'economy'), empty('industry', 'economy'), empty('transport', 'economy'), treasury, empty('trade', 'economy'),
     meters, empty('traits', 'meters'),
     war, revolt, succession,
     tech,
@@ -42,7 +43,7 @@ export const ABOUT = {
     war: ['War', 'Realms demand land or loyalty from their neighbours, who give in or fight.'],
     revolt: ['Revolt', 'Unhappy baronies break away and become realms of their own.'],
     succession: ['Succession', 'Rulers grow old and die, and their children inherit. A simplified first version.'],
-    tech: ['Technology', "Realms work out new techniques, more often the more people they have, and copy what their neighbours know. A few of each module's techs already change things; the rest are listed for later."], treasury: ['Treasury', 'Not built yet.'], traits: ['Traits', 'Not built yet.'],
+    tech: ['Technology', "Realms work out new techniques, more often the more people they have, and copy what their neighbours know. A few of each module's techs already change things; the rest are listed for later."], treasury: ['Treasury', 'Each realm keeps its books in grain: taxes and tribute come in, less the farther and the angrier the land; court and wars go out. A realm short of money borrows if it can, then raises taxes, and its people grow angry.'], traits: ['Traits', 'Not built yet.'],
     trade: ['Trade', 'Not built yet.'], religion: ['Religion', 'Not built yet.'], clergy: ['Clergy', 'Not built yet.'],
     culture: ['Culture', "Peoples drift apart in how they speak; far branches become new peoples, and courts can take up their subjects' culture."], disease: ['Disease', 'Not built yet.'], shocks: ['Climate shocks', 'Not built yet.'],
     foragers: ['Foragers', 'Not built yet.'], nomads: ['Nomads', 'Not built yet.'], slavery: ['Slavery', 'Not built yet.'],
@@ -87,6 +88,10 @@ export const KNOBS = {
         ['COPY_FAST', 'Copying a fast tech from a neighbour, a year', '%'], ['COPY_NORMAL', 'Copying a normal tech, a year', '%'], ['COPY_SLOW', 'Copying a slow tech, a year', '%'],
         ['COPY_GUARDED', 'Copying a guarded tech, a year', '%'], ['TECH_STEP', 'What each + of a tech adds', '%'],
         ['TRADE_DAYS', 'How far trade carries techs, days for each + of reach']],
+    treasury: [['COURT_SHARE', 'Share of income the court and officials spend', '%'], ['WAR_COST', 'What a campaign costs, years of food a soldier'],
+        ['INTEREST', 'Interest on debt a year', '%'], ['CREDIT_YEARS', 'Years of income a realm can borrow before any tech'], ['GOLD_YEARS', 'Years of income its stores can hold'],
+        ['TAX_RAISE', 'How far an empty treasury raises taxes', '%'], ['TAX_MAX', 'Most taxes can be raised', '%'], ['TAX_FALL_YEARS', 'How long a raise takes to ease, years'],
+        ['CORRUPT_RATE', 'How fast corruption grows a year', '%'], ['CORRUPT_MAX', 'Most corruption can take', '%'], ['CORRUPT_SIZE', 'Baronies a realm needs before corruption grows fully']],
     succession: [['DEATH_AT_20', 'Yearly chance a ruler dies at 20', '%'], ['DEATH_DOUBLING', 'Years until that chance doubles'], ['HEIR_AGE', 'Age of a new ruler (± 10)']],
     'succession.split': [['HEIR_MORE', 'Chance of each extra heir', '%'], ['HEIRS_MAX', 'Most heirs']],
 };

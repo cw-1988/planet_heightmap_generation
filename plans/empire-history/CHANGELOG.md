@@ -11,6 +11,30 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### The treasury: books in grain, and the tax that war raises
+
+**What changed.** The treasury module was an empty hook. Now a first form of realms/treasury.md runs once a year
+(`modules/treasury.js`, on by default at 12 months), in rations (a person's food for a year):
+- **In:** each barony's tax (the meters' `TAX_RATE`, `TRIBUTE_SHARE` under a liege, + the raise below) × its people ×
+  e^(−days from the seat ÷ the realm's reach) × evasion (1 + its people's meter / 200, 0.5–1.2); the realm's sum ×
+  (1 − corruption) × its `gather` techs. A vassal's tribute part goes to its liege × withhold (1 + its lords' meter /
+  100, 0–1).
+- **Out:** the court, `COURT_SHARE` (½) of what came in; each fight's campaign, `WAR_COST` (¼ year's food) a man on both
+  sides, booked by `war.js`; interest, `INTEREST` (10%) of the debt ÷ its `credit` techs.
+- **Books:** a surplus pays the debt, then fills the reserve up to `GOLD_YEARS` (1) of income × storage techs. A
+  shortfall empties the reserve, borrows up to `CREDIT_YEARS` (0) + the credit techs' steps in years of income, and the
+  rest raises the tax, `TAX_RAISE` (5%) × the shortfall's share of income, at most `TAX_MAX` (20%); a balanced year eases
+  it back, half in `TAX_FALL_YEARS` (10). The meters read the raise as tax, so the people feel it.
+- **Corruption** grows towards `CORRUPT_MAX` (½) at `CORRUPT_RATE` (2%) a year × (1 − e^(−baronies ÷ `CORRUPT_SIZE`
+  20)) × its `corruption_growth` techs (Inspectors).
+- Three tech stats wired: `gather`, `credit`, `corruption_growth`.
+
+**What we saw.** Not measured. On a made-up realm of 300,000 people, five years of war emptied a year's reserve and
+raised the tax by 6.6 points, which took about two decades to ease.
+
+**What it tells us.** The death spiral needs no script: war costs more than a realm gathers, the shortfall becomes a
+tax its people did not expect, and angry people pay less. Rome's third century and France before 1789 both ran it.
+
 ### Ships open the sea
 
 **What changed.** The barony graph crossed open water only up to `SEA_HOP_KM` (60 km, rafts and skin boats) for

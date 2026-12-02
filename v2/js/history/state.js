@@ -13,7 +13,8 @@ import { compileTechs, TECH_FIELDS, techStart } from './techs.js';
 const W_RULER = what('ruler');
 
 const I32 = ['seat', 'liege', 'born', 'lastWar', 'kin', 'kinUntil', 'head', 'count', 'vHead', 'vNext', 'vPrev', 'rulerBorn', 'dynasty', 'cult'];
-const F64 = ['people', 'room', 'gPeople', 'gRoom', 'lords', 'shame', 'spoils', 'hazard', 'threshold', 'weary', 'clx', 'cly'];
+const F64 = ['people', 'room', 'gPeople', 'gRoom', 'lords', 'shame', 'spoils', 'hazard', 'threshold', 'weary', 'clx', 'cly',
+    'gold', 'debt', 'corrupt', 'taxUp', 'spent'];   // (the treasury's books: treasury.js)
 const U8 = ['alive', 'dirty'];
 const BAR_F64 = ['people'];
 const BAR_F32 = ['pH', 'lH', 'expTax', 'expFood', 'expSpoils', 'food', 'store', 'distH', 'distC', 'distS', 'lx', 'ly'];   // (distS: to the nearest seat of its top realm's tree, dist.js; store: food kept, in years of need, food.js)
@@ -105,6 +106,7 @@ export function newRealm(st, seat) {
     R.seat[r] = seat; R.liege[r] = -1; R.born[r] = st.m; R.lastWar[r] = st.m; R.kin[r] = -1; R.kinUntil[r] = -1;
     R.head[r] = -1; R.count[r] = 0; R.vHead[r] = -1; R.vNext[r] = -1; R.vPrev[r] = -1; R.alive[r] = 1; R.dirty[r] = 0; markDirty(st, r);
     R.people[r] = R.room[r] = R.gPeople[r] = R.gRoom[r] = R.lords[r] = R.shame[r] = R.spoils[r] = R.hazard[r] = R.weary[r] = 0;
+    R.gold[r] = R.debt[r] = R.corrupt[r] = R.taxUp[r] = R.spent[r] = 0;
     R.threshold[r] = -1;
     // its ruler (succession.js): a dynasty of its own, a founder of HEIR_AGE ± 10 (the age kept as a birth month)
     // its court's culture: its seat's (an heir's court takes its parent's instead, succession.js)

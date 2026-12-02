@@ -262,6 +262,8 @@ export default {
                 if (kin) { R.kin[T] = -1; R.kin[r] = -1; }
                 won = roll(st.seed, st.m, W_BATTLE, r) < pw;
                 const D = armyOf(T);
+                // (the campaign's cost, both sides, booked for the treasury's books: WAR_COST rations a man)
+                if (st.on.treasury) { R.spent[r] += K.WAR_COST * levy(st, A.list); R.spent[T] += K.WAR_COST * levy(st, D.list); }
                 bleed(st, A.list, won ? K.LOSS_WIN : K.LOSS_LOSE, r);
                 bleed(st, D.list, won ? K.LOSS_LOSE : K.LOSS_WIN, T);
             }

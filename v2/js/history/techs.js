@@ -51,7 +51,7 @@ export const LANDS = ['tropical_forest', 'savanna', 'desert', 'steppe', 'mediter
 /** The realm multipliers the wired effects build (state.js makes them when techs are on). Two are not multipliers:
  *  tSpan counts the span's steps (each `span +` one, `-` one off; vassals.md, the span: SPAN_BASE × SPAN_STEP^steps) and
  *  tRank is the highest title tier the realm's Rule techs unlock (TIERS; vassals.md, the rank gate). */
-export const TECH_FIELDS = ['tFarm', 'tHerd', 'tReach', 'tArmy', 'tDef', 'tSpan', 'tRank', 'tSiege', 'tExpand', 'tCoh', 'tDrift', 'tSchol', 'tSpread', 'tWild', 'tTrade', 'tVolume', 'tStore', 'tResist', 'tSea', 'tSail', 'tAid'];
+export const TECH_FIELDS = ['tFarm', 'tHerd', 'tReach', 'tArmy', 'tDef', 'tSpan', 'tRank', 'tSiege', 'tExpand', 'tCoh', 'tDrift', 'tSchol', 'tSpread', 'tWild', 'tTrade', 'tVolume', 'tStore', 'tResist', 'tSea', 'tSail', 'tAid', 'tGather', 'tCredit', 'tCorrupt'];
 /** Each field's value before any tech: 1 for a multiplier, no span steps, rank 1 (one barony, no vassals); no hull
  *  (tSea, tSail: the best hull's leg in km and speed in km a day, 0 none: the rafts' SEA_HOP_KM and SEA_KM) and no aid
  *  steps (tAid; sea.js, world/sea.md "The sea ladder"). */
@@ -96,6 +96,10 @@ const WIRED = [
     ['sea_reach', g => g === '', ['tSea'], 'tech', 'level'],
     ['sail_km_per_day', g => g === '', ['tSail'], 'tech', 'level'],
     ['sea_reach', g => g === '', ['tAid'], 'tech'],
+    // (2026-12-02, treasury.js: × what reaches the crown; × what it can borrow and ÷ its interest; × corruption's growth)
+    ['gather', g => g === '', ['tGather'], 'treasury'],
+    ['credit', g => g === '', ['tCredit'], 'treasury'],
+    ['corruption_growth', g => g === '', ['tCorrupt'], 'treasury'],
 ];
 
 /** One effect read: { text, verb, stat, good, steps, pct, where, fields, module } (fields empty: not wired yet). */

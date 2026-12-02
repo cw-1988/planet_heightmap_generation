@@ -14,10 +14,10 @@ the pack; the shapes are the proposal.
 
 | Piece | Status | Missing |
 |---|---|---|
-| State and yearly books | Proposed (below) | Numbers |
+| State and yearly books | **Built 2026-12-02, a first form** (`modules/treasury.js`): reserve, debt, corruption, the tax raise; income by reach, evasion and withhold; court, war costs, interest | Numbers; structures' shares, tolls, plunder |
 | Income by structure | Proposed | — |
 | Spending | Proposed | The army and [military presence](stability/order.md#military-presence-would-they-win) (wages, mercenaries), the paid watch |
-| Responses to a shortfall | Proposed, as weighted rolls | Sizes |
+| Responses to a shortfall | Raising taxes **built 2026-12-02** (borrowing first, with credit techs); the others proposed, as weighted rolls | Sizes |
 | Techs | Mapped (below, and in the era tables) | The tech pass after stability |
 | The treasury as a granary | Proposed: the ruler's granary, with a ceiling | Coin as its own module later |
 | Lords' purses | Stored: each lord's granary `G[b]` | — |

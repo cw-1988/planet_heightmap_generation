@@ -2,7 +2,7 @@
 // Each input counts against what they have come to expect (expected → actual with a half-life of EXPECT_YEARS), and a
 // loss weighs twice a gain.
 //   people: tax (flat by how the realm is held: TAX_RATE once a realm holds more than its own village, TRIBUTE_SHARE more
-//           under a liege), food (food.js), distance from the holder's seat past its reach, and (culture module on)
+//           under a liege, + what an empty treasury has raised it by, R.taxUp: treasury.js), food (food.js), distance from the holder's seat past its reach, and (culture module on)
 //           mismatch: W_CULTURE × the culture gap between the barony and its holder's court (culture.js)
 //   lords:  spoils (what the top realm won lately, a share of its people, fading over SPOILS_YEARS), distance from the
 //           top seat past its reach, and the shame of having yielded. With meters.liege (factors.md, distance, decided
@@ -45,7 +45,7 @@ const DECIDE = job('meters', (st, a, lo, hi, slot) => {
         const h = bar.holder[b];
         moved[b] = 0;
         if (h < 0) continue;
-        const t = topOf[h], tax = (R.count[h] > 1 ? K.TAX_RATE : 0) + (R.liege[h] >= 0 ? K.TRIBUTE_SHARE : 0);
+        const t = topOf[h], tax = (R.count[h] > 1 ? K.TAX_RATE : 0) + (R.liege[h] >= 0 ? K.TRIBUTE_SHARE : 0) + R.taxUp[h];
         const food = bar.food[b], spoils = R.spoils[t];
         const cg = st.on.culture ? cultureGap(K, bar.cult[b], bar.lx[b], bar.ly[b], R.cult[h], R.clx[h], R.cly[h]) : 0;
         if (bar.expFood[b] === 0) { bar.expFood[b] = food; bar.expTax[b] = tax; bar.expSpoils[b] = spoils; }
