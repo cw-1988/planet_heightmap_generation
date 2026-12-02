@@ -48,6 +48,14 @@ const ICON = {
 // down, zigzags across and down, plus marks and saltire marks. FAMILY: the patterns that read alike, kept apart between
 // neighbours first)
 const NP = 16, FAMILY = [0, 0, 1, 1, 2, 2, 3, 4, 5, 5, 6, 6, 7, 7, 8, 8];
+// (the realms' flags turned (owner, 2026-12-02: "a random rotation ... 15° steps where applicable ... make sure that
+// doesnt create the same pattern"): half of the sixteen are the other half turned (down is across at 90°, the diagonals
+// are lines at ±45°, the diagonal grid a grid at 45°, lozenges checks at 45°, waves and zigzags down are across at 90°,
+// saltire marks plus marks at 45°), so a flag takes one of the eight BASES, turned by 15° steps up to where the
+// pattern first looks the same again: lines, waves and zigzags every 180° (twelve turns; a zigzag turned over is the
+// same zigzag shifted half a cell), the grid, checks and plus marks every 90° (six), dots and rings not turned (a
+// square of dots turned reads as the same dots). 56 flags' patterns in all, none the same as another)
+const BASES = [0, 4, 6, 7, 8, 10, 12, 14], TURNS = { 0: 12, 4: 6, 6: 1, 7: 1, 8: 6, 10: 12, 12: 12, 14: 6 }, MAX_TURNS = 12;
 // (the peoples' patterns: twelve of the sixteen in six pairs, shapes first, so a daughter people takes the other of its
 // parent's pair and related peoples look related; waves and zigzags left out, as across a globe they read as lines.
 // owner, 2026-11-29: "why is every pattern a line in a similar direction". A new people takes the pair fewest peoples
@@ -265,9 +273,9 @@ function recolour(r, map) {
         colour[t] = c; count[c]++; done[t] = 1;
     }
 }
-/** Each top realm's flag (0: none, else 1 + charge + NC × pattern): the field is its colour, the charge and the pattern
- *  are chosen the first time it holds land and kept while it does. The pattern keeps clear of its neighbours' families
- *  first, then of their patterns; the charge is never the field and keeps clear of the neighbours' charges. The first
+/** Each top realm's flag (0: none, else 1 + charge + NC × pattern; r.turn its pattern's turn, 15° steps): the field is
+ *  its colour, the charge, the pattern and its turn are chosen the first time it holds land and kept while it does. The
+ *  pattern (one of BASES) keeps clear of its neighbours' first, then of their pattern and turn together; the charge is never the field and keeps clear of the neighbours' charges. The first
  *  try is a seeded hash of the realm, so a realm's flag is the same each time this history is watched. */
 function flags(r, map, ground = r.colour) {
     // (ground: the colour each realm's pattern lies on, which its second colour must not be: the realm's own with Flags,
@@ -275,33 +283,39 @@ function flags(r, map, ground = r.colour) {
     // pattern + main + secondary color stays as unique as possible"))
     const n = map.n, g = r.B.graph, tops = r.tops, sizes = r.sizes, colour = ground, { start, list } = r.lands;
     if (r.pattern.length < n) {
-        const p = new Int8Array(n * 2).fill(-1), c = new Int8Array(n * 2).fill(-1);
-        p.set(r.pattern); c.set(r.charge); r.pattern = p; r.charge = c;
+        const p = new Int8Array(n * 2).fill(-1), c = new Int8Array(n * 2).fill(-1), u = new Int8Array(n * 2);
+        p.set(r.pattern); c.set(r.charge); if (r.turn) u.set(r.turn); r.pattern = p; r.charge = c; r.turn = u;
     }
-    const pattern = r.pattern, charge = r.charge, seed = r.seed | 0;
+    const pattern = r.pattern, charge = r.charge, turn = r.turn, seed = r.seed | 0;
     const out = r.stripe = r.stripe && r.stripe.length >= n ? r.stripe : new Uint8Array(2 * n);
     out.fill(0);
-    const fam = new Uint8Array(9), pat = new Uint8Array(NP), chg = new Uint8Array(NC);
+    const pat = new Uint8Array(NP), both = new Uint8Array(NP * MAX_TURNS), chg = new Uint8Array(NC);
     for (let t = 0; t < n; t++) {
         if (!sizes[t]) { pattern[t] = charge[t] = -1; continue; }
         const needP = pattern[t] < 0, needC = charge[t] < 0 || charge[t] === colour[t];
         if (needP || needC) {
-            fam.fill(0); pat.fill(0); chg.fill(0);
+            pat.fill(0); both.fill(0); chg.fill(0);
             for (let i = start[t]; i < start[t + 1]; i++) {
                 const b = list[i];
                 for (let e = g.off[b]; e < g.off[b + 1]; e++) {
                     const u = tops[g.to[e]];
                     if (u < 0 || u === t) continue;
-                    if (pattern[u] >= 0) { fam[FAMILY[pattern[u]]] = 1; pat[pattern[u]] = 1; }
+                    if (pattern[u] >= 0) { pat[pattern[u]] = 1; both[pattern[u] * MAX_TURNS + turn[u]] = 1; }
                     if (charge[u] >= 0) chg[charge[u]] = 1;
                 }
             }
             const h = hash(seed, t, 7);
             if (needP) {
-                let p = -1;
-                for (let j = 0; j < NP && p < 0; j++) { const q = (h + j) % NP; if (!fam[FAMILY[q]]) p = q; }
-                for (let j = 0; j < NP && p < 0; j++) { const q = (h + j) % NP; if (!pat[q]) p = q; }
-                pattern[t] = p >= 0 ? p : h % NP;
+                const h3 = hash(seed, t, 17), NB = BASES.length;
+                let p = -1, u = 0;
+                // (a pattern no neighbour has, at any turn; else a pattern and turn together no neighbour has)
+                for (let j = 0; j < NB && p < 0; j++) { const q = BASES[(h + j) % NB]; if (!pat[q]) { p = q; u = h3 % TURNS[q]; } }
+                for (let j = 0; j < NB && p < 0; j++) {
+                    const q = BASES[(h + j) % NB];
+                    for (let i = 0; i < TURNS[q] && p < 0; i++) { const v = (h3 + i) % TURNS[q]; if (!both[q * MAX_TURNS + v]) { p = q; u = v; } }
+                }
+                if (p < 0) { p = BASES[h % NB]; u = h3 % TURNS[p]; }
+                pattern[t] = p; turn[t] = u;
             }
             if (needC) {
                 const h2 = hash(seed, t, 11);
@@ -423,14 +437,14 @@ function drawOverlay(r, m) {
     // The old look, the realm's colour and the people's pattern, is the shader's mode 2, kept)
     if (r.cultureOn) { peoples(r, map); pcolours(r, map); }
     flags(r, map, r.cultureOn ? groundOf(r, map) : r.colour);
-    const tops = r.tops, colour = r.colour, stripe = r.stripe, cult = map.cult, pcol = r.pcol, pattern = r.pattern, folk = r.cultureOn;
+    const tops = r.tops, colour = r.colour, stripe = r.stripe, turn = r.turn, cult = map.cult, pcol = r.pcol, pattern = r.pattern, folk = r.cultureOn;
     fill.fill(0); hold.fill(0);
     for (let b = 0; b < n; b++) {
         const t = tops[b], k = 4 * b;
         if (t < 0) continue;
         const pc = folk && cult[b] >= 0 ? pcol[cult[b]] : -1, f = CAT[pc >= 0 ? pc : colour[t]], hb = Hd[b] + 1;
         fill[k] = f[0]; fill[k + 1] = f[1]; fill[k + 2] = f[2]; fill[k + 3] = t === r.pick ? 255 : 129 + t % 126;   // (the shader parts two touching realms of one colour by it; 255 the picked realm, outlined)
-        hold[k] = hb & 255; hold[k + 1] = (hb >> 8) & 255; hold[k + 2] = hb >> 16; hold[k + 3] = stripe[t];
+        hold[k] = hb & 255; hold[k + 1] = (hb >> 8) & 255; hold[k + 2] = (hb >> 16) | (hb < 1 << 20 ? turn[t] << 4 : 0); hold[k + 3] = stripe[t];   // (B's high half: the flag's turn)
     }
     if (!r.sent) { globe.setHistoryGrid(r.grid, r.w, r.h, r.gridRows); globe.setHistoryColours(CAT); sendStripes(); r.sent = true; }
     globe.setHistoryState(fill, hold, SW, fill.length / (4 * SW));

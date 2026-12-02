@@ -587,7 +587,7 @@ years and then barely changes.
   realm meets unheld land or the sea); faint lines inside a colour are its vassals' borders; bare land is held by no
   one. A realm keeps its colour from one year to the next; when two neighbours clash, the younger one changes.
   **Cultures** (while the Culture module runs, as it does at first): colour is the people who live there, the pattern
-  is the realm: each realm's flag, one of the sixteen patterns below in its own second colour, chosen from the history
+  is the realm: each realm's flag, one of the turned patterns below in its own second colour, chosen from the history
   seed apart from the colour of most of its people and from its neighbours' flags (where a people of that very colour
   lives under it, a darker shade of the people's colour stands in), is drawn over the peoples' colours, laid on the ground in km, so a realm over several peoples runs on unbroken in one pattern and
   only the colour changes under it. A people keeps its colour from one year to the next, the oldest first; when two
@@ -597,10 +597,12 @@ years and then barely changes.
   since the patterns already part realms); only where two realms of the same flag touch is a hairline drawn between
   them. (Until 2 December 2026 it was the other way round: colour the realm, pattern the people.) With the Culture module off, the realms fly flags instead:
   **Flags**: every free realm flies its own, so neighbours that look alike can be told apart. Its field is the realm's
-  colour; a second colour (never the field's) is drawn over it in one of sixteen patterns: lines across, down and on
-  both diagonals, a grid, a diagonal grid, dots, rings, checks, lozenges, waves across and down, zigzags across and
-  down, plus marks and saltire marks. A realm's flag is chosen the first time it holds land, from the history seed and
-  the realm, avoiding its neighbours' patterns (the look-alike pairs first) and their second colours, and kept for the
+  colour; a second colour (never the field's) is drawn over it in one of eight patterns, turned in 15° steps: lines,
+  waves and zigzags (twelve turns each, as they look the same again after half a turn), a grid, checks and plus marks
+  (six each: the same again after a quarter turn), dots and rings (not turned), 56 patterns in all, none the same as
+  another (lines down, the diagonals, the diagonal grid, lozenges and saltire marks are among the turns). A realm's flag
+  is chosen the first time it holds land, from the history seed and the realm, avoiding its neighbours' patterns (then
+  their pattern and turn together) and their second colours, and kept for the
   realm's life; a realm that loses all its land and comes back chooses again. The pattern cells are 40 km by default, a
   third of each the second colour; where a cell is under a few pixels the pattern fades into the two colours' mix.
   Under the card's **Layers** (folded), **Opacity** (0–100 %, full by default) sets how strongly the whole overlay (its colours, patterns, lines and names) shows over the land; **Cultures** (or **Flags**, with the Culture module off) and **None** pick what

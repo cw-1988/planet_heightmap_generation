@@ -175,8 +175,10 @@ vec4 histFill(float id) { return id < 0.0 ? vec4(0.0) : textureLod(uHistState, h
 float histHold(float id) {
     if (id < 0.0) return -1.0;
     vec3 k = floor(textureLod(uHistState, histAt(id, 1.0), 0.0).rgb * 255.0 + 0.5);
-    return k.r + 256.0 * k.g + 65536.0 * k.b - 1.0;
+    return k.r + 256.0 * k.g + 65536.0 * mod(k.b, 16.0) - 1.0;
 }
+// (the flag's turn, in 15° steps: the hold's B's high half (the holder takes 20 bits at most))
+float histTurn(float id) { return id < 0.0 ? 0.0 : floor(floor(textureLod(uHistState, histAt(id, 1.0), 0.0).b * 255.0 + 0.5) / 16.0); }
 float histStripe(float id) { return id < 0.0 ? 0.0 : floor(textureLod(uHistState, histAt(id, 1.0), 0.0).a * 255.0 + 0.5); }
 // (the flags' patterns: how much of the second colour here, 0 or 1 inside the pattern, smoothed over a pixel; q is the
 // place on the ground in pattern cells (uHistStripe.y km each), w a pixel in cells, worked out once outside any branch,
@@ -188,14 +190,17 @@ float histChecks(vec2 q, float w) {
     float tx = abs(fract(q.x) - 0.5) - 0.25, ty = abs(fract(q.y) - 0.5) - 0.25;
     return 0.5 - 0.5 * clamp(tx / w, -1.0, 1.0) * clamp(ty / w, -1.0, 1.0);
 }
-// (pattern p: 0 lines across, 1 down, 2 and 3 the diagonals, 4 a grid, 5 a diagonal grid, 6 dots, 7 rings, 8 checks,
+// (turn: in 15° steps, anticlockwise; pattern p: 0 lines across, 1 down, 2 and 3 the diagonals, 4 a grid, 5 a diagonal grid, 6 dots, 7 rings, 8 checks,
 // 9 lozenges, 10 and 11 waves across and down, 12 and 13 zigzags across and down, 14 plus marks, 15 saltire marks; by
 // lat/long km, so they meet at the date line unevenly; where a cell is under a few pixels the pattern fades into the
 // two colours' mix)
-float histBand(vec2 tc, float p) {
+float histBand(vec2 tc, float p, float turn) {
     float lat = (tc.y - 0.5) * 3.14159265, y = tc.y * 3.14159265 * 6371.0, x = fract(tc.x) * 6.2831853 * 6371.0 * cos(lat);
     vec2 q = vec2(x, y) / max(uHistStripe.y, 1.0);
+    // (the pixel's width from the unturned place, so a turn changing at a border draws no seam; turning keeps the scale)
     float w = max(max(fwidth(q.x), fwidth(q.y)), 1e-5), d = uHistStripe.z, mean = d, v;
+    float an = turn * 0.26179939, ca = cos(an), sa = sin(an);
+    q = vec2(ca * q.x - sa * q.y, sa * q.x + ca * q.y);
     vec2 r = vec2(q.x + q.y, q.y - q.x) * 0.70710678, c = fract(q) - 0.5;
     if (p < 0.5) v = histLines(q.y, d, w);
     else if (p < 1.5) v = histLines(q.x, d, w);
@@ -273,7 +278,7 @@ float histLinePx(float m, float px) { return min(px, 1.0) * histLineW(m, 0.5 * m
 // (the key a people's line parts: mode 3 the people's colour, else its pattern's pair; and the pattern's own key: mode 3
 // the realm's pattern itself, else the pair)
 float histFolk(float id) { return uHistStripe.x > 2.5 ? histKey(histFill(id)) : floor((histStripe(id) + 1.0) * 0.5); }
-float histPatKey(float id) { return uHistStripe.x > 2.5 ? histStripe(id) : floor((histStripe(id) + 1.0) * 0.5); }
+float histPatKey(float id) { return uHistStripe.x > 2.5 ? histStripe(id) + 256.0 * histTurn(id) : floor((histStripe(id) + 1.0) * 0.5); }
 void histEdge(float id, float other, float dist, inout vec4 m) {
     if (other == id) return;
     vec4 fi = histFill(id), fo = histFill(other);
@@ -435,7 +440,7 @@ vec3 withHistory(vec3 base, vec2 tc) {
     lineSame *= 1.0 - max(maskU * step(0.01, uHistLineU.a * wU), maskW * step(0.01, uHistLineW.a * wW)) * peopleS;
     float px = folk ? T.x : tone ? P.x : R.x;
     float sc = histStripe(px < 0.5 ? a : px < 1.5 ? b : px < 2.5 ? c : d) - 1.0;
-    float band = histBand(tc, tone && !folk ? max(sc, 0.0) : floor(max(sc, 0.0) / 10.0));
+    float band = histBand(tc, tone && !folk ? max(sc, 0.0) : floor(max(sc, 0.0) / 10.0), tone && !folk ? 0.0 : histTurn(px < 0.5 ? a : px < 1.5 ? b : px < 2.5 ? c : d));
     vec3 tint = lin;
     // (the pattern's second colour: the card's Realm pattern colour, or the realm's own, a shade of its colour with the
     // Cultures pattern and its flag's second colour with Flags; uHistPat.a its opacity. Owner, 2026-11-30: "the pattern
