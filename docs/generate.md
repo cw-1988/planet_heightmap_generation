@@ -114,7 +114,13 @@ A **What's New** modal is shown once per release to returning users (those who h
 The frame meter (`v2/js/view/frame-meter.js`), above the scale bar at the lower left, reads over the last second: the
 frames the page drew a second and the slowest one, how often the globe or map was drawn (only when something changed),
 and each part of the page's frame (painting a picture, the close-up tiles, the history, drawing): its average and
-slowest ms. Off, it measures nothing.
+slowest ms. The history's own parts are indented under it (the map played to the month, the realms' and peoples' colours,
+the flags, sending it to the globe, the census, techs, chronicle and tally, the card, the film taken in, the names).
+Off, it measures nothing.
+
+While the history's map moves on by itself (playing, or following the history as it is built), it is drawn again at
+most every 150 ms and no sooner than four times what its last draw took, so a big late history keeps to about a quarter
+of the page's time and the globe still turns smoothly; a scrub or a click is drawn at once.
 
 The hover card reads as Evolution's (`v2/js/view/planet-view.js` readoutLines), with Generate's own lines first: the piece
 (land or ocean, and what Ctrl-click would do), the plate it rides (its number and speed here) and its crust (an ocean

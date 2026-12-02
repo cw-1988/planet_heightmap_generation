@@ -4,9 +4,12 @@
 //   - drawn: how often the globe or map was drawn (it draws only when something changed: few while still is fine);
 //   - each part of the page's frame timed with meter.time(name, fn): its average and slowest ms a frame.
 // Shift + F shows or hides it (kept in this browser), or ?fps in the address shows it. Off, it measures nothing but the
-// key.
+// key. Any module may time a part of its own with frameTime(name, fn), shown indented under the part it runs in.
 
 const KEY = 'orogen.frameMeter';
+let meterOn = false, timeIt = null;
+/** fn run and, while the meter shows, timed as `name` (a part of a part: 'History · flags'). */
+export function frameTime(name, fn) { return meterOn && timeIt ? timeIt(name, fn) : fn(); }
 const read = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
 const keep = on => { try { localStorage.setItem(KEY, on ? '1' : '0'); } catch { /* (private window: not kept) */ } };
 
@@ -16,6 +19,7 @@ const keep = on => { try { localStorage.setItem(KEY, on ? '1' : '0'); } catch { 
  */
 export function installFrameMeter(pv) {
     let on = new URLSearchParams(location.search).has('fps') || read();
+    meterOn = on;
     const box = document.createElement('div');
     box.id = 'frameMeter';
     box.setAttribute('aria-live', 'off');
@@ -39,7 +43,11 @@ export function installFrameMeter(pv) {
         last = now;
         if (now - since < 1000) return;
         const s = (now - since) / 1000, lines = [`Frames ${Math.round(frames / s)} a second · slowest ${Math.round(worst)} ms`, `Globe drawn ${Math.round(draws / s)} a second`];
-        for (const [name, p] of parts) if (p.n) lines.push(`${name} ${(p.sum / p.n).toFixed(1)} ms a frame · slowest ${Math.round(p.max)} ms`);
+        // (a part's own parts, 'History · flags', indented under it; their ms a frame over all frames, as the part's)
+        for (const [name, p] of [...parts].sort((a, b) => a[0].localeCompare(b[0]))) if (p.n) {
+            const sub = name.includes(' · '), per = sub ? p.sum / Math.max(1, frames) : p.sum / p.n;
+            lines.push(`${sub ? '   ' + name.split(' · ')[1] : name} ${per.toFixed(1)} ms a frame · slowest ${Math.round(p.max)} ms`);
+        }
         box.textContent = lines.join('\n');
         frames = 0; worst = 0; draws = 0; since = now;
         for (const p of parts.values()) { p.sum = 0; p.max = 0; p.n = 0; }
@@ -49,11 +57,11 @@ export function installFrameMeter(pv) {
     addEventListener('keydown', e => {
         if (e.key !== 'F' || !e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
         if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
-        on = !on; box.hidden = !on; keep(on);
+        on = !on; meterOn = on; box.hidden = !on; keep(on);
         if (on) { box.textContent = 'Measuring…'; frames = 0; worst = 0; draws = 0; since = performance.now(); }
     });
 
-    return {
+    const meter = {
         time(name, fn) {
             if (!on) return fn();
             const t = performance.now();
@@ -65,4 +73,6 @@ export function installFrameMeter(pv) {
             }
         },
     };
+    timeIt = meter.time;
+    return meter;
 }

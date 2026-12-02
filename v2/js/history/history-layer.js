@@ -21,6 +21,7 @@ import { drawnRiverLine } from '../evolution/river-draw.js';
 import { List, CHRONICLE, DEAD } from './state.js';
 import { mapOf, playTo, topsOn, CULT, MOOD, unpackMood, NO_GAP } from './film.js';
 import { FilmStore, packCheck, unpackCheck, checkBytes, thinChecks } from './film-store.js';
+import { frameTime } from '../view/frame-meter.js';
 import { makeNames } from './names.js';
 import { words } from './chronicle.js';
 import { namesAtlas, SIDE } from './history-names-atlas.js';
@@ -82,6 +83,11 @@ function hash(a, b, c) {
     return h >>> 0;
 }
 const REDRAW_MS = 150;                // (the overlay sent again at most this often while it plays)
+// (and, while the map moves on by itself (playing, or following the head as it is built), no sooner than DRAW_SHARE times
+// what the last draw took, so drawing the map keeps to about a quarter of the page's time however big the history has
+// grown and the globe still turns smoothly; owner, 2026-12-02: History 97 ms a frame at 4500 BCE, 10 frames a second.
+// A scrub or a click is drawn at once)
+const DRAW_SHARE = 4;
 const SW = 1024;                      // (the baronies' rows on the GPU: a texel each)
 const CHRONICLE_LINES = 14;
 const fmt = new Intl.NumberFormat('en');
@@ -161,7 +167,7 @@ async function start(fin, seed, riverQ, fresh = false) {
         playhead: 0, playing: true, shown: null, tops: null, colour: new Int8Array(0), sizes: null, grid: null, fill: null, hold: null,
         charge: new Int8Array(0), pattern: new Int8Array(0), lands: null, stripe: null,
         cults: new List(1 << 10), cultureOn: false, cpat: new Int8Array(0), pcol: new Int8Array(0), csize: null, pick: -1,
-        drawnM: -1, drawnAt: 0, sent: false, census: '', chronicle: '',
+        drawnM: -1, drawnAt: 0, drawMs: 0, sent: false, census: '', chronicle: '',
         // (for the names, names.js: each barony's first people, each realm's first barony and how many came before it there)
         firstCult: null, home: new List(1 << 10), nth: new List(1 << 10), homed: null, names: null,
     };
@@ -513,12 +519,12 @@ function groundOf(r, map) {
  *  realm meets unheld land or the sea), its vassals' borders faint inside. */
 function drawOverlay(r, m) {
     CAT ??= REALM_TOKENS.map(rgbOf); INK ??= rgbOf('--pin-ink');
-    const map = mapAt(r, m), Hd = map.holder, n = r.B.n, fill = r.fill, hold = r.hold;
-    recolour(r, map);
+    const T = frameTime, map = T('History · map', () => mapAt(r, m)), Hd = map.holder, n = r.B.n, fill = r.fill, hold = r.hold;
+    T('History · realm colours', () => recolour(r, map));
     // (the Cultures layer: the people's colour fills the land, the realm's pattern (its flag's, flags()) lies over it.
     // The old look, the realm's colour and the people's pattern, is the shader's mode 2, kept)
-    if (r.cultureOn) { peoples(r, map); pcolours(r, map); }
-    flags(r, map, r.cultureOn ? groundOf(r, map) : r.colour);
+    if (r.cultureOn) { T('History · peoples', () => peoples(r, map)); T('History · people colours', () => pcolours(r, map)); }
+    T('History · flags', () => flags(r, map, r.cultureOn ? groundOf(r, map) : r.colour));
     const tops = r.tops, colour = r.colour, stripe = r.stripe, turn = r.turn, cult = map.cult, pcol = r.pcol, pattern = r.pattern, folk = r.cultureOn;
     fill.fill(0); hold.fill(0);
     // (the third row: each barony's epidemic band × 85, the shader's histSick; r.anySick, so the mottle drifts, and the
@@ -534,14 +540,14 @@ function drawOverlay(r, m) {
         hold[k] = hb & 255; hold[k + 1] = (hb >> 8) & 255; hold[k + 2] = (hb >> 16) | (hb < 1 << 20 ? turn[t] << 4 : 0); hold[k + 3] = stripe[t];   // (B's high half: the flag's turn)
     }
     if (!r.sent) { globe.setHistoryGrid(r.grid, r.w, r.h, r.gridRows); globe.setHistoryColours(CAT); sendStripes(); r.sent = true; }
-    globe.setHistoryState(fill, hold, SW, fill.length / (4 * SW), extra);
+    T('History · to the globe', () => globe.setHistoryState(fill, hold, SW, fill.length / (4 * SW), extra));
     r.lastMap = map;
-    if (r.cultureOn) r.namesWant = namesSig(r, map);
+    if (r.cultureOn) r.namesWant = T('History · names asked', () => namesSig(r, map));
     r.drawnM = m;
-    r.census = censusHTML(r, map, m);
-    r.techs = techsView(r, m);
-    r.chronicle = chronicleHTML(r, m);
-    r.tally = tallyHTML(r, m);
+    r.census = T('History · census', () => censusHTML(r, map, m));
+    r.techs = T('History · techs', () => techsView(r, m));
+    r.chronicle = T('History · chronicle', () => chronicleHTML(r, m));
+    r.tally = T('History · tally', () => tallyHTML(r, m));
 }
 // (the picked realm's outline's colour until one is picked (the Picked realm foldout, LINE_KINDS K): map-pick)
 let PICK = null;
@@ -1381,7 +1387,7 @@ export function syncHistory(fin, seed, now, g, riverQ = Infinity, busy = false, 
     const dt = lastT ? Math.min(0.1, (now - lastT) / 1000) : 0; lastT = now;
     globe.setHistoryShown(on && !!run?.sent, INK && INK.map(v => v / 255));
     if (INK && !ui.colR.dataset.set) { for (const { k } of LINE_KINDS) { ui['col' + k].dataset.set = '1'; ui['col' + k].value = hexOf(stripeLook.lines[k].rgb?.map(v => v * 255) ?? lineDefault(k)); } sendStripes(); }
-    if (run) drain(run);   // (the history's messages taken even with the tab off: the run goes on behind it)
+    if (run) frameTime('History · film taken', () => drain(run));   // (the history's messages taken even with the tab off: the run goes on behind it)
     if (!on) return;
     if (!run) {
         waitFrom ??= now;
@@ -1403,8 +1409,9 @@ export function syncHistory(fin, seed, now, g, riverQ = Infinity, busy = false, 
     ui.build.hidden = r.done;
     const bt = building ? 'Pause simulation' : 'Resume simulation';
     if (ui.build.title !== bt) { ui.build.title = bt; ui.build.setAttribute('aria-label', bt); ui.build.innerHTML = building ? ICON.pause : ICON.play; }
-    if (r.nw) syncNames(r, now);
+    if (r.nw) frameTime('History · names', () => syncNames(r, now));
     if (!r.headMap || !r.fill) return;
+    const moving = r.playing || !!seek;   // (before the seek below lets go: following the head counts)
     if (seek) {
         if (r.headM >= seek.m || r.done) { r.playhead = Math.min(seek.m, r.headM); r.playing = seek.playing; r.back = false; seek = null; }
         else { r.playhead = r.headM; r.playing = false; }
@@ -1420,10 +1427,14 @@ export function syncHistory(fin, seed, now, g, riverQ = Infinity, busy = false, 
     setText(ui.year, yearText(r.start + Math.floor(m / 12)));
     const fwd = String(r.playing && !r.back), bwd = String(r.playing && !!r.back);
     if (ui.play.getAttribute('aria-pressed') !== fwd || ui.rewind.getAttribute('aria-pressed') !== bwd) { ui.play.setAttribute('aria-pressed', fwd); ui.rewind.setAttribute('aria-pressed', bwd); ui.pause.setAttribute('aria-pressed', String(!r.playing)); }
-    if (m !== r.drawnM && (!r.playing || now - r.drawnAt >= REDRAW_MS) && mapReady(r, m)) {
+    if (m !== r.drawnM && (!moving || now - r.drawnAt >= Math.max(REDRAW_MS, DRAW_SHARE * r.drawMs)) && mapReady(r, m)) {
+        const t0 = performance.now();
         drawOverlay(r, m); r.drawnAt = now;
-        censusShow(r.census); setHTML(ui.chron, r.chronicle); setHTML(ui.tally, r.tally);
-        ui.techFold.hidden = !r.techs;
-        if (r.techs) { setHTML(ui.techCount, r.techs.count); setHTML(ui.techList, r.techs.rows); }
+        frameTime('History · card', () => {
+            censusShow(r.census); setHTML(ui.chron, r.chronicle); setHTML(ui.tally, r.tally);
+            ui.techFold.hidden = !r.techs;
+            if (r.techs) { setHTML(ui.techCount, r.techs.count); setHTML(ui.techList, r.techs.rows); }
+        });
+        r.drawMs = performance.now() - t0;
     }
 }

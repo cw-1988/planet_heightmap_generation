@@ -11,6 +11,17 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### The map drawn by its cost (the page, not the rules)
+
+**What changed.** No rule. While the map moves on by itself, the page draws it again no sooner than four times what the
+last draw took (and at most every 150 ms, as before). Following the history as it was built, it was drawn on every frame:
+the 150 ms gate held only while playing. The frame meter (Shift + F) now times the history's parts.
+
+**What we saw.** Seed 2 around 4500 BCE: the page at 10 frames a second, the history 97 ms a frame (slowest 177 ms).
+
+**What it tells us.** Nothing about realms: the map's cost grows with the history (its realms, peoples and chronicle),
+so how often it is drawn has to follow what it costs, not a fixed clock.
+
 ### Memory: the film packed and handed on, the checks small (engine/memory.md)
 
 **What changed.** No rule: the same history, bit for bit. How the run is held:
