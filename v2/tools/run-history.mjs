@@ -39,7 +39,7 @@ const yearText = y => (y < 0 ? `${-y} BCE` : `${y + 1} CE`);
 t = performance.now();
 let lastT = t;
 const { st, film, keys } = runHistory(B, pack, {
-    seed, months: years * 12,
+    seed, months: years * 12, keyframes: process.argv.includes('--keyframes'),
     onYear(st) {
         const y = st.m / 12;
         if (y % every) return;

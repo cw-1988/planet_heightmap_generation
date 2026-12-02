@@ -112,7 +112,19 @@ export async function findHistory(id) {
         const [cut, head] = await tx('readonly', s => Promise.all([done(s.get(`cut|${id.cut}`)), done(s.get(`run|${id.cut}`))]));
         let run = null;
         if (head && head.id === id.run) {
-            const list = (await tx('readonly', s => done(s.getAll(parts(id.cut))))).slice(0, head.parts);
+            // (part by part, each part's keyframes let go as it is read but the very first, all the page reads: a run kept
+            // before 2026-12-02 holds one every KEY_SECONDS, many GB on a big world, and getAll held them all at once)
+            const list = await tx('readonly', s => new Promise((res, rej) => {
+                const out = [], q = s.openCursor(parts(id.cut));
+                q.onsuccess = () => {
+                    const c = q.result;
+                    if (!c || out.length >= head.parts) { res(out); return; }
+                    const p = c.value;
+                    out.push({ off: p.off, data: p.data, years: p.years, keys: out.length === 0 ? (p.keys ?? []).slice(0, 1) : [] });
+                    c.continue();
+                };
+                q.onerror = () => rej(q.error);
+            }));
             if (list.length === head.parts) run = { ...head, film: { off: join(list, 'off'), data: join(list, 'data') }, keys: list.flatMap(p => p.keys), years: list.flatMap(p => p.years) };
         }
         return cut || run ? { cut: cut ?? null, run } : null;

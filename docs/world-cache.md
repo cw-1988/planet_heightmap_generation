@@ -93,7 +93,10 @@ it?"
 
 - **What:** for the last two lands, the cut (the baronies, as the worker and the page use them) and the run: its head,
   the sim's whole state at the last checkpoint, and its parts, each what one checkpoint added since the one before
-  (the film's months, the slim keyframes, each year's count). A checkpoint writes the state and its part, not the whole
+  (the film's months, each year's count, and in the first part the first keyframe, the map the page starts from). Since
+  2026-12-02 the page's history keeps no other keyframes (`beginHistory`'s `keyframes: false`): nothing replays from them,
+  and on a 1.4M-cell world they filled the worker's memory by 2190 BCE. A run kept before then still has them; a
+  resume reads its parts one by one and lets them go. A checkpoint writes the state and its part, not the whole
   history again (by 2,800 years that would be ~130 MB every time); head and part go in one transaction.
 - **When:** the cut once it is made; the run every 15 s of simulating (`KEEP_MS`) and at its end. A reload loses at
   most those 15 s.

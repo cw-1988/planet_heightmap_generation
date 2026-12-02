@@ -190,14 +190,14 @@ async function go({ B, L, pack, seed, keep, fresh }) {
     let pool = null;
     try { pool = await HistoryPool.create(); } catch (err) { console.warn('[history] no helpers, one thread', err); }
     let h;
-    try { h = beginHistory(B, pack, { seed, onYear: send, resume: R, pool }); }
+    try { h = beginHistory(B, pack, { seed, keyframes: false, onYear: send, resume: R, pool }); }
     catch (err) {
         // (helpers that never took the state (pool.js waitAcks, 60 s) leave the run on this thread instead of stopping it:
         // a kept run then goes on, only slower)
         if (!pool) throw err;
         console.warn('[history] the helpers did not take the state, one thread', err);
         pool.close(); pool = null;
-        h = beginHistory(B, pack, { seed, onYear: send, resume: R, pool: null });
+        h = beginHistory(B, pack, { seed, keyframes: false, onYear: send, resume: R, pool: null });
     }
     // (the kept run's own arrays are in the history's now: let them go before the film is sent)
     const keptM = R ? R.snap.m : -1;

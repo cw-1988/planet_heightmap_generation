@@ -8,7 +8,8 @@ import { plan, tick } from './tick.js';
 import { makeFilm, record } from './film.js';
 
 /**
- * Runs the history. opts: { seed, months (default: the pack's span), reverse, onYear(st, film, keys), now() (ms clock) }.
+ * Runs the history. opts: { seed, months (default: the pack's span), reverse, onYear(st, film, keys), now() (ms clock),
+ *   keyframes (default true; false: only the first, at month 0) }.
  * Returns { st, film, keys }.
  */
 export function runHistory(B, pack, opts = {}) {
@@ -28,7 +29,7 @@ export function beginHistory(B, pack, opts = {}) {
         const R = opts.resume, put = (l, a) => { l.a = new Int32Array(Math.max(l.a.length, a.length * 2)); l.a.set(a); l.n = a.length; };
         restore(st, R.snap); st.dead = R.dead ?? 0;
         put(film.off, R.film.off); put(film.data, R.film.data);
-        keys.push(...R.keys);
+        keys.push(...(opts.keyframes === false ? R.keys.slice(0, 1) : R.keys));
     } else {
         seedPeoples(st);
         keys.push(snapshot(st));
@@ -41,7 +42,10 @@ export function beginHistory(B, pack, opts = {}) {
         while (st.m < months) {
             step(st, phases, ctx, film);
             if (st.m % 12 === 0) {
-                if (now() - last >= every) { keys.push(snapshot(st)); last = now(); }
+                // (keyframes: false, the page's worker and the headless runs: none after the first. Nothing there replays
+                // from one, and each is the whole state: ~900 bytes a barony, every KEY_SECONDS, kept for the run — on a
+                // 1.4M-cell world the worker ran out of memory by 2190 BCE, 2026-12-02)
+                if (opts.keyframes !== false && now() - last >= every) { keys.push(snapshot(st)); last = now(); }
                 opts.onYear?.(st, film, keys);
                 return;
             }
