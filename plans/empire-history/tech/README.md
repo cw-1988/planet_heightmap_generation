@@ -274,7 +274,11 @@ monthly, per realm R, per tech T not known in R whose needs are all known in R (
   a neighbour). Then `wild_cap` (population: the cap of a barony that lives by gathering, its own
   multiplier `tWild`, which farming's yields no longer raise; `pop_cap` raises it too); `trade_reach` and `trade_volume` (tech, trade as contact
   until goods flow: a realm also copies from realms within `TRADE_DAYS` × (`tTrade` − 1) days of its land over the
-  barony graph, through anyone's land, and its copying odds × `tVolume`).
+  barony graph, through anyone's land, and its copying odds × `tVolume`); `storage` and `collapse_resist` (food: the
+  store's room and rot, famine's deaths); `sea_reach =N`, `sail_km_per_day =N` and the sea aids' `sea_reach +` (the
+  sea lanes, `sea.js`); `gather`, `credit` and `corruption_growth` (the treasury); `outbreak_odds`, `outbreak_spread`
+  and `lethality` of people (disease). Still later: trade's goods (`trade_border`), crafts' yields, the herds' and
+  crops' afflictions, and the single stats.
 - **Every seeded people starts with Cultivation** (and Herding on herders' land), whose effects are already the
   field shares. A new realm takes its techs from the realm it came from; nothing is forgotten yet.
 - **The settings list every module's techs** (Modules and features, under each module, built or not), with how many

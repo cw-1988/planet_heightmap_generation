@@ -1,6 +1,8 @@
 # Disease: a layer across realms
 
-Part of the [empire history design](../README.md). Status: **first ideas, 2026-11-25.** Decided: disease is its own
+Part of the [empire history design](../README.md). Status: **first ideas, 2026-11-25; a first form built 2026-12-02** (`v2/js/history/modules/disease.js`: the crowd
+disease of people only, its outbreaks from crowds, spread over the barony graph and the sea lanes, a fat-tailed
+severity with the virulence–transmission trade-off, hunger, fading immunity, and the people techs). Decided: disease is its own
 layer, like [faiths](../religion/README.md), not a die roll inside stability.
 
 > **Module:** disease. **Uses if present:** trade. **When absent:** no epidemics. See [modules](../modules.md).

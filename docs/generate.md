@@ -668,8 +668,8 @@ years and then barely changes.
   - **Break-aways, measured** (folded): up to the month shown, how many of each kind of chronicle entry, by how many
     baronies broke away, and the realm they left (its size in baronies, and how deep it sat: 0 a free realm, 1 its
     vassal, …), counted on the worker once a year. For tuning the history by eye.
-  - **Modules and features** (folded): a box for each module the history has built (Population, Food, Spreading,
-    Treasury, Moods, War, Revolt, Succession, Culture, Tech) and, under each, its features (War: **Vassals**, a won war making the whole losing realm a vassal, off
+  - **Modules and features** (folded): a box for each module the history has built (Disease, Population, Food,
+    Spreading, Treasury, Moods, War, Revolt, Succession, Culture, Tech) and, under each, its features (War: **Vassals**, a won war making the whole losing realm a vassal, off
     so every war takes one barony; **Giving in**, the target giving in when that costs less than fighting, where homage
     costs years of tribute, so a realm gives it only when it would almost surely lose; **Only big realms take vassals**, homage demanded only
     by a realm three times its target's baronies or more (`HOMAGE_RATIO`, a rank's stand-in), a smaller one taking a
@@ -704,6 +704,13 @@ years and then barely changes.
     both sides a quarter of a year's food for every man (`WAR_COST`), and debt costs interest. A surplus fills the
     reserve; a shortfall empties it, borrows (only with credit techs), and then raises the tax (`TAX_RAISE`, at most
     `TAX_MAX` 20 %), which the people's mood feels as any tax; the raise eases off in years that balance.
+    Disease is a first form of the planned module (`modules/disease.js`; see `plans/empire-history/disease/README.md`):
+    a crowd disease of people. A barony crowded past `CROWD_DENSITY` (20 a km²) may start an epidemic, the more crowded
+    the likelier (`OUTBREAK_RATE`); it passes to neighbouring baronies and over the sea lanes their holders sail
+    (`SPREAD`), lasts about a year (`OUTBREAK_YEARS`), and kills a rolled share of those not immune: usually around
+    `LETHALITY` (5 %), rarely up to `LETHAL_MAX` (50 %), the deadliest spreading least, the hungry dying more. Survivors
+    are immune, fading over generations (`IMMUNE_YEARS`, 30). Drains, quarantine and hospitals cut its odds, spread and
+    deaths.
     Culture is the first build of the planned module (`modules/culture.js`, on the drift engine `drift.js`; see
     `plans/empire-history/cultures/README.md`): each barony holds one people and a version of its language, which takes
     a small random step each year and is pulled towards the versions it touches of the same people, less across a free
