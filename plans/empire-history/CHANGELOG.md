@@ -11,6 +11,21 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### The map's colours over the living only (the page, not the rules)
+
+**What changed.** No rule, and the same colours, flags and patterns (checked old against new over 60 draws of a
+synthetic history). The realms' colours, their flags, the Cultures layer's grounds and the census go over the realms
+holding land now, not every realm ever made, keeping their realm-sized arrays between draws; flags looks at each
+neighbouring realm once, not once for every border edge it shares; a new people's pattern compares the middles of the
+living peoples with a pattern by the cosine of the angle (no arc cosine for every pair), the baronies' seats worked
+out once.
+
+**What we saw.** Seed 2 around 4500 BCE, the frame meter: a whole draw 265 ms (flags 76, peoples 75.5, map 41.6, realm
+colours 37.8, census 12.5), once a second; the page at 45 frames a second with a 265 ms hitch each second.
+
+**What it tells us.** Nothing about realms: the dead outnumber the living many times over by then, and anything drawn
+each time has to scale with the living.
+
 ### The pace read honestly (the page, not the rules)
 
 **What changed.** No rule. The status's "ms a month" is the years the history thread sent over the last 30 seconds,

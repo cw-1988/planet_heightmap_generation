@@ -340,27 +340,55 @@ function mapAt(r, m) {
 /** Each top realm's colour: realms that have one keep it, the oldest first (a fixed order, so sizes moving never
  *  reshuffles them), a clash between two neighbours moving the younger; new realms then choose, the biggest first. */
 function recolour(r, map) {
-    const B = r.B, g = B.graph, n = B.n;
-    const tops = r.tops = topsOn(map, r.tops && r.tops.length === n ? r.tops : undefined);
-    if (r.colour.length < map.n) { const c = new Int8Array(map.n * 2).fill(-1); c.set(r.colour); r.colour = c; }
-    const colour = r.colour, sizes = r.sizes = new Int32Array(map.n);
-    for (let b = 0; b < n; b++) if (tops[b] >= 0) sizes[tops[b]]++;
-    const start = new Int32Array(map.n + 1);
-    for (let b = 0; b < n; b++) if (tops[b] >= 0) start[tops[b] + 1]++;
-    for (let i = 0; i < map.n; i++) start[i + 1] += start[i];
-    const at = start.slice(0, map.n), list = new Int32Array(start[map.n]);
-    for (let b = 0; b < n; b++) if (tops[b] >= 0) list[at[tops[b]]++] = b;
-    r.lands = { start, list };
+    const B = r.B, g = B.graph, n = B.n, H = map.holder, L = map.liege, N = map.n;
+    // (only the realms holding land now are worked over: map.n is every realm ever made, by 4500 BCE many times the
+    // living, and each draw went through all of them several times (owner, 2026-12-02: realm colours 38 ms a draw). The
+    // realm-sized arrays are kept between draws, only the living's entries set and cleared)
+    if (!r.tops || r.tops.length !== n) r.tops = new Int32Array(n);
+    if (r.colour.length < N) { const c = new Int8Array(N * 2).fill(-1); c.set(r.colour); r.colour = c; }
+    let K = r.rk;
+    if (!K || K.top.length < N) {
+        const M = Math.max(1024, N * 2), was = K;
+        K = r.rk = { top: new Int32Array(M), seen: new Int32Array(M), mark: new Int32Array(M), at: new Int32Array(M), sizes: new Int32Array(M),
+            ground: new Int8Array(M), stamp: was ? was.stamp : 0, markStamp: was ? was.markStamp : 0, live: was ? was.live : new Int32Array(0) };
+        if (was) { K.sizes.set(was.sizes); K.seen.set(was.seen); K.mark.set(was.mark); }
+    }
+    const tops = r.tops, colour = r.colour, sizes = r.sizes = K.sizes, top = K.top, seen = K.seen, stamp = ++K.stamp;
+    // each barony's top realm: up its holder's lieges, each realm's top remembered for this draw (as topsOf)
+    for (let b = 0; b < n; b++) {
+        const h = H[b];
+        if (h < 0) { tops[b] = -1; continue; }
+        let y = h;
+        while (seen[y] !== stamp && y < N && L[y] >= 0) y = L[y];
+        const t = seen[y] === stamp ? top[y] : y;
+        for (let x = h; seen[x] !== stamp; x = L[x]) { seen[x] = stamp; top[x] = t; if (x === y) break; }
+        tops[b] = t;
+    }
+    // the living top realms, oldest first; those living at the last draw and not now let go of their colour
+    const was = K.live;
+    for (let i = 0; i < was.length; i++) sizes[was[i]] = 0;
+    const found = [];
+    for (let b = 0; b < n; b++) { const t = tops[b]; if (t >= 0 && sizes[t]++ === 0) found.push(t); }
+    const live = Int32Array.from(found).sort();
+    for (let i = 0; i < was.length; i++) if (!sizes[was[i]]) colour[was[i]] = -1;
+    K.live = live;
+    // (their baronies, by realm: live[i]'s from start[i] to start[i + 1]; at[t] is i)
+    const LN = live.length, at = K.at, start = new Int32Array(LN + 1);
+    for (let i = 0; i < LN; i++) { at[live[i]] = i; start[i + 1] = start[i] + sizes[live[i]]; }
+    const put = start.slice(0, LN), list = new Int32Array(start[LN]);
+    for (let b = 0; b < n; b++) if (tops[b] >= 0) list[put[at[tops[b]]]++] = b;
+    r.lands = { live, start, list, at };
     const order = [], fresh = [];
-    for (let i = 0; i < map.n; i++) if (!sizes[i]) colour[i] = -1; else (colour[i] >= 0 ? order : fresh).push(i);
-    fresh.sort((a, b) => sizes[b] - sizes[a] || a - b);
-    order.push(...fresh);
-    const done = new Uint8Array(map.n), used = new Uint8Array(NC), count = new Int32Array(NC);
-    for (const t of order) {
+    for (let i = 0; i < LN; i++) (colour[live[i]] >= 0 ? order : fresh).push(i);
+    fresh.sort((a, b) => sizes[live[b]] - sizes[live[a]] || live[a] - live[b]);
+    for (const i of fresh) order.push(i);
+    const done = new Uint8Array(LN), used = new Uint8Array(NC), count = new Int32Array(NC);
+    for (const i of order) {
+        const t = live[i];
         used.fill(0);
-        for (let i = start[t]; i < start[t + 1]; i++) {
-            const b = list[i];
-            for (let e = g.off[b]; e < g.off[b + 1]; e++) { const u = tops[g.to[e]]; if (u >= 0 && u !== t && done[u]) used[colour[u]] = 1; }
+        for (let j = start[i]; j < start[i + 1]; j++) {
+            const b = list[j];
+            for (let e = g.off[b]; e < g.off[b + 1]; e++) { const u = tops[g.to[e]]; if (u >= 0 && u !== t && done[at[u]]) used[colour[u]] = 1; }
         }
         let c = colour[t];
         if (c < 0 || used[c]) {
@@ -368,7 +396,7 @@ function recolour(r, map) {
             for (let k = 0; k < NC; k++) if (!used[k] && (c < 0 || count[k] < count[c])) c = k;
             if (c < 0) c = colour[t] >= 0 ? colour[t] : t % NC;   // (all ten around it: keep what it had)
         }
-        colour[t] = c; count[c]++; done[t] = 1;
+        colour[t] = c; count[c]++; done[i] = 1;
     }
 }
 /** Each top realm's flag (0: none, else 1 + charge + NC × pattern; r.turn its pattern's turn, 15° steps): the field is
@@ -381,26 +409,34 @@ function flags(r, map, ground = r.colour) {
     // (ground: the colour each realm's pattern lies on, which its second colour must not be: the realm's own with Flags,
     // the colour of most of its people with Cultures (owner, 2026-12-02: "the secondary color that gets randomized so a
     // pattern + main + secondary color stays as unique as possible"))
-    const n = map.n, g = r.B.graph, tops = r.tops, sizes = r.sizes, colour = ground, { start, list } = r.lands;
+    // (over the living realms only, oldest first, as recolour; each neighbouring realm looked at once, not once a border
+    // edge: 76 ms a draw by 4500 BCE)
+    const n = map.n, g = r.B.graph, tops = r.tops, sizes = r.sizes, colour = ground, { live, start, list } = r.lands, K = r.rk;
     if (r.pattern.length < n) {
         const p = new Int8Array(n * 2).fill(-1), c = new Int8Array(n * 2).fill(-1), u = new Int8Array(n * 2);
         p.set(r.pattern); c.set(r.charge); if (r.turn) u.set(r.turn); r.pattern = p; r.charge = c; r.turn = u;
     }
     const pattern = r.pattern, charge = r.charge, turn = r.turn, seed = r.seed | 0;
-    const out = r.stripe = r.stripe && r.stripe.length >= n ? r.stripe : new Uint8Array(2 * n);
-    out.fill(0);
-    const pat = new Uint8Array(NP), both = new Uint8Array(NP * MAX_TURNS), chg = new Uint8Array(NC);
-    for (let t = 0; t < n; t++) {
-        if (!sizes[t]) { pattern[t] = charge[t] = -1; continue; }
+    if (!r.stripe || r.stripe.length < n) { const s2 = new Uint8Array(2 * n); if (r.stripe) s2.set(r.stripe); r.stripe = s2; }
+    const out = r.stripe;
+    // (the realms flagged at the last draw that hold no land now let go of their flag)
+    const was = r.flagged ?? new Int32Array(0);
+    for (let i = 0; i < was.length; i++) { const t = was[i]; if (!sizes[t]) { pattern[t] = charge[t] = -1; out[t] = 0; } }
+    r.flagged = live;
+    const pat = new Uint8Array(NP), both = new Uint8Array(NP * MAX_TURNS), chg = new Uint8Array(NC), mark = K.mark;
+    for (let li = 0; li < live.length; li++) {
+        const t = live[li];
         // (its neighbours' patterns, the turns near theirs (both: every turn of that base reading alike) and charges; and
         // whether an older one reads alike)
         pat.fill(0); both.fill(0); chg.fill(0);
         let clash = false;
-        for (let i = start[t]; i < start[t + 1]; i++) {
+        const ms = ++K.markStamp;
+        for (let i = start[li]; i < start[li + 1]; i++) {
             const b = list[i];
             for (let e = g.off[b]; e < g.off[b + 1]; e++) {
                 const u = tops[g.to[e]];
-                if (u < 0 || u === t || pattern[u] < 0) continue;
+                if (u < 0 || u === t || pattern[u] < 0 || mark[u] === ms) continue;
+                mark[u] = ms;
                 const q = pattern[u];
                 pat[q] = 1;
                 for (let v = 0; v < TURNS[q]; v++) if (alike(q, v, turn[u])) both[q * MAX_TURNS + v] = 1;
@@ -450,40 +486,52 @@ function peoples(r, map) {
     if (!fresh) return;
     // (the middle of each living people's land, a unit vector: its baronies' seats summed)
     const xyz = new Float64Array(3 * C), D = Math.PI / 180;
+    // (each barony's seat as a unit vector, worked out once for the run)
+    if (!r.seatXYZ) {
+        const S = r.seatXYZ = new Float64Array(3 * n);
+        for (let b = 0; b < n; b++) {
+            const cl = Math.cos(B.lat[b] * D);
+            S[3 * b] = cl * Math.cos(B.lon[b] * D); S[3 * b + 1] = cl * Math.sin(B.lon[b] * D); S[3 * b + 2] = Math.sin(B.lat[b] * D);
+        }
+    }
+    const S = r.seatXYZ;
     for (let b = 0; b < n; b++) {
         const c = cult[b];
         if (c < 0 || map.holder[b] < 0) continue;
-        const cl = Math.cos(B.lat[b] * D);
-        xyz[3 * c] += cl * Math.cos(B.lon[b] * D); xyz[3 * c + 1] += cl * Math.sin(B.lon[b] * D); xyz[3 * c + 2] += Math.sin(B.lat[b] * D);
+        xyz[3 * c] += S[3 * b]; xyz[3 * c + 1] += S[3 * b + 1]; xyz[3 * c + 2] += S[3 * b + 2];
     }
-    const count = new Int32Array(PAIRS.length), near = new Float64Array(PAIRS.length), far = FAR_KM / 6371;
-    for (let c = 0; c < C; c++) if (size[c] && pat[c] >= 0) count[KIN[pat[c]]]++;
-    const apart = (c, u) => {
-        const a = 3 * c, b = 3 * u, dot = xyz[a] * xyz[b] + xyz[a + 1] * xyz[b + 1] + xyz[a + 2] * xyz[b + 2];
-        const la = Math.hypot(xyz[a], xyz[a + 1], xyz[a + 2]), lb = Math.hypot(xyz[b], xyz[b + 1], xyz[b + 2]);
-        return Math.acos(Math.max(-1, Math.min(1, dot / (la * lb))));
-    };
+    // (as unit vectors, and nearness as the cosine of the angle between two middles, the higher the nearer: the same
+    // order as the angle, without an arc cosine for every pair; and only the living peoples with a pattern compared,
+    // not every people ever named: 75 ms a draw by 4500 BCE)
+    for (let c = 0; c < C; c++) {
+        const l = Math.hypot(xyz[3 * c], xyz[3 * c + 1], xyz[3 * c + 2]);
+        if (l > 0) { xyz[3 * c] /= l; xyz[3 * c + 1] /= l; xyz[3 * c + 2] /= l; }
+    }
+    const count = new Int32Array(PAIRS.length), near = new Float64Array(PAIRS.length), far = Math.cos(FAR_KM / 6371);
+    const known = [];
+    for (let c = 0; c < C; c++) if (size[c] && pat[c] >= 0) { count[KIN[pat[c]]]++; known.push(c); }
+    const close = (c, u) => xyz[3 * c] * xyz[3 * u] + xyz[3 * c + 1] * xyz[3 * u + 1] + xyz[3 * c + 2] * xyz[3 * u + 2];
     for (let c = 0; c < C; c++) {
         if (!size[c] || pat[c] >= 0) continue;
         // (how near each pair's nearest living people is, capped at FAR_KM)
         near.fill(far);
-        for (let u = 0; u < C; u++) if (u !== c && size[u] && pat[u] >= 0) { const k = KIN[pat[u]], d = apart(c, u); if (d < near[k]) near[k] = d; }
+        for (const u of known) { const k = KIN[pat[u]], d = close(c, u); if (d > near[k]) near[k] = d; }
         const h = hash(seed, c, 13), parent = rows[3 * c + 1], pp = parent >= 0 ? pat[parent] : -1;
         let p = -1;
         if (pp >= 0 && KIN[pp] >= 0) {
             let ok = true;
-            for (let u = 0; u < C && ok; u++) if (u !== c && u !== parent && size[u] && pat[u] >= 0 && KIN[pat[u]] === KIN[pp] && apart(c, u) < far) ok = false;
+            for (let i = 0; i < known.length && ok; i++) { const u = known[i]; if (u !== parent && KIN[pat[u]] === KIN[pp] && close(c, u) > far) ok = false; }
             if (ok) p = pp ^ 1;
         }
         if (p < 0) {
             let best = -1;
             for (let j = 0; j < PAIRS.length; j++) {
                 const k = (h + j) % PAIRS.length;
-                if (best < 0 || near[k] > near[best] || (near[k] === near[best] && count[k] < count[best])) best = k;
+                if (best < 0 || near[k] < near[best] || (near[k] === near[best] && count[k] < count[best])) best = k;
             }
             p = PAIRS[best][(h >>> 8) & 1];
         }
-        pat[c] = p; count[KIN[p]]++;
+        pat[c] = p; count[KIN[p]]++; known.push(c);
     }
 }
 /** Each people's colour (the Cultures layer: the people the colour, the realm the pattern; owner, 2026-12-02: "using
@@ -521,11 +569,12 @@ function pcolours(r, map) {
 }
 /** Each top realm's ground in the Cultures layer: the colour of most of its baronies' peoples (-1: none). */
 function groundOf(r, map) {
-    const { start, list } = r.lands, cult = map.cult, out = new Int8Array(map.n).fill(-1), count = new Int32Array(NC);
-    for (let t = 0; t < map.n; t++) {
-        if (start[t] === start[t + 1]) continue;
+    // (over the living realms only, into a kept array: flags reads it for those alone)
+    const { live, start, list } = r.lands, cult = map.cult, out = r.rk.ground, count = new Int32Array(NC);
+    for (let i = 0; i < live.length; i++) {
+        const t = live[i];
         count.fill(0);
-        for (let i = start[t]; i < start[t + 1]; i++) { const c = cult[list[i]]; if (c >= 0 && r.pcol[c] >= 0) count[r.pcol[c]]++; }
+        for (let j = start[i]; j < start[i + 1]; j++) { const c = cult[list[j]]; if (c >= 0 && r.pcol[c] >= 0) count[r.pcol[c]]++; }
         let best = -1;
         for (let k = 0; k < NC; k++) if (count[k] && (best < 0 || count[k] > count[best])) best = k;
         out[t] = best >= 0 ? best : r.colour[t];
@@ -656,11 +705,15 @@ const CENSUS_HTML = CENSUS.map(([k, label]) => `<div class="states-card__row"><b
  *  rest of its row), people, dead (the total), dWar, dBreak, dFamine, dDisease, nHungry, nSick, nBroke, nTax, peoples ({ count, rows }, or null without the Culture module) }. */
 function censusHTML(r, map, m) {
     let free = 0, vassals = 0, held = 0, biggest = -1;
-    const sizes = r.sizes;
-    for (let i = 0; i < map.n; i++) if (sizes[i]) { free++; if (biggest < 0 || sizes[i] > sizes[biggest]) biggest = i; }
-    const alive = new Uint8Array(map.n);
-    for (let b = 0; b < r.B.n; b++) if (map.holder[b] >= 0) { held++; alive[map.holder[b]] = 1; }
-    for (let i = 0; i < map.n; i++) if (alive[i] && map.liege[i] >= 0) vassals++;
+    // (over the living realms (recolour's), not every realm ever made; each holder counted once by a mark)
+    const sizes = r.sizes, live = r.lands.live, K = r.rk, mark = K.mark, ms = ++K.markStamp;
+    for (let i = 0; i < live.length; i++) { const t = live[i]; free++; if (biggest < 0 || sizes[t] > sizes[biggest]) biggest = t; }
+    for (let b = 0; b < r.B.n; b++) {
+        const h = map.holder[b];
+        if (h < 0) continue;
+        held++;
+        if (mark[h] !== ms) { mark[h] = ms; if (map.liege[h] >= 0) vassals++; }
+    }
     let p = null, dead = null, now = null, top = null;
     for (const e of r.people) { if (e.m > m) break; p = e.people; dead = e.dead; now = e.now ?? null; top = e.top ?? null; }
     // (the biggest by people, as the worker counted it at the year's end, if that realm still holds land at the month
