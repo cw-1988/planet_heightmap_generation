@@ -76,7 +76,7 @@ function depositChecklist() {
  * #legendCard. `o.comes`: how the detailed layers come (Evolution: "Comes with Add detail"); `o.platesTip`: the Plates tab's
  * title.
  */
-export function mountLayerBar({ comes = 'Comes with Add detail', platesTip = '', without = [], empire = false, history = false } = {}) {
+export function mountLayerBar({ comes = 'Comes with Add detail', platesTip = '', without = [], empire = false, regions = false, history = false } = {}) {
     const $ = id => document.getElementById(id);
     $('layerBar').innerHTML = `
         <div id="viewStrip" class="view-strip" role="toolbar" aria-label="View">
@@ -97,6 +97,8 @@ export function mountLayerBar({ comes = 'Comes with Add detail', platesTip = '',
                 <option value="5">5&deg;</option>
                 <option value="2.5">2.5&deg;</option>
             </select></span>
+            <label class="toggle-label" id="statesRegionsRow" title="The land's regions: their borders, along rivers and crests, and their names across their land; hover one (tap on a phone) for the plants and animals living wild in it"><input type="checkbox" id="chkRegions"><span class="toggle-track"><span class="toggle-thumb"></span></span>Regions</label>
+            <label class="vs-item" id="statesNamesGroup" title="How strongly the regions' names painted on the land show, from none to full"><span>Names</span> <input type="range" id="sStatesNames" min="0" max="1" value="1" step="0.05" aria-label="Names opacity"><span class="v" id="vStatesNames">100%</span></label>
             <label class="toggle-label" id="historyOverlayRow" title="The civilizations on this planet: their realms' history, 10,000 BCE to 1450 CE, run month by month as you watch, over whichever view is shown: each colour one free realm with its vassals. Its card has the timeline. Phase 1: placeholder numbers"><input type="checkbox" id="chkHistory"><span class="toggle-track"><span class="toggle-thumb"></span></span>Civilizations</label>
             <span class="vs-item" id="paletteGroup" title="How heights are coloured on the Terrain view"><label for="palette">Colours</label> <select id="palette">
             <optgroup label="Maps">
@@ -202,8 +204,10 @@ Hover a river for its flood months">?</span></label>
     // (Empire focuses on valleys chosen with the Region pick, which only Generate has: `empire`; the History switch is wired
     // on Generate alone too, for now)
     // (`history`: the History switch — Generate's, 2026-11-28, its Empire view gone; the States, their regions and
-    // the Names slider removed everywhere, 2026-11-30)
+    // the Names slider removed everywhere, 2026-11-30; `regions`: the Regions switch and its Names slider, back on Generate
+    // 2026-12-02 with each region's wild plants and animals, v2/js/evolution/region-life.js)
     if (!empire && !history) $('historyOverlayRow')?.remove();
+    if (!regions) { $('statesRegionsRow')?.remove(); $('statesNamesGroup')?.remove(); }
     if (!empire) for (const id of ['farmEmpire']) { document.querySelector(`#civTabs [data-layer="${id}"]`)?.remove(); $('mobileViewSwitch').querySelector(`option[value="${id}"]`)?.remove(); }
     for (const id of without) {
         document.querySelector(`#mapTabs [data-layer="${id}"]`)?.remove();

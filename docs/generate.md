@@ -265,11 +265,13 @@ and only Generate has one.
 
 On a phone the legend moves under the Region bar, and its buttons are 44 px.
 
-### States and the Regions switch (as they were; the code kept, unused)
+### States and the Regions switch (the Regions switch back; the States as they were)
 
 Removed from Generate on 2026-11-30, with the build's third step ("Drawing the regions") and the States export row:
-the realms' history (the **Civilization** tab, below) replaced them. Their code is kept in the repository, imported by
-nothing, for when it is wanted again: `v2/js/evolution/states-view.js`, `states-overlay.js`, `states-worker.js`,
+the realms' history (the **Civilization** tab, below) replaced them. **The Regions switch came back on 2026-12-02**
+(below), with what lives wild in each region; the states are still worked out behind it (the frame the regions are cut
+in), only while the switch is on, in the worker, and never drawn. The rest of their code is kept in the repository,
+unused, for when it is wanted again: `v2/js/evolution/states-view.js`, `states-overlay.js`, `states-worker.js`,
 `states-card.js`, `states-nature.js`, `road-banks.js` and `v2/tools/bench-states.mjs` (the build card's `states()` step
 too). The history took the peoples' name layout (`v2/js/history/name-layout.js`), the crests and divides its baronies'
 borders follow (`v2/js/history/baronies.js`) and its heap (`v2/js/history/heap.js`). What follows describes them as they
@@ -507,7 +509,21 @@ on their own (the owner, 2026-11-28: "please make them independent of that", of 
 drawn fine in ink (`BARE_INK`), half see-through, and their names engraved into the land as described below; there is no
 tint, no road, no state's name and no place. With a mouse, the region under the pointer lights up as described below (its
 border and name; `statesLabels` with no places named). Off at first, remembered by the browser. The **Names** slider beside it sets
-how strongly the names show.
+how strongly the names show. On Generate (2026-12-02) the regions are worked out only once the switch is turned on,
+a few seconds after (the worker; nothing shows until they come).
+
+**What lives wild in a region** (`v2/js/evolution/region-life.js`): with the switch on, the readout under the pointer
+(a tap on a phone) names the region, its lay of the land and its size, then the plants and animals living wild in it,
+from the earth-castle pack's species lists (`v2/data/packs/earth-castle/agriculture/plants.tsv`, 48 rows, and
+`husbandry/animals.tsv`, 46: Earth species only, the agriculture and husbandry modules' lists of
+`plans/empire-history/land/README.md`): **Staples**, **Trade crops**, **Herd animals** (bred, or caught and worked like
+the elephant), **Game** and **Dangers**. A region holds a species where at least `WILD_SHARE` (0.3) of its land meets
+the row: its Köppen class (the climate picture, read pixel by pixel), its height (the region grid's) and any one of its
+needs: forest or open land (the Satellite cover's biomes: forest where trees cover half the ground, open where they
+cover under about a third, a woodland both; without the cover either passes), a river (a navigable one) or the coast.
+A row needing a river or the coast is measured over the region's river or coast land instead, where that is at least
+`EDGE_SHARE` (2 %) of it (a seal lives along the shore, not across the region); a sea row (`Ocean`) wherever it has a
+coast. In km², so the same at every Detail. The history doesn't read the species yet.
 
 **The States overlay, as it was** (`v2/js/evolution/states-overlay.js`): the **States** switch in the view strip lays these states
 over every other view: Terrain, Satellite, the climate, Geology, Food. Each state's colour tints its land as a rim,

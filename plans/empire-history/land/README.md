@@ -34,7 +34,9 @@ its useful animals and staples); the lists themselves belong to these modules.
 
 ## The lists
 
-- [ ] **`husbandry/animals.tsv` and `agriculture/plants.tsv`**, in the pack beside the techs, each listed in a meta
+- [x] **`husbandry/animals.tsv` and `agriculture/plants.tsv`**, in the pack beside the techs (written 2026-12-02 from
+  [life](../life/README.md)'s draft and [crops](../economy/crops.md), 46 animals and 48 plants; not yet listed in a
+  meta row: the history doesn't read them, and a new meta row would let go of a kept run), each to be listed in a meta
   row like the techs. Earth species only, nothing made up. A row:
 
   | Column | Animals | Plants |
@@ -107,4 +109,7 @@ its useful animals and staples); the lists themselves belong to these modules.
 - The taming itself: how long a people lives beside a wild species before it is tamed, and whether some need another
   first (horses after cattle).
 - `WILD_SHARE`, the spread rates, and how the Food tab's staple groups read which named crop fills them in a region.
-- How the regions and species show on the map (the Regions switch, a species finder).
+- How the regions and species show on the map: **the Regions switch is back on Generate (2026-12-02)**, and its
+  readout lists each region's wild staples, trade crops, herd animals, game and dangers by the test above
+  (`v2/js/evolution/region-life.js`, on the switch's regions, ~600,000 km² each, not yet the finest natural regions).
+  A species finder (where does the horse live?) is still open.

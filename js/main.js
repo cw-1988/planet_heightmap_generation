@@ -36,6 +36,9 @@ import { state } from './state.js';
 import { mountEditTools } from './edit-tools.js';
 import { editHeld, isEditKey } from './edit-key.js';
 import { syncHistory, setHistoryOverlay, historyLinesAt, historyYearAt, onHistoryPrep, onHistoryReadout } from '../v2/js/history/history-layer.js';
+import { statesForget, regionsShown, setRegionsShown } from '../v2/js/evolution/states-view.js';
+import { statesOverlay, setStatesNames, drawStatesTint, statesOverlayKey, statesLabels, statesOverlayCan, regionUnder } from '../v2/js/evolution/states-overlay.js';
+import { regionLifeLines, onRegionLife } from '../v2/js/evolution/region-life.js';
 import { mountSideTabs } from './side-tabs.js';
 import { mountLookPanel } from './look-panel.js';
 import { pieceOverlay } from './piece-overlay.js';
@@ -55,20 +58,52 @@ $('buildOverlay')?.before($('canvas'));
 if (!$('mapCanvas')) { const m = document.createElement('canvas'); m.id = 'mapCanvas'; m.hidden = true; $('canvas').after(m); }
 Object.assign($('canvas').style, { position: 'fixed', inset: '0', width: '100vw', height: '100vh' });
 // (no Civilizations views: the owner, 2026-11-28 — the History in the sidebar's Civilization tab instead; the States
-// and their regions gone too, 2026-11-30: the realms' history replaced them)
-mountLayerBar({ comes: 'Comes a few seconds after the planet', without: ['civ'],
+// and their regions gone too, 2026-11-30: the realms' history replaced them; the regions back 2026-12-02, alone, with
+// what lives wild in each: the owner, "we are still not able to see regions, which i would like to remedy immediately")
+mountLayerBar({ comes: 'Comes a few seconds after the planet', without: ['civ'], regions: true,
     platesTip: 'The plates in their colours, each piece a shade of its own, the boundaries by kind and the motion as arrows — Ctrl-click (⌘-click on a Mac) a piece to raise or sink it, in any view' });
 // (the Inspect list: the world's past, per region)
 const inspectEl = $('debugLayer');
 
 const pv = new PlanetView({ isTouch: IS_TOUCH, gpu: new URLSearchParams(location.search).get('gpu') !== '0', paletteKey: 'orogen.generate.palette',
     onChange: viewChanged, alive: (fin) => fin === world?.fin,
-    extraLines: (ctx, W, view) => { drawPlateLines(ctx, W, view, world); },
-    extraLinesKey: (view) => `${world?.version ?? 0}|${view.layer === 'plates'}` });
+    // (the regions only over the world they were worked out for: not over a new build's steps while it is under way)
+    extraLines: (ctx, W, view) => { drawStatesTint(ctx, W, shownFin(), view.layer); drawPlateLines(ctx, W, view, world); },
+    extraLinesKey: (view) => `${world?.version ?? 0}|${view.layer === 'plates'}|${statesOverlayKey(shownFin(), view.layer)}` });
 /** The shown world's finish, or none while a new build's steps are shown in its place (rung-view.js). */
 function shownFin() { return world && !rungs.live ? world.fin : null; }
 const view = pv.view;
 const piecesShown = pieceOverlay(pv.globe);
+// (no States overlay here: the regions draw alone, states-overlay.js's 'rt' key — whatever a past visit saved. They are
+// worked out in a worker (states-worker.js) only while the Regions switch is on: statesOverlayKey asks for them)
+statesOverlay.on = false;
+// (the Regions switch: the regions' borders and names over every view; off, none of them)
+$('chkRegions').checked = regionsShown.on;
+$('chkRegions').addEventListener('change', e => { setRegionsShown(e.target.checked); if (!e.target.checked) statesOverlay.hover = -1; viewChanged('view'); if (lastPointer) readout(lastPointer); });
+// (the region under the pointer lit, its border and name shining: the names' layer, with no places named)
+const regionGlow = statesLabels(document.querySelector('.graticule-frame') ?? $('mapCanvas'));
+const regionsFin = () => (regionsShown.on && pv.pictured && world && !rungs.live && statesOverlayCan(world.fin) ? world.fin : null);
+const onPlanet = (t) => pv.ui.canvas.contains(t) || pv.ui.map.contains(t) || t === pv.globe?.controls?.domElement;
+// (read once a frame from the last move, only with a mouse or pen (a touch has no hover), not mid-drag)
+let hoverMove = null;
+addEventListener('pointermove', (e) => { hoverMove = e; }, { passive: true });
+document.documentElement.addEventListener('pointerleave', () => { hoverMove = { gone: true }; });
+function regionHover() {
+    const e = hoverMove;
+    if (!e) return;
+    hoverMove = null;
+    const fin = !e.gone && e.pointerType !== 'touch' && !e.buttons && onPlanet(e.target) ? regionsFin() : null;
+    const p = fin && pv.placeUnder(e);
+    statesOverlay.hover = p ? regionUnder(fin, p[0], p[1]) : -1;
+}
+// (the Names slider: the opacity of the regions' names painted on the land)
+{
+    const sl = $('sStatesNames'), out = $('vStatesNames');
+    const show = () => { out.textContent = `${Math.round(statesOverlay.names * 100)}%`; };
+    sl.value = statesOverlay.names; show();
+    sl.addEventListener('input', () => { setStatesNames(parseFloat(sl.value)); show(); viewChanged('view'); });
+}
+let statesTintKey, statesWorld = null;   // (the regions' key the picture was last painted with; the world they were for)
 // (the panel's World and Civilization tabs: the Civilization tab shows the history over the map, World hides it — no
 // switch for it in the view strip: the owner, 2026-11-28)
 // (the Civilization tab: its hover has no plate lines and no rain, the temperature by season and the food; no plate
@@ -368,7 +403,13 @@ function tick(now) {
     // (settling: the picture asked for still being painted, the Satellite's above all — the history starts after it)
     meter.time('History', () => syncHistory(unread(hf, 'farming') ? null : hf, world?.seed ?? 0, now, pv.globe, view.riverQ, !!building, pv.picturing));
     piecesShown.sync(world, pending, hoveredPiece, tools.choosing ? tools.area : null);   // (the plate edits' tint: the shader's too)
+    // (the regions: drawn again once they are worked out, or their options change; a new planet's states start afresh)
+    if (statesWorld !== world) { statesWorld = world; statesForget(); }
+    const stKey = statesOverlayKey(shownFin(), view.layer);
+    if (stKey !== statesTintKey) { const was = statesTintKey; statesTintKey = stKey; if (was !== undefined) viewChanged('view'); }
     meter.time('Drawing', () => pv.render(now));
+    regionHover();
+    regionGlow.show(regionsFin(), pv.globe.frameView(), !!regionsFin(), true);
 }
 requestAnimationFrame(tick);
 
@@ -395,6 +436,8 @@ function readout(e) {
     if (paint && CHARACTERS[paint.c]) head.push(`<span class="hi-label">Paint</span> ${CHARACTERS[paint.c].name}${paint.waiting ? ' (waiting for Apply)' : ''}`);
     // (the history under the pointer at the month shown, while its overlay is on: v2/js/history/history-layer.js)
     head.unshift(...historyLinesAt(p));
+    // (the region here and what lives wild in it, while the Regions switch shows them: v2/js/evolution/region-life.js)
+    head.push(...regionLifeLines(regionsFin(), p[0], p[1]));
     const pr = w.present, pl = pr?.plates[pr.regionPlate[r]];
     if (pl && !civTab) {
         // (its speed here: the plate's rotation at this place, in Generate's frame)
@@ -410,6 +453,7 @@ function setHovered(piece) { hoveredPiece = piece; }       // (piece-overlay.js 
 pv.onPointer(readout);
 // (a history line that came after the pointer stopped, the realm's techs: the readout drawn again where it is)
 onHistoryReadout(() => { if (lastPointer) readout(lastPointer); });
+onRegionLife(() => { if (lastPointer) readout(lastPointer); });   // (the species lists read: the readout drawn again)
 for (const el of [pv.ui.canvas, pv.ui.map]) {
     let down = null;
     el.addEventListener('pointerdown', (e) => {

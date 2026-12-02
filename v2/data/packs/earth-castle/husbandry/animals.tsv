@@ -1,0 +1,55 @@
+# The animals the husbandry module places wild across the natural regions (plans/empire-history/land/README.md; the
+# rows from life/README.md's draft). Earth species only. A region holds one wild where at least WILD_SHARE of its land
+# meets the row (a coast or river row: of its coast or river land). Columns:
+# kind: useful (a resource) or dangerous (takes a yearly toll); kept: herded (bred), caught (taken wild and worked),
+# wild (hunted only); koppen: classes, comma-separated (Ocean: the sea off its coasts); height_min, height_max: km,
+# empty no limit; needs: forest, open, river, coast (any one); gives: goods; roles: mount, draught, pack, sledge,
+# war beast, helper; danger: 0 none, 1 fights back, 2 can kill the hunter or attacks herds, 3 kills people; harms: what
+# a dangerous animal's toll falls on.
+id	name	kind	kept	koppen	height_min	height_max	needs	gives	roles	danger	harms
+horse	Horse	useful	herded	BSk,Cfb,Dfa,Dfb,Dsa,Dsb,Dwa,Dwb			open	meat,milk,hides	mount,draught	0	
+cattle	Cattle	useful	herded	BSk,Cfa,Cfb,Csa,Csb,Dfa,Dfb,Dwa,Dwb				meat,milk,hides	draught	1	
+zebu	Zebu	useful	herded	Aw,BSh,Cwa				meat,milk,hides	draught	1	
+water_buffalo	Water buffalo	useful	herded	Am,Aw,Cfa,Cwa			river	meat,milk,hides	draught	1	
+yak	Yak	useful	herded	BSk,BWk,Dsc,Dwc,ET	3			meat,milk,wool,hides	pack,mount	1	
+sheep	Sheep	useful	herded	BSh,BSk,Cfb,Cfc,Csa,Csb,Dfb,Dsb				meat,milk,wool,hides		0	
+goat	Goat	useful	herded	BSh,BSk,BWh,BWk,Csa,Csb,Dsa,Dsb				meat,milk,hair,hides		0	
+pig	Pig	useful	herded	Af,Am,Aw,Cfa,Cfb,Cwa,Dfa,Dfb			forest	meat		1	
+dromedary	Dromedary	useful	herded	BSh,BWh				meat,milk,hair,hides	mount,pack	0	
+bactrian_camel	Bactrian camel	useful	herded	BSk,BWk				meat,milk,wool,hides	mount,pack	0	
+reindeer	Reindeer	useful	herded	Dfc,Dfd,Dsc,Dwc,Dwd,ET				meat,milk,hides	pack,sledge,mount	0	
+llama	Llama	useful	herded	BSk,BWk,Cwb,Cwc,ET	3			meat,wool	pack	0	
+alpaca	Alpaca	useful	herded	Cwb,Cwc,ET	3.5			wool,meat		0	
+donkey	Donkey	useful	herded	BSh,BSk,BWh,Csa,Csb				milk	pack,draught	0	
+chicken	Chicken	useful	herded	Af,Am,Aw,Cfa,Cfb,Csa,Csb,Cwa,Dfa,Dfb,Dwa				meat,eggs		0	
+duck_goose	Duck, goose	useful	herded	Am,Aw,Cfa,Cfb,Cwa,Dfa,Dfb,Dwa			river	meat,eggs,down		0	
+turkey	Turkey	useful	herded	Cfa,Cwa,Dfa			forest	meat,feathers		0	
+guinea_pig	Guinea pig	useful	herded	Cfb,Cwb	2.5			meat		0	
+honeybee	Honeybee	useful	herded	Af,Am,Aw,BSh,BSk,Cfa,Cfb,Cfc,Csa,Csb,Csc,Cwa,Cwb,Cwc,Dfa,Dfb,Dfc,Dsa,Dsb,Dsc,Dwa,Dwb,Dwc				honey,wax		0	
+dog	Dog	useful	herded	Af,Am,Aw,BWh,BWk,BSh,BSk,Cfa,Cfb,Cfc,Csa,Csb,Csc,Cwa,Cwb,Cwc,Dfa,Dfb,Dfc,Dfd,Dsa,Dsb,Dsc,Dsd,Dwa,Dwb,Dwc,Dwd,ET					helper	0	
+elephant	Elephant	useful	caught	Af,Am,Aw				ivory	war beast,draught	2	
+deer	Deer	useful	wild	Cfa,Cfb,Csa,Csb,Dfa,Dfb,Dfc,Dwa,Dwb			forest	meat,hides,antler		0	
+moose	Moose	useful	wild	Dfb,Dfc,Dfd,Dwc,Dwd			forest	meat,hides		1	
+bison	Bison	useful	wild	BSk,Dfa,Dfb,Dwa,Dwb			open	meat,hides		1	
+ibex	Ibex, wild sheep	useful	wild	BSk,BWk,Csb,Dfc,Dsb,Dsc,ET	1.5			meat,hides,horn		0	
+antelope	Antelope, gazelle	useful	wild	Aw,BSh,BSk,BWh,BWk			open	meat,hides		0	
+ostrich	Ostrich	useful	wild	Aw,BSh,BWh			open	meat,eggs,feathers		0	
+hare	Hare, rabbit	useful	wild	Am,Aw,BWh,BWk,BSh,BSk,Cfa,Cfb,Cfc,Csa,Csb,Csc,Cwa,Cwb,Cwc,Dfa,Dfb,Dfc,Dfd,Dsa,Dsb,Dsc,Dsd,Dwa,Dwb,Dwc,Dwd,ET				meat,fur		0	
+beaver	Beaver	useful	wild	Cfb,Dfb,Dfc,Dwb,Dwc			river	fur		0	
+sable	Sable, marten, fox	useful	wild	Dfc,Dfd,Dsc,Dwc,Dwd			forest	fur		0	
+wildfowl	Wildfowl	useful	wild	Af,Am,Aw,BSh,BSk,Cfa,Cfb,Cfc,Csa,Csb,Csc,Cwa,Cwb,Cwc,Dfa,Dfb,Dfc,Dfd,Dsa,Dsb,Dsc,Dsd,Dwa,Dwb,Dwc,Dwd,ET			river,coast	meat,feathers,eggs		0	
+sea_fish	Sea fish	useful	wild	Ocean				meat,oil		0	
+fresh_fish	Freshwater fish	useful	wild	Af,Am,Aw,BWh,BWk,BSh,BSk,Cfa,Cfb,Cfc,Csa,Csb,Csc,Cwa,Cwb,Cwc,Dfa,Dfb,Dfc,Dfd,Dsa,Dsb,Dsc,Dsd,Dwa,Dwb,Dwc,Dwd,ET			river	meat		0	
+seal	Seal	useful	wild	Cfc,Dfc,Dfd,Dwd,EF,ET			coast	meat,oil,hides		0	
+walrus	Walrus	useful	wild	EF,ET			coast	meat,oil,hides,ivory		1	
+whale	Whale	useful	wild	Ocean				oil,meat,ambergris		1	
+rhinoceros	Rhinoceros	useful	wild	Aw,BSh			open	horn,hides		2	
+wolf	Wolf	dangerous	wild	BSk,BWk,Cfb,Csb,Dfa,Dfb,Dfc,Dfd,Dsb,Dsc,Dwa,Dwb,Dwc,Dwd,ET				fur		2	herds
+brown_bear	Brown bear	dangerous	wild	Cfb,Csb,Dfb,Dfc,Dfd,Dsc,Dwb,Dwc			forest	meat,fur,fat		2	herds,people
+leopard	Leopard	dangerous	wild	Af,Am,Aw,BSh,Cwa,Cwb				pelt		2	herds
+venomous_snakes	Venomous snakes	dangerous	wild	Af,Am,Aw,BSh,BWh,Cfa,Csa,Cwa						2	people
+polar_bear	Polar bear	dangerous	wild	EF,ET			coast	fur		3	people
+tiger	Tiger	dangerous	wild	Af,Am,Aw,Cfa,Cwa,Dwa,Dwb			forest	pelt		3	people,herds
+lion	Lion	dangerous	wild	Aw,BSh,BWh			open	pelt		3	herds,people
+crocodile	Crocodile	dangerous	wild	Af,Am,Aw			river,coast	hides		3	people
+hippopotamus	Hippopotamus	dangerous	wild	Am,Aw			river	meat,hides,ivory		3	people
