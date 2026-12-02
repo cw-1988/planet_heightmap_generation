@@ -115,6 +115,10 @@ come with each module's own pass, after the castle era.
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
 | Chancery standard | Writing, provinces and governors | A realm ruling several peoples | `modify culture_drift −` (the versions it rules are pulled towards the court's); `modify admin_reach +` | rare / normal † | Persia's Imperial Aramaic ~500 BCE; Qin's one script, 221 BCE, which held Chinese together in writing while the spoken varieties drifted far apart |
+| Colonies and new cities | Merchant colonies or provinces and governors | A realm with open or conquered land | `modify court_pull +` (new towns speak the founders' tongue) | rare / normal | Greek colonies from ~750 BCE; Alexander's Alexandrias ~330 BCE; Rome's coloniae, Latin spreading with them |
+| Mass resettlement | Provinces and governors | A realm ruling several peoples | `modify court_pull +`; `modify culture_drift −` (peoples mixed, none left whole to split off) | rare / slow | Assyria moved whole peoples from ~745 BCE, and Aramaic spread in their wake; the Inca mitma |
+| Citizenship for subjects | Law code, provinces and governors | A realm ruling several peoples | `modify court_pull ++` (subjects who can become citizens take up the court's ways) | rare / normal | Rome gave Latin rights and then citizenship to the Italians (89 BCE) and to every free man (212 CE) |
+| A literary canon | Writing, libraries | Courts with schools | `modify culture_drift −` | rare / normal † | The Confucian classics; Homer as the Greek schoolbook; classical Sanskrit: one written standard every elite learned |
 
 ## Rule: treasury (the treasury module's branch)
 

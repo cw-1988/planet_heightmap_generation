@@ -120,13 +120,16 @@ Guinea) and slower with:
 - **Writing and a written standard.** A court or chancery that writes one form pulls every version it rules towards it
   (Classical Chinese held a written standard over spoken varieties that drifted far apart). The culture branch's Chancery standard
   ([Iron Age](../tech/iron-age.md), `culture_drift −`); Translation schools ([castle era](../tech/castle-era.md),
-  `language_barrier −`) soften language's cut on tech spread.
+  `language_barrier −`) soften language's cut on tech spread. Oral epic and sacred song (Bronze Age), a literary
+  canon (Iron Age) and vernacular literature (castle era) slow drift too (2026-12-02).
 - **Shared rule.** One realm pulls its versions together, so cultures tend to split along old borders.
 - **A sacred language** (with religion on): a faith with scripture pulls its believers' language towards its own
   (Arabic spreading with the Quran).
 
 **Pull.** Versions that touch pull towards each other, weighted by **people × prestige**, both ways:
 
+- **The court's pull** grows with techs (`court_pull`, added 2026-12-02): hostages and court schools (Bronze Age),
+  colonies and new cities, mass resettlement and citizenship for subjects (Iron Age).
 - **People:** the majority usually wins. Conquerors few in number become the people they rule.
 - **Prestige:** whoever holds the court, the towns and the writing. Prestige can let a minority win: Latin in Gaul,
   Arabic in Egypt, Turkish in Anatolia (elite dominance).

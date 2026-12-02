@@ -11,6 +11,19 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### Tech: culture's list, what holds a people together and what spreads the court's culture
+
+**What changed.** Seven culture techs. Against breaking apart (`culture_drift −`): Oral epic and sacred song (Bronze
+Age), A literary canon (Iron Age), Vernacular literature (castle era), beside the Chancery standard. For the court's
+culture spreading (`court_pull`, a new stat on `W_COURT`, not wired yet): Hostages and court schools (Bronze Age),
+Colonies and new cities, Mass resettlement and Citizenship for subjects (Iron Age). 225 techs now.
+
+**What we saw.** Not measured: the culture list held two techs, neither about holding a people together or spreading
+its culture.
+
+**What it tells us.** What kept peoples whole was a fixed text (the Vedas, the classics, the Shahnameh); what spread a
+court's culture was people and status moving: heirs raised at court, colonists, deportees, new citizens.
+
 ### Tech, the module sort: each list one kind of thing
 
 **What changed.** 131 techs moved to the list they belong to ([the module sort](tech/README.md#the-module-sort-2026-12-02)),

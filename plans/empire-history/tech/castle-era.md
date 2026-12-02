@@ -135,6 +135,7 @@ lazaretto into Quarantine. Storage needs nothing new: State granaries and the ea
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
 | Translation schools | Libraries, paper | Big towns where several languages meet | `modify language_barrier −` (language distance counts less when techs spread) | rare / normal † | Baghdad's House of Wisdom ~830; Toledo's translators ~1150 |
+| Vernacular literature | A literary canon | Courts with writers in the people's own tongue | `modify culture_drift −` (a people's own written tongue holds it together under foreign rule) | rare / normal † | Ferdowsi's Shahnameh ~1010, which kept Persian alive under Arabic letters; the Tale of Genji ~1010; Dante ~1310 |
 
 ## Disease (the disease module's branch)
 

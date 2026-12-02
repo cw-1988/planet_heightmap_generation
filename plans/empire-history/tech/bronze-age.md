@@ -115,6 +115,15 @@ Neolithic's Fallow and manuring. Storage is served by Palaces and Palace stores;
 | Mathematics | Writing | — | `modify scholarship +`; needed by later building and astronomy | rare / normal | Base 60 in Mesopotamia |
 | Astronomy | Sky calendar, writing | — | `yield grain +`; `modify sea_reach +` | rare / normal | — |
 
+## Culture (the culture module's branch)
+
+Added 2026-12-02: what holds a people together, and what spreads the court's culture to the peoples it rules.
+
+| Tech | Needs | Discover where | Effects | Invent / spread | Earth |
+|---|---|---|---|---|---|
+| Oral epic and sacred song | Chiefdom | Peoples with chiefs and bards | `modify culture_drift −` (a fixed text sung word for word holds the language) | common / normal | The Vedas, passed on word for word from ~1500 BCE; Homer's songs and Gilgamesh, sung long before they were written |
+| Hostages and court schools | Kingship | A realm with vassal lords | `modify court_pull +` (vassals' heirs raised at court take its culture home) | common / normal | Egypt raised Nubian and Syrian princes at court ~1450 BCE; Rome its client kings' sons; the Inca schooled conquered lords' heirs in Cusco |
+
 ## Disease (the disease module's branch)
 
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |

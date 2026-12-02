@@ -123,6 +123,7 @@ A new effect type is a code change; new techs never are.
 | `storage` | How long the reserve keeps (grain rots, coin doesn't) and how much it holds |
 | `credit` | How much a realm can borrow; zero means no borrowing |
 | `culture_drift` | How fast the culture versions a realm rules wander apart; a lower drift also pulls them towards the court's version ([cultures](../cultures/README.md#what-slows-and-pulls); culture module) |
+| `court_pull` | How hard the court's culture pulls the peoples it rules (its prestige, `W_COURT`): assimilation and the court's culture spreading ([cultures](../cultures/README.md#what-slows-and-pulls); culture module) |
 | `language_barrier` | How much language distance cuts contact when techs spread (culture module) |
 | `debt_bond` | How freely hard years turn debtors unfree ([slavery](../slavery/README.md#ways-in-each-a-hook-on-its-event-decided-2026-11-26); slavery module) |
 | `ship_upkeep` | What ships cost to keep, and how fast they rot ([the sea](../world/sea.md#fleet-strength-one-number-per-realm-core)) |
