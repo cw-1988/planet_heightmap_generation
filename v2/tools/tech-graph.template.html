@@ -139,16 +139,17 @@ td .fx i { display: none; }   /* in the table, a dashed box is "not wired yet" (
   tr.sel, tr.up, tr.down, tr.row:hover { background: var(--accent-soft); } tr.up { background: var(--hi); } tr.down { background: var(--down); }
 }
 .trace .fxl { margin-top: 6px; }
-/* the selected tech's details: a card floating bottom-left, over the graph, so the page never moves; the long Earth note and pace fold away */
-.info { position: fixed; left: max(12px, env(safe-area-inset-left, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); z-index: 5; width: min(420px, calc(100vw - 84px)); max-height: 45vh; overflow: auto; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 4px 14px rgb(0 0 0 / .2); font-size: 14px; line-height: 1.4; }
+/* the selected tech's details: a card floating bottom-left, over the graph, so the page never moves; labelled rows that scroll under a fixed name line */
+.info { position: fixed; left: max(12px, env(safe-area-inset-left, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); z-index: 5; width: min(420px, calc(100vw - 84px)); max-height: 45vh; overflow: auto; overscroll-behavior: contain; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 4px 14px rgb(0 0 0 / .2); font-size: 14px; line-height: 1.4; }
 .info .hd { font-family: var(--font-ui); font-size: 13px; padding: 6px 6px 0 12px; display: flex; gap: 8px; align-items: center; position: sticky; top: 0; background: var(--panel); }
 .info .hd b { color: var(--ink); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.info details summary { font-family: var(--font-ui); font-size: 12px; color: var(--accent); cursor: pointer; margin-top: 8px; min-height: 28px; display: flex; align-items: center; gap: 6px; list-style: none; }
-.info details summary::-webkit-details-marker { display: none; }
-.info details summary::before { content: "▸"; transition: transform .15s; } .info details[open] summary::before { transform: rotate(90deg); }
+.info .hd { border-bottom: 1px solid var(--rule); padding-bottom: 4px; }
+.info dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 12px; margin: 0; padding: 10px 12px 12px; overscroll-behavior: contain; }
+.info dt { font-family: var(--font-ui); font-size: 11px; color: var(--muted); padding-top: 2px; }
+.info dd { margin: 0; min-width: 0; } .info dd .fxl { margin: 0; } .info dd.k { font-size: 12px; }
 .info .hd .x { margin-left: auto; font: inherit; border: 0; background: none; color: var(--accent); cursor: pointer; padding: 4px 6px; min-height: 32px; }
 @media (hover: none) { .tip { display: none !important; } }   /* on touch the card below does the hover box's job */
-.info .body { padding: 0 12px 12px; } .info .body p { margin: 6px 0 0; } .info .k { font-family: var(--font-ui); font-size: 11px; color: var(--muted); }
+.info .k { font-family: var(--font-ui); font-size: 11px; color: var(--muted); }
 .any { color: var(--muted); } .root { font-family: var(--font-ui); font-size: 11px; color: var(--muted); }
 </style>
 <div class="top">
@@ -162,7 +163,7 @@ td .fx i { display: none; }   /* in the table, a dashed box is "not wired yet" (
   </div>
   <div class="legend"><span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="var(--muted)"/></svg> needs</span><span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="var(--muted)" stroke-dasharray="3 3"/></svg> one of</span></div>
   <div class="trace" id="trace">Click a tech to trace it.</div>
-  <div class="info" id="info" hidden><div class="hd"></div><div class="body"></div></div>
+  <div class="info" id="info" hidden><div class="hd"></div><dl class="body"></dl></div>
 </div>
 <div class="main">
   <div id="graph"><svg id="svg"><g id="vp"></g></svg>
@@ -341,7 +342,7 @@ function moveTip(ev) { const r = box.getBoundingClientRect(); let x = ev.clientX
   if (x + 390 > r.width) x = Math.max(4, ev.clientX - r.left - 394); if (y + tip.offsetHeight > r.height) y = Math.max(4, r.height - tip.offsetHeight - 4); tip.style.left = x + 'px'; tip.style.top = y + 'px'; }
 
 // selection, filters
-let sel = null, moreOpen = false;   // the card's fold stays as you left it from tech to tech
+let sel = null;
 const chain = (id, down) => { const out = new Set(), st = [id]; while (st.length) { const x = st.pop(); for (const n of down ? (kids[x] || []) : par(x)) if (!out.has(n)) { out.add(n); st.push(n); } } return out; };
 const eraOn = new Set(ERAS), mod = document.getElementById('mod'), q = document.getElementById('q');
 const eras = document.getElementById('eras');
@@ -369,13 +370,14 @@ function draw(pan) {
   if (sel) { const t = byId[sel], needs = nd(t).map(name).join(', '), any = na(t).map(name).join(' or ');
     tr.innerHTML = `<b>${esc(t.n)}</b>: ${upS.size} in its chain of needs, ${downS.size} build on it`;
     info.querySelector('.hd').innerHTML = `<b>${esc(t.n)}</b><span class="k">${ERA_NAME[t.e]}</span><button class="x" aria-label="Clear the selection">Clear</button>`;
-    info.querySelector('.body').innerHTML = `<div class="fxl">${fxHtml(t)}</div>`
-      + `<p><span class="k">Needs</span> ${needs ? esc(needs) : 'nothing'}${any ? `${needs ? '; ' : ''}one of ${esc(any)}` : ''}</p>`
-      + `<p><span class="k">Leads to</span> ${(kids[t.id] || []).map(name).map(esc).join(', ') || 'nothing yet'}</p>`
-      + `<details${moreOpen ? ' open' : ''}><summary>${t.ea && t.ea !== '—' ? 'On Earth and pace' : 'Pace'}</summary>`
-      + (t.ea && t.ea !== '—' ? `<p><span class="k">On Earth</span> ${esc(t.ea)}</p>` : '')
-      + `<p class="k">${esc(pace(t))}</p></details>`;
-    info.querySelector('details').ontoggle = ev => { moreOpen = ev.target.open; };
+    const row = (label, html, cls = '') => `<dt>${label}</dt><dd${cls ? ` class="${cls}"` : ''}>${html}</dd>`;
+    info.querySelector('.body').innerHTML = row('Does', `<div class="fxl">${fxHtml(t)}</div>`)
+      + row('Needs', `${needs ? esc(needs) : 'nothing'}${any ? `${needs ? '; ' : ''}one of ${esc(any)}` : ''}`)
+      + row('Leads to', (kids[t.id] || []).map(name).map(esc).join(', ') || 'nothing yet')
+      + (t.ea && t.ea !== '—' ? row('On Earth', esc(t.ea)) : '')
+      + row('Invented', `${esc(t.inv)} (${esc(t.ir)} a year per 1,000 people)`, 'k')
+      + row('Copied', `${esc(t.sp)} from a neighbour (${esc(t.cr)} a year)${t.fr ? '; can be lost' : ''}`, 'k');
+    info.scrollTop = 0;
     info.querySelector('.x').onclick = () => select(null);
     info.hidden = false; }
   else { tr.textContent = 'Click a tech to trace it.'; info.hidden = true; }
