@@ -51,7 +51,7 @@ export const LANDS = ['tropical_forest', 'savanna', 'desert', 'steppe', 'mediter
 /** The realm multipliers the wired effects build (state.js makes them when techs are on). Two are not multipliers:
  *  tSpan counts the span's steps (each `span +` one, `-` one off; vassals.md, the span: SPAN_BASE × SPAN_STEP^steps) and
  *  tRank is the highest title tier the realm's Rule techs unlock (TIERS; vassals.md, the rank gate). */
-export const TECH_FIELDS = ['tFarm', 'tHerd', 'tReach', 'tArmy', 'tDef', 'tSpan', 'tRank', 'tSiege', 'tExpand', 'tCoh', 'tDrift', 'tSchol', 'tSpread', 'tWild', 'tTrade', 'tVolume', 'tStore', 'tResist', 'tSea', 'tSail', 'tAid', 'tGather', 'tCredit', 'tCorrupt'];
+export const TECH_FIELDS = ['tFarm', 'tHerd', 'tReach', 'tArmy', 'tDef', 'tSpan', 'tRank', 'tSiege', 'tExpand', 'tCoh', 'tDrift', 'tSchol', 'tSpread', 'tWild', 'tTrade', 'tVolume', 'tStore', 'tResist', 'tSea', 'tSail', 'tAid', 'tGather', 'tCredit', 'tCorrupt', 'tOdds', 'tContag', 'tLethal'];
 /** Each field's value before any tech: 1 for a multiplier, no span steps, rank 1 (one barony, no vassals); no hull
  *  (tSea, tSail: the best hull's leg in km and speed in km a day, 0 none: the rafts' SEA_HOP_KM and SEA_KM) and no aid
  *  steps (tAid; sea.js, world/sea.md "The sea ladder"). */
@@ -100,6 +100,11 @@ const WIRED = [
     ['gather', g => g === '', ['tGather'], 'treasury'],
     ['credit', g => g === '', ['tCredit'], 'treasury'],
     ['corruption_growth', g => g === '', ['tCorrupt'], 'treasury'],
+    // (2026-12-02, disease.js: the people's crowd disease, × the odds of an outbreak, × its spread, × its deaths; a route
+    // named (water, vector, contact) counts for every outbreak for now; herds' and crops' wait for food's afflictions)
+    ['outbreak_odds', g => g === 'people', ['tOdds'], 'disease'],
+    ['outbreak_spread', g => g === 'people', ['tContag'], 'disease'],
+    ['lethality', g => g === 'people', ['tLethal'], 'disease'],
 ];
 
 /** One effect read: { text, verb, stat, good, steps, pct, where, fields, module } (fields empty: not wired yet). */

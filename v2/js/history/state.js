@@ -17,7 +17,7 @@ const F64 = ['people', 'room', 'gPeople', 'gRoom', 'lords', 'shame', 'spoils', '
     'gold', 'debt', 'corrupt', 'taxUp', 'spent'];   // (the treasury's books: treasury.js)
 const U8 = ['alive', 'dirty'];
 const BAR_F64 = ['people'];
-const BAR_F32 = ['pH', 'lH', 'expTax', 'expFood', 'expSpoils', 'food', 'store', 'distH', 'distC', 'distS', 'lx', 'ly'];   // (distS: to the nearest seat of its top realm's tree, dist.js; store: food kept, in years of need, food.js)
+const BAR_F32 = ['pH', 'lH', 'expTax', 'expFood', 'expSpoils', 'food', 'store', 'sick', 'sev', 'immune', 'distH', 'distC', 'distS', 'lx', 'ly'];   // (distS: to the nearest seat of its top realm's tree, dist.js; store: food kept, in years of need, food.js; sick, sev, immune: disease.js)
 const BAR_I32 = ['settled', 'holder', 'from', 'next', 'prev', 'cult', 'mood', 'pop'];   // (mood: the meters as the film last showed them; pop: the people, film.js)
 /** Each culture's row in st.cultures (cultures/README.md): the month it was born, its parent (-1: a seeded people) and
  *  the barony it was born at. */

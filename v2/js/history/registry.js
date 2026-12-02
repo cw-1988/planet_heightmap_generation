@@ -12,6 +12,7 @@ import succession from './modules/succession.js';
 import culture from './modules/culture.js';
 import tech from './modules/tech.js';
 import treasury from './modules/treasury.js';
+import disease from './modules/disease.js';
 
 export const PHASES = ['world', 'land', 'economy', 'meters', 'events', 'tech'];
 
@@ -19,7 +20,7 @@ const empty = (id, phase, more = {}) => ({ id, phase, requires: [], world: [], e
 
 /** In run order within each phase (the order never changes a result: modules only add terms or write intents). */
 export const MODULES = [
-    empty('shocks', 'world'), empty('disease', 'world'), empty('religion', 'world'), culture,
+    empty('shocks', 'world'), disease, empty('religion', 'world'), culture,
     empty('clergy', 'world', { requires: ['religion'] }),
     food, empty('agriculture', 'land'), empty('husbandry', 'land'), population, spreading,
     empty('foragers', 'land', { world: ['life'] }), empty('nomads', 'land'), empty('slavery', 'land'),
@@ -45,7 +46,7 @@ export const ABOUT = {
     succession: ['Succession', 'Rulers grow old and die, and their children inherit. A simplified first version.'],
     tech: ['Technology', "Realms work out new techniques, more often the more people they have, and copy what their neighbours know. A few of each module's techs already change things; the rest are listed for later."], treasury: ['Treasury', 'Each realm keeps its books in grain: taxes and tribute come in, less the farther and the angrier the land; court and wars go out. A realm short of money borrows if it can, then raises taxes, and its people grow angry.'], traits: ['Traits', 'Not built yet.'],
     trade: ['Trade', 'Not built yet.'], religion: ['Religion', 'Not built yet.'], clergy: ['Clergy', 'Not built yet.'],
-    culture: ['Culture', "Peoples drift apart in how they speak; far branches become new peoples, and courts can take up their subjects' culture."], disease: ['Disease', 'Not built yet.'], shocks: ['Climate shocks', 'Not built yet.'],
+    culture: ['Culture', "Peoples drift apart in how they speak; far branches become new peoples, and courts can take up their subjects' culture."], disease: ['Disease', 'Epidemics start where people live crowded and spread to their neighbours and over the sea. Most are mild, a rare few are catastrophes; the hungry die more, and survivors are immune for a generation or two.'], shocks: ['Climate shocks', 'Not built yet.'],
     foragers: ['Foragers', 'Not built yet.'], nomads: ['Nomads', 'Not built yet.'], slavery: ['Slavery', 'Not built yet.'],
 };
 /** Every feature by its id (module.feature). */
@@ -88,6 +89,9 @@ export const KNOBS = {
         ['COPY_FAST', 'Copying a fast tech from a neighbour, a year', '%'], ['COPY_NORMAL', 'Copying a normal tech, a year', '%'], ['COPY_SLOW', 'Copying a slow tech, a year', '%'],
         ['COPY_GUARDED', 'Copying a guarded tech, a year', '%'], ['TECH_STEP', 'What each + of a tech adds', '%'],
         ['TRADE_DAYS', 'How far trade carries techs, days for each + of reach']],
+    disease: [['OUTBREAK_RATE', 'How often a crowded place starts an epidemic, a year', '%'], ['CROWD_DENSITY', 'People a km² before epidemics can start'],
+        ['SPREAD', 'How easily an epidemic passes to the next place'], ['OUTBREAK_YEARS', 'How long an epidemic lasts in a place, years'],
+        ['LETHALITY', 'Share an ordinary epidemic kills', '%'], ['LETHAL_MAX', 'Share the worst can kill', '%'], ['IMMUNE_YEARS', 'How long immunity lasts, years']],
     treasury: [['COURT_SHARE', 'Share of income the court and officials spend', '%'], ['WAR_COST', 'What a campaign costs, years of food a soldier'],
         ['INTEREST', 'Interest on debt a year', '%'], ['CREDIT_YEARS', 'Years of income a realm can borrow before any tech'], ['GOLD_YEARS', 'Years of income its stores can hold'],
         ['TAX_RAISE', 'How far an empty treasury raises taxes', '%'], ['TAX_MAX', 'Most taxes can be raised', '%'], ['TAX_FALL_YEARS', 'How long a raise takes to ease, years'],
