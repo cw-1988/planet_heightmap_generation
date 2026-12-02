@@ -7,7 +7,13 @@
 // along the piece it is on, never across the sea between two; the biggest piece of each people is named first, the
 // biggest peoples first, then any other piece at least COPY_SHARE of that people's biggest (in cells) whose label lies
 // COPY_KM or more from every copy of the name laid so far (owner, 2026-12-02: "when gapped far enough it should be
-// written a second time when big enough"). Laying them reads the whole grid, tens of ms: on the page it held up a frame every time who lived
+// written a second time when big enough").
+// A name may also run over the land around it that no people lives on or that only a little one does (owner,
+// 2026-12-02: "you are allowed to spread over uninhabitable land/mountains etc and over singular break away cultures"):
+// the wild (land too poor for any barony) and enclaves (a piece of a people that borders one other people alone, at most
+// ENCLAVE_SHARE of that people's cells). Each such stretch, joined up, counts as the land of the one people bordering it
+// (labelled with it, joining its pieces); one bordered by several is open to the letters of each but labels none.
+// Laying them reads the whole grid, tens of ms: on the page it held up a frame every time who lived
 // where changed (owner, 2026-11-29: the film "lags every couple of seconds").
 //
 // In: { type: 'grid', owner, w, h } once a history (each cell's barony, −1 none); then jobs { id, holder, cult, C,
@@ -22,33 +28,78 @@ const BUCKET_DEG = 0.5, BX = 360 / BUCKET_DEG, BY = 180 / BUCKET_DEG;
 // (a letter's reach from its middle, in ems: its cell in the atlas is 64 / 44 ems across, history-names-atlas.js)
 const REACH_EM = 1.05;
 const KM_DEG = Math.PI * 6371 / 180;
-const COPY_SHARE = 0.15, COPY_KM = 1500;
+const COPY_SHARE = 0.15, COPY_KM = 1500, ENCLAVE_SHARE = 0.2;
 /** km between two labels ({ lat, lon }). */
 const apart = (a, b) => {
     const D = Math.PI / 180, x = Math.sin(a.lat * D) * Math.sin(b.lat * D) + Math.cos(a.lat * D) * Math.cos(b.lat * D) * Math.cos((a.lon - b.lon) * D);
     return 6371 * Math.acos(Math.max(-1, Math.min(1, x)));
 };
-let own = null, w = 0, h = 0;
+let own = null, wild = null, w = 0, h = 0;
+/** The cells joined to c0 (east, west, north, south, round the world east–west) for which same(c) holds, each marked k
+ *  in mark (−1 unmarked); how many. */
+function flood(c0, k, mark, same, stack) {
+    let cnt = 0;
+    mark[c0] = k; stack.push(c0);
+    while (stack.length) {
+        const c = stack.pop(), y = (c / w) | 0, x = c - y * w; cnt++;
+        const nb = [y * w + (x + 1) % w, y * w + (x + w - 1) % w, y > 0 ? c - w : -1, y < h - 1 ? c + w : -1];
+        for (const e of nb) if (e >= 0 && mark[e] < 0 && same(e)) { mark[e] = k; stack.push(e); }
+    }
+    return cnt;
+}
+/** Each cell's neighbours (east, west, north, south), −1 off the poles. */
+const around = c => { const y = (c / w) | 0, x = c - y * w; return [y * w + (x + 1) % w, y * w + (x + w - 1) % w, y > 0 ? c - w : -1, y < h - 1 ? c + w : -1]; };
 
 self.onmessage = ({ data: d }) => {
-    if (d.type === 'grid') { own = d.owner; w = d.w; h = d.h; return; }
+    if (d.type === 'grid') { own = d.owner; wild = d.wild ?? null; w = d.w; h = d.h; return; }
     if (!own) return;
     const n = w * h, { holder, cult, C, texts, ems, look } = d;
     const pc = new Int32Array(n), size = new Int32Array(C);
     for (let c = 0; c < n; c++) { const b = own[c], p = b >= 0 && holder[b] >= 0 ? cult[b] : -1; pc[c] = p; if (p >= 0 && p < C) size[p]++; }
-    // (the pieces: each people's land split where it does not touch, round the world east–west)
-    const piece = new Int32Array(n).fill(-1), of = [], cells = [], stack = [];
+    const stack = [];
+    // (the open land: the wild, and the enclaves (each people's pieces first, then those bordering one other people alone
+    // and small beside it))
+    const raw = new Int32Array(n).fill(-1), rawOf = [], rawN = [];
     for (let c0 = 0; c0 < n; c0++) {
         const p = pc[c0];
+        if (p < 0 || p >= C || raw[c0] >= 0) continue;
+        rawN.push(flood(c0, rawOf.length, raw, e => pc[e] === p, stack)); rawOf.push(p);
+    }
+    const nbr = new Int32Array(rawOf.length).fill(-1);   // (the one other people a piece borders; −2 several)
+    for (let c = 0; c < n; c++) {
+        const k = raw[c];
+        if (k < 0 || nbr[k] === -2) continue;
+        for (const e of around(c)) { const q = e >= 0 ? pc[e] : -1; if (q >= 0 && q !== rawOf[k]) nbr[k] = nbr[k] === -1 || nbr[k] === q ? q : -2; }
+    }
+    const open = new Uint8Array(n);
+    for (let c = 0; c < n; c++) {
+        if (pc[c] < 0) { if (wild && wild[c]) open[c] = 1; continue; }
+        const k = raw[c], q = nbr[k];
+        if (q >= 0 && rawN[k] <= ENCLAVE_SHARE * size[q]) open[c] = 1;
+    }
+    // (each stretch of open land, and the peoples bordering it: one, and it is that people's; several, open to each)
+    const reg = new Int32Array(n).fill(-1), regBy = [];
+    for (let c0 = 0; c0 < n; c0++) {
+        if (!open[c0] || reg[c0] >= 0) continue;
+        const k = regBy.length;
+        flood(c0, k, reg, e => open[e] === 1, stack);
+        regBy.push(new Set());
+    }
+    for (let c = 0; c < n; c++) {
+        const k = reg[c];
+        if (k < 0) continue;
+        for (const e of around(c)) if (e >= 0 && reg[e] !== k && pc[e] >= 0 && !open[e]) regBy[k].add(pc[e]);
+    }
+    // (lk: whose land each cell counts as, for the labels and the pieces)
+    const lk = Int32Array.from(pc);
+    for (let c = 0; c < n; c++) { const k = reg[c]; lk[c] = k < 0 ? pc[c] : regBy[k].size === 1 ? regBy[k].values().next().value : -1; }
+    const mayWrite = (c, p) => lk[c] === p || (reg[c] >= 0 && regBy[reg[c]].has(p));
+    // (the pieces: each people's land split where it does not touch, round the world east–west)
+    const piece = new Int32Array(n).fill(-1), of = [], cells = [];
+    for (let c0 = 0; c0 < n; c0++) {
+        const p = lk[c0];
         if (p < 0 || p >= C || piece[c0] >= 0 || !texts[p]) continue;
-        const k = of.length; of.push(p); let cnt = 0;
-        piece[c0] = k; stack.push(c0);
-        while (stack.length) {
-            const c = stack.pop(), y = (c / w) | 0, x = c - y * w; cnt++;
-            const nb = [y * w + (x + 1) % w, y * w + (x + w - 1) % w, y > 0 ? c - w : -1, y < h - 1 ? c + w : -1];
-            for (const e of nb) if (e >= 0 && piece[e] < 0 && pc[e] === p) { piece[e] = k; stack.push(e); }
-        }
-        cells.push(cnt);
+        cells.push(flood(c0, of.length, piece, e => lk[e] === p, stack)); of.push(p);
     }
     const items = of.map((p, i) => ({ i, label: null }));
     labelPoints({ w, h, n, land: new Uint8Array(n).fill(1) }, items, piece, new Uint8Array(n), 0);
@@ -62,7 +113,7 @@ self.onmessage = ({ data: d }) => {
     const laid = new Map();   // (people → the labels its name is laid at)
     const lay = it => {
         const p = of[it.i], before = L.out.length;
-        L.lay(it.label, texts[p], look, (u, v) => pc[Math.min(h - 1, Math.floor(v * h)) * w + Math.min(w - 1, Math.floor(u * w))] === p);
+        L.lay(it.label, texts[p], look, (u, v) => mayWrite(Math.min(h - 1, Math.floor(v * h)) * w + Math.min(w - 1, Math.floor(u * w)), p));
         if (L.out.length > before) { if (!laid.has(p)) laid.set(p, []); laid.get(p).push(it.label); }
     };
     for (const it of firsts) lay(it);

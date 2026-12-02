@@ -176,7 +176,11 @@ async function start(fin, seed, riverQ, fresh = false) {
                 r.nw = new Worker(new URL('./names-worker.js', import.meta.url), { type: 'module' });
                 r.nw.onmessage = ({ data: e }) => { if (run === r) namesBack(r, e); };
                 r.nw.onerror = () => { r.namesBusy = false; };
-                r.nw.postMessage({ type: 'grid', owner: d.owner, w: r.w, h: r.h });
+                // (and which cells are the wild, land no barony holds, from the shader's grid (semi-cells.js: 0xFFFFFF), so a
+                // people's name may run over it)
+                const wild = new Uint8Array(r.w * r.h), G = d.grid;
+                for (let c = 0; c < wild.length; c++) { const y = (c / r.w) | 0, q = 4 * ((r.h - 1 - y) * r.w + c - y * r.w); wild[c] = G[q] === 255 && G[q + 1] === 255 && G[q + 2] === 255 ? 1 : 0; }
+                r.nw.postMessage({ type: 'grid', owner: d.owner, wild, w: r.w, h: r.h });
             }
             // (the shader's grid, made on the worker: each cell's barony, and the pieces of the cells the rivers slice,
             // semi-cells.js semiTexture)
