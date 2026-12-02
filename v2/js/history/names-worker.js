@@ -10,9 +10,13 @@
 // written a second time when big enough").
 // A name may also run over the land around it that no people lives on or that only a little one does (owner,
 // 2026-12-02: "you are allowed to spread over uninhabitable land/mountains etc and over singular break away cultures"):
-// the wild (land too poor for any barony) and enclaves (a piece of a people that borders one other people alone, at most
-// ENCLAVE_SHARE of that people's cells). Each such stretch, joined up, counts as the land of the one people bordering it
-// (labelled with it, joining its pieces); one bordered by several is open to the letters of each but labels none.
+// open land, the wild (land too poor for any barony), baronies no realm holds, and small peoples (a piece of a people
+// at most ENCLAVE_SHARE of the biggest people it borders). Each stretch of open land, joined up, is open to the letters
+// of every people bordering it, and counts as the land of the one it borders most (labelled with it, joining its pieces,
+// so one name runs across a range rather than one at each end; owner, 2026-12-02: "vaedrild could definitely spread
+// over the whole range"), unless it is bigger than that people's own land (a desert beside it is not where its name
+// belongs). A small people still gets its own name, on its own land, over the bigger names (owner: "smaller names
+// wouldnt care much because their smaller font would just be drawn on top").
 // Laying them reads the whole grid, tens of ms: on the page it held up a frame every time who lived
 // where changed (owner, 2026-11-29: the film "lags every couple of seconds").
 //
@@ -65,35 +69,38 @@ self.onmessage = ({ data: d }) => {
         if (p < 0 || p >= C || raw[c0] >= 0) continue;
         rawN.push(flood(c0, rawOf.length, raw, e => pc[e] === p, stack)); rawOf.push(p);
     }
-    const nbr = new Int32Array(rawOf.length).fill(-1);   // (the one other people a piece borders; −2 several)
+    const nbr = new Int32Array(rawOf.length).fill(-1);   // (the biggest other people a piece borders)
     for (let c = 0; c < n; c++) {
         const k = raw[c];
-        if (k < 0 || nbr[k] === -2) continue;
-        for (const e of around(c)) { const q = e >= 0 ? pc[e] : -1; if (q >= 0 && q !== rawOf[k]) nbr[k] = nbr[k] === -1 || nbr[k] === q ? q : -2; }
+        if (k < 0) continue;
+        for (const e of around(c)) { const q = e >= 0 ? pc[e] : -1; if (q >= 0 && q !== rawOf[k] && (nbr[k] < 0 || size[q] > size[nbr[k]])) nbr[k] = q; }
     }
-    const open = new Uint8Array(n);
+    const open = new Uint8Array(n), small = new Uint8Array(rawOf.length);
+    for (let k = 0; k < rawOf.length; k++) small[k] = nbr[k] >= 0 && rawN[k] <= ENCLAVE_SHARE * size[nbr[k]] ? 1 : 0;
     for (let c = 0; c < n; c++) {
-        if (pc[c] < 0) { if (wild && wild[c]) open[c] = 1; continue; }
-        const k = raw[c], q = nbr[k];
-        if (q >= 0 && rawN[k] <= ENCLAVE_SHARE * size[q]) open[c] = 1;
+        if (pc[c] < 0) { if ((wild && wild[c]) || own[c] >= 0) open[c] = 1; continue; }
+        if (small[raw[c]]) open[c] = 1;
     }
     // (each stretch of open land, and the peoples bordering it: one, and it is that people's; several, open to each)
-    const reg = new Int32Array(n).fill(-1), regBy = [];
+    const reg = new Int32Array(n).fill(-1), regBy = [], regN = [];
     for (let c0 = 0; c0 < n; c0++) {
         if (!open[c0] || reg[c0] >= 0) continue;
-        const k = regBy.length;
-        flood(c0, k, reg, e => open[e] === 1, stack);
-        regBy.push(new Set());
+        regN.push(flood(c0, regBy.length, reg, e => open[e] === 1, stack));
+        regBy.push(new Map());   // (people -> how many of its cells touch the stretch)
     }
     for (let c = 0; c < n; c++) {
-        const k = reg[c];
-        if (k < 0) continue;
-        for (const e of around(c)) if (e >= 0 && reg[e] !== k && pc[e] >= 0 && !open[e]) regBy[k].add(pc[e]);
+        if (pc[c] < 0 || open[c]) continue;
+        for (const e of around(c)) if (e >= 0 && reg[e] >= 0) { const M = regBy[reg[e]]; M.set(pc[c], (M.get(pc[c]) ?? 0) + 1); }
     }
+    const regTo = regBy.map((M, k) => {
+        let best = -1, bn = 0;
+        for (const [p, m] of M) if (m > bn || (m === bn && p < best)) { best = p; bn = m; }
+        return best >= 0 && regN[k] <= size[best] ? best : -1;
+    });
     // (lk: whose land each cell counts as, for the labels and the pieces)
     const lk = Int32Array.from(pc);
-    for (let c = 0; c < n; c++) { const k = reg[c]; lk[c] = k < 0 ? pc[c] : regBy[k].size === 1 ? regBy[k].values().next().value : -1; }
-    const mayWrite = (c, p) => lk[c] === p || (reg[c] >= 0 && regBy[reg[c]].has(p));
+    for (let c = 0; c < n; c++) { const k = reg[c]; if (k >= 0) lk[c] = regTo[k]; }
+    const mayWrite = (c, p) => lk[c] === p || pc[c] === p || (reg[c] >= 0 && regBy[reg[c]].has(p));
     // (the pieces: each people's land split where it does not touch, round the world east–west)
     const piece = new Int32Array(n).fill(-1), of = [], cells = [];
     for (let c0 = 0; c0 < n; c0++) {
@@ -103,6 +110,12 @@ self.onmessage = ({ data: d }) => {
     }
     const items = of.map((p, i) => ({ i, label: null }));
     labelPoints({ w, h, n, land: new Uint8Array(n).fill(1) }, items, piece, new Uint8Array(n), 0);
+    // (the small peoples' own pieces, labelled on their own land)
+    // (numbered 0, 1, 2 … among themselves, as labelPoints wants; k: the piece)
+    const sp = new Int32Array(n).fill(-1), smallItems = [], idx = new Int32Array(rawOf.length).fill(-1);
+    for (let k = 0; k < rawOf.length; k++) if (small[k] && texts[rawOf[k]]) { idx[k] = smallItems.length; smallItems.push({ i: smallItems.length, k, label: null }); }
+    for (let c = 0; c < n; c++) { const k = raw[c]; if (k >= 0 && idx[k] >= 0) sp[c] = idx[k]; }
+    if (smallItems.length) labelPoints({ w, h, n, land: new Uint8Array(n).fill(1) }, smallItems, sp, new Uint8Array(n), 0);
     const L = nameLayout((style, ch) => ems[ch] ?? 0.6);
     // (each people's biggest piece, the biggest peoples first; then the other pieces, the biggest first)
     const main = new Int32Array(C).fill(-1);
@@ -118,6 +131,12 @@ self.onmessage = ({ data: d }) => {
     };
     for (const it of firsts) lay(it);
     for (const it of rest) if (!(laid.get(of[it.i]) ?? []).some(l => apart(l, it.label) < COPY_KM)) lay(it);
+    // (then the small peoples, the biggest first, each on its own land and over the names already laid)
+    const over = { ...look, over: true };
+    for (const it of smallItems.filter(x => x.label).sort((a, b) => rawN[b.k] - rawN[a.k] || a.k - b.k)) {
+        const p = rawOf[it.k];
+        L.lay(it.label, texts[p], over, (u, v) => pc[Math.min(h - 1, Math.floor(v * h)) * w + Math.min(w - 1, Math.floor(u * w))] === p);
+    }
     // (the letters, the spaces left out: they draw nothing)
     const gl = [];
     for (const nm of L.out) for (const g of nm.glyphs) if (g.ch.trim()) gl.push([g.ch.codePointAt(0), g.u - Math.floor(g.u), g.v, g.cl, g.ang, nm.fs]);

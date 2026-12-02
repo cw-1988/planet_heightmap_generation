@@ -630,9 +630,11 @@ years and then barely changes.
   cells wobble a little everywhere, so no border runs along the grid in straight steps; **People names** (with the Culture
   module on; on by default) writes each people's name across its land as an atlas letters a country, in white italic
   capitals over a dark halo, laid as the old States overlay laid a state's name (along the land's long way, letter-spaced
-  up to 2.5 ems to fill it, every letter on the people's own land or on land beside it that no people lives on (the wild: mountains, deserts,
-  ice) or that only a small break-away people does (one bordering this people alone, at most a fifth its size), which
-  counts as its land where only this people borders it; the biggest peoples first and none over another;
+  up to 2.5 ems to fill it, every letter on the people's own land or on open land beside it: the wild (mountains, deserts, ice), baronies no
+  realm holds, and small peoples (at most a fifth the size of the biggest people they border). A stretch of open land
+  counts as the land of the people that borders it most, unless it is bigger than that people's own land, so one name
+  runs across a range a people surrounds rather than one at each end; a small people's own name is laid on its land
+  over the bigger one; the biggest peoples first and none over another;
   each separate piece of a people's land is named on its own, so a name never runs across the sea, and a piece at least
   15 % the size of the people's biggest whose label lies 1,500 km or more from every copy laid so far gets the name
   again), sized in km so

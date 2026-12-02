@@ -102,7 +102,11 @@ function spines(S, items, held, d, at, best) {
         if (!item?.label || !(M[6 * i] > 0) || !(hi[i] > lo[i])) continue;
         const [mx, my, ux, uy] = ax.subarray(4 * i, 4 * i + 4), bw = (hi[i] - lo[i]) / NB;
         // (the slices thick enough, run out both ways from the label point's)
-        const u0 = -mx * ux - my * uy, k0 = Math.max(0, Math.min(NB - 1, Math.floor((u0 - lo[i]) / bw))), ok = k => B[3 * (i * NB + k) + 2] >= F.keep * best[i];
+        const u0 = -mx * ux - my * uy, k0 = Math.max(0, Math.min(NB - 1, Math.floor((u0 - lo[i]) / bw))), ok = k => B[3 * (i * NB + k)] === 0 || B[3 * (i * NB + k) + 2] >= F.keep * best[i];
+        // (a slice with no cells passes: on land under 24 cells across the slices are thinner than a cell, every other
+        // one empty, and the walk stopped at the first, so a small land's name was squeezed into one slice, its letters
+        // a few km tall, and a middling land's ran short; owner, 2026-12-02: names that don't stretch. The pieces are
+        // joined, so an empty slice inside the land is one the cells fell either side of)
         let a = k0, b = k0;
         while (a > 0 && ok(a - 1)) a--;
         while (b < NB - 1 && ok(b + 1)) b++;
@@ -256,7 +260,8 @@ export function nameLayout(em) {
         };
         // (the biggest size, and the nearest place to the spine, where it lies on its own land clear of the names already
         //  laid; none: it is left out — a name over another, or over its neighbour's land, reads worse than none)
-        const ok = (g) => !g.circles.some(hits) && inside(g.letters);
+        // (look.over: laid over the names before it, as a small people's over the big one's that crosses it)
+        const ok = (g) => (look.over || !g.circles.some(hits)) && inside(g.letters);
         if (!look.km) {
             for (const { ls, fs0 } of tries)
                 for (let fs = fs0; fs >= fs0 * F.shrink && fs > 0; fs *= 0.88)
