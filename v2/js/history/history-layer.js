@@ -513,7 +513,7 @@ const NOW = [['nHungry', 'Hungry', n => `${fmt.format(n)} ${n === 1 ? 'barony' :
     ['nBroke', 'Broke', n => `${fmt.format(n)} ${n === 1 ? 'realm' : 'realms'} in debt or taxing more`],
     ['nTax', 'Tax raised', v => `+${(100 * v).toFixed(1)} % on average`]];
 const CENSUS_HTML = CENSUS.map(([k, label]) => `<div class="states-card__row"><b>${label}</b><span${k === 'biggest' ? '' : ` data-h="c_${k}"`}>${k === 'biggest'
-    ? '<button type="button" class="history-card__goto" data-h="goto" data-hover-tip="Show it in the middle of the view." hidden></button><span data-h="c_biggest"></span><button type="button" class="evo-farm-chip history-card__follow" data-h="follow" aria-pressed="false" data-hover-tip="Keep the view on whichever realm is the biggest, outlined, moving only when another becomes the biggest." hidden>Follow</button>' : ''}</span></div>`).join('')
+    ? '<button type="button" class="history-card__goto" data-h="goto" data-hover-tip="Show it in the middle of the view." hidden></button><span data-h="c_biggest"></span><button type="button" class="evo-farm-chip history-card__follow" data-h="follow" aria-pressed="false" data-hover-tip="Keep the view on whichever realm is the biggest, outlined, moving only when another becomes the biggest." hidden>Follow</button><span class="history-card__by" data-h="bigBy" role="group" aria-label="Biggest by" hidden><button type="button" class="evo-farm-chip" data-by="people">By people</button><button type="button" class="evo-farm-chip" data-by="baronies">By baronies</button></span>' : ''}</span></div>`).join('')
     + `<details class="history-card__fold"><summary><b>Right now</b><span></span></summary>
         ${NOW.map(([k, label]) => `<div class="states-card__row"><b>${label}</b><span data-h="c_${k}"></span></div>`).join('')}</details>`
     + `<details class="history-card__fold"><summary><b>Deaths</b><span data-h="c_dead"></span></summary>
@@ -533,7 +533,7 @@ function censusHTML(r, map, m) {
     for (const e of r.people) { if (e.m > m) break; p = e.people; dead = e.dead; now = e.now ?? null; top = e.top ?? null; }
     // (the biggest by people, as the worker counted it at the year's end, if that realm still holds land at the month
     // shown; else, and in a run kept before 2026-12-02, by baronies)
-    const byPeople = top && top[0] < map.n && sizes[top[0]] > 0;
+    const byPeople = bigBy === 'people' && top && top[0] < map.n && sizes[top[0]] > 0;
     if (byPeople) biggest = top[0];
     return {
         free: fmt.format(free), vassals: fmt.format(vassals), held: `${fmt.format(held)} held of ${fmt.format(r.B.n)}`,
@@ -573,7 +573,7 @@ function censusShow(c) {
     for (const [k] of CENSUS) if (k !== 'biggest') setHTML(ui[`c_${k}`], c ? c[k] : '');
     for (const k of ['dead', ...DEATHS.map(([d]) => d), ...NOW.map(([d]) => d)]) setHTML(ui[`c_${k}`], c ? c[k] : '');
     setHTML(ui.c_biggest, c ? c.biggest : '');
-    ui.goto.hidden = ui.follow.hidden = !c || c.goto < 0;
+    ui.goto.hidden = ui.follow.hidden = ui.bigBy.hidden = !c || c.goto < 0;
     // (Follow: the biggest realm picked and the view on it, moved only when another becomes the biggest)
     if (follow && run && c && c.goto >= 0 && c.goto !== run.pick) { run.pick = c.goto; run.drawnM = -1; centreRealm(c.goto); }
     if (c && c.goto >= 0) { setHTML(ui.goto, c.gotoName); ui.goto.dataset.goto = c.goto; ui.goto.setAttribute('aria-pressed', String(run.pick === c.goto)); gotoTip(run, c.goto); }
@@ -649,6 +649,13 @@ function swatch(p) {
 }
 // (Follow: the view kept on the biggest realm; see censusShow)
 let follow = false;
+// (what makes a realm the biggest, for the census's name, Follow and the outline: 'people' (its vassals' counted in) or
+// 'baronies' (owner, 2026-12-02: "the option to follow either by baronies or people"); remembered with the look)
+let bigBy = 'people';
+function showBigBy() {
+    if (!ui?.bigBy) return;
+    for (const b of ui.bigBy.children) { const on = b.dataset.by === bigBy; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
+}
 function setFollow(on) {
     follow = on;
     if (ui?.follow) { ui.follow.classList.toggle('on', on); ui.follow.setAttribute('aria-pressed', String(on)); }
@@ -856,9 +863,10 @@ const LOOK_KEY = 'orogen.history.look';
         }
         if (SPEEDS.some(([y]) => y === s.speed)) speed = s.speed;
         if (typeof s.names === 'boolean') namesOn = s.names;
+        if (s.bigBy === 'people' || s.bigBy === 'baronies') bigBy = s.bigBy;
     }
 }
-const saveLook = () => { try { localStorage.setItem(LOOK_KEY, JSON.stringify({ ...stripeLook, speed, names: namesOn })); } catch { /* (remembered only where the browser allows) */ } };
+const saveLook = () => { try { localStorage.setItem(LOOK_KEY, JSON.stringify({ ...stripeLook, speed, names: namesOn, bigBy })); } catch { /* (remembered only where the browser allows) */ } };
 const sendStripes = () => {
     saveLook();
     const L = stripeLook.lines;
@@ -980,6 +988,13 @@ function mountCard() {
     });
     // (Follow (owner, 2026-12-02: "a follow function that focusses on every empire that is currently the biggest (stays
     // the same when same)"): on, the biggest is picked and the view turned to it now and whenever another takes its place)
+    showBigBy();
+    ui.bigBy.addEventListener('click', e => {
+        const b = e.target.closest?.('[data-by]');
+        if (!b || b.dataset.by === bigBy) return;
+        bigBy = b.dataset.by; showBigBy(); saveLook();
+        if (run) run.drawnM = -1;   // (the census, and with Follow the pick, worked out again on the next frame)
+    });
     ui.follow.addEventListener('click', () => {
         setFollow(!follow);
         if (run) { run.pick = -1; run.drawnM = -1; }   // (off: the outline cleared; on: censusShow picks the biggest on the next draw)
