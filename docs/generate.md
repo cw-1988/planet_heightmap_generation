@@ -577,7 +577,10 @@ years and then barely changes.
   page; the baronies are cut and the history run in a worker (`v2/js/history/history-worker.js`), so the page stays
   live. The history's per-barony and per-realm work is shared with up to 7 helper threads (one fewer than the cores;
   `v2/js/history/pool.js`), which takes 2,000 years in under half the time; without shared memory it runs on
-  the one worker, giving the same history. A new planet stops it. The same planet and history seed always give the same history. While the planet is still
+  the one worker, giving the same history. One thing at a time: the history starts only once the page has drawn
+  without a stall for 1.5 s (the world loaded, the satellite view's pictures made; "Waiting for the world to finish
+  loading…" until then), and its helpers and simulation only once the page is calm again after the baronies are cut
+  and drawn. A new planet stops it. The same planet and history seed always give the same history. While the planet is still
   being finished the History card shows all its foldouts; only the simulation and playback controls wait, behind
   "Waiting for the world to finish". The baronies and the history are kept in this browser as it runs, so a reload goes
   on from where it had got to (within 15 s), unless the land, the pack or the history's code changed

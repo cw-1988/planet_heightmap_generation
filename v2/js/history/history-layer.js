@@ -895,6 +895,12 @@ function markChoice() { if (ui) { const dirty = JSON.stringify(choice) !== appli
 
 // ── the card
 let card = null, ui = null, lastT = 0, speed = 50, keysOn = false;
+// (the page's calm: the last frame that took longer than LONG_MS, the page busy with something else then (the world
+// loading, the satellite view's pictures, the baronies drawn). The history starts on a planet once the page has been
+// calm for CALM_MS, and its helpers and simulation once calm again after the baronies came (SETTLE_MS, the worker's
+// 'settled'): one thing after another, not everything at once; owner, 2026-12-02)
+let lastLong = -Infinity;
+const LONG_MS = 120, CALM_MS = 1500, SETTLE_MS = 1000;
 // (the Layers choice: the patterns on (the peoples with the culture module, else the flags) or none, a cell's size in km,
 // the share of each cell in the pattern; live, mid-run. The shader's mode: 0 none, 1 flags, 3 cultures (2, the realm's
 // colour and the people's pattern, kept but no longer sent))
@@ -1338,12 +1344,17 @@ export function syncHistory(fin, seed, now, g, riverQ = Infinity, busy = false) 
         ui.wait.hidden = !!fin; ui.live.hidden = !fin;
         if (!fin) { ui.status.hidden = true; censusShow(null); setHTML(ui.chron, ''); setHTML(ui.tally, ''); ui.techFold.hidden = true; }
     }
+    if (!lastT || now - lastT > LONG_MS) lastLong = now;
     const dt = lastT ? Math.min(0.1, (now - lastT) / 1000) : 0; lastT = now;
     globe.setHistoryShown(on && !!run?.sent, INK && INK.map(v => v / 255));
     if (INK && !ui.colR.dataset.set) { for (const { k } of LINE_KINDS) { ui['col' + k].dataset.set = '1'; ui['col' + k].value = hexOf(stripeLook.lines[k].rgb?.map(v => v * 255) ?? lineDefault(k)); } sendStripes(); }
     if (!on) return;
-    if (!run) { start(fin, seed >>> 0, riverQ); ui.seed.value = String(seed >>> 0); }
+    if (!run) {
+        if (busy || now - lastLong < CALM_MS) { setText(ui.status, 'Waiting for the world to finish loading…'); ui.status.hidden = false; return; }
+        start(fin, seed >>> 0, riverQ); ui.seed.value = String(seed >>> 0);
+    }
     const r = run;
+    if (r.B && !r.calmSent && r.worker && now - lastLong >= SETTLE_MS) { r.calmSent = true; r.worker.postMessage({ type: 'settled' }); }
     setText(ui.layers.firstElementChild, layerName());
     ui.lineP.hidden = ui.lineU.hidden = ui.lineW.hidden = ui.lineR.hidden = !(r.cultureOn && stripeLook.on); ui.lineR.hidden = !ui.lineP.hidden;
     ui.lineS.hidden = ui.lineP.hidden; ui.pat.hidden = !stripeLook.on;

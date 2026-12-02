@@ -35,6 +35,12 @@ const FILM_PIECE = 1 << 24;
 const slim = k => (k.bar.people ? { m: k.m, Rn: k.Rn, R: { liege: k.R.liege, seat: k.R.seat }, bar: { holder: k.bar.holder, cult: k.bar.cult, mood: k.bar.mood, pop: k.bar.pop, sickShown: k.bar.sickShown } } : k);
 
 let paused = false, wake = null;
+// (the page says when it has settled after the baronies came: the helpers start and the simulation runs only then, so the
+// world's own loading, the satellite view's pictures and the baronies' drawing are not all at once on every core; owner,
+// 2026-12-02: "it all shouldnt happen at the same time". Not heard within SETTLE_WAIT_MS (a hidden tab draws no frames):
+// it goes on anyway)
+let calm = false, onCalm = null;
+const SETTLE_WAIT_MS = 20000;
 const hold = () => new Promise(res => { wake = res; });
 // (a yield to the message queue, faster than setTimeout's clamp)
 const breathe = () => new Promise(res => { const c = new MessageChannel(); c.port1.onmessage = () => res(); c.port2.postMessage(0); });
@@ -75,6 +81,7 @@ function techsOf(r, m) {
 }
 
 self.onmessage = ({ data }) => {
+    if (data.type === 'settled') { calm = true; onCalm?.(); onCalm = null; return; }
     if (data.type === 'techsOf') { const list = techsOf(data.r, data.m); self.postMessage({ type: 'techsOf', r: data.r, m: data.m, known: !!watched, list }, [list.buffer]); return; }
     if (data.type === 'sickDead') { const a = liveSt ? sickDeadAt(liveSt, data.b, data.m) : null; self.postMessage({ type: 'sickDead', b: data.b, m: data.m, at: a }); return; }
     if (data.type === 'memory') { self.postMessage({ type: 'memory', id: data.id, parts: memoryParts() }); return; }
@@ -219,6 +226,7 @@ async function go(msg) {
         if (drop > 0) { years.splice(0, drop); y0 += drop; }
     };
     if (!R) while (paused) await hold();
+    if (!calm) await new Promise(res => { onCalm = res; setTimeout(res, SETTLE_WAIT_MS); });
     // (helpers for the decide passes, pool.js: none where the page cannot share memory, and then all runs here)
     let pool = null;
     try { pool = await HistoryPool.create(); } catch (err) { console.warn('[history] no helpers, one thread', err); }
