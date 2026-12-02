@@ -39,7 +39,7 @@ for (const f of tsvs) {
         const fx = (o.effects || '').split(';').map(s => s.trim()).filter(Boolean).map(parseEffect).map(e => {
             if (e.verb !== 'modify') return { t: `${VERB[e.verb] || words(e.verb)}: ${words(e.good)}`, live: false, raw: e.text };
             const amt = e.pct ? pct(e.pct) : e.steps ? pct(e.steps * knob.TECH_STEP) : '';
-            const t = `${words(e.stat)}${e.good ? ' (' + words(e.good) + ')' : ''} ${amt || e.text.split(/\s+/).slice(2).join(' ')}${e.where ? ' on ' + words(e.where) : ''}`;
+            const t = `${e.where ? words(e.where) + ': ' : ''}${words(e.stat)}${e.good ? ' (' + words(e.good) + ')' : ''} ${amt || e.text.split(/\s+/).slice(2).join(' ')}`;   // where it holds first: 'steppe: trade reach +15%'
             return { t, live: e.fields.length > 0, mod: e.module, raw: e.text };
         });
         techs.push({
