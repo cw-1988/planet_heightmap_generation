@@ -281,7 +281,7 @@ headBars = HEADS.map(H => {
 LANES.forEach((L, i) => {
   mk('rect', { x: 0, y: L.y, width: W, height: L.h, class: 'lane' + (i % 2 ? ' odd' : '') }, gL);
   const x0 = 0;   // (the heading bar above says whose rows these are, so they need no indent)
-  const g = mk('g', { class: 'lanelab' }, gL), lw = LX - GAP - x0; mk('rect', { x: x0, y: L.y, width: lw, height: L.h, class: 'lanehead' }, g);
+  const g = mk('g', { class: 'lanelab' }, gL), lw = LX - GAP - x0; if (L.g) mk('rect', { x: x0, y: L.y, width: lw, height: L.h, class: 'lanehead' }, g);   // a module with no groups has no name box
   // (a module with no groups has no row name: its heading bar carries the name and count)
   if (L.g && NARROW) {   // the name and its tech count read bottom to top, centred in the row
     const a = mk('text', { transform: `translate(${x0 + lw / 2},${L.y + L.h / 2}) rotate(-90)`, class: 'lanet vert' }, g); a.textContent = `${laneTitle(L.m, L.g)} `;
