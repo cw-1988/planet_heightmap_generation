@@ -11,6 +11,17 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### The load waits for each step, not for quiet time (the page, not the rules)
+
+**What changed.** No rule. On load the history starts once the world is built, its picture painted and the page has
+drawn three frames in a row without a stall (it waited for 1.5 s without one), and its helpers and simulation once the
+page has taken the baronies and drawn three frames in a row after them (it waited 1 s).
+
+**What we saw.** Owner: "dont do a senseless waiting, but wait until its ready for the next step".
+
+**What it tells us.** Nothing about realms: one thing after another is about order, and a step is ready when the one
+before has been drawn, not after a set time.
+
 ### The map's colours over the living only (the page, not the rules)
 
 **What changed.** No rule, and the same colours, flags and patterns (checked old against new over 60 draws of a
