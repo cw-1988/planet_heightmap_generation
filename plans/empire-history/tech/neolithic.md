@@ -107,6 +107,7 @@ the crowding curve, and the richness weights per source in `sources.tsv`.
 | Kilns | Pottery | Potters with fuel to spare | `yield pottery +`; the heat that copper smelting needs | common / normal | Two-chamber updraft kilns in Mesopotamia (Halaf, Samarra) ~6000 BCE |
 | Flint mining | Ground stone | Chalk or limestone with flint beds | `unlock_good flint`; `yield polished_stone_tools +` | common / normal | Spiennes, Grimes Graves, Krzemionki, ~4300–2000 BCE |
 | Copper working | Ground stone | Native copper or rich copper ore | `unlock_recipe copper_tools` | rare / normal | Balkans, Anatolia ~5000 BCE |
+| Copper mining | Copper working | Copper ore in veins (malachite, azurite) | `modify mine_depth +` (the first step of the mine-depth chain) | rare / normal | Rudna Glava, Serbia ~5000 BCE (shafts dug with antler picks); Ai Bunar, Bulgaria ~4500 BCE |
 
 ## Building
 
@@ -116,6 +117,11 @@ the crowding curve, and the richness weights per source in `sources.tsv`.
 | Palisade and rampart | Villages | — | `grant_edge walls` (weak); `modify defence +` | common / fast | — |
 | Mudbrick walls | Villages | Dry land, clay | `grant_edge walls`; `modify defence ++` | common / normal | Jericho ~8000 BCE |
 | Megaliths | Villages | Big stone nearby | `modify cohesion +` | common / slow | Göbekli Tepe ~9500 BCE, Stonehenge |
+| Wells | Villages | Dry land with groundwater, no river or spring | `expand_cost − dry`; `modify pop_cap + dry` | common / normal | The Mylouthkia and Shillourokambos wells, Cyprus ~9000–8500 BCE; Atlit-Yam ~7000 BCE; Kückhoven's timber-lined well ~5100 BCE |
+| Longhouses | Villages, ground stone | Forest farmland | `modify pop_cap + forest`; `modify storage +` | common / fast | Linear Pottery houses 30–40 m long, Hungary to the Paris Basin ~5500–4900 BCE; Iroquois longhouses ~1100 CE |
+| Pile dwellings | Villages, ground stone | Lake shores and marshes | `expand_cost − marsh lake`; `modify defence + lake` | common / slow | Hemudu stilt houses on the Yangtze ~5000 BCE; Alpine lake villages ~5000–800 BCE; crannogs from ~800 BCE |
+| Causewayed enclosures | Villages | Scattered farming villages with no towns | `modify cohesion +`; `modify trade_reach +` | common / fast | About 70 in Britain, built in a burst of ~200 years from ~3700 BCE; Langdale and Cornish axes found at them |
+| Ancestor shrines (culture module) | Villages | Villages that bury their dead at home | `modify cohesion +`; `modify culture_drift −` | common / normal | Plastered skulls at Jericho and 'Ain Ghazal, burials under house floors at Çatalhöyük, ~7500–6000 BCE |
 
 ## War
 

@@ -11,6 +11,24 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### Six more Neolithic techs
+
+**What changed.**
+- Population: **Wells** (dry land −15% expand cost, +15% pop cap), **Longhouses** (forest pop cap +15%, storage +15%),
+  **Pile dwellings** (marsh and lake expand cost −15%, lake defence +15%).
+- Metals: **Copper mining** (mine depth +15%, the first step of the chain Drainage wheels and Adits continue). Copper
+  smelting and Drainage wheels need it; it needs only Copper working, since Rudna Glava (~5000 BCE) is older than
+  Europe's flint mines.
+- Meters: **Causewayed enclosures** (cohesion +15%, trade reach +15%).
+- Culture: **Ancestor shrines** (cohesion +15%, culture drift −15%), the culture module's first Neolithic tech.
+- Qanats need Wells.
+
+**Measured.** Not measured. None of the new effects is wired yet.
+
+**What it tells us.** The Neolithic was the thinnest era for its length (40 techs over ~6,700 years). Each new row is
+a real invention with its own date and place, and its pace follows how it spread: the Linear Pottery longhouse and
+Britain's enclosures spread fast; lake villages stayed regional for millennia.
+
 ### Five Stone Age techs; fire stays in the starting kit
 
 **What changed.**

@@ -11,7 +11,7 @@ orchards_and_vines	Orchards and vines	Food	bronze	cultivation			unlock_good oil_
 raised_fields	Raised fields	Food	bronze	cultivation			unlock_chip raised_fields; modify expand_cost - marsh; modify yield +	rare	slow	n		Wet lowlands, lake shores	Lake Titicaca, Maya lowlands
 iron_tools	Iron tools	Food	iron	bloomery_iron			modify expand_cost -- forest; modify yield grain +	common	fast	n		—	—
 water_lifting	Water-lifting	Food	iron	shaduf geometry_and_engineering			unlock_chip canals 3; modify yield grain ++ dry river land	rare	normal	n		Dry river land	Archimedes' screw, the noria, the sakia
-qanats	Qanats	Food	iron	iron_tools irrigation_ditches			modify expand_cost -- desert foothills; modify yield +	rare	normal	n		Dry land under mountains (groundwater)	Persia ~800 BCE
+qanats	Qanats	Food	iron	iron_tools irrigation_ditches wells			modify expand_cost -- desert foothills; modify yield +	rare	normal	n		Dry land under mountains (groundwater)	Persia ~800 BCE
 chinampas	Chinampas	Food	iron	raised_fields			unlock_chip raised_fields; modify yield +++ lake; modify pop_cap ++	once	slow	n		Shallow lake basins	Valley of Mexico
 rotary_quern	Rotary quern	Food	iron	iron_tools			modify yield grain +	common	fast	n		—	—
 water_mill	Water mill	Food	iron	rotary_quern geometry_and_engineering			modify yield grain ++ river	rare	normal	n		Rivers with fall	~300 BCE

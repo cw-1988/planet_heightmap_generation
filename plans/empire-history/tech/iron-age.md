@@ -22,7 +22,7 @@ come with each module's own pass, after the castle era.
 |---|---|---|---|---|---|
 | Iron tools | Bloomery iron | — | `expand_cost −− forest`; `yield grain +` | common / fast | — |
 | Water-lifting | Shaduf, geometry and engineering | Dry river land | `unlock_chip canals 3`; `yield grain ++ dry river land` | rare / normal | Archimedes' screw, the noria, the sakia |
-| Qanats | Iron tools, irrigation ditches | Dry land under mountains (groundwater) | `expand_cost −− desert foothills`; `yield +` | rare / normal | Persia ~800 BCE |
+| Qanats | Iron tools, irrigation ditches, wells | Dry land under mountains (groundwater) | `expand_cost −− desert foothills`; `yield +` | rare / normal | Persia ~800 BCE |
 | Chinampas | Raised fields | Shallow lake basins | `unlock_chip raised_fields`; `yield +++ lake`; `modify pop_cap ++` | once / slow | Valley of Mexico |
 | Rotary quern | Iron tools | — | `yield grain +` | common / fast | — |
 | Water mill | Rotary quern, geometry and engineering | Rivers with fall | `yield grain ++ river` | rare / normal | ~300 BCE |
@@ -76,7 +76,7 @@ come with each module's own pass, after the castle era.
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
 | Stone fortifications | City walls, ashlar masonry | Good stone | `grant_edge walls` (strong); `modify defence ++` | common / normal | — |
-| Drainage wheels | Water mill | Mines below the water table | `modify mine_depth +` (wheels lift water out of the shafts: the band under the water table opens; see [population](../realms/population.md#deposits-the-best-ore-goes-first-decided-2026-11-26)) | rare / slow | Roman wheels at Rio Tinto, 1st–2nd c. CE |
+| Drainage wheels | Water mill, copper mining | Mines below the water table | `modify mine_depth +` (wheels lift water out of the shafts: the band under the water table opens; see [population](../realms/population.md#deposits-the-best-ore-goes-first-decided-2026-11-26)) | rare / slow | Roman wheels at Rio Tinto, 1st–2nd c. CE |
 | Roads | Provinces and governors | — | `modify admin_reach ++`; `modify trade_reach ++ land`; `modify army_size +` (moves) | rare / normal † | Persian royal road, Roman roads, Qin roads |
 | Arch and vault | Ashlar masonry, geometry and engineering | — | enables aqueducts, bridges, big halls | rare / normal | — |
 | Concrete | Arch and vault | Volcanic ash (or lime) | `modify defence +`; harbours in open sea | once / normal † | Rome; lost in the west after 500 CE |

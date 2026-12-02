@@ -1,6 +1,6 @@
 id	name	field	era	needs	needs_any	discover	effects	invent	spread	fragile	target_year	where	earth
 copper_working	Copper working	Craft	neolithic	ground_stone			unlock_recipe copper_tools	rare	normal	n	-5000	Native copper or rich copper ore	Balkans, Anatolia ~5000 BCE
-copper_smelting	Copper smelting	Craft	bronze	copper_working kilns			unlock_good copper	rare	normal	n		Copper ore (most deposit types)	—
+copper_smelting	Copper smelting	Craft	bronze	copper_working kilns copper_mining			unlock_good copper	rare	normal	n		Copper ore (most deposit types)	—
 tin_bronze	Tin bronze	Craft	bronze	copper_smelting			unlock_recipe bronze; grant_edge bronze_arms	rare	normal	n	-3000	**owns copper and tin**	~3000 BCE
 arsenical_bronze	Arsenical bronze	Craft	bronze	copper_smelting			grant_edge bronze_arms	rare	normal	n		Copper ores with arsenic (sulfide deposits)	~4000 BCE
 lost_wax_casting	Lost-wax casting	Craft	bronze	tin_bronze			modify yield bronze +	rare	normal	n		—	—
@@ -11,5 +11,6 @@ crucible_steel	Crucible steel	Craft	iron	steel				once	guarded	n		—	South Indi
 cast_iron	Cast iron	Craft	iron	bloomery_iron stoneware			modify yield iron +++	rare	guarded	n		A hot kiln tradition	China ~500 BCE, alone for a thousand years
 water_powered_forges	Water-powered forges	Craft	castle	water_mill steel			modify yield iron ++	rare	normal	n		Rivers with fall	—
 blast_furnace	Blast furnace	Craft	castle	water_powered_forges cast_iron			modify yield iron +++	rare	normal	n		—	Europe ~1150 (China much earlier)
-drainage_wheels	Drainage wheels	Building	iron	water_mill			modify mine_depth +	rare	slow	n		Mines below the water table	Roman wheels at Rio Tinto, 1st–2nd c. CE
+drainage_wheels	Drainage wheels	Building	iron	water_mill copper_mining			modify mine_depth +	rare	slow	n		Mines below the water table	Roman wheels at Rio Tinto, 1st–2nd c. CE
 adits_and_pumps	Adits and pumps	Building	castle	drainage_wheels water_powered_forges			modify mine_depth ++	rare	normal	n		Old mines drowned or worked out	Central European adits; the Erzgebirge and Kutná Hora
+copper_mining	Copper mining	Craft	neolithic	copper_working			modify mine_depth +	rare	normal	n		Copper ore in veins (malachite, azurite)	Rudna Glava, Serbia ~5000 BCE (shafts dug with antler picks); Ai Bunar, Bulgaria ~4500 BCE
