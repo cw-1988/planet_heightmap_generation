@@ -74,9 +74,14 @@ export function makeNames(seed, swaps, cults, firstCult, realmHome, realmNth) {
     const setOf = c => {
         if (c < 0 || !cults) return sets.none ??= rollSet(seed, -7);
         if (sets[c]) return sets[c];
-        // (walk up to the nearest made set, then down, so a long line of splits never recurses deep)
-        const line = [];
-        for (let x = c; x >= 0 && !sets[x]; x = cults.a[3 * x + 1]) line.push(x);
+        // (walk up to the nearest made set, then down, so a long line of splits never recurses deep; a people whose row
+        // hasn't reached the page yet, as a resumed run's film runs ahead of its rows, has no set yet: null. Its row's
+        // place read 0s, so its parent was itself and the walk never ended: "Invalid array length", 2026-12-02)
+        const line = [], rows = cults.n / 3;
+        for (let x = c; x >= 0 && !sets[x]; x = cults.a[3 * x + 1]) {
+            if (x >= rows || line.length > rows) return null;
+            line.push(x);
+        }
         for (let i = line.length - 1; i >= 0; i--) {
             const x = line[i], p = cults.a[3 * x + 1];
             sets[x] = p >= 0 ? driftSet(sets[p], seed, x, swaps) : rollSet(seed, x);
@@ -84,13 +89,18 @@ export function makeNames(seed, swaps, cults, firstCult, realmHome, realmNth) {
         return sets[c];
     };
     const api = {
-        people(c) { return c < 0 ? '' : (people[c] ??= make(setOf(c), seed, -1 - 4 * c)); },
+        people(c) {
+            if (c < 0) return '';
+            if (people[c]) return people[c];
+            const s = setOf(c);
+            return s ? (people[c] = make(s, seed, -1 - 4 * c)) : make(setOf(-1), seed, -1 - 4 * c);   // (no row yet: a stand-in, not kept)
+        },
         barony(b) {
             let w = places.get(b);
             if (w === undefined) {
-                const c = firstCult(b);
-                w = make(setOf(c), seed, 1 + 4 * b);
-                if (c >= 0 || !cults) places.set(b, w);   // (unsettled land isn't named for good until someone settles it)
+                const c = firstCult(b), s = setOf(c);
+                w = make(s ?? setOf(-1), seed, 1 + 4 * b);
+                if (s && (c >= 0 || !cults)) places.set(b, w);   // (unsettled land, or a people not yet known, isn't named for good)
             }
             return w;
         },
