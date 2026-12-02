@@ -74,8 +74,14 @@ every tech can be reached (no loop of needs).
 find the next step in mining, fishing or town building while you mine, fish or build: a realm rolls a tech only if
 some of its people do one of the tech's `practice` words, and only in a barony whose land is one of its `land` words
 (empty: anywhere). People spread, so the land under them changes, and every year they get a chance at that land's
-techs. Copying from a neighbour needs neither: it is learning, not finding. `check-pack.mjs` checks both
-vocabularies, and that no tech lacks a practice.
+techs. `check-pack.mjs` checks both vocabularies, and that no tech lacks a practice.
+
+**Copying needs practice too, on both sides** (decided 2026-12-02). A realm picks a tech up from a neighbour only
+while it holds the tech's needs and does its work itself: copying is a bonus on top of its own roll, never a roll of its
+own, so the copy chance is lower than today's `COPY_*` and can't outrun the first invention. And only neighbours that
+use the tech pass it on: a known tech whose work nobody along a border does is never seen there, so a belt of land that
+doesn't practise it stops it spreading. Copying ignores `land`: steppe riders' horse archery reaches the farmers who keep
+riders, not the ones who don't.
 
 ### Archetype trees: the land's own techs
 
@@ -169,10 +175,12 @@ contact.
 ```
 monthly, per realm R, per tech T not known in R whose needs are all known in R (needs_any: one):
     if T's discover conditions fail in R (owns copper, ...):  skip
+    if none of R's people do T's practice:  skip                 // inventing and copying alike
+    invent part: only in baronies whose land is one of T's land; copy part: any barony
     odds = RATE[T.invent]
          × practitioners(R, T.field)           // people who do the work, below
          × experience(R, T.field, T.needs)     // learning by doing: rises with practice of the field and of T's needs
-         × (1 + min(CONTACT_MAX, contact_share(R, T) × SPREAD[T.spread]))
+         × (1 + min(CONTACT_MAX, contact_share(R, T) × SPREAD[T.spread]))   // links to neighbours who know T and practise it
          × scholarship(R) if T.field is Scholarship, else 1   // writing, libraries, schools, printing
     if keyed roll(seed, R, T, month) < odds:  R learns T
     it counts as an invention if no realm within CONTACT_DAYS knew T; otherwise it was copied
@@ -227,7 +235,7 @@ monthly, per realm R, per tech T not known in R whose needs are all known in R (
 - **The odds,** yearly, of each tech a realm could learn now (all of `needs`, one of `needs_any`, its `discover`
   ground held): inventing `TECH_PACE × RATE_<invent> × people / TECH_PEOPLE` (the realm's people, not yet its
   practitioners; no experience, no scholarship), **plus** copying `TECH_PACE × COPY_<spread>` if a realm across one
-  of its borders knows it (no contact share yet). Copying is added, not the multiplier `1 + CONTACT_MAX` above:
+  of its borders knows it (no contact share yet; neither side's practice checked yet: see practice and land above). Copying is added, not the multiplier `1 + CONTACT_MAX` above:
   times a `once` tech's tiny rate, contact could never carry the stirrup across a continent. To be confirmed.
 - **One roll a realm,** against the sum of those odds, and if it hits one more for which tech (by its share), again
   until it misses (at most 4 a round): the same odds as a roll per tech, far cheaper. It runs on the tech module's

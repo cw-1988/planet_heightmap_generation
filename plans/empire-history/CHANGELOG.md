@@ -11,6 +11,18 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### Copying needs practice too
+
+**What changed.** Design only (`tech/README.md`), nothing built: a realm copies a tech only while it holds the tech's
+needs and does its practice, and only from neighbours that practise it too. Copying becomes a smaller bonus on its own
+roll instead of a separate chance; it ignores `land`.
+
+**Measured.** Not measured.
+
+**What it tells us.** Copying as an open extra chance spread a tech round the world faster than the people who used it
+could carry it, and swamped the first inventor's lead. Tied to practice, a tech travels along the peoples who do its
+work and stops at a belt of land that doesn't: horse archery moves through riders, not through farmers.
+
 ### Practice and land columns; the archetype trees
 
 **What changed.**
