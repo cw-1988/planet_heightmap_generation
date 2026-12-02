@@ -64,6 +64,7 @@ h1 { font-family: var(--font-display); font-weight: 600; font-size: 2rem; margin
 .lanen { font-family: var(--font-ui); font-size: 11px; fill: var(--muted); }
 .lanet.sub { font-family: var(--font-text); font-size: 15px; }
 .grouphead { fill: var(--accent-soft); }
+.grouprule { fill: var(--accent); opacity: .6; }
 .colh { font-family: var(--font-ui); font-size: 10px; letter-spacing: .08em; fill: var(--muted); text-transform: uppercase; }
 .zoom { position: absolute; right: max(12px, env(safe-area-inset-right, 0px)); bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
 .zoom button { width: 40px; height: 40px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); border-radius: 6px; font: 600 18px var(--font-ui); cursor: pointer; }
@@ -144,7 +145,7 @@ for (let it = 0; it < 8; it++) {
 }
 // one row (lane) per module, like a game's tech screen; columns stay the steps of needs. A module split into groups
 // (a folder: war/weapons.tsv) gets a sub-row per group under one heading; so do the food modules, under Food
-const NW = 168, NH = 22, CX = 222, RY = 28, LX = 150, PAD = 12, HEAD = 30;
+const NW = 168, NH = 22, CX = 222, RY = 28, LX = 166, PAD = 12, HEAD = 30, IN = 18;
 const ORDER = ['food','population','disease','foragers','industry','transport','trade','treasury','administration','meters','succession','war','culture','spreading','slavery','tech'];
 const UNDER = { agriculture: 'food', husbandry: 'food', food: 'food' };   // modules shown as sub-rows of another
 const SUBS = { food: ['agriculture', 'husbandry', 'food'], war: ['weapons', 'armour', 'fortifications', 'siege', 'mounted', 'naval', 'armies'] };
@@ -181,9 +182,17 @@ HEADS.forEach(H => {
 });
 LANES.forEach((L, i) => {
   mk('rect', { x: 0, y: L.y, width: W, height: L.h, class: 'lane' + (i % 2 ? ' odd' : '') }, gL);
-  const g = mk('g', { class: 'lanelab' }, gL); mk('rect', { x: 0, y: L.y, width: LX - 16, height: L.h, class: 'lanehead' }, g);
-  const a = mk('text', { x: L.g ? 20 : 12, y: L.y + 22, class: L.g ? 'lanet sub' : 'lanet' }, g); a.textContent = L.g ? NAME[`${L.m}/${L.g}`] || cap(L.g) : NAME[L.m] || cap(L.m);
-  const b = mk('text', { x: L.g ? 20 : 12, y: L.y + 38, class: 'lanen' }, g); b.textContent = `${L.n} tech${L.n === 1 ? '' : 's'}`;
+  const x0 = L.g ? IN : 0;   // (a group's sub-row is set in under its module's heading)
+  const g = mk('g', { class: 'lanelab' }, gL); mk('rect', { x: x0, y: L.y, width: LX - 16 - x0, height: L.h, class: 'lanehead' }, g);
+  const a = mk('text', { x: x0 + 12, y: L.y + 22, class: L.g ? 'lanet sub' : 'lanet' }, g); a.textContent = L.g ? NAME[`${L.m}/${L.g}`] || cap(L.g) : NAME[L.m] || cap(L.m);
+  const b = mk('text', { x: x0 + 12, y: L.y + 38, class: 'lanen' }, g); b.textContent = `${L.n} tech${L.n === 1 ? '' : 's'}`;
+  laneLabels.push(g);
+});
+// a rule down the left joins a module's sub-rows to its heading
+HEADS.forEach(H => {
+  const mine = LANES.filter(L => L.m === H.m), end = mine[mine.length - 1];
+  const g = mk('g', { class: 'lanelab' }, gL);
+  mk('rect', { x: IN / 2 - 1.5, y: H.y + HEAD - 4, width: 3, height: end.y + end.h - (H.y + HEAD - 4), class: 'grouprule' }, g);
   laneLabels.push(g);
 });
 cols.forEach((c, d) => { const t = mk('text', { x: LX + d * CX, y: 24, class: 'colh' }, vp); t.textContent = d === 0 ? 'Needs nothing' : `Step ${d}`; });
