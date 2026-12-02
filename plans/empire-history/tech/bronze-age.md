@@ -22,7 +22,7 @@ Neolithic's Fallow and manuring. Storage is served by Palaces and Palace stores;
 | Canal irrigation | Irrigation ditches, writing | One big river through dry land | `unlock_chip canals 2, flood_farming 2`; `yield grain +++ dry river land`; `modify cohesion +` | rare / normal † | Mesopotamia, Egypt, Indus |
 | Shaduf | Irrigation ditches | Dry river land | `yield grain +` | common / fast | ~2000 BCE |
 | Orchards and vines | Cultivation | Mediterranean-type climate (Cs) | `unlock_good oil_fruit`; `yield wine +` | rare / normal | Levant, Aegean |
-| Date palms | Cultivation | Hot-desert oases | `unlock_good oil_fruit` (dates); `expand_cost − desert oasis` | rare / normal | Mesopotamia, Arabia |
+| Date palms | Cultivation, irrigation ditches | Hot-desert oases | `unlock_good oil_fruit` (dates); `expand_cost − desert oasis` | rare / normal | Mesopotamia, Arabia |
 | Raised fields | Cultivation | Wet lowlands, lake shores | `unlock_chip raised_fields`; `expand_cost − marsh`; `yield +` | rare / slow | Lake Titicaca, Maya lowlands |
 
 ## Animals
@@ -32,18 +32,20 @@ Neolithic's Fallow and manuring. Storage is served by Palaces and Palace stores;
 | Riding | Horse taming | Steppe | `modify trade_reach + steppe`; `modify expand_cost − steppe` | rare / normal | Steppe ~3000 BCE (debated) |
 | Bactrian camel | Herding | Wild camel range: cold desert | `unlock_good pack_animals` (camels); `expand_cost − cold desert` | hearth roll / slow | Central Asia ~2500 BCE |
 | Silk-making | Weaving | Mulberry range (Cfa, Cwa) | `unlock_good silk` | once / **guarded** | China ~3000 BCE |
-| Animal healing | Herding or cattle | Herders who have lost herds (herd losses suffered) | `modify lethality herds −` | common / slow | The Kahun veterinary papyrus, Egypt ~1800 BCE |
+| Animal healing | Herding, herbal lore | Herders who have lost herds (herd losses suffered) | `modify lethality herds −` | common / slow | The Kahun veterinary papyrus, Egypt ~1800 BCE |
 | Chariot horses | Riding, spoked wheel | Steppe edge | `unlock_recipe chariots` | once / normal | Sintashta ~2000 BCE |
+| Elephant taming | Herding, chiefdom | Wild elephant range (Aw, Am, forest edge) | none yet (War elephants needs it) | rare / slow | Indus valley ~2000 BCE: wild elephants caught and trained, never bred |
 
 ## Craft
 
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
-| Copper smelting | Copper working | Copper ore (most deposit types) | `unlock_good copper` from ore, not just native copper | rare / normal | — |
+| Copper smelting | Copper working, pottery | Copper ore (most deposit types) | `unlock_good copper` from ore, not just native copper | rare / normal | — |
 | Arsenical bronze | Copper smelting | Copper ores with arsenic (sulfide deposits) | `grant_edge bronze_arms` (weak) | rare / normal | ~4000 BCE |
 | Tin bronze | Copper smelting | **owns copper and tin** | `unlock_recipe bronze`; `grant_edge bronze_arms` | rare / normal; *use* needs tin | ~3000 BCE |
 | Lost-wax casting | Tin bronze | — | `yield bronze +`; luxury quality + | rare / normal | — |
 | Potter's wheel | Pottery | Towns | `yield pottery ++` | rare / fast | Mesopotamia ~3500 BCE |
+| Stoneware and glaze | Potter's wheel | Kaolin or fire clay; a hot kiln tradition | none yet (Porcelain and Cast iron need it: the hot kiln) | rare / slow | China (Shang) ~1500 BCE: high-fired, glazed |
 | Faience and glass | Pottery, copper smelting | Glass sand + soda | `unlock_recipe glass` | rare / slow | Egypt, Mesopotamia ~1500 BCE |
 | Purple dye | Weaving | Murex shells on a warm coast | `unlock_good dyes` (purple); top luxury | once / **guarded** | Crete, Phoenicia |
 | Gold- and silver-working | Copper smelting | Gold or silver deposits | `unlock_good gold_silver` as treasure | common / fast | — |
@@ -64,7 +66,7 @@ Neolithic's Fallow and manuring. Storage is served by Palaces and Palace stores;
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
 | Monuments | Chiefdom, granaries | — | `modify cohesion ++`; monument spending from the treasury | common / slow | Pyramids, ziggurats |
-| Ashlar masonry | Monuments | Good building stone | `modify defence +`; enables stone castles later | rare / normal | — |
+| Ashlar masonry | Monuments, copper working | Good building stone | `modify defence +`; enables stone castles later | rare / normal | — |
 | Palaces | Kingship | — | `modify admin_reach +`; `modify trade_volume +` (redistribution); `modify storage +`; a high crown share near the palace | common / normal † | Knossos, Mycenae |
 
 ## Transport
@@ -72,7 +74,7 @@ Neolithic's Fallow and manuring. Storage is served by Palaces and Palace stores;
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
 | Spoked wheel | Wheel, tin bronze | — | `modify trade_reach +`; enables chariots | once / normal | ~2000 BCE |
-| Square sail | Dugout canoe | Coasts, big rivers with steady wind | `modify sea_reach =150`; `modify sail_km_per_day =80`; `modify trade_reach ++ sea` | rare / normal | Nile ~3500 BCE |
+| Square sail | Dugout canoe, weaving | Coasts, big rivers with steady wind | `modify sea_reach =150`; `modify sail_km_per_day =80`; `modify trade_reach ++ sea` | rare / normal | Nile ~3500 BCE |
 | Plank ships | Square sail, tin bronze | Ship timber | `unlock_recipe ships`; `grant_edge navy`; `modify sea_reach =500`; `modify sail_km_per_day =90` | rare / normal | — |
 | Wayfinding | Outrigger canoe | Island seas | `modify sea_reach =1500` (open ocean) | once / slow | Austronesian, later Polynesian voyages |
 | Donkey caravans | Donkeys | Dry land | `modify trade_reach ++ land` | common / fast | Assyrian tin trade |
@@ -91,7 +93,7 @@ Neolithic's Fallow and manuring. Storage is served by Palaces and Palace stores;
 
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
-| Kingship | Chiefdom, city walls or monuments | — | `unlock_title_tier king`; `modify admin_reach ++` | rare / normal | — |
+| Kingship | Chiefdom, one of mudbrick walls or monuments | — | `unlock_title_tier king`; `modify admin_reach ++` | rare / normal | — |
 | Writing | Counting tokens, kingship | Cities | `modify admin_reach ++`; `modify scholarship +`; `modify spread +`; `modify gather +` | rare / slow † | Mesopotamia, Egypt, China, Mesoamerica (independently) |
 | Knot records | Chiefdom | No writing nearby | Same as writing but weaker; `modify gather +` (weaker) | rare / slow † | Inca *quipu* |
 | Scribes | Writing | — | `unlock_structure appointed` (early); `modify cohesion +`; `modify gather +` | rare / normal † | — |
@@ -117,5 +119,5 @@ Neolithic's Fallow and manuring. Storage is served by Palaces and Palace stores;
 
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
-| Medicine | Writing | — | `modify lethality people −`; `modify outbreak_spread people − contact` (keeping the sick apart: a Mari letter, ~1770 BCE) | common / slow | — |
-| Drains and latrines | Villages | Towns that have suffered outbreaks (disease experience) | `modify outbreak_odds people − water` | common / normal | Indus cities (Mohenjo-daro) ~2500 BCE; Mesopotamian drains |
+| Medicine | Writing, herbal lore | — | `modify lethality people −`; `modify outbreak_spread people − contact` (keeping the sick apart: a Mari letter, ~1770 BCE) | common / slow | — |
+| Drains and latrines | Mudbrick walls, pottery | Towns that have suffered outbreaks (disease experience) | `modify outbreak_odds people − water` | common / normal | Indus cities (Mohenjo-daro) ~2500 BCE; Mesopotamian drains |

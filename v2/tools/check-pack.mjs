@@ -94,8 +94,22 @@ for (const name of names) {
         for (const d of t.discover) if (!DISCOVER.includes(d)) bad.push(`${at}: discover ${d}, not one of ${DISCOVER.join(', ')}`);
         for (const n of [...t.needs, ...t.any]) if (!known.has(n)) bad.push(`${at}: needs ${n}, which is no tech`);
         if (t.needs.includes(t.id) || t.any.includes(t.id)) bad.push(`${at}: needs itself`);
+        // the era is a label, never a gate, but it should agree with the needs: a tech with no needs is one of the
+        // first, known since the Neolithic (foragers' craft, a domestication); none needs a tech of a later era
+        if (!t.needs.length && !t.any.length && t.era !== ERAS[0]) bad.push(`${at}: no needs, though it's a ${t.era} tech`);
+        for (const n of [...t.needs, ...t.any]) {
+            const o = pack.techs.find(u => u.id === n);
+            if (o && ERAS.indexOf(o.era) > ERAS.indexOf(t.era)) bad.push(`${at}: a ${t.era} tech that needs ${n}, a ${o.era} tech`);
+        }
         for (const e of t.effects) if (!e.stat) bad.push(`${at}: effect "${e.text}" doesn't read`);
     }
+    // every tech can be reached: learning what can be learned, round after round, comes to all of them (no loop of needs)
+    const can = new Set();
+    for (let grew = true; grew;) {
+        grew = false;
+        for (const t of pack.techs) if (!can.has(t.id) && t.needs.every(n => can.has(n)) && (!t.any.length || t.any.some(n => can.has(n)))) { can.add(t.id); grew = true; }
+    }
+    for (const t of pack.techs) if (!can.has(t.id) && t.needs.concat(t.any).every(n => known.has(n))) bad.push(`${t.id} (techs/${t.module}.tsv:${t.line}): can never be learned (its needs loop back to it)`);
     for (const k of [...Object.values(INVENT), ...Object.values(SPREAD), 'TECH_PACE', 'TECH_PEOPLE', 'TECH_STEP']) if (pack.techs.length && !(k in pack.knobs)) bad.push(`${name}: the techs read knob ${k}, which the pack lacks`);
     for (const k of used) if (!(k in pack.knobs)) bad.push(`${name}: the code reads knob ${k}, which the pack lacks`);
     if (pack.knobs.START_PEOPLE < pack.knobs.SETTLE_PEOPLE) bad.push(`${name}: START_PEOPLE below SETTLE_PEOPLE`);

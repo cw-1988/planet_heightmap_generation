@@ -33,9 +33,9 @@ lazaretto into Quarantine. Storage needs nothing new: State granaries and the ea
 
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
-| Stirrups | Riding | — | enables heavy cavalry; `modify army_size + cavalry` | once / **fast** | China ~300 CE, spread west by ~700 |
-| Kayak and toggling harpoon | — | Sea-ice coasts (seals, whales) | `unlock_way_of_life arctic_hunters`; `modify sea_reach + ice coasts` | once / normal | The Thule, ~1000 CE, from Alaska to Greenland |
-| Horseshoes | Iron tools | Wet or stony ground | `modify trade_reach + land`; cavalry works in the wet | rare / fast | — |
+| Stirrups | Mounted warfare | — | enables heavy cavalry; `modify army_size + cavalry` | once / **fast** | China ~300 CE, spread west by ~700 |
+| Kayak and toggling harpoon | Ground stone | Sea-ice coasts (seals, whales) | `unlock_way_of_life arctic_hunters`; `modify sea_reach + ice coasts` | once / normal | The Thule, ~1000 CE, from Alaska to Greenland |
+| Horseshoes | Iron tools, riding | Wet or stony ground | `modify trade_reach + land`; cavalry works in the wet | rare / fast | — |
 | Warhorse breeding | Stirrups, three-field rotation (oats) | — | `unlock_good warhorses`; *use* needs grass or fodder; `modify lethality herds −` (horse medicine: costly horses are worth healing) | rare / normal | Destrier; the Byzantine *Hippiatrica* (10th century), the Arab *baytara* |
 
 ## Craft
@@ -46,11 +46,11 @@ lazaretto into Quarantine. Storage needs nothing new: State granaries and the ea
 | Blast furnace | Water-powered forges, cast iron | — | `yield iron +++` | rare / normal | Europe ~1150 (China much earlier) |
 | Spinning wheel | Weaving | — | `yield cloth ++` | rare / fast | India ~500–1000 CE |
 | Treadle loom | Weaving | — | `yield cloth ++` | rare / fast | — |
-| Fulling mill | Water mill | Wool | `yield cloth + wool` | rare / normal | — |
-| Porcelain | Potter's wheel | Kaolin clay; a hot kiln tradition | `unlock_good porcelain` (top luxury) | once / **guarded** | China; copied in Europe only in 1708 |
+| Fulling mill | Water mill, milk and wool | Wool | `yield cloth + wool` | rare / normal | — |
+| Porcelain | Stoneware and glaze | Kaolin clay; a hot kiln tradition | `unlock_good porcelain` (top luxury) | once / **guarded** | China; copied in Europe only in 1708 |
 | Distilling | Fermenting, faience and glass | — | `unlock_recipe spirits` | rare / normal | — |
 | Paper mills | Paper, water mill | — | `modify scholarship +`; `modify admin_reach +` | rare / normal | Baghdad ~800, after Talas |
-| Woodblock printing | Paper | — | `modify scholarship +`; `modify spread +` | rare / normal | China ~700 |
+| Woodblock printing | Paper, seals | — | `modify scholarship +`; `modify spread +` | rare / normal | China ~700 |
 | Movable type | Woodblock printing | — | `modify scholarship ++`; `modify spread ++` | rare / slow | Bi Sheng ~1040, Korea's metal type ~1377 |
 
 ## War
@@ -60,10 +60,10 @@ lazaretto into Quarantine. Storage needs nothing new: State granaries and the ea
 | Heavy cavalry | Stirrups, warhorse breeding, mail and plate | — | `grant_edge heavy_cavalry`; *use* needs warhorses | rare / normal | Frankish, Byzantine *kataphraktoi*, Persian |
 | Mail and plate | Steel, water-powered forges | — | `modify defence +` in battle; `counter_edge composite_bows` (part) | rare / normal | — |
 | Crossbows | Early crossbow (or steel) | — | `grant_edge crossbows`; `counter_edge heavy_cavalry` (part) | rare / fast (once out) | Europe ~1000 |
-| Longbows | — | Yew, a people of trained archers | `grant_edge longbows`; `counter_edge heavy_cavalry` | rare / slow (decades of training) | Wales, England |
+| Longbows | Iron weapons, one of feudal vassalage or land for service | Yew, a people of trained archers | `grant_edge longbows`; `counter_edge heavy_cavalry` | rare / slow (decades of training) | Wales, England |
 | Pike square | Iron weapons, heavy infantry | Mountains or towns of free men | `grant_edge pikes`; `counter_edge heavy_cavalry` | rare / normal | Scots *schiltron*, Swiss |
 | Counterweight trebuchet | Torsion siege engines | — | `modify siege +++`; `counter_edge castles` (part) | rare / normal | — |
-| Greek fire | Distilling | Oil seeps nearby (crude oil) | `grant_edge greek_fire` | once / **guarded** † | Byzantium ~672; the recipe was lost |
+| Greek fire | Distilling, galleys | Oil seeps nearby (crude oil) | `grant_edge greek_fire` | once / **guarded** † | Byzantium ~672; the recipe was lost |
 | Siegecraft | Torsion siege engines | Realms used to long campaigns (the supply edge) | `modify siege ++` (mining, blockade) | common / normal | — |
 
 ## Building
@@ -74,8 +74,8 @@ lazaretto into Quarantine. Storage needs nothing new: State granaries and the ea
 | Adits and pumps | Drainage wheels, water-powered forges | Old mines drowned or worked out | `modify mine_depth ++` (drainage tunnels and water-driven pumps reach far below the old workings; see [population](../realms/population.md#deposits-the-best-ore-goes-first-decided-2026-11-26)) | rare / normal | Central European adits; the Erzgebirge and Kutná Hora |
 | Stone keep | Motte and bailey, stone fortifications | Good stone, hills, river narrows (today's fort sites) | `grant_edge castles`; `modify defence +++` | rare / normal | — |
 | Concentric castle | Stone keep, siegecraft | — | `grant_edge castles` (strong) | rare / normal | Crusader castles, Edward I in Wales |
-| Great temples | Arch and vault | Big towns | `modify cohesion ++` | rare / normal | — |
-| Stone bridges | Arch and vault | Rivers | `modify trade_reach + land`; `modify admin_reach +` | rare / normal | — |
+| Great temples | Arch and vault, civic religion | Big towns | `modify cohesion ++` | rare / normal | — |
+| Stone bridges | Arch and vault, roads | Rivers | `modify trade_reach + land`; `modify admin_reach +` | rare / normal | — |
 | Grand canals | Canal irrigation, census and tax | Two big rivers close together | `modify trade_volume +++`; `modify admin_reach ++` | rare / slow † | China's Grand Canal ~600 |
 
 ## Transport
@@ -83,12 +83,12 @@ lazaretto into Quarantine. Storage needs nothing new: State granaries and the ea
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
 | Voyaging canoe | Outrigger canoe, wayfinding | Island seas | `modify sea_reach =4000`; `modify sail_km_per_day =120` | once / slow | Double-hulled canoes; East Polynesia settled ~1000–1200 CE, Hawaii, Rapa Nui, Aotearoa |
-| Lateen sail | Square sail | Warm seas | `modify sail_km_per_day =120` (sails into the wind) | rare / fast | Indian Ocean, Mediterranean |
+| Lateen sail | Square sail, plank ships | Warm seas | `modify sail_km_per_day =120` (sails into the wind) | rare / fast | Indian Ocean, Mediterranean |
 | Sternpost rudder | Plank ships | — | `modify sea_reach =1500`; bigger ships | rare / normal | China ~100 CE, Europe ~1200 |
 | Cog | Sternpost rudder | Rough northern seas | `modify trade_volume ++ sea` (bulk goods) | rare / normal | Hanseatic League |
 | Dhow | Lateen sail, monsoon sailing | — | `modify trade_reach ++ sea`; `modify sail_km_per_day =130` | rare / normal | — |
 | Junk with watertight bulkheads | Sternpost rudder | — | `modify sea_reach =3000`; `modify sail_km_per_day =130`; `modify trade_volume + sea` | rare / **guarded** | Song China; Zheng He's voyages ~1405 |
-| Compass | Maps | **owns lodestone** (magnetite) | `modify sea_reach ++` (cloudy weather, open sea) | once / normal | China ~1040, Europe ~1190 |
+| Compass | Maps, iron tools | **owns lodestone** (magnetite) | `modify sea_reach ++` (cloudy weather, open sea) | once / normal | China ~1040, Europe ~1190 |
 | Portolan charts | Compass, maps | — | `modify sea_reach +` | rare / normal | — |
 | Carrack | Cog, lateen sail | — | `modify sea_reach =5000`; `modify sail_km_per_day =150` (the ocean-going ship that closes the era) | rare / normal | ~1400 |
 
@@ -107,10 +107,10 @@ lazaretto into Quarantine. Storage needs nothing new: State granaries and the ea
 
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
-| Feudal vassalage | Kingship | Realms whose central rule has broken, with heavy cavalry or after coin ran short | `unlock_structure feudal`; `modify admin_reach −`; `modify army_size +`; crown share ~0.2 (lords keep most revenue); `unlock_fiscal sell_offices` | common / normal | Carolingian Europe, Japan |
+| Feudal vassalage | Kingship, riding | Realms whose central rule has broken, with heavy cavalry or after coin ran short | `unlock_structure feudal`; `modify admin_reach −`; `modify army_size +`; crown share ~0.2 (lords keep most revenue); `unlock_fiscal sell_offices` | common / normal | Carolingian Europe, Japan |
 | Land for service | Feudal vassalage or provinces and governors | — | `unlock_structure land_for_service`; `modify army_size +`; vassals hold baronies for duty | common / fast | *Iqta*, *pronoia*, fief |
 | Primogeniture | Feudal vassalage | — | `modify cohesion +`: realms no longer split between all sons; `modify elite_growth −` (younger sons get no land: they go to the church, the army or abroad) | rare / slow | — |
-| Civil service exams | Writing, paper | — | `unlock_structure bureaucratic`; `modify cohesion ++`; `modify corruption_growth −−`; `modify rule_bound ++`; `modify elite_posts +` (posts open to the examined, not only the born); reform odds up | once / slow | China, Korea |
+| Civil service exams | Provinces and governors, paper | — | `unlock_structure bureaucratic`; `modify cohesion ++`; `modify corruption_growth −−`; `modify rule_bound ++`; `modify elite_posts +` (posts open to the examined, not only the born); reform odds up | once / slow | China, Korea |
 | Charters and free towns | Markets, feudal vassalage | — | `modify trade_volume +`; towns can break away | rare / normal | — |
 | Mining freedom | Charters and free towns | Realms with rich ore that wage miners won't fill | `unlock_holding free` (a source can be granted to free miners, who keep most of its surplus and pay an ore tithe; see [population](../realms/population.md#who-keeps-the-riches-holding-sets-the-wage-share-decided-2026-11-26)) | rare / normal | Bohemia's and Saxony's mining law: Jihlava, Kutná Hora (*Ius regale montanorum* ~1300), the Erzgebirge |
 | Parliaments | Feudal vassalage, charters and free towns | — | `modify cohesion +`; `modify collapse_resist +`; tax rises in smaller steps, blame shared; `modify credit +` | rare / slow | England, Aragon, Iceland's *Althing* |

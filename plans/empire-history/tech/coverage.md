@@ -66,6 +66,7 @@ or a **gap**: a tech to add, with candidates from Earth.
 
 - Fortifications' earth rampart is Palisade and rampart (decided 2026-11-26).
 - The Supply edge comes from goods (grain, salt, pack animals), not a tech.
+- **Elephant taming** (Bronze Age) serves as a step only: War elephants need it (the needs pass, 2026-12-02).
 
 ### Transport and the sea (core)
 
@@ -88,6 +89,7 @@ or a **gap**: a tech to add, with candidates from Earth.
 | Fiscal tools | [treasury](../realms/treasury.md#how-the-tech-tree-weaves-in) | Chiefdom | Weights and measures (tolls) | Coinage, Census and tax, Banking, Provinces | Paper money, Feudal vassalage |
 
 - **Neolithic exchange:** gift exchange is a starting skill; the obsidian and shell routes (Anatolian obsidian ~8000 BCE) are what it does, so no tech.
+- **Stoneware and glaze** (Bronze Age) serves as a step only: Porcelain and Cast iron need its hot kilns (the needs pass, 2026-12-02).
 
 ### Rule (core; religion and culture are modules; corruption, elite numbers and conviction are features)
 

@@ -9,6 +9,22 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ---
 
+## 2026-12-02
+
+### Tech, the needs pass: every need a real step
+
+**What changed.** Every tech's needs were checked against how it came about on Earth
+([the needs pass](tech/README.md#the-needs-pass-2026-12-02)): a need is what the tech was made from or grew out of
+(a material, a tool, an animal, an institution), never a stand-in to hold it back. About forty rows changed; two step
+techs came in (Elephant taming, Stoneware and glaze; 218 techs now), and one loop was broken (Kingship and City walls).
+`check-pack.mjs` now checks that a tech with no needs is a Neolithic one, that none needs a tech of a later era, and
+that every tech can be learned.
+
+**What we saw.** Not measured: the tree was revised as a whole first. The groundwork run had war elephants and longbows
+around 9000 BCE, with few needs between them and the first techs.
+
+**What it tells us.** A tree holds its late techs late by its real chains of steps; the era is a label, not a gate.
+
 ## 2026-12-01
 
 ### Tech, the groundwork: realms invent and copy techs, a few of them change things

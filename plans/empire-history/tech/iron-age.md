@@ -22,7 +22,7 @@ come with each module's own pass, after the castle era.
 |---|---|---|---|---|---|
 | Iron tools | Bloomery iron | — | `expand_cost −− forest`; `yield grain +` | common / fast | — |
 | Water-lifting | Shaduf, geometry and engineering | Dry river land | `unlock_chip canals 3`; `yield grain ++ dry river land` | rare / normal | Archimedes' screw, the noria, the sakia |
-| Qanats | Iron tools | Dry land under mountains (groundwater) | `expand_cost −− desert foothills`; `yield +` | rare / normal | Persia ~800 BCE |
+| Qanats | Iron tools, irrigation ditches | Dry land under mountains (groundwater) | `expand_cost −− desert foothills`; `yield +` | rare / normal | Persia ~800 BCE |
 | Chinampas | Raised fields | Shallow lake basins | `unlock_chip raised_fields`; `yield +++ lake`; `modify pop_cap ++` | once / slow | Valley of Mexico |
 | Rotary quern | Iron tools | — | `yield grain +` | common / fast | — |
 | Water mill | Rotary quern, geometry and engineering | Rivers with fall | `yield grain ++ river` | rare / normal | ~300 BCE |
@@ -37,8 +37,8 @@ come with each module's own pass, after the castle era.
 | Mounted warfare | Riding, composite bow | Steppe | `unlock_way_of_life steppe_nomads`; `grant_edge cavalry` | rare / fast | Cimmerians, Scythians ~900 BCE |
 | Horse archery | Mounted warfare | Steppe | `grant_edge horse_archers`; *use* needs horses + grass | rare / normal | Scythians, Xiongnu, Parthians |
 | Camel saddle | Bactrian camel or dromedary | Hot desert | `modify trade_reach +++ desert`; `grant_edge camel_corps`; `unlock_way_of_life desert_nomads` | once / normal | North Arabian saddle ~500 BCE |
-| War elephants | — | Wild elephant range (Aw, Am, forest edge) | `grant_edge elephants`; *use* needs elephants | rare / slow | India, then the Hellenistic kingdoms and Carthage |
-| Breast-strap harness | Wheel | — | `modify trade_reach + land` | rare / normal | China |
+| War elephants | Elephant taming, kingship | Wild elephant range (Aw, Am, forest edge) | `grant_edge elephants`; *use* needs elephants | rare / slow | India, then the Hellenistic kingdoms and Carthage |
+| Breast-strap harness | Wheel, horse taming | — | `modify trade_reach + land` | rare / normal | China |
 
 ## Craft
 
@@ -46,10 +46,10 @@ come with each module's own pass, after the castle era.
 |---|---|---|---|---|---|
 | Bloomery iron | Copper smelting | Iron ore (bog iron, ironstone) + charcoal | `unlock_recipe iron`; `grant_edge iron_arms` | rare / normal | Anatolia, Levant ~1200 BCE; West Africa independently? (debated) |
 | Steel | Bloomery iron | — | `grant_edge iron_arms` (strong); quality + | rare / normal | — |
-| Cast iron | Bloomery iron, pottery | A hot kiln tradition | `yield iron +++`; cheap tools | rare / **guarded** | China ~500 BCE, alone for a thousand years |
+| Cast iron | Bloomery iron, stoneware and glaze | A hot kiln tradition | `yield iron +++`; cheap tools | rare / **guarded** | China ~500 BCE, alone for a thousand years |
 | Crucible steel | Steel | — | top-quality blades (luxury + edge) | once / **guarded** | South India, Sri Lanka (wootz) |
 | Glassblowing | Faience and glass | — | `yield glass +++` (cheap glass) | once / fast | Levant ~50 BCE |
-| Paper | Weaving | Bark, hemp or rag fibre | `modify scholarship +`; `modify admin_reach +` | once / **guarded** | China: hemp paper ~100 BCE; Cai Lun's ~105 CE |
+| Paper | Writing, weaving | Bark, hemp or rag fibre | `modify scholarship +`; `modify admin_reach +` | once / **guarded** | China: hemp paper ~100 BCE; Cai Lun's ~105 CE |
 | Lacquer and fine silk weaving | Silk-making | — | luxury quality + | rare / guarded | — |
 
 ## War
@@ -57,7 +57,7 @@ come with each module's own pass, after the castle era.
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
 | Iron weapons | Bloomery iron | — | `grant_edge iron_arms`; `modify army_size ++` (cheap arms for many) | common / fast | — |
-| Heavy infantry | Bloomery iron or bronze weapons | A drilled people (a city-state or kingdom) | `grant_edge heavy_infantry`; `counter_edge chariots` | rare / normal | Phalanx, legion |
+| Heavy infantry | Bronze armour, one of kingship or assemblies | A drilled people (a city-state or kingdom) | `grant_edge heavy_infantry`; `counter_edge chariots` | rare / normal | Phalanx, legion |
 | Cavalry | Mounted warfare | Grass and horses | `grant_edge cavalry`; `counter_edge chariots` | rare / fast | — |
 | Torsion siege engines | Rams and ladders, geometry and engineering | — | `grant_edge siege_engines`; `modify siege ++`; `counter_edge walls` (part) | rare / normal | Syracuse ~400 BCE |
 | Early crossbow | Bronze weapons or bloomery iron, composite bow | — | `grant_edge crossbows` | rare / **guarded** | China ~500 BCE |
@@ -76,7 +76,7 @@ come with each module's own pass, after the castle era.
 | Arch and vault | Ashlar masonry, geometry and engineering | — | enables aqueducts, bridges, big halls | rare / normal | — |
 | Concrete | Arch and vault | Volcanic ash (or lime) | `modify defence +`; harbours in open sea | once / normal † | Rome; lost in the west after 500 CE |
 | Aqueducts | Arch and vault | Towns | `modify pop_cap ++ town`; `modify outbreak_odds people − water` | rare / normal † | — |
-| Cisterns | Stone fortifications | Dry land | `modify defence +` (sieges); `modify pop_cap + dry town`; `modify outbreak_odds people − water` | common / normal | — |
+| Cisterns | City walls | Dry land | `modify defence +` (sieges); `modify pop_cap + dry town`; `modify outbreak_odds people − water` | common / normal | — |
 | Frontier walls | Stone fortifications, census and tax | A long border with nomads | `counter_edge horse_archers` (part); upkeep from the treasury | rare / slow | Great Wall, Hadrian's Wall |
 
 ## Transport
@@ -86,7 +86,7 @@ come with each module's own pass, after the castle era.
 | Galleys | Plank ships, iron tools | Enclosed seas | `modify sail_km_per_day =100` (oars); `grant_edge navy` | common / fast | — |
 | Merchant ships | Plank ships, coinage | — | `modify trade_volume ++ sea` (bulk grain); `modify sea_reach =1000`; `modify sail_km_per_day =110`; `modify storage +` (sealed jars and amphorae: goods keep) | rare / fast | Grain ships to Rome; wine and oil amphorae across the Mediterranean |
 | Monsoon sailing | Square sail, astronomy | **Coasts with reversing monsoon winds** | `modify trade_reach +++ sea`; `modify sea_reach =2500` in the monsoon's season | once / normal | Red Sea–India ~100 BCE |
-| Harbours and lighthouses | Stone fortifications | Coast | `modify trade_volume + sea`; `modify sea_reach +` | rare / normal † | Pharos of Alexandria |
+| Harbours and lighthouses | Plank ships, ashlar masonry | Coast | `modify trade_volume + sea`; `modify sea_reach +` | rare / normal † | Pharos of Alexandria |
 
 ## Trade
 
@@ -120,7 +120,7 @@ come with each module's own pass, after the castle era.
 
 | Tech | Needs | Discover where | Effects | Invent / spread | Earth |
 |---|---|---|---|---|---|
-| Inspectors | Writing, kingship | A realm with appointed governors (corruption felt) | `modify corruption_growth −` (the treasury's corruption feature); `modify gather +` | rare / normal † | Persia's "King's Eye" ~500 BCE; the Qin and Han censorate, which grew from it in China |
+| Inspectors | Provinces and governors | A realm with appointed governors (corruption felt) | `modify corruption_growth −` (the treasury's corruption feature); `modify gather +` | rare / normal † | Persia's "King's Eye" ~500 BCE; the Qin and Han censorate, which grew from it in China |
 
 ## Scholarship
 

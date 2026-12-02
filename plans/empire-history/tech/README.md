@@ -42,7 +42,7 @@ alphabet, paper and printing lower a faith's drift.
 | `id` | Unique key | `tin_bronze` |
 | `name` | Shown name | Tin bronze |
 | `field` | One of the fields above | Craft |
-| `era` | Earliest era it can appear | bronze |
+| `era` | The era it belongs to: a label, never a gate (the needs set when it can come) | bronze |
 | `needs` | Prerequisite techs (all needed) | `copper_smelting` |
 | `needs_any` | Alternatives (one needed) | `pack_animals \| plank_ships` |
 | `discover` | Conditions for inventing it locally | `owns copper; owns tin` |
@@ -57,7 +57,9 @@ alphabet, paper and printing lower a faith's drift.
 
 The module is the file a tech is in (no column). `discover` reads `farmers`, `herders` and `coast` so far (all named
 must be in the realm's own baronies); the owned goods (`owns copper`) wait for the goods. `check-pack.mjs` checks the
-files: the columns, unique ids across files, known fields, eras and classes, needs that exist, effects that parse.
+files: the columns, unique ids across files, known fields, eras and classes, needs that exist, effects that parse;
+and that the needs and the eras agree: only a Neolithic tech may need nothing, no tech needs one of a later era, and
+every tech can be reached (no loop of needs).
 
 **Discover vs use is what makes the land matter.** A farming realm can learn horse archery from steppe neighbours but
 can't field it well without grass and horses, so Byzantium and China hired steppe peoples. Tin bronze can be known
@@ -211,6 +213,43 @@ monthly, per realm R, per tech T not known in R whose needs are all known in R (
   field shares. A new realm takes its techs from the realm it came from; nothing is forgotten yet.
 - **The settings list every module's techs** (Modules and features, under each module, built or not), with how many
   are at work, so what is missing shows.
+
+### The needs pass (2026-12-02)
+
+**A need is a real step, never a gate.** Each need is something the tech is made from or grew out of on Earth: a
+material, a tool, a skill, an animal, an institution. Never a stand-in to hold a tech back. Being redundant isn't enough
+either: what Cultivation already brings isn't asked for again. The era is only a label: a tech comes when its needs are
+known, never because a year or an era came. Nine techs need nothing: the first crafts of foragers and the first
+domestications (Cultivation, Herding, Villages, Root crops, Herbal lore, Pits and drying, Ground stone, Pottery and Sledge;
+Jōmon and Chinese foragers made pots before anyone farmed).
+
+The rows changed, with their reasons:
+
+- **Kilns and pots:** Copper smelting needs Pottery (the kiln and the crucible). Salt-making needs Pottery too (brine
+  boiled in pots). Drains and latrines need Mudbrick walls and Pottery (brick channels, clay pipes). Pigs need Villages:
+  boar were tamed by people who stayed put.
+- **Copper tools:** the Wheel needs Copper working (the axle and the hub) as well as Cattle. Ashlar masonry needs it too
+  (stone cut with copper chisels). Copper working itself needs Ground stone (native copper was hammered with stone).
+- **Animals:** Animal healing needs Herbal lore. Transhumance and Milk and wool need Herding. The Breast-strap harness
+  needs Horse taming. Horseshoes need Riding. Feudal vassalage needs Riding (mounted retainers). Fulling mills need Milk
+  and wool. War elephants need the new **Elephant taming** (wild elephants caught and trained, never bred).
+- **Water and stone:** Date palms and Qanats need Irrigation ditches. Cisterns need City walls (water for a siege).
+  Harbours and lighthouses need Plank ships and Ashlar masonry. Great temples need Civic religion. Stone bridges need
+  Roads.
+- **Ships and sails:** the Square sail needs Weaving (sailcloth). The Lateen sail needs Plank ships. Greek fire needs
+  Galleys (its siphons were shipborne). The Compass needs Iron tools (a magnetised needle).
+- **Writing and rule:** Paper needs Writing. Woodblock printing needs Seals (carved seals were its start). Civil service
+  exams need Provinces and governors. Inspectors need them too (they inspected governors). Medicine needs Herbal lore.
+  Heavy infantry needs Bronze armour and a kingdom or an assembly (drilled citizens).
+- **Hot kilns:** the new **Stoneware and glaze** (Bronze Age) leads to Porcelain and to Cast iron. China's cast iron
+  came from its kilns.
+- **No more strays:** the Kayak and toggling harpoon needs Ground stone (ground-slate harpoon blades). Longbows need
+  Iron weapons, plus Feudal vassalage or Land for service (the levy that trained them). Stirrups need Mounted warfare.
+- **One loop broken:** Kingship could come from City walls, which need Kingship. Now it needs Mudbrick walls or
+  Monuments.
+
+What this doesn't fix: a tech whose real steps are few (the Spinning wheel, the Composite bow) can still come early, if a
+realm rolls it. That is the pace's job (its invent class and rate), not the needs'.
 
 The other ways techs move and fade stay as they were:
 

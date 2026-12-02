@@ -84,12 +84,12 @@ the crowding curve, and the richness weights per source in `sources.tsv`.
 |---|---|---|---|---|---|
 | Herding | — | Wild sheep and goat range: dry hills | `unlock_way_of_life herding`; `unlock_good livestock` | hearth roll / normal | Zagros ~9000 BCE |
 | Cattle | Herding | Wild cattle range: grassland, open woodland | `unlock_good livestock` (cattle) | hearth roll / normal | Near East, India ~8000 BCE |
-| Pigs | — | Wild boar range: forest | `unlock_good livestock` (pigs) | hearth roll / normal | Anatolia, China |
+| Pigs | Villages | Wild boar range: forest | `unlock_good livestock` (pigs) | hearth roll / normal | Anatolia, China |
 | Llamas and alpacas | Herding | Wild camelid range: dry tropical high mountains | `unlock_good wool`; `unlock_good pack_animals` | hearth roll / slow | Andes ~4000 BCE |
 | Donkeys | Herding | Wild ass range: dry warm land | `unlock_good pack_animals`; `modify trade_reach +` | hearth roll / normal | Northeast Africa ~4000 BCE |
-| Milk and wool | Herding or cattle | Herding peoples | `unlock_recipe cheese`; `unlock_good wool` | common / fast | ~4000 BCE (Sherratt's "secondary products revolution", a debated idea) |
+| Milk and wool | Herding | Herding peoples | `unlock_recipe cheese`; `unlock_good wool` | common / fast | ~4000 BCE (Sherratt's "secondary products revolution", a debated idea) |
 | Horse taming | Herding | Wild horse range: steppe | `unlock_good horses` | hearth roll / normal | Pontic-Caspian steppe ~3500 BCE |
-| Transhumance | Herding or cattle | Herders with hills or mountains beside lowlands (herd losses suffered) | `modify outbreak_odds herds − vector` (out of the fly belts); `modify yield livestock +` | common / normal | Alpine and Zagros herding (how early is debated); East African herders' moves away from the tsetse |
+| Transhumance | Herding | Herders with hills or mountains beside lowlands (herd losses suffered) | `modify outbreak_odds herds − vector` (out of the fly belts); `modify yield livestock +` | common / normal | Alpine and Zagros herding (how early is debated); East African herders' moves away from the tsetse |
 
 ## Craft
 
@@ -99,8 +99,8 @@ the crowding curve, and the richness weights per source in `sources.tsv`.
 | Pottery | — | Settled people (farming or rich fishing); clay nearby | `unlock_recipe pottery`; `modify collapse_resist +` (stored food); `modify storage +` (grain keeps longer) | common / fast | Japan (Jōmon) ~14,000 BCE, before farming |
 | Weaving | Cultivation or milk and wool | Flax, cotton or wool | `unlock_recipe cloth` | common / fast | — |
 | Fermenting | Cultivation | Grain, grapes, honey or fruit | `unlock_recipe wine, ale, mead` | common / fast | China ~7000 BCE, Georgia (wine) ~6000 BCE |
-| Salt-making | — | Brine springs, salt lakes, warm coasts | `unlock_good salt`; `unlock_recipe salted_food` | common / normal | — |
-| Copper working | Pottery (kilns) | Native copper or rich copper ore | `unlock_recipe copper_tools` | rare / normal | Balkans, Anatolia ~5000 BCE |
+| Salt-making | Pottery | Brine springs, salt lakes, warm coasts | `unlock_good salt`; `unlock_recipe salted_food` | common / normal | — |
+| Copper working | Ground stone | Native copper or rich copper ore | `unlock_recipe copper_tools` | rare / normal | Balkans, Anatolia ~5000 BCE |
 
 ## Building
 
@@ -132,7 +132,7 @@ Bows are known from the start; this is the Neolithic's first war tech.
 | Dugout canoe | Ground stone | Rivers, lakes, sheltered coasts with big trees | `modify trade_reach + rivers`; `modify sea_reach =80`; `modify sail_km_per_day =40` | common / fast | — |
 | Outrigger canoe | Dugout canoe | Warm coasts and islands | `modify sea_reach =400`; `modify sail_km_per_day =80`; `unlock_way_of_life island_seafarers` | once / slow | Austronesians ~3000 BCE |
 | Sledge | — | Snow and ice, or for hauling stone | `modify trade_reach + snow` | common / fast | — |
-| Wheel | Cattle (oxen to pull it) | Flat open land | `modify trade_reach +`; `modify army_size +` (supply) | once / normal | Mesopotamia / steppe ~3500 BCE; known in Mesoamerica only on toys (no draught animals) |
+| Wheel | Cattle (oxen to pull it), copper working (tools for the axle and hub) | Flat open land | `modify trade_reach +`; `modify army_size +` (supply) | once / normal | Mesopotamia / steppe ~3500 BCE; known in Mesoamerica only on toys (no draught animals) |
 
 ## Rule
 
