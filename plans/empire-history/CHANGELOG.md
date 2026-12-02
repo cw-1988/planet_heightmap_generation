@@ -11,6 +11,19 @@ says otherwise. Phase 1's numbers are placeholders: the shapes matter, not the e
 
 ## 2026-12-02
 
+### Foragers' land has a multiplier of its own
+
+**What changed.** `wild_cap` is wired (`techs.js` `WIRED`, the population module): a barony that lives by gathering
+(`B.way` 3) has its cap × its holder's `tWild`, each step `TECH_STEP`, where before it took the farmers' multiplier.
+So a farming realm's ploughs and irrigation no longer raise the land its foragers gather on, and Game drives, Acorn
+leaching and Clam gardens do. `pop_cap` raises it as it raises the farmers' and herders'. Named for some
+land (temperate forest, grassland, coast), it counts everywhere for now.
+
+**What we saw.** Not measured: wiring the techs that were easy (owner, 2026-12-02).
+
+**What it tells us.** Foragers live on the wild, not on fields: what feeds them more is better gear and knowing the
+land's seasons, never a better plough.
+
 ### War picks on the weak: gain minus cost, and no giving in to an equal
 
 **What changed.** Two rules in `war.js`:

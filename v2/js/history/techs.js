@@ -51,7 +51,7 @@ export const LANDS = ['tropical_forest', 'savanna', 'desert', 'steppe', 'mediter
 /** The realm multipliers the wired effects build (state.js makes them when techs are on). Two are not multipliers:
  *  tSpan counts the span's steps (each `span +` one, `-` one off; vassals.md, the span: SPAN_BASE × SPAN_STEP^steps) and
  *  tRank is the highest title tier the realm's Rule techs unlock (TIERS; vassals.md, the rank gate). */
-export const TECH_FIELDS = ['tFarm', 'tHerd', 'tReach', 'tArmy', 'tDef', 'tSpan', 'tRank', 'tSiege', 'tExpand', 'tCoh', 'tDrift', 'tSchol', 'tSpread'];
+export const TECH_FIELDS = ['tFarm', 'tHerd', 'tReach', 'tArmy', 'tDef', 'tSpan', 'tRank', 'tSiege', 'tExpand', 'tCoh', 'tDrift', 'tSchol', 'tSpread', 'tWild'];
 /** Each field's value before any tech: 1 for a multiplier, no span steps, rank 1 (one barony, no vassals). */
 export const TECH_START = { tSpan: 0, tRank: 1 };
 export const techStart = f => TECH_START[f] ?? 1;
@@ -62,7 +62,9 @@ export const TIERS = { tribe: 1, chiefdom: 2, nobility: 3, king: 4, emperor: 5 }
 const FOODS = new Set(['', 'grain', 'roots', 'oil_fruit', 'wine', 'fish']);
 /** The wired effects: [stat, good test, the fields it raises, the module that must be on]. */
 const WIRED = [
-    ['pop_cap', g => g === '', ['tFarm', 'tHerd'], 'population'],
+    ['pop_cap', g => g === '', ['tFarm', 'tHerd', 'tWild'], 'population'],
+    // (2026-12-02: the wild food foragers live on, game, plants and fish; named for some land, it counts everywhere)
+    ['wild_cap', g => g === '', ['tWild'], 'population'],
     ['yield', g => FOODS.has(g), ['tFarm'], 'food'],
     ['yield', g => g === 'livestock', ['tHerd'], 'food'],
     ['admin_reach', g => g === '', ['tReach'], 'meters'],

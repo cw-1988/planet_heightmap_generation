@@ -263,13 +263,14 @@ export function stateHash(st) {
     return h >>> 0;
 }
 
-/** What barony b's land feeds under its holder's techs: st.cap × the holder's farmers' or herders' multiplier (tech.js;
+/** What barony b's land feeds under its holder's techs: st.cap × the holder's farmers', herders' or (a barony that lives
+ *  by gathering) foragers' multiplier (tech.js;
  *  st.cap alone with techs off or no holder). Runs on the pool's helpers too: it reads only shared arrays. In a loop
  *  over the baronies, take capsOf(st) once and call capAt (the realm table's lookups are slow, done per barony). */
-export const capsOf = st => ({ cap: st.cap, holder: st.bar.holder, way: st.B.way, farm: st.R.tFarm || null, herd: st.R.tHerd || null });
+export const capsOf = st => ({ cap: st.cap, holder: st.bar.holder, way: st.B.way, farm: st.R.tFarm || null, herd: st.R.tHerd || null, wild: st.R.tWild || null });
 export function capAt(c, b) {
     const h = c.holder[b];
-    return h < 0 || !c.farm ? c.cap[b] : c.cap[b] * (c.way[b] === 2 ? c.herd : c.farm)[h];
+    return h < 0 || !c.farm ? c.cap[b] : c.cap[b] * (c.way[b] === 2 ? c.herd : c.way[b] === 3 && c.wild ? c.wild : c.farm)[h];
 }
 export const capOf = (st, b) => capAt(capsOf(st), b);
 /** How far realm r rules, days of travel: ADMIN_DAYS × ADMIN_REACH × its reach multiplier (tech.js). */
