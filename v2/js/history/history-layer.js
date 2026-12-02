@@ -463,7 +463,10 @@ let namesOn = true, ATLAS = null, HN_INK = null, HN_HALO = null;
 // NAMES_MS while the film plays (each new layout moves the names) and at once when it stops; drawn by the ground's shader
 // beneath the realms' colours (history-glsl.js histNames). The look of a people's name, as the old States overlay's state
 // names (name-layout.js SURFACE_NAMES.state), in italics, as an atlas letters a people)
-const NAMES_MS = 1500, PEOPLE_NAME = { breadth: 0.7, maxKm: 260, style: 'italic 600', alpha: 1 };
+// (spaceMax 2.5 em, the layout's own 0.6: a big people's name is letter-spaced across its land as an atlas spreads a
+// region's name, where at most 0.6 em it stopped at about 2,000 km; owner, 2026-12-02: names that don't "stretch across
+// its whole area")
+const NAMES_MS = 1500, PEOPLE_NAME = { breadth: 0.7, maxKm: 260, spaceMax: 2.5, style: 'italic 600', alpha: 1 };
 /** Which peoples hold which land, as a number: the names are laid again when it changes. */
 function namesSig(r, map) {
     const Hd = map.holder, cult = map.cult, n = r.B.n;

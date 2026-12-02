@@ -630,7 +630,10 @@ years and then barely changes.
   cells wobble a little everywhere, so no border runs along the grid in straight steps; **People names** (with the Culture
   module on; on by default) writes each people's name across its land as an atlas letters a country, in white italic
   capitals over a dark halo, laid as the old States overlay laid a state's name (along the land's long way, letter-spaced
-  to fill it, every letter on the people's own land, the biggest peoples first and none over another), sized in km so
+  up to 2.5 ems to fill it, every letter on the people's own land, the biggest peoples first and none over another;
+  each separate piece of a people's land is named on its own, so a name never runs across the sea, and a piece at least
+  15 % the size of the people's biggest whose label lies 1,500 km or more from every copy laid so far gets the name
+  again), sized in km so
   it turns and zooms with the land and left out where its letters would be too small to read; the names lie on the
   ground beneath the realms' colours and patterns (drawn by the map's own shader from a letter atlas), and are laid
   off the page in a worker, so the film never stops for them, again at most every 1.5 s while it plays; all change the map at once,

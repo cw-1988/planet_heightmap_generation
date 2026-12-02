@@ -42,7 +42,9 @@ export function labelPoints(S, states, own1, key1, L) {
  *  thickest); round: under this ratio of its long way to its short, the land counts as round and its name runs east–west;
  *  span: the least the spine runs, a share of the land's breadth (twice its farthest from the edge), where it has land;
  *  bend: the most the spine bows from its chord (a share of its length); trim: the share of the kept slices it spans. */
-export const SPINE = { core: 0.3, bins: 24, keep: 0.4, span: 1.2, round: 1.5, bend: 0.12, trim: 0.9, points: 9 };
+// (keep 0.25, was 0.4: a land that narrows somewhere had its spine, and so its name, stop at the narrowing; owner,
+// 2026-12-02: the names "oftentimes" don't stretch "across its whole area")
+export const SPINE = { core: 0.3, bins: 24, keep: 0.25, span: 1.2, round: 1.5, bend: 0.12, trim: 0.9, points: 9 };
 /** Each item's spine — item.label.spine = [[lat, lon], …] (west to east as far as it can), item.label.len (km) — from
  *  the cells it holds weighted by how far each is from its edge (d): their long axis (the weighted principal axis, in a
  *  plane about the label point), each slice across it its weighted middle, a curve (a bounded quadratic) fitted to
@@ -151,7 +153,7 @@ function solve3(N, Z) {
  *  the land's half-breadth at its label (label.km); maxKm, the tallest they may be; style, the font's style and weight;
  *  or km, every name this tall (then slid and moved off the spine before it is left out). fill: the share of the spine
  *  a name fills; lineH: a two-line name's line height (em); twoLines: how much bigger two lines must let a name stand to
- *  be split; spaceMin / spaceMax: the letters' least and most spacing (em); shrink: how small a name may get (of its
+ *  be split; spaceMin / spaceMax: the letters' least and most spacing (em; a look's spaceMax, if it has one, wins); shrink: how small a name may get (of its
  *  first size) to fit; shifts: where else it is tried, off the spine (em, along its normal); regionShift and slides: how
  *  far a fixed-size name may also move off it (em) and slide along it (a share of its length); gap: the room each
  *  letter keeps (em). */
@@ -229,7 +231,7 @@ export function nameLayout(em) {
             };
             ls.forEach((l, k) => {
                 const nc = l.chars.length, o = (n + (k - (ls.length - 1) / 2) * F.lineH) * fs;
-                const gap = nc > 1 ? (tight ? F.spaceMin * fs : Math.min(F.spaceMax * fs, Math.max(F.spaceMin * fs, (F.fill * L - l.sumEm * fs) / (nc - 1)))) : 0;
+                const gap = nc > 1 ? (tight ? F.spaceMin * fs : Math.min((look.spaceMax ?? F.spaceMax) * fs, Math.max(F.spaceMin * fs, (F.fill * L - l.sumEm * fs) / (nc - 1)))) : 0;
                 const x0 = (L - l.sumEm * fs - gap * (nc - 1)) / 2 + sl;
                 let x = x0;
                 for (let j = 0; j < nc; j++) {
