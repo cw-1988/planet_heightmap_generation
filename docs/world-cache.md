@@ -97,7 +97,10 @@ it?"
   2026-12-02 the page's history keeps no other keyframes (`beginHistory`'s `keyframes: false`): nothing replays from them,
   and on a 1.4M-cell world they filled the worker's memory by 2190 BCE. A run kept before then still has them; a
   resume reads its parts one by one and lets them go. A checkpoint writes the state and its part, not the whole
-  history again (by 2,800 years that would be ~130 MB every time); head and part go in one transaction.
+  history again (by 2,800 years that would be ~130 MB every time); head and part go in one transaction. Since
+  2026-12-02 the state is kept a field per record, and the run's id in a small record of its own: a load reads the head
+  only when the id is this run's, and a run kept for another seed, pack or code is let go at once (its head was read on
+  every load before, the whole state, hundreds of MB late in a long run).
 - **When:** the cut once it is made; the run every 15 s of simulating (`KEEP_MS`) and at its end. A reload loses at
   most those 15 s.
 - **Found by:** the cut by the land's fingerprint (every array on it, its rivers too), the cutting's code (every module

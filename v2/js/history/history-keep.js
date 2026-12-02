@@ -94,8 +94,8 @@ export async function historyId(L, pack, seed) {
     return { cut, run: `${cut}|${hash53(JSON.stringify(pack))}|${P.all}|${seed}` };
 }
 
-// (the records: `cut|<cut id>`, `run|<cut id>` — one run a land, the last seed's — with its parts `part|<cut id>|00000` …,
-// and `order`, the cut ids newest first)
+// (the records: `cut|<cut id>`, `run|<cut id>` — one run a land, the last seed's — with its id alone in `runid|<cut id>`,
+// its parts `part|<cut id>|00000` … and its state's fields `snap|<cut id>|<path>`, and `order`, the cut ids newest first)
 const KEEP = 2;
 const partKey = (cut, i) => `part|${cut}|${String(i).padStart(6, '0')}`;
 const parts = (cut, from = 0) => IDBKeyRange.bound(partKey(cut, from), partKey(cut, 999999));
@@ -114,7 +114,14 @@ const join = (list, f) => {
  *  tally, film: { off, data }, keys, years, parts }; null when neither is kept. Never throws. */
 export async function findHistory(id) {
     try {
-        const [cut, head] = await tx('readonly', s => Promise.all([done(s.get(`cut|${id.cut}`)), done(s.get(`run|${id.cut}`))]));
+        // (the kept run's id first, a record of its own (kept since 2026-12-02): the head is read only when it is this
+        // run's. A head written before held the whole state, hundreds of MB late in a long run, and was read on every
+        // load only to find its id did not match; owner, 2026-12-02: the world "gets stuck … and freezes my entire pc")
+        const [cut, rid] = await tx('readonly', s => Promise.all([done(s.get(`cut|${id.cut}`)), done(s.get(`runid|${id.cut}`))]));
+        const head = rid === undefined || rid === id.run ? await tx('readonly', s => done(s.get(`run|${id.cut}`))) : null;
+        // (a run kept for another seed, pack or code can never go on: let go of it here, rather than read again each load
+        // until the new run's first checkpoint replaces it)
+        if ((rid !== undefined && rid !== id.run) || (head && head.id !== id.run)) await dropRun(id);
         let run = null;
         if (head && head.id === id.run) {
             // (part by part, each part's keyframes let go as it is read but the very first, all the page reads: a run kept
@@ -158,7 +165,7 @@ export async function findHistory(id) {
 export function keepCut(id, B, view) {
     return tx('readwrite', async s => {
         const order = [id.cut, ...((await done(s.get('order'))) ?? []).filter(x => x !== id.cut)];
-        for (const x of order.slice(KEEP)) { s.delete(`cut|${x}`); s.delete(`run|${x}`); s.delete(parts(x)); s.delete(snapRange(x)); }
+        for (const x of order.slice(KEEP)) { s.delete(`cut|${x}`); s.delete(`run|${x}`); s.delete(`runid|${x}`); s.delete(parts(x)); s.delete(snapRange(x)); }
         s.put(order.slice(0, KEEP), 'order');
         s.put({ id: id.cut, B, view, savedAt: Date.now() }, `cut|${id.cut}`);
     }).catch(err => console.warn(`[history cache] could not keep the baronies (${why(err)})`));
@@ -172,6 +179,7 @@ export function keepRun(id, head, part, i) {
         if (i === 0) s.delete(parts(id.cut, 1));
         s.put(part, partKey(id.cut, i));
         s.put({ id: id.run, ...head, parts: i + 1, savedAt: Date.now() }, `run|${id.cut}`);
+        s.put(id.run, `runid|${id.cut}`);
     }).then(() => true, err => { console.warn(`[history cache] could not keep the history (${why(err)})`); return false; });
 }
 
@@ -200,12 +208,13 @@ export function keepRunNow(id, P, head, part, i) {
             s.put(c, snapKey(id.cut, path));
         }
         s.put({ id: id.run, ...head, snap: null, snapAt: { m: P.m, Rn: P.Rn }, snapFields: P.parts.map(p => p[0]), parts: i + 1, savedAt: Date.now() }, `run|${id.cut}`);
+        s.put(id.run, `runid|${id.cut}`);
     } catch (err) { console.warn(`[history cache] could not keep the history (${why(err)})`); try { t.abort(); } catch { /* (already ended) */ } }
     return out;
 }
 
 /** Forget the land's run (Run again), its cut still kept. */
 export function dropRun(id) {
-    return tx('readwrite', s => { s.delete(`run|${id.cut}`); s.delete(parts(id.cut)); s.delete(snapRange(id.cut)); })
+    return tx('readwrite', s => { s.delete(`run|${id.cut}`); s.delete(`runid|${id.cut}`); s.delete(parts(id.cut)); s.delete(snapRange(id.cut)); })
         .catch(err => console.warn(`[history cache] could not forget the history (${why(err)})`));
 }
