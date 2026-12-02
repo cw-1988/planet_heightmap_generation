@@ -292,7 +292,8 @@ const apply = () => { const r = box.getBoundingClientRect();
   vp.setAttribute('transform', `translate(${tx},${ty}) scale(${k})`); const lx = -tx / k, ly = -ty / k;
   laneLabels.forEach(g => g.setAttribute('transform', `translate(${lx},0)`));
   headBars.forEach(({ H, g, lab }) => { const mine = LANES.filter(L => L.m === H.m), end = mine[mine.length - 1];
-    const dy = Math.max(0, Math.min(ly + 32 - H.y, end.y + end.h - HEAD - H.y));
+    const dy = Math.max(0, Math.min(ly + 32 - H.y, end.y - HEAD - H.y));   // stops above the last group, which carries it off,
+    // so the next module never shows up under the bar as if it were one more group
     g.setAttribute('transform', `translate(0,${dy})`); lab.setAttribute('transform', `translate(${lx},0)`); });
   colHead.setAttribute('transform', `translate(0,${ly})`); corner.setAttribute('transform', `translate(${lx},${ly})`); };
 const fit = () => { const r = box.getBoundingClientRect(); k = Math.min(1, Math.max(0.35, r.width / W)); tx = 0; ty = 0; apply(); };
