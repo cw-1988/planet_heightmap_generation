@@ -136,6 +136,41 @@ realm may reach is set by its Rule techs, the `unlock_title_tier` effects:
   they break at the next bad succession (Cahokia, the high chiefdoms of Hawaii and Polynesia).
 - [ ] The culture's ladder names the stateless ranks (village, tribe, chiefdom, high chiefdom).
 
+### A realm reaches from its vassals' seats too (decided 2026-12-02)
+
+**Decided 2026-12-02** (was: reach and the army's range measured from the ruler's own seat only). Built today, a realm
+fights only within `ARMY_DAYS` (3) of its own seat, and homage binds only a seat within its reach (`ADMIN_DAYS` ×
+`ADMIN_REACH` × its techs' `admin_reach`), so every realm is boxed into a circle a few days across, whatever it knows.
+On Generate's world at 910K detail the biggest realm sat at 27–37 baronies from 8,300 BCE to 3,500 BCE while Kingship
+spread from a tenth of the held land to most of it, and vassals fell from about 350 to 100: the techs rose, the
+realms didn't. A ruler doesn't project power from one point. He reaches through his vassals: a chief through his
+village headmen, a king through his chiefs, each of whom knows the country a few days round his own hall.
+
+```
+seats(R) = R's own seat and the seat of every realm under it, every tier down
+homage:  T's seat may be bound if, for the nearest s in seats(R), travel(s → T's seat) <= reach(R)
+         reach(R) as built: ADMIN_DAYS × ADMIN_REACH × admin_reach(R) (× kin, with cultures on)
+war:     R may pick a target within ARMY_DAYS of any s in seats(R)
+         the levy as built: LEVY_SHARE of the people within ARMY_DAYS of each seat
+```
+
+- [ ] **The rank gate makes it grow with the techs.** A realm's tree is only as deep as its rank allows
+  ([the rank gate](#rank-before-states-the-techs-are-the-gate-decided-2026-12-02)): a chief reaches one tier of vassals
+  past his own hall, a high chief two, a king three, an emperor four. So Kingship matters because it lets a realm hold
+  vassals farther out, not by a bigger multiplier: growth comes from the shape of the tree.
+- [ ] **The brakes stay where they are.** The lords' meter still counts the distance from the **ruler's** seat
+  ([meters](../realms/stability/meters.md): `W_DIST` beyond the reach), so the far end of a long chain grows restless,
+  and its vassals [leave](#leaving-lords-revolts-and-breakaways-core) at the next weak moment. A realm grows as far as it
+  can keep its far vassals content, and breaks back when it can't: Cahokia, the Akkadian empire.
+- [ ] **Only the top realm picks targets**, as today: a vassal's seat is a place its liege reaches from, not a realm
+  that starts its own wars (phase 1).
+- [ ] **A broken link cuts the reach behind it.** When a vassal leaves, its seat and its own vassals' seats drop out of
+  `seats(R)` at once; land the liege holds beyond them stays his, but further out of reach, and the meter shows it.
+- [ ] **Trade and goods come later as what decides the liege:** a richer realm wins the wars and pays for the levies.
+  They make a realm stronger; this rule lets the stronger realm's reach grow with it.
+- [ ] **Scale invariant:** travel days, seat to seat, none in cells.
+- [ ] **Off** (feature `war.chain`, default on once built): the ruler's own seat only, as before.
+
 ### A new village and its mother (core)
 
 **Decided 2026-11-26.** When a barony [switches on](../realms/population.md#how-baronies-are-cut-sized-by-people), it
