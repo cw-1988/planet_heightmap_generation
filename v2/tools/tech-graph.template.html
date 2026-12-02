@@ -226,12 +226,13 @@ const W = LX + maxD * CX + NW + 20, H = yTop + 10;
 const NS = 'http://www.w3.org/2000/svg', vp = document.getElementById('vp');
 const mk = (tag, attrs, parent) => { const el = document.createElementNS(NS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); parent && parent.append(el); return el; };
 const gL = mk('g', {}, vp), laneLabels = [];
-HEADS.forEach(H => {
-  mk('rect', { x: 0, y: H.y, width: W, height: HEAD - 4, class: 'grouphead' }, gL);
-  const g = mk('g', { class: 'lanelab' }, gL);
-  const a = mk('text', { x: 12, y: H.y + 19, class: 'lanet' }, g); a.textContent = `${NAME[H.m] || cap(H.m)} `;
+// a module's heading bar sticks under the step row while its groups scroll past (placed over the boxes below)
+const headBars = HEADS.map(H => {
+  const g = mk('g', {}); mk('rect', { x: 0, y: H.y, width: W, height: HEAD - 4, class: 'grouphead' }, g);
+  const lab = mk('g', {}, g);
+  const a = mk('text', { x: 12, y: H.y + 19, class: 'lanet' }, lab); a.textContent = `${NAME[H.m] || cap(H.m)} `;
   mk('tspan', { class: 'lanen' }, a).textContent = `${H.n} techs`;
-  laneLabels.push(g);
+  return { H, g, lab };
 });
 LANES.forEach((L, i) => {
   mk('rect', { x: 0, y: L.y, width: W, height: L.h, class: 'lane' + (i % 2 ? ' odd' : '') }, gL);
@@ -270,6 +271,7 @@ for (const t of T) {
 }
 
 laneLabels.forEach(g => vp.append(g));   // over the lines and boxes, so they stay readable while panning
+headBars.forEach(b => vp.append(b.g));
 vp.append(colHead, corner);
 // pan and zoom
 const box = document.getElementById('graph'); let k = 1, tx = 0, ty = 0;
@@ -278,6 +280,9 @@ const apply = () => { const r = box.getBoundingClientRect();
   tx = Math.min(0, Math.max(tx, r.width - W * k)); ty = Math.min(0, Math.max(ty, r.height - H * k));
   vp.setAttribute('transform', `translate(${tx},${ty}) scale(${k})`); const lx = -tx / k, ly = -ty / k;
   laneLabels.forEach(g => g.setAttribute('transform', `translate(${lx},0)`));
+  headBars.forEach(({ H, g, lab }) => { const mine = LANES.filter(L => L.m === H.m), end = mine[mine.length - 1];
+    const dy = Math.max(0, Math.min(ly + 32 - H.y, end.y + end.h - HEAD - H.y));
+    g.setAttribute('transform', `translate(0,${dy})`); lab.setAttribute('transform', `translate(${lx},0)`); });
   colHead.setAttribute('transform', `translate(0,${ly})`); corner.setAttribute('transform', `translate(${lx},${ly})`); };
 const fit = () => { const r = box.getBoundingClientRect(); k = Math.min(1, Math.max(0.35, r.width / W)); tx = 0; ty = 0; apply(); };
 const zoomAt = (f, cx, cy) => { const nk = Math.min(3, Math.max(0.15, k * f)); tx = cx - (cx - tx) * nk / k; ty = cy - (cy - ty) * nk / k; k = nk; apply(); };
