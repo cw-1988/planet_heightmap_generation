@@ -109,6 +109,12 @@ A **What's New** modal is shown once per release to returning users (those who h
 | Undo a pending piece | Ctrl-click it again | Tap it again |
 | Apply pending edits | Click the Rebuild button | Tap the Rebuild button |
 | Cancel all pending edits | Press Escape | — |
+| Show how smoothly the page draws | Shift + F (kept in this browser) | Add `?fps` to the address |
+
+The frame meter (`v2/js/view/frame-meter.js`), above the scale bar at the lower left, reads over the last second: the
+frames the page drew a second and the slowest one, how often the globe or map was drawn (only when something changed),
+and each part of the page's frame (painting a picture, the close-up tiles, the history, drawing): its average and
+slowest ms. Off, it measures nothing.
 
 The hover card reads as Evolution's (`v2/js/view/planet-view.js` readoutLines), with Generate's own lines first: the piece
 (land or ocean, and what Ctrl-click would do), the plate it rides (its number and speed here) and its crust (an ocean

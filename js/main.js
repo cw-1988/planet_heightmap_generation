@@ -20,6 +20,7 @@ import { DATA_SCALES } from '../v2/js/view/export-raster.js';
 import { heightLutOf } from '../v2/js/evolution/looks.js';
 import { CLIMATE_LAYERS } from '../v2/js/evolution/climate-view.js';
 import { adoptSatellite, onSatelliteStyled } from '../v2/js/evolution/sat-style.js';
+import { installFrameMeter } from '../v2/js/view/frame-meter.js';
 import { GEOLOGY_LAYERS } from '../v2/js/evolution/geology-view.js';
 import { FARMING_LAYERS } from '../v2/js/evolution/farming-view.js';
 import { encodePlanetCode, decodePlanetCode, SEED_MAX } from './planet-code.js';
@@ -355,17 +356,19 @@ function paint() {
     else if (view.layer.startsWith('inspect:')) { const L = INSPECT[view.layer.slice(8)]; legend.innerHTML = L ? `<div class="evo-legend-head">${L.name}</div><div class="evo-koppen">${L.legend}</div>` : ''; legend.dataset.key = view.layer; }
     pv.syncLegendCard(!!fin);
 }
+// (Shift + F, or ?fps: how smoothly the page draws, and what each part of its frame takes — view/frame-meter.js)
+const meter = installFrameMeter(pv);
 function tick(now) {
     requestAnimationFrame(tick);
-    if (dirty && (world || rungs.live || sketch)) { dirty = false; paint(); }   // (mid-build too: the tabs stay live)
-    pv.updatePatch(now, world && !rungs.live ? pv.shows(world.fin) : null, world?.fin, world?.seed);
+    if (dirty && (world || rungs.live || sketch)) { dirty = false; meter.time('Painting', paint); }   // (mid-build too: the tabs stay live)
+    meter.time('Close-up tiles', () => pv.updatePatch(now, world && !rungs.live ? pv.shows(world.fin) : null, world?.fin, world?.seed));
     // (the History overlay: its run, card and playhead; the realms sent to the globe's shader as the month shown moves)
     // (a kept world's food read first: the history's land is cut from it — needFood)
     const hf = shownFin();
     // (settling: the picture asked for still being painted, the Satellite's above all — the history starts after it)
-    syncHistory(unread(hf, 'farming') ? null : hf, world?.seed ?? 0, now, pv.globe, view.riverQ, !!building, pv.picturing);
+    meter.time('History', () => syncHistory(unread(hf, 'farming') ? null : hf, world?.seed ?? 0, now, pv.globe, view.riverQ, !!building, pv.picturing));
     piecesShown.sync(world, pending, hoveredPiece, tools.choosing ? tools.area : null);   // (the plate edits' tint: the shader's too)
-    pv.render(now);
+    meter.time('Drawing', () => pv.render(now));
 }
 requestAnimationFrame(tick);
 
