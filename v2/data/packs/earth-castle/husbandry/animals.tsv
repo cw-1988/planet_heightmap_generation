@@ -29,7 +29,6 @@ duck_goose	Duck, goose	useful	herded	Am,Aw,Cfa,Cfb,Cwa,Dfa,Dfb,Dwa			river	meat,
 turkey	Turkey	useful	herded	Cfa,Cwa,Dfa			forest	meat,feathers		0		narrow	bird
 guinea_pig	Guinea pig	useful	herded	Cfb,Cwb	2.5			meat		0		narrow	paw
 honeybee	Honeybee	useful	herded	Af,Am,Aw,BSh,BSk,Cfa,Cfb,Cfc,Csa,Csb,Csc,Cwa,Cwb,Cwc,Dfa,Dfb,Dfc,Dsa,Dsb,Dsc,Dwa,Dwb,Dwc				honey,wax		0		wide	bee
-dog	Dog	useful	herded	Af,Am,Aw,BWh,BWk,BSh,BSk,Cfa,Cfb,Cfc,Csa,Csb,Csc,Cwa,Cwb,Cwc,Dfa,Dfb,Dfc,Dfd,Dsa,Dsb,Dsc,Dsd,Dwa,Dwb,Dwc,Dwd,ET					helper	0		wide	paw
 elephant	Elephant	useful	caught	Af,Am,Aw				ivory	war beast,draught	2		middling	hoof
 deer	Deer	useful	wild	Cfa,Cfb,Csa,Csb,Dfa,Dfb,Dfc,Dwa,Dwb			forest	meat,hides,antler		0		wide	hoof
 moose	Moose	useful	wild	Dfb,Dfc,Dfd,Dwc,Dwd			forest	meat,hides		1		wide	hoof

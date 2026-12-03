@@ -514,8 +514,8 @@ a few seconds after (the worker; nothing shows until they come).
 
 **What lives wild in a region** (`v2/js/evolution/region-life.js`): with the switch on, each region shows the plants
 and animals living wild in it as round badges inside it, about the place deepest inside it: a row per family, a disc per
-species in its family's colour (**Staples** `cat-5`, **Trade crops** `cat-1`, **Herd animals** `cat-7`, bred or caught
-and worked like the elephant, **Game** `cat-2`, **Dangers** `cat-3`), its kind drawn inside in line (grain, root,
+species in its family's colour (**Staples** `cat-5`, **Trade crops** `cat-1`, **Tamable animals** `cat-7`, wild stock people could breed (cattle, horses, bees) or catch
+and work like the elephant (no dog: its wild form is the wolf, a danger), **Game** `cat-2`, **Dangers** `cat-3`), its kind drawn inside in line (grain, root,
 fruit, pod, nut, grapes, leaf, tree, pine; hoof, bird, fish, bee, paw, claw, snake); a row of more than seven ends in a
 "+n" disc. Hovering a badge, or tapping it (larger on a touch screen, 24 px), names it above it. A region shows its
 badges once it is wide enough on the screen to hold them and they clear what is already shown; the readout keeps one

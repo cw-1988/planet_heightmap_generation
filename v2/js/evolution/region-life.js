@@ -19,7 +19,7 @@
 // a hop is the same at every Detail.
 //
 // Shown as badges inside each region (states-overlay.js setRegionBadges): a disc per species in its family's colour
-// (staples, trade crops, herd animals, game, dangers: the categorical eight) with a line drawing of its kind; hovering
+// (staples, trade crops, tamable animals, game, dangers: the categorical eight) with a line drawing of its kind; hovering
 // or tapping one names it. The readout keeps one line for the region.
 import { parseTsv } from '../history/pack.js';
 import { KOPPEN_ID } from '../climate/koppen.js';
@@ -57,7 +57,10 @@ export const ICONS = {
 const FAMILY = [   // (the badges' families, in order: their rows, classes and words)
     ['staple', 'Staple', (s, P) => P && s.kind !== 'cash'],
     ['crop', 'Trade crop', (s, P) => P && s.kind === 'cash'],
-    ['herd', 'Herd animal', (s, P) => !P && s.kind === 'useful' && s.kept !== 'wild'],
+    // (the wild stock people could tame: bred (cattle, horses, bees) or caught and worked (the elephant). No dog: it has no
+    // wild form but the wolf, a danger here, which a people tames into dogs — the owner, 2026-12-03: "how are dogs herd
+    // animals?")
+    ['herd', 'Tamable animal', (s, P) => !P && s.kind === 'useful' && s.kept !== 'wild'],
     ['game', 'Game', (s, P) => !P && s.kind === 'useful' && s.kept === 'wild'],
     ['danger', 'Danger', (s, P) => !P && s.kind === 'dangerous'],
 ];
