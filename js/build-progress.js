@@ -51,6 +51,13 @@ export function buildProgress(steps = 2) {
         /** The regions, and the states they divide (the States view's third step; unused since it was taken off Generate,
          *  kept for when it comes back): how far along (0 … 1) and what it is doing. */
         states(share, text) { show(`Step 3 of ${steps} · Drawing the regions`, share, text); },
+        /** The regions of the Regions switch (Generate, 2026-12-02), worked out once it is turned on: their words and how
+         *  far along (0 … 1); text null: done, the loader goes (if it still shows them). The owner, 2026-12-03: "its
+         *  generation also doesnt show up in the loader it just randomly pops in". */
+        regions(text, share = 0) {
+            if (text) show('Drawing the regions', share, text, 'regions');
+            else if (overlay.dataset.kind === 'regions') away();
+        },
         /** The realms' history getting ready (the Civilization tab: reading the land, cutting it into baronies), its
          *  words, how far along (0 … 1) and the step's own share (0 … 1: the thin bar and its %; null: none); text
          *  null: ready, the loader goes (if it still shows the history). */

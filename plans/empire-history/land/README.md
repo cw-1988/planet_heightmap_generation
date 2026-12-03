@@ -112,4 +112,7 @@ its useful animals and staples); the lists themselves belong to these modules.
 - How the regions and species show on the map: **the Regions switch is back on Generate (2026-12-02)**, and its
   readout lists each region's wild staples, trade crops, herd animals, game and dangers by the test above
   (`v2/js/evolution/region-life.js`, on the switch's regions, ~600,000 km² each, not yet the finest natural regions).
-  A species finder (where does the horse live?) is still open.
+  Since 2026-12-03 they show as round badges inside each region, and a species lives in only part of the land that
+  suits it: a `range` column (narrow, middling, wide, everywhere) gives it homes rolled per world and how many regions
+  it spreads out from them over land that suits it (a first stand-in for the hearths and taming above). A species
+  finder (where does the horse live?) is still open.

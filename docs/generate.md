@@ -512,18 +512,34 @@ border and name; `statesLabels` with no places named). Off at first, remembered 
 how strongly the names show. On Generate (2026-12-02) the regions are worked out only once the switch is turned on,
 a few seconds after (the worker; nothing shows until they come).
 
-**What lives wild in a region** (`v2/js/evolution/region-life.js`): with the switch on, the readout under the pointer
-(a tap on a phone) names the region, its lay of the land and its size, then the plants and animals living wild in it,
-from the earth-castle pack's species lists (`v2/data/packs/earth-castle/agriculture/plants.tsv`, 48 rows, and
-`husbandry/animals.tsv`, 46: Earth species only, the agriculture and husbandry modules' lists of
-`plans/empire-history/land/README.md`): **Staples**, **Trade crops**, **Herd animals** (bred, or caught and worked like
-the elephant), **Game** and **Dangers**. A region holds a species where at least `WILD_SHARE` (0.3) of its land meets
-the row: its Köppen class (the climate picture, read pixel by pixel), its height (the region grid's) and any one of its
-needs: forest or open land (the Satellite cover's biomes: forest where trees cover half the ground, open where they
-cover under about a third, a woodland both; without the cover either passes), a river (a navigable one) or the coast.
-A row needing a river or the coast is measured over the region's river or coast land instead, where that is at least
-`EDGE_SHARE` (2 %) of it (a seal lives along the shore, not across the region); a sea row (`Ocean`) wherever it has a
-coast. In km², so the same at every Detail. The history doesn't read the species yet.
+**What lives wild in a region** (`v2/js/evolution/region-life.js`): with the switch on, each region shows the plants
+and animals living wild in it as round badges inside it, about the place deepest inside it: a row per family, a disc per
+species in its family's colour (**Staples** `cat-5`, **Trade crops** `cat-1`, **Herd animals** `cat-7`, bred or caught
+and worked like the elephant, **Game** `cat-2`, **Dangers** `cat-3`), its kind drawn inside in line (grain, root,
+fruit, pod, nut, grapes, leaf, tree, pine; hoof, bird, fish, bee, paw, claw, snake); a row of more than seven ends in a
+"+n" disc. Hovering a badge, or tapping it (larger on a touch screen, 24 px), names it above it. A region shows its
+badges once it is wide enough on the screen to hold them and they clear what is already shown; the readout keeps one
+line, the region's name, its land, its size and how many plants and animals live wild in it. The species are the
+earth-castle pack's lists (`v2/data/packs/earth-castle/agriculture/plants.tsv`, 48 rows, and `husbandry/animals.tsv`,
+46: Earth species only, the agriculture and husbandry modules' lists of `plans/empire-history/land/README.md`).
+
+A region **suits** a species where at least `WILD_SHARE` (0.3) of its land meets the row: its Köppen class (the climate
+picture, read pixel by pixel), its height (the region grid's) and any one of its needs: forest or open land (the
+Satellite cover's biomes: forest where trees cover half the ground, open where they cover under about a third, a
+woodland both; without the cover either passes), a river (a navigable one) or the coast. A row needing a river or the
+coast is measured over the region's river or coast land instead, where that is at least `EDGE_SHARE` (2 %) of it (a
+seal lives along the shore, not across the region); a sea row (`Ocean`) wherever it has a coast. **It lives** only in
+part of what suits it (the owner, 2026-12-03: not "all possible animals available to that biome"): each row's `range`
+(`RANGE`) gives it homes, rolled per world among the regions that suit it, and how far it spreads from them over
+neighbouring land that suits it too, never across the sea: narrow one home and one region round it, middling two and
+two, wide three and three, everywhere all of it. So one continent may have horses or maize and another none. Regions
+are sized in km², so the same at every Detail. The history doesn't read the species yet.
+
+**The regions' borders since 2026-12-03:** the rivers no longer divide them (`REG_RIVERS` in `states-view.js`; on their
+~40 km grid a border down a river ran in a staircase from cell edge to cell edge and cut slivers between rivers), so a
+region holds both banks, as a valley does; the crests still divide. With the regions alone the hidden states draw no
+lines and leave no land outside a region (`ownerCode`). Turning the switch on shows **Drawing the regions** in the
+loader (`js/build-progress.js` `regions`) while the worker works them out.
 
 **The States overlay, as it was** (`v2/js/evolution/states-overlay.js`): the **States** switch in the view strip lays these states
 over every other view: Terrain, Satellite, the climate, Geology, Food. Each state's colour tints its land as a rim,

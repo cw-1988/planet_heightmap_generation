@@ -186,6 +186,24 @@ body { background: var(--ui-page); overflow: hidden; font-family: var(--font-ui)
 .why-is-jade { --why: var(--res-stone-jade); --why-ink: var(--pin-ink); }
 .why-is-agate-and-jasper { --why: var(--res-stone-agate); --why-ink: var(--map-label); }
 .why-is-marble { --why: var(--res-stone-marble); --why-ink: var(--pin-ink); }
+/* What lives wild in a region (the Regions switch, v2/js/evolution/region-life.js): a disc per species, its family in one
+   of the categorical eight, its kind drawn inside; hovered or tapped, its name above it */
+.states-labels .sl-life { pointer-events: auto; cursor: default; }
+.life-staple { --why: var(--cat-5); --why-ink: var(--map-label); }
+.life-crop { --why: var(--cat-1); --why-ink: var(--pin-ink); }
+.life-herd { --why: var(--cat-7); --why-ink: var(--map-label); }
+.life-game { --why: var(--cat-2); --why-ink: var(--pin-ink); }
+.life-danger { --why: var(--cat-3); --why-ink: var(--map-label); }
+.states-labels .life-more text { font: 600 8px var(--font-ui); text-anchor: middle; fill: var(--why-ink); stroke: none; }
+.life-tip {
+    position: fixed; z-index: 30; pointer-events: none;
+    transform: translate(-50%, -100%);
+    background: var(--ui-panel-94); border: 1px solid var(--ui-white-15); border-radius: 5px;
+    padding: 2px 7px; font: 400 12px var(--font-ui); color: var(--ui-select-text); white-space: nowrap;
+    opacity: 0; transition: opacity 0.15s ease;
+}
+.life-tip.visible { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .life-tip { transition: none; } }
 .states-why { width: 1.25em; height: 1.25em; vertical-align: -0.28em; }
 .states-why-key span { white-space: nowrap; }
 /* (not over the loading screen: on Generate and Import it comes first in the page, the frame after the canvas) */

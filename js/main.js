@@ -36,9 +36,9 @@ import { state } from './state.js';
 import { mountEditTools } from './edit-tools.js';
 import { editHeld, isEditKey } from './edit-key.js';
 import { syncHistory, setHistoryOverlay, historyLinesAt, historyYearAt, onHistoryPrep, onHistoryReadout } from '../v2/js/history/history-layer.js';
-import { statesForget, regionsShown, setRegionsShown } from '../v2/js/evolution/states-view.js';
-import { statesOverlay, setStatesNames, drawStatesTint, statesOverlayKey, statesLabels, statesOverlayCan, regionUnder } from '../v2/js/evolution/states-overlay.js';
-import { regionLifeLines, onRegionLife } from '../v2/js/evolution/region-life.js';
+import { statesForget, statesBuild, regionsShown, setRegionsShown } from '../v2/js/evolution/states-view.js';
+import { statesOverlay, setStatesNames, drawStatesTint, statesOverlayKey, statesLabels, statesOverlayCan, regionUnder, setRegionBadges } from '../v2/js/evolution/states-overlay.js';
+import { regionLifeLines, onRegionLife, regionBadges } from '../v2/js/evolution/region-life.js';
 import { mountSideTabs } from './side-tabs.js';
 import { mountLookPanel } from './look-panel.js';
 import { pieceOverlay } from './piece-overlay.js';
@@ -82,6 +82,8 @@ $('chkRegions').checked = regionsShown.on;
 $('chkRegions').addEventListener('change', e => { setRegionsShown(e.target.checked); if (!e.target.checked) statesOverlay.hover = -1; viewChanged('view'); if (lastPointer) readout(lastPointer); });
 // (the region under the pointer lit, its border and name shining: the names' layer, with no places named)
 const regionGlow = statesLabels(document.querySelector('.graticule-frame') ?? $('mapCanvas'));
+// (each region's wild plants and animals as badges inside it, laid with its name: region-life.js)
+setRegionBadges(regionBadges);
 const regionsFin = () => (regionsShown.on && pv.pictured && world && !rungs.live && statesOverlayCan(world.fin) ? world.fin : null);
 const onPlanet = (t) => pv.ui.canvas.contains(t) || pv.ui.map.contains(t) || t === pv.globe?.controls?.domElement;
 // (read once a frame from the last move, only with a mouse or pen (a touch has no hover), not mid-drag)
@@ -103,7 +105,7 @@ function regionHover() {
     sl.value = statesOverlay.names; show();
     sl.addEventListener('input', () => { setStatesNames(parseFloat(sl.value)); show(); viewChanged('view'); });
 }
-let statesTintKey, statesWorld = null;   // (the regions' key the picture was last painted with; the world they were for)
+let statesTintKey, statesWorld = null, regionsAsked = null;   // (the regions' key the picture was last painted with; the world they were for)
 // (the panel's World and Civilization tabs: the Civilization tab shows the history over the map, World hides it — no
 // switch for it in the view strip: the owner, 2026-11-28)
 // (the Civilization tab: its hover has no plate lines and no rain, the temperature by season and the food; no plate
@@ -405,6 +407,14 @@ function tick(now) {
     piecesShown.sync(world, pending, hoveredPiece, tools.choosing ? tools.area : null);   // (the plate edits' tint: the shader's too)
     // (the regions: drawn again once they are worked out, or their options change; a new planet's states start afresh)
     if (statesWorld !== world) { statesWorld = world; statesForget(); }
+    // (the regions asked for once the switch is on over a finished world, their steps in the loader: the owner, 2026-12-03,
+    // "its generation also doesnt show up in the loader it just randomly pops in")
+    const rf = regionsShown.on && !building ? shownFin() : null;
+    if (rf && rf !== regionsAsked && rf.raster?.farming && !unread(rf, 'farming')) {
+        regionsAsked = rf;
+        statesBuild(rf, (words, share) => { if (shownFin() === rf && regionsShown.on) bar.regions(`${words}…`, share); }, () => shownFin() === rf)
+            .then(() => { bar.regions(null); regionGlow.relayout(); });
+    }
     const stKey = statesOverlayKey(shownFin(), view.layer);
     if (stKey !== statesTintKey) { const was = statesTintKey; statesTintKey = stKey; if (was !== undefined) viewChanged('view'); }
     meter.time('Drawing', () => pv.render(now));
@@ -453,7 +463,7 @@ function setHovered(piece) { hoveredPiece = piece; }       // (piece-overlay.js 
 pv.onPointer(readout);
 // (a history line that came after the pointer stopped, the realm's techs: the readout drawn again where it is)
 onHistoryReadout(() => { if (lastPointer) readout(lastPointer); });
-onRegionLife(() => { if (lastPointer) readout(lastPointer); });   // (the species lists read: the readout drawn again)
+onRegionLife(() => { regionGlow.relayout(); if (lastPointer) readout(lastPointer); });   // (the species lists read: the badges and the readout drawn again)
 for (const el of [pv.ui.canvas, pv.ui.map]) {
     let down = null;
     el.addEventListener('pointerdown', (e) => {

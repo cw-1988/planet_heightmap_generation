@@ -1923,12 +1923,17 @@ const REG_Q = [150, 3000], REG_RIVER_KM = 900, REG_RIVER_LEAST = 0.4, REG_CALM_K
 /** The regions' dividing lay, per cell: X the toll of coming onto it (as layOf's, its rivers and crests), A its height
  *  (layOf's), div whether it is a divide (a river from REG_Q[0], or a crest of half or more); half: the toll half on and
  *  half off (grow's), so a border lies down the river's middle. */
+// (2026-12-03: the rivers no longer divide the regions, by REG_RIVERS. On the regions' grid, ~40 km a cell, a border down
+// a river ran from cell edge to cell edge beside it, a staircase, and cut thin slivers between two rivers: the owner,
+// "your region cutting sucks". A region now holds both banks, as a valley or a river's basin does; the crests still
+// divide, and a crest's toll rises smoothly, so its border needs no cell edge)
+const REG_RIVERS = false;
 function regionLay(S, cost, lay) {
-    const { n, land, riv } = S, X = Float32Array.from(lay.X), div = new Uint8Array(n), lq = Math.log(REG_Q[1] / REG_Q[0]);
+    const { n, land, riv } = S, X = REG_RIVERS ? Float32Array.from(lay.X) : new Float32Array(n), div = new Uint8Array(n), lq = Math.log(REG_Q[1] / REG_Q[0]);
     for (let c = 0; c < n; c++) {
         if (!land[c]) continue;
         const k = Math.max(1, cost[c]), crest = S.crest ? S.crest[c] : 0;
-        if (riv && riv[c] >= REG_Q[0]) {
+        if (REG_RIVERS && riv && riv[c] >= REG_Q[0]) {
             X[c] = Math.max(X[c], REG_RIVER_KM * k * (REG_RIVER_LEAST + (1 - REG_RIVER_LEAST) * smooth(0, 1, Math.log(riv[c] / REG_Q[0]) / lq)));
             div[c] = 1;
         }

@@ -78,6 +78,9 @@ const owners = new WeakMap();
 const RB = 11;
 const stateOf = v => v >> RB;
 function ownerCode(T, u, v, q, g) {
+    // (the regions alone, without the States overlay (Generate's Regions switch): the region only, the states blind — the
+    // hidden states' borders were drawn as region borders, and land no state reached held no region at all)
+    if (!statesOverlay.on) { ownerAt(T, u, v, g, T.reg); return g.a >= 0 ? g.a + 1 : -1; }
     ownerAt(T, u, v, q);
     if (q.a < 0 || q.ka > T.L) return -1;
     ownerAt(T, u, v, g, T.reg);   // (read through the regions' own warp, which keeps off the rivers and crests)
@@ -754,6 +757,11 @@ function boxes() {
 /** The layer of names over the canvas: show(fin, frameView, on) each frame. Which names show (never on top of each
  *  other) is worked out only when the states or the screen change, a few times a second while the view moves and once
  *  when it rests; in between, each label is only moved to where its place now stands. */
+/** A region's badges, laid inside it with the regions alone: fn(T, region, fin) → { lat, lon, html, w, h } (html drawn
+ *  about its middle, w × h px) or null. */
+let regionBadges = null, layFin = null;
+export function setRegionBadges(fn) { regionBadges = fn; }
+const BADGE_ROOM = 1.15;   // (a region shows its badges once it is this many times as wide as they are on the screen)
 export function statesLabels(after) {
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('class', 'states-labels'); svg.setAttribute('aria-hidden', 'true');
@@ -901,6 +909,18 @@ export function statesLabels(after) {
             if (!city && tierKm[p.rank] * pxPerKm(fv, p.lat, p.lon, at) < FLOOR_PX) continue;
             place(p, p.rank, city ? 'town' : 'place', at, city ? 0 : PAD);
         }
+        // (the regions alone: each region's own badges inside it (setRegionBadges: the plants and animals living wild
+        // there, region-life.js), where the region is wide enough on the screen to hold them and they clear what is shown)
+        if (bareLabels && regionBadges && layFin) for (const g of T.regions) {
+            const b = regionBadges(T, g.i, layFin);
+            if (!b) continue;
+            const at = screen(fv, b.lat, b.lon);
+            if (!at || at[0] < 0 || at[1] < 0 || at[0] > w || at[1] > h) continue;
+            if (Math.sqrt(g.km2) * pxPerKm(fv, b.lat, b.lon, at) < BADGE_ROOM * b.w) continue;
+            const rel = [-b.w / 2, -b.h / 2, b.w / 2, b.h / 2], box = boxAt(at, rel, 2);
+            if (!inside(box) || kept.hits(box)) continue;
+            put(at, rel, b.lat, b.lon, b.html, null, box);
+        }
         svg.innerHTML = DEFS + '<g class="sl-reach"><path class="sl-reach-fill"/><path class="sl-reach-halo"/><path class="sl-reach-edge"/></g>'
             + `<g class="sl-hover${statesOverlay.hover >= 0 ? ' on' : ''}"><path class="sl-hover-glow"/><path class="sl-hover-edge"/><g class="sl-hover-names"></g></g>` + items.map(it => `<g transform="translate(${it.at[0].toFixed(1)} ${it.at[1].toFixed(1)})">${it.html}</g>`).join('')
             + '<circle class="sl-sel" r="9" style="display:none"/>';
@@ -922,6 +942,7 @@ export function statesLabels(after) {
     /** `bare`: the regions alone (no places named), only the hovered region lit. */
     function show(fin, fv, on, bare = false) {
         if (!on || !statesOverlayCan(fin)) { clear(); return; }
+        layFin = fin;
         const T = statesOf(fin), w = innerWidth, h = innerHeight, now = performance.now(), vk = keyOf(fv);
         let moved = false;
         if (bare !== bareLabels) { bareLabels = bare; laidT = null; }
@@ -1028,5 +1049,7 @@ export function statesLabels(after) {
         }
         return best;
     }
-    return { show, pick };
+    /** Laid out again at the next show (the badges' lists read, say). */
+    const relayout = () => { laidT = null; };
+    return { show, pick, relayout };
 }

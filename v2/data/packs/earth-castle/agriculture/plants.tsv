@@ -4,52 +4,55 @@
 # kind: staple (fills a Food tab group), cash (a trade crop) or wild (gathered); group: the staple group, or what a cash
 # crop becomes; koppen: classes, comma-separated; height_min, height_max: km, empty no limit; needs: forest, open, river,
 # coast (any one); gives: goods.
-id	name	kind	group	koppen	height_min	height_max	needs	gives
-wheat	Wheat	staple	Cool-season grain	BSk,Cfb,Csa,Csb,Cwb,Dfa,Dfb,Dsa,Dsb,Dwa,Dwb				grain
-barley	Barley	staple	Cool-season grain	BSh,BSk,BWk,Cfb,Cfc,Csa,Csb,Cwb,Dfa,Dfb,Dfc,Dsa,Dsb,Dwa,Dwb		4.5		grain,ale
-rye	Rye	staple	Cool-season grain	Cfb,Cfc,Dfb,Dfc,Dwb				grain
-oats	Oats	staple	Cool-season grain	Cfb,Cfc,Dfb,Dwb				grain,fodder
-buckwheat	Buckwheat	staple	Cool-season grain	Cwb,Dfb,Dfc,Dwb,Dwc				grain
-quinoa	Quinoa	staple	Cool-season grain	BSk,Cwb,Cwc,ET	2.5			grain
-rice	Rice	staple	Paddy grain	Af,Am,Aw,Cfa,Cwa			river	grain
-maize	Maize	staple	Warm-season grain	Am,Aw,BSh,Cfa,Cwa,Cwb,Dfa,Dwa				grain
-sorghum	Sorghum	staple	Warm-season grain	Aw,BSh				grain
-pearl_millet	Pearl millet	staple	Warm-season grain	Aw,BSh				grain
-foxtail_millet	Foxtail millet	staple	Warm-season grain	BSk,Dwa,Dwb				grain
-potato	Potato	staple	Roots and tubers	Cfb,Cfc,Cwb,Dfb,Dfc,Dwb				roots
-sweet_potato	Sweet potato	staple	Roots and tubers	Am,Aw,Cfa,Cwa				roots
-cassava	Cassava	staple	Roots and tubers	Af,Am,Aw				roots
-yam	Yam	staple	Roots and tubers	Am,Aw				roots
-taro	Taro	staple	Roots and tubers	Af,Am				roots
-banana	Banana, plantain	staple	Roots and tubers	Af,Am				fruit
-coconut	Coconut	staple	Roots and tubers	Af,Am,Aw			coast	fruit,oil,fibre
-dates	Dates	staple	Oasis food	BSh,BWh			river	fruit
-peas_lentils	Peas, lentils, chickpeas	staple	Pulses	BSk,Cfb,Csa,Csb,Dfb,Dsa,Dsb				pulses
-beans	Beans	staple	Pulses	Aw,Cfa,Cwa,Cwb,Dfa				pulses
-soybean	Soybean	staple	Pulses	Cfa,Cwa,Dfa,Dwa				pulses,oil
-acorns_chestnuts	Acorns, chestnuts	wild	Wild foods	Cfa,Cfb,Csa,Csb,Dfa,Dfb			forest	nuts
-grapes	Wine grapes	cash	Wine	Csa,Csb,Cfb				wine
-olives	Olives	cash	Oil	Csa				oil
-hops	Hops	cash	Beer	Cfb,Dfb				beer
-apples	Apples	cash	Cider	Cfb,Dfb				fruit,cider
-figs_almonds	Figs, almonds	cash	Fruit and nuts	Csa				fruit,nuts
-tea	Tea	cash	Tea	Cwa,Cfa	0.3			tea
-coffee	Coffee	cash	Coffee	Af,Am,Aw,Cwb	1	2		coffee
-cacao	Cacao	cash	Chocolate	Af,Am			forest	cacao
-sugar_cane	Sugar cane	cash	Sugar	Af,Am,Aw				sugar
-spices	Spices	cash	Spices	Af,Am				spices
-cotton	Cotton	cash	Cloth	Aw,BSh				fibre
-flax	Flax	cash	Linen	Cfb,Cfc,Dfb,Dfc				fibre,oil
-hemp	Hemp	cash	Rope, sails, paper	Cfa,Cfb,Dfa,Dfb,Dwa,Dwb				fibre
-mulberry	Mulberry, silkworms	cash	Silk	Cfa,Cwa				silk
-indigo	Indigo	cash	Blue dye	Aw,Am				dye
-madder_woad	Madder, woad	cash	Red and blue dye	Cfb,Csa,Csb,Dfb				dye
-saffron	Saffron	cash	Yellow dye, spice	Csa,BSk				dye,spices
-incense	Frankincense, myrrh	cash	Incense	BWh,BSh			coast	incense
-oak	Oak	cash	Ship timber	Cfb,Dfb			forest	timber
-cedar	Cedar	cash	Ship timber	Csa,Csb	1		forest	timber
-teak	Teak	cash	Ship timber	Aw,Am			forest	timber
-pine	Pine	cash	Pitch, tar, resin	Dfb,Dfc			forest	timber,pitch
-yew	Yew	cash	Longbows	Cfb,Cfc	0.3		forest	timber
-poppy	Poppy	cash	Medicine	Csa,BSk				drugs
-coca	Coca	cash	Medicine	Cwb,Af	1			drugs
+# range: how widely it lives wild on a world — narrow (one home region and a little round it), middling, wide (a few
+# homes, far round each), everywhere (all the land that suits it); its homes rolled per world among the regions that
+# suit it, spreading only over neighbouring land that suits it too. icon: its badge's drawing (region-life.js ICONS).
+id	name	kind	group	koppen	height_min	height_max	needs	gives	range	icon
+wheat	Wheat	staple	Cool-season grain	BSk,Cfb,Csa,Csb,Cwb,Dfa,Dfb,Dsa,Dsb,Dwa,Dwb				grain	narrow	grain
+barley	Barley	staple	Cool-season grain	BSh,BSk,BWk,Cfb,Cfc,Csa,Csb,Cwb,Dfa,Dfb,Dfc,Dsa,Dsb,Dwa,Dwb		4.5		grain,ale	middling	grain
+rye	Rye	staple	Cool-season grain	Cfb,Cfc,Dfb,Dfc,Dwb				grain	middling	grain
+oats	Oats	staple	Cool-season grain	Cfb,Cfc,Dfb,Dwb				grain,fodder	middling	grain
+buckwheat	Buckwheat	staple	Cool-season grain	Cwb,Dfb,Dfc,Dwb,Dwc				grain	narrow	grain
+quinoa	Quinoa	staple	Cool-season grain	BSk,Cwb,Cwc,ET	2.5			grain	narrow	grain
+rice	Rice	staple	Paddy grain	Af,Am,Aw,Cfa,Cwa			river	grain	middling	grain
+maize	Maize	staple	Warm-season grain	Am,Aw,BSh,Cfa,Cwa,Cwb,Dfa,Dwa				grain	narrow	grain
+sorghum	Sorghum	staple	Warm-season grain	Aw,BSh				grain	narrow	grain
+pearl_millet	Pearl millet	staple	Warm-season grain	Aw,BSh				grain	narrow	grain
+foxtail_millet	Foxtail millet	staple	Warm-season grain	BSk,Dwa,Dwb				grain	narrow	grain
+potato	Potato	staple	Roots and tubers	Cfb,Cfc,Cwb,Dfb,Dfc,Dwb				roots	narrow	root
+sweet_potato	Sweet potato	staple	Roots and tubers	Am,Aw,Cfa,Cwa				roots	narrow	root
+cassava	Cassava	staple	Roots and tubers	Af,Am,Aw				roots	narrow	root
+yam	Yam	staple	Roots and tubers	Am,Aw				roots	middling	root
+taro	Taro	staple	Roots and tubers	Af,Am				roots	middling	root
+banana	Banana, plantain	staple	Roots and tubers	Af,Am				fruit	middling	fruit
+coconut	Coconut	staple	Roots and tubers	Af,Am,Aw			coast	fruit,oil,fibre	wide	fruit
+dates	Dates	staple	Oasis food	BSh,BWh			river	fruit	narrow	fruit
+peas_lentils	Peas, lentils, chickpeas	staple	Pulses	BSk,Cfb,Csa,Csb,Dfb,Dsa,Dsb				pulses	narrow	pod
+beans	Beans	staple	Pulses	Aw,Cfa,Cwa,Cwb,Dfa				pulses	middling	pod
+soybean	Soybean	staple	Pulses	Cfa,Cwa,Dfa,Dwa				pulses,oil	narrow	pod
+acorns_chestnuts	Acorns, chestnuts	wild	Wild foods	Cfa,Cfb,Csa,Csb,Dfa,Dfb			forest	nuts	wide	nut
+grapes	Wine grapes	cash	Wine	Csa,Csb,Cfb				wine	middling	grapes
+olives	Olives	cash	Oil	Csa				oil	middling	tree
+hops	Hops	cash	Beer	Cfb,Dfb				beer	middling	leaf
+apples	Apples	cash	Cider	Cfb,Dfb				fruit,cider	middling	fruit
+figs_almonds	Figs, almonds	cash	Fruit and nuts	Csa				fruit,nuts	middling	fruit
+tea	Tea	cash	Tea	Cwa,Cfa	0.3			tea	narrow	leaf
+coffee	Coffee	cash	Coffee	Af,Am,Aw,Cwb	1	2		coffee	narrow	leaf
+cacao	Cacao	cash	Chocolate	Af,Am			forest	cacao	narrow	fruit
+sugar_cane	Sugar cane	cash	Sugar	Af,Am,Aw				sugar	narrow	leaf
+spices	Spices	cash	Spices	Af,Am				spices	narrow	leaf
+cotton	Cotton	cash	Cloth	Aw,BSh				fibre	middling	leaf
+flax	Flax	cash	Linen	Cfb,Cfc,Dfb,Dfc				fibre,oil	middling	leaf
+hemp	Hemp	cash	Rope, sails, paper	Cfa,Cfb,Dfa,Dfb,Dwa,Dwb				fibre	middling	leaf
+mulberry	Mulberry, silkworms	cash	Silk	Cfa,Cwa				silk	narrow	tree
+indigo	Indigo	cash	Blue dye	Aw,Am				dye	middling	leaf
+madder_woad	Madder, woad	cash	Red and blue dye	Cfb,Csa,Csb,Dfb				dye	middling	leaf
+saffron	Saffron	cash	Yellow dye, spice	Csa,BSk				dye,spices	narrow	leaf
+incense	Frankincense, myrrh	cash	Incense	BWh,BSh			coast	incense	narrow	tree
+oak	Oak	cash	Ship timber	Cfb,Dfb			forest	timber	wide	tree
+cedar	Cedar	cash	Ship timber	Csa,Csb	1		forest	timber	narrow	pine
+teak	Teak	cash	Ship timber	Aw,Am			forest	timber	middling	tree
+pine	Pine	cash	Pitch, tar, resin	Dfb,Dfc			forest	timber,pitch	wide	pine
+yew	Yew	cash	Longbows	Cfb,Cfc	0.3		forest	timber	middling	pine
+poppy	Poppy	cash	Medicine	Csa,BSk				drugs	narrow	leaf
+coca	Coca	cash	Medicine	Cwb,Af	1			drugs	narrow	leaf
