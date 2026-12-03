@@ -136,7 +136,8 @@ body { background: var(--ui-page); overflow: hidden; font-family: var(--font-ui)
 @media (prefers-reduced-motion: reduce) { .graticule-frame { transition: none; } }
 /* the States overlay's names (the States view, removed 2026-11-30): over the map, in client pixels, haloed as the map's
    other labels — the capitals' and towns' names beside their pins (the states' and regions' are engraved into the land) */
-.states-labels { position: fixed; left: 0; top: 0; pointer-events: none; overflow: visible; }
+.states-labels { position: fixed; left: 0; top: 0; pointer-events: none; overflow: visible; -webkit-user-select: none; user-select: none; }
+.states-labels ::selection { background: transparent; }  /* (a drag or tap on a badge never selects the names: the owner, 2026-12-03) */
 .states-labels text { fill: var(--map-label); stroke: var(--map-halo); stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; }
 .states-labels .sl-cap-name { font: 600 17px var(--font-text); }
 .states-labels .sl-city-name { font: 600 16px var(--font-text); }
