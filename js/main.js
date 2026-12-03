@@ -79,7 +79,7 @@ const piecesShown = pieceOverlay(pv.globe);
 statesOverlay.on = false;
 // (the Regions switch: the regions' borders and names over every view; off, none of them)
 $('chkRegions').checked = regionsShown.on;
-$('chkRegions').addEventListener('change', e => { setRegionsShown(e.target.checked); if (!e.target.checked) statesOverlay.hover = -1; viewChanged('view'); if (lastPointer) readout(lastPointer); });
+$('chkRegions').addEventListener('change', e => { setRegionsShown(e.target.checked); if (!e.target.checked) statesOverlay.hover = -1; else needFood(); viewChanged('view'); if (lastPointer) readout(lastPointer); });
 // (the region under the pointer lit, its border and name shining: the names' layer, with no places named)
 const regionGlow = statesLabels(document.querySelector('.graticule-frame') ?? $('mapCanvas'));
 // (each region's wild plants and animals as badges inside it, laid with its name: region-life.js)
@@ -139,7 +139,9 @@ function viewChanged(what) {
  *  readLater): a Food view or the Civilization tab (its history and its hover) — read now if so; the export waits too. */
 function needFood() {
     const w = world;
-    if (!unread(w?.fin, 'farming') || !(FARMING_LAYERS.has(view.layer) || civTab)) return;
+    // (the Regions switch on too: the regions are cut from the food's grid — on at load, a kept world's food was never read
+    // and the regions never built: the owner, 2026-12-03)
+    if (!unread(w?.fin, 'farming') || !(FARMING_LAYERS.has(view.layer) || civTab || regionsShown.on)) return;
     readLater(w.fin, 'farming').then(() => { if (world === w) { dirty = true; updateChip(); } }, err => {
         console.warn("[world cache] could not read this world's food layers", err);
         if (world === w) { w.problem = 'The food layers could not be read from this browser'; updateChip(); }
